@@ -31,9 +31,9 @@ export interface GCodeLayer {
    * cours, cf. `apex-gcode-highlight-offplate` { blinking }) — sans effet si le surlignage est
    * éteint (`setOffPlateHighlight(false)`). */
   setOffPlateBlinking(blinking: boolean): void;
-  /** Tête complète (défaut) ou buse seule — masque tous les maillages de la tête sauf ceux nommés
-   * « NOZZLE » (cf. `apex-gcode-show-full-head`). */
-  setFullHead(show: boolean): void;
+  /** Affichage séparé de la buse (maillages nommés « NOZZLE ») et du corps de la tête (tout le
+   * reste du modèle), cf. `apex-gcode-head-visibility`. */
+  setHeadVisibility(nozzle: boolean, body: boolean): void;
   /** Critère de coloration du tracé et sa portée affichée (curseurs min/max de la légende, cf.
    * `apex-gcode-color-by`) : `lineType` (défaut) ou un mode continu recadré sur `scope` — les
    * valeurs comprises dedans s'étalent sur toute la rampe, celles en dehors sont grisées ou

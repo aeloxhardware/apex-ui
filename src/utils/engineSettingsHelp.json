@@ -84,5 +84,26 @@
   "reachable_tilt_from_machine": {
     "what": "Renseigne le champ avec ce que la machine peut atteindre (C imposé par la position, B vers +R seulement) quand le premier axe est couplé à la position.",
     "effect": "Mesuré sur 4 modèles : matière sans appui −9 % (l_shape), −45 % (l-triple), −23 % (death), −30 % (turkish) ; écart tête/normale médian de 16-49° à 3-6°. Sans effet sur une machine à C libre."
+  },
+  "skin.thickness": {
+    "what": "Épaisseur de la couche de lissage non planaire : la matière que la tête dépose, inclinée, sur les surfaces en pente laissées en escalier par les couches.",
+    "effect": "Ne s'applique que si l'interrupteur « Lissage non planaire » du panneau de droite est actif ; le moteur la prend à 0,2 mm par défaut."
+  },
+  "skin.stair_max_deg": {
+    "what": "Pente au-delà de laquelle une face n'est plus lissée. Le moteur lisse les faces que les couches découpent en escalier : celles dont la normale fait, avec la direction de croissance des couches, un angle compris entre 2° et cette valeur. Au-dessus, la marche laissée par une couche d'épaisseur h vaut h·cos(angle), négligeable.",
+    "effect": "Mesuré par le moteur sur le Benchy droit : relever la limite à 95° fait passer la couverture de l'aire en escalier de 62,4 % à 58,3 % (33 zones gardées, 2 retirées) et le tranchage à 373 s, contre 150 s. Les flancs presque verticaux restent hors d'atteinte du lissage.",
+    "caution": "Un angle au-delà de 90° penche la tête au-delà de l'horizontale : le G-code commande alors un Z négatif du firmware (jusqu'à −23,6 mm mesuré sur le Benchy)."
+  },
+  "skin.latest_band": {
+    "what": "Choisit, pour chaque face lissée, la bande la plus tardive encore accessible à la tête, au lieu de la plus précoce (voie héritée de Bird).",
+    "effect": "Mesuré par le moteur sur le Benchy droit : couverture de l'aire en escalier 62,4 % → 62,6 %, pentes de 2 à 20° 92,0 % → 92,4 %, zones gardées 13 → 23, tranchage 150 s → 223 s. Ne s'applique que si l'interrupteur « Lissage non planaire » est actif."
+  },
+  "toolpath2d.solid_top_layers": {
+    "what": "Nombre de couches entièrement pleines sous chaque surface de dessus. La zone pleine d'une couche est son contour moins l'intersection des couches voisines (de rang r ± 1 à N) projetées dans son repère : le remplissage clairsemé est coupé dans cette zone et remplacé par un zigzag jointif.",
+    "effect": "Défaut du moteur : 4 (avant le contrat 5 : aucune). Les couches pleines et les couches planes du contrat 5 augmentent ensemble le filament de +5 % (Benchy) à +34 % (turkish), mesuré par le moteur."
+  },
+  "toolpath2d.solid_bottom_layers": {
+    "what": "Nombre de couches entièrement pleines au-dessus de chaque surface de dessous (couche posée sur le plateau comprise : ses cordons « pont » sont eux aussi remplacés). Même méthode que pour les dessus : contour moins l'intersection des couches voisines.",
+    "effect": "Défaut du moteur : 3 (avant le contrat 5 : aucune). Le surcoût de filament mesuré (+5 % à +34 %) est celui de l'ensemble du contrat 5."
   }
 }

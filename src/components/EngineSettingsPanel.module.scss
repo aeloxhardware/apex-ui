@@ -67,7 +67,7 @@
   }
 
   &:focus-visible {
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 8px rgba(245,158,11, 0.4);
+    background: rgba(245,158,11, 0.12); // pas de halo : le focus se lit au fond
   }
 }
 
@@ -185,7 +185,7 @@
 
 .selectorItemActive {
   background: rgba(245,158,11, 0.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px rgba(245,158,11, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   color: #f59e0b;
   font-weight: 600;
 }

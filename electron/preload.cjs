@@ -46,6 +46,8 @@ contextBridge.exposeInMainWorld('apexDesktop', {
     return () => ipcRenderer.removeListener('apex:slice-progress', listener);
   },
   saveGCode: (request) => ipcRenderer.invoke('apex:save-gcode', request),
+  saveImage: (request) => ipcRenderer.invoke('apex:save-image', request),
+  captureUi: (rect) => ipcRenderer.invoke('apex:capture-ui', rect),
   writeGCode: (request) => ipcRenderer.invoke('apex:write-gcode', request),
   // Chemin réel d'un fichier déposé ou choisi (modification en place d'un G-code édité).
   pathForFile: (file) => {

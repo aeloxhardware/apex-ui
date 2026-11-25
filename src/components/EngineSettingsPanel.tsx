@@ -4,6 +4,8 @@ import { Check, ChevronDown } from '@/lib/icons';
 import clsx from 'clsx';
 import { CustomTooltip } from './CustomTooltip';
 import { ApexNumberField } from './ApexNumberField';
+import { ApexToggle } from './apex-ui';
+import { setArdorSkinEnabled, useArdorSkinEnabled } from '@/utils/ardorSkin';
 import { ENGINE_ALGORITHM, SLICING_MODES, SLICING_MODE_LOGOS, isSlicingModeAvailable, useSlicingMode } from '@/utils/slicingMode';
 import { AEOLIS_NOZZLE_BOUNDS, setAeolisNozzle, useAeolisNozzle } from '@/utils/aeolisNozzle';
 import styles from './EngineSettingsPanel.module.scss';
@@ -19,6 +21,8 @@ export const EngineSettingsPanel: React.FC = () => {
   const { mode, setMode } = useSlicingMode();
   const nozzle = useAeolisNozzle();
   const isAeolis = ENGINE_ALGORITHM[mode] === 'element-aeolis';
+  const isArdor = ENGINE_ALGORITHM[mode] === 'element-ardor';
+  const skinOn = useArdorSkinEnabled();
   const logo = (option: string) => (
     <span className={styles.modeLogo} aria-hidden style={{ maskImage: `url(${SLICING_MODE_LOGOS[option]})`, WebkitMaskImage: `url(${SLICING_MODE_LOGOS[option]})` }} />
   );
@@ -28,7 +32,7 @@ export const EngineSettingsPanel: React.FC = () => {
     setSelectorOpen(false);
   };
   return (
-  <div className={styles.container} data-apex-chrome-panel>
+  <div className={styles.container} data-apex-chrome-panel data-apex-no-glow>
     <aside className={styles.panel} aria-label="Réglages Apex"
       data-apex-tooltip="Panneau de réglages propres à Apex.">
       <div className={styles.header}>
@@ -43,6 +47,14 @@ export const EngineSettingsPanel: React.FC = () => {
           <span className={styles.selectorValue}>{mode.split(' - ')[0]}{logo(mode)}</span>
         </div>
       </CustomTooltip>
+      {isArdor && (
+        <CustomTooltip content="Surface-conformal" description="Suit adaptativement la forme des surfaces pour éviter au maximum l'effet d'escalier.">
+          <div className={styles.settingRow}>
+            <span className={styles.selectorLabel}>Surface-conformal</span>
+            <ApexToggle checked={skinOn} onChange={setArdorSkinEnabled} aria-label="Surface-conformal" />
+          </div>
+        </CustomTooltip>
+      )}
       {isAeolis && (
         <>
           <CustomTooltip content="Angle max. buse-paroi" description="Pente maximale, depuis l'horizontale, de la surface déjà imprimée autour de la pointe de la buse (0° : épaule plate, 90° : aiguille). Détermine ce que la tête peut atteindre sans toucher la matière voisine : Element Aeolis ne garde le tranchage « surface en hauteur » que si les couches respectent cette limite. Par défaut 10° (très bas, pour ne pas casser une imprimante à conduits de ventilation serrés) ; à relever pour une tête dégagée.">

@@ -232,8 +232,10 @@ const PreviewPanels = {
     <GCodeSpeedSelector
       speed={gp.speed}
       setSpeed={gp.setSpeed}
-      showFullHead={gp.showFullHead}
-      setShowFullHead={gp.setShowFullHead}
+      showNozzle={gp.showNozzle}
+      setShowNozzle={gp.setShowNozzle}
+      showHeadBody={gp.showHeadBody}
+      setShowHeadBody={gp.setShowHeadBody}
     />
   ),
 };

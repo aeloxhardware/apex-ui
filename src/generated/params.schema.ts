@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 3.
+// Contrat C1, version 10.
 
-export const SCHEMA_CONTRACT_VERSION = 3;
+export const SCHEMA_CONTRACT_VERSION = 10;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -71,13 +71,26 @@ export interface ColorMap {
   per_face_color?: Record<string, unknown>;
 }
 
-/** FieldSolverParams(resolution: 'float' = 1.5, max_solver_iterations: 'int' = 2000, convergence_tolerance: 'float' = 1e-08, direct_solve_node_threshold: 'int' = 30000, use_ilu_preconditioner: 'bool' = False, platform_anchor_weight: 'float' = 1000000.0, up_vector: 'Optional[np.ndarray]' = None, heat_method_time_factor: 'float' = 100.0, radial_tilt_origin: 'Optional[np.ndarray]' = None, heat_project_reachable: 'bool' = True) */
+/** ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0) */
+export interface ConformParams {
+  ceiling_tilt_deg?: number;
+  depth?: number;
+  min_width?: number;
+  ratio?: number;
+  sample_spacing?: number;
+  surface_reach?: number;
+  tilt_max_deg?: number;
+  tilt_min_deg?: number;
+}
+
+/** FieldSolverParams(resolution: 'float' = 1.5, max_solver_iterations: 'int' = 2000, convergence_tolerance: 'float' = 1e-08, direct_solve_node_threshold: 'int' = 30000, use_ilu_preconditioner: 'bool' = False, platform_anchor_weight: 'float' = 1000000.0, up_vector: 'Optional[np.ndarray]' = None, heat_method_time_factor: 'float' = 100.0, radial_tilt_origin: 'Optional[np.ndarray]' = None, heat_project_reachable: 'bool' = True, planar: 'Optional[PlanarParams]' = None) */
 export interface FieldSolverParams {
   convergence_tolerance?: number;
   direct_solve_node_threshold?: number;
   heat_method_time_factor?: number;
   heat_project_reachable?: boolean;
   max_solver_iterations?: number;
+  planar?: PlanarParams | null;
   platform_anchor_weight?: number;
   radial_tilt_origin?: number[] | null;
   resolution?: number;
@@ -139,6 +152,7 @@ export interface MachineProfile {
   nozzle_model?: unknown;
   platform_origin?: number[];
   platform_radius?: number | null;
+  platform_thickness?: number | null;
   position_coupled_axes?: number[];
   radial_direction?: number[] | null;
   rotation_axes?: RotationAxisSpec[];
@@ -178,15 +192,48 @@ export interface PipelineParams {
   near_platform_resolution?: number | null;
   overhang?: OverhangParams;
   place_on_platform?: boolean;
+  planar_sections?: PlanarSectionParams | null;
   reachable_tilt_from_machine?: boolean;
   resolution?: number;
+  runtime?: RuntimeOptions;
   scheduling?: Step7Params;
   segmentation?: SegmentationParams;
   skin?: SkinParams | null;
+  skin_projection?: SkinProjectionParams | null;
   support_check?: SupportCheckParams | null;
+  tetranet_feature_angle_deg?: number;
   tetranet_refuse_ratio?: number;
   toolpath2d?: Step6Params;
   travel_routing?: TravelRoutingParams | null;
+}
+
+/** PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, conform: 'Optional[ConformParams]' = <factory>) */
+export interface PlanarParams {
+  bridge_span?: number;
+  ceiling_deg?: number;
+  conform?: ConformParams | null;
+  core?: number;
+  flat_height?: number;
+  lip?: number;
+  min_patch_area?: number;
+  overhang_deg?: number;
+  ramp?: number;
+  slope_reach?: number;
+  smooth_iterations?: number;
+}
+
+/** PlanarSectionParams(angle_tol_deg: 'float' = 0.5, flat_tol: 'float' = 0.05, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, close_tol: 'float' = 0.001, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, neighbourhood: 'float' = 2.0, surface_levels: 'Optional[SurfaceLevelParams]' = <factory>) */
+export interface PlanarSectionParams {
+  ambiguity_ratio?: number;
+  angle_tol_deg?: number;
+  close_tol?: number;
+  flat_tol?: number;
+  loose_match_tol?: number;
+  match_tol?: number;
+  neighbourhood?: number;
+  sample_step?: number;
+  simplify_tol?: number;
+  surface_levels?: SurfaceLevelParams | null;
 }
 
 /** Cout d'une purge classique (contrat UI : SchedulingParams.purge_cost_model). */
@@ -201,6 +248,17 @@ export interface RotationAxisSpec {
   axis?: number[];
 }
 
+/** Ce qui change la facon de calculer, jamais le contrat de sortie. */
+export interface RuntimeOptions {
+  gpu?: boolean;
+  grid_mode?: string;
+  native?: boolean;
+  speculative_tetgen?: boolean;
+  step6_threads?: number | null;
+  tetgen_log?: string | null;
+  tetgen_worker?: boolean;
+}
+
 /** SegmentationParams(direction_candidate_count: 'int' = 26, max_angle_from_direction_deg: 'float' = 45.0, max_region_merge_angle_deg: 'Optional[float]' = None, platform_z: 'Optional[float]' = None, platform_contact_tolerance: 'float' = 0.5, rotation_axes: 'Optional[list[RotationAxisSpec]]' = None, up_vector: 'np.ndarray' = None) */
 export interface SegmentationParams {
   direction_candidate_count?: number;
@@ -212,19 +270,35 @@ export interface SegmentationParams {
   up_vector?: number[];
 }
 
-/** SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'rectilinear', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None) */
+/** SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'rectilinear', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None, stair_min_deg: 'Optional[float]' = 2.0, stair_max_deg: 'Optional[float]' = 80.0, proxy_loop: 'bool' = True, latest_band: 'bool' = False, conf */
 export interface SkinParams {
+  conform_clearance?: number;
   exclusion_rounds?: number;
   face_sample?: number | null;
   head_sample_spacing?: number;
   head_tolerance_deg?: number;
+  latest_band?: boolean;
   loop_sampling?: number;
   max_iter?: number;
   pattern?: string;
   plate_radius?: number | null;
+  proxy_loop?: boolean;
+  stair_max_deg?: number | null;
+  stair_min_deg?: number | null;
   thickness?: number;
   trim_radius?: number;
   workers?: number | null;
+}
+
+/** SkinProjectionParams(chord_tolerance: 'float' = 0.02, max_rounds: 'int' = 3, max_shift: 'float' = 1.5, crease_angle_deg: 'float' = 8.0, crease_tolerance: 'float' = 0.0001, batch: 'int' = 200000, in_layer: 'bool' = True) */
+export interface SkinProjectionParams {
+  batch?: number;
+  chord_tolerance?: number;
+  crease_angle_deg?: number;
+  crease_tolerance?: number;
+  in_layer?: boolean;
+  max_rounds?: number;
+  max_shift?: number;
 }
 
 /** Step10Params(max_adjustment_iterations: 'int' = 3, reorientation_samples_per_axis: 'int' = 12, max_direction_deviation_deg: 'float' = 45.0, excluded_range_half_width_deg: 'float' = 15.0, rate_limit_neighbor_margin: 'int' = 1, orientation_support_min_residual_deg: 'Optional[float]' = None) */
@@ -245,11 +319,15 @@ export interface Step6Params {
   degenerate_area_ratio?: number;
   infill_density?: number;
   infill_pattern?: "lines" | "grid" | "crossed_zigzag" | "oscillating_spiral";
+  min_fill_length?: number;
   native_fill?: boolean;
   native_layer?: boolean;
   nozzle_width?: number;
   out_of_plane_interpolation_power?: number | null;
   run_split_min_amplitude?: number;
+  run_split_min_slope_deg?: number;
+  solid_bottom_layers?: number;
+  solid_top_layers?: number;
   spiral_alternation_threshold?: number | null;
   spiral_axis_origin?: [number, number, number] | null;
   spiral_peak_spacing?: number | null;
@@ -296,6 +374,24 @@ export interface SupportCheckParams {
   path_sampling_step?: number;
   platform_contact_tolerance_factor?: number;
   vertical_search_height_factor?: number;
+}
+
+/** SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8) */
+export interface SurfaceLevelParams {
+  ambiguity_ratio?: number;
+  close_tol?: number;
+  curved_tol?: number;
+  far_match_tol?: number;
+  far_ratio?: number;
+  loose_match_tol?: number;
+  match_tol?: number;
+  max_segment?: number;
+  neighbours?: number;
+  rival_tangent_fraction?: number;
+  sample_step?: number;
+  simplify_tol?: number;
+  subdivide?: number;
+  tangent_gradient?: number;
 }
 
 /** ToolpathParams(line_width: 'float' = 0.4, wall_count: 'int' = 2, infill_density: 'float' = 0.2, solid_bottom_mm: 'float' = 0.6, solid_top_mm: 'float' = 0.8, max_segment: 'float' = 0.5) */

@@ -18,7 +18,7 @@ const isDev = process.env.ELECTRON_START_URL !== undefined;
 // Lancé dès les toutes premières lignes de ce fichier (cf. `pendingSplash` plus bas), avant les autres modules, avant
 // `app.whenReady()`, la mise à jour automatique et la détection du GPU : l'utilisateur voit tout de suite qu'Apex démarre.
 const SPLASH_MIN_MS = 1200;
-const SPLASH_TIMEOUT_MS = 30000;
+const SPLASH_TIMEOUT_MS = isDev ? 180000 : 30000;  // en développement, Vite peut mettre longtemps à démarrer à froid
 const SPLASH_SHOWN_WAIT_MS = 6000;  // au plus tard : le splash est annoncé affiché (processus lent à démarrer ou absent)
 
 /** Interface de ce lancement : même priorité que src/utils/interfaceMode.ts (ligne de commande, environnement, réglage mémorisé). */
@@ -228,6 +228,19 @@ function wireSplash(win, splash, splashShownAt) {
   });
 }
 
+/** Attend que le serveur de développement réponde (au plus 3 min) ; ne rejette jamais. */
+function waitForDevServer(url) {
+  const deadline = Date.now() + 180000;
+  return new Promise((resolve) => {
+    const attempt = () => {
+      const req = require('node:http').get(url, (res) => { res.resume(); resolve(); });
+      req.on('error', () => { if (Date.now() > deadline) resolve(); else setTimeout(attempt, 300); });
+      req.setTimeout(2000, () => req.destroy());
+    };
+    attempt();
+  });
+}
+
 function createWindow() {
   const splash = pendingSplash ?? createSplash();
   pendingSplash = null;
@@ -254,7 +267,10 @@ function createWindow() {
   });
 
   if (isDev) {
-    win.loadURL(process.env.ELECTRON_START_URL);
+    // Vite n'est pas forcément prêt (démarrage à froid, après un redémarrage de l'ordinateur) : le splash est déjà à
+    // l'écran, on attend le serveur ici plutôt que de retarder le lancement d'Electron (cf. script electron:dev).
+    splash.setStatus('Démarrage du serveur de développement…');
+    void waitForDevServer(process.env.ELECTRON_START_URL).then(() => { if (!win.isDestroyed()) void win.loadURL(process.env.ELECTRON_START_URL); });
     // Pas d'ouverture automatique des outils de développement (fenêtre détachée encombrante) : F12 / Ctrl+Maj+I en dev.
   } else {
     win.loadFile(path.join(__dirname, '../dist/index.html'));
@@ -365,6 +381,34 @@ ipcMain.handle('apex:save-gcode', async (event, request) => {
   if (canceled || !filePath) return { saved: false };
   await fs.promises.writeFile(filePath, text, 'utf8');
   return { saved: true, path: filePath };
+});
+
+// Export d'une image (rendu 4K) : boîte « Enregistrer sous » native, PNG ou WebP au choix ; le format suit
+// l'extension choisie. L'interface fournit les deux encodages (base64), seul celui retenu est écrit.
+ipcMain.handle('apex:save-image', async (event, request) => {
+  const { name, png, webp } = request ?? {};
+  if (typeof png !== 'string' || typeof webp !== 'string') throw new Error("Requête d'enregistrement invalide.");
+  const base = typeof name === 'string' && name ? path.basename(name).replace(/\.(png|webp)$/i, '') : 'apex-rendu';
+  const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Exporter le rendu',
+    defaultPath: `${base}.png`,
+    filters: [
+      { name: 'PNG', extensions: ['png'] },
+      { name: 'WebP', extensions: ['webp'] },
+    ],
+  });
+  if (canceled || !filePath) return { saved: false };
+  const isWebp = path.extname(filePath).toLowerCase() === '.webp';
+  await fs.promises.writeFile(filePath, Buffer.from(isWebp ? webp : png, 'base64'));
+  return { saved: true, path: filePath };
+});
+
+// Capture de l'interface (export du rendu 4K) : zone de la fenêtre, en pixels CSS, renvoyée en PNG base64.
+ipcMain.handle('apex:capture-ui', async (event, rect) => {
+  const { x, y, width, height } = rect ?? {};
+  if (![x, y, width, height].every((n) => Number.isFinite(n)) || width < 1 || height < 1) throw new Error('Zone de capture invalide.');
+  const image = await event.sender.capturePage({ x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height) });
+  return image.toPNG().toString('base64');
 });
 
 // Modification en place d'un G-code édité (onglet Édition) : écriture atomique, fichier temporaire

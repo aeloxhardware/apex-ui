@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import registry from './engineSettings.json';
 import help from './engineSettingsHelp.json';
 import { DEFAULT_LAYER_LIMITS } from '@/utils/layerLimits';
+import { applyArdorSkin } from '@/utils/ardorSkin';
 
 type EngineSettingLevel = 'user' | 'advanced' | 'developer';
 export type EngineSettingValue = number | boolean | string | null;
@@ -81,12 +82,13 @@ export const ENGINE_SETTING_CATEGORY_HELP: Record<string, string> = {
   'Trajectoires': "Parois, remplissage, vitesse d'impression et température : ce qui est déposé dans chaque couche.",
   'Collisions': "Marges de sécurité de la simulation de collision et limite de réorientation de la tête pour éviter de toucher la pièce.",
   'Déplacements': "Déplacements sans extrusion : vitesse, dégagement, rétraction, et rotation cumulée tolérée du plateau.",
+  'Lissage non planaire': "Réglages du lissage non planaire d'Element Ardor, qui rouvre les surfaces en pente laissées en escalier par les couches. S'allume par l'interrupteur « Lissage non planaire » du panneau de droite de Préparation ; ces réglages n'ont d'effet que lorsqu'il est actif.",
   'Avancé': "Réglages de développeur : tétraédraliseur, plusieurs pièces, inclinaison atteignable depuis la machine.",
 };
 
 /** Ordre d'affichage des catégories. */
 export const ENGINE_SETTING_CATEGORIES = [
-  'Lissage des couches', 'Orientation de la tête', 'Trajectoires', 'Collisions', 'Déplacements', 'Avancé',
+  'Lissage des couches', 'Orientation de la tête', 'Trajectoires', 'Collisions', 'Déplacements', 'Lissage non planaire', 'Avancé',
 ];
 
 /**
@@ -225,5 +227,6 @@ export function buildEngineOverrides(): { params: Record<string, unknown>; gcode
     const [root, ...rest] = setting.path.split('.');
     if (root === 'gcode_params') setDeep(gcodeParams, rest, value); else setDeep(params, [root, ...rest], value);
   }
+  applyArdorSkin(params);
   return { params, gcodeParams };
 }

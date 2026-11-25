@@ -47,7 +47,7 @@ function loadingApi(st: GCodeLayerState): ApiPart<'replaceMoves' | 'load' | 'set
 }
 
 /** Types de ligne affichés, coloration, surlignage hors plateau, tête et édition « neutre ». */
-function displayApi(st: GCodeLayerState): ApiPart<'setLineTypeVisibility' | 'setColorBy' | 'setOffPlateHighlight' | 'setFullHead' | 'setEditNeutral'> {
+function displayApi(st: GCodeLayerState): ApiPart<'setLineTypeVisibility' | 'setColorBy' | 'setOffPlateHighlight' | 'setHeadVisibility' | 'setEditNeutral'> {
   const { apply, applyColorBy, applyHeadVisibility, applyVisibility, buildAll } = st;
   return {
     setLineTypeVisibility(next) {
@@ -75,8 +75,9 @@ function displayApi(st: GCodeLayerState): ApiPart<'setLineTypeVisibility' | 'set
       st.highlightOffPlate = show;
       applyVisibility();
     },
-    setFullHead(show) {
-      st.fullHead = show;
+    setHeadVisibility(nozzle, body) {
+      st.showNozzle = nozzle;
+      st.showHeadBody = body;
       applyHeadVisibility();
     },
     setEditNeutral(neutral: boolean) {

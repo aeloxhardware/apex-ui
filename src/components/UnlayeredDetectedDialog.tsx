@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ScanSearch } from '@/lib/icons';
 import type { GCodeFileInfo } from '@/hooks/use-gcode-preview';
 import styles from './SliceModal.module.scss';
+import { ApexDialogBackdrop } from './apex-ui';
 
 interface UnlayeredDetectedDialogProps {
   fileInfo: GCodeFileInfo | null;
@@ -38,12 +39,10 @@ export const UnlayeredDetectedDialog: React.FC<UnlayeredDetectedDialogProps> = (
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  if (!open) return null;
-
   // Même rendu que la confirmation de découpe (SliceModal) : fond flouté, carte vitrée et bouton
   // séparé de la carte.
   return (
-    <div className={styles.backdrop} role="dialog" aria-modal="true" aria-labelledby="unlayered-dialog-title">
+    <ApexDialogBackdrop open={open} aria-labelledby="unlayered-dialog-title">
       <div className={styles.modalCard} style={{ width: '360px' }}>
         <div className={styles.header}>
           <div className={styles.title} id="unlayered-dialog-title">
@@ -60,6 +59,6 @@ export const UnlayeredDetectedDialog: React.FC<UnlayeredDetectedDialogProps> = (
           OK
         </button>
       </div>
-    </div>
+    </ApexDialogBackdrop>
   );
 };

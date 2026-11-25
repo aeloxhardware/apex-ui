@@ -62,22 +62,24 @@ function setupPointerPart2(st: ViewportState) {
   window.addEventListener('pointercancel', onWindowPointerUpSafety);
 }
 
+/**
+ * Préfixes des repères de mise en scène (outils de tracé, plan d'esquisse, axes d'origine, actions du plateau) et
+ * du calque de prévisualisation G-code (tête, buse, trajets) : jamais sélectionnables ni ce qui alimente
+ * l'infobulle au survol. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre par nom.
+ */
+const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', GCODE_MESH_PREFIX];
+
+function isSceneMarkerName(name: string): boolean {
+  return name.includes('Gizmo') || NON_PICKABLE_PREFIXES.some((prefix) => name.startsWith(prefix));
+}
+
 /** Prédicat des maillages visables par le survol et le clic simple (jamais repères ni aperçu G-code). */
-function uiPickPredicate(st: ViewportState): (mesh: BABYLON.AbstractMesh) => boolean {
+export function uiPickPredicate(st: ViewportState): (mesh: BABYLON.AbstractMesh) => boolean {
   const { backdrop, glassDisc, groundPickPlane, modelingGrid, outline, topOutline } = st;
   const excluded: BABYLON.AbstractMesh[] = [glassDisc, outline, topOutline, backdrop, groundPickPlane, ...modelingGrid];
-  // Repères de mise en scène (axes d'origine, éléments du plan d'esquisse) : jamais
-  // sélectionnables ni ce qui alimente l'infobulle au survol.
-  return (mesh) => !excluded.includes(mesh)
-    && !mesh.name.includes("Gizmo")
-    && !mesh.name.startsWith("boxDraw")
-    && !mesh.name.startsWith("pyramidDraw")
-    && !mesh.name.startsWith("sketchPlane")
-    && !mesh.name.startsWith("originAxis")
-    && !mesh.name.startsWith("plateAction")
-    // Calque de prévisualisation G-code (tête, buse, trajets) : jamais un modèle du
-    // plateau. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre.
-    && !mesh.name.startsWith(GCODE_MESH_PREFIX);
+  // Le prédicat court-circuite aussi le test `isEnabled` de Babylon : sans lui, un modèle supprimé
+  // (désactivé, gardé pour Ctrl+Z) resterait cliquable et survolable.
+  return (mesh) => mesh.isEnabled() && !excluded.includes(mesh) && !isSceneMarkerName(mesh.name);
 }
 
 /** Vrai si l'outil Rectangle ou un mode de face prend le clic : la sélection de modèle s'en abstient. */
@@ -294,19 +296,22 @@ function finishSelectionDrag(st: ViewportState, evt: PointerEvent, dragStart: { 
   applyBoxSelection(st, hits, evt.ctrlKey || evt.metaKey);
 }
 
+/** Relâchement du clic gauche : clôt le rectangle de sélection. Vrai s'il a tranché la sélection. */
+function endSelectionDrag(st: ViewportState, evt: PointerEvent): boolean {
+  const dragStart = st.selectionDragStart;
+  if (evt.button !== 0 || !dragStart) return false;
+  const wasDragging = st.selectionDragging;
+  st.selectionDragStart = null;
+  st.selectionDragging = false;
+  if (wasDragging) finishSelectionDrag(st, evt, dragStart);
+  return wasDragging;
+}
+
 function onPointerUp(st: ViewportState, pointerInfo: BABYLON.PointerInfo, isPickable: (mesh: BABYLON.AbstractMesh) => boolean) {
   const { currentToolRef, getRootModel, scene, selectMesh } = st;
   const evt = pointerInfo.event as PointerEvent;
-  if (evt.button === 0 && st.selectionDragStart) {
-    const wasDragging = st.selectionDragging;
-    const dragStart = st.selectionDragStart;
-    st.selectionDragStart = null;
-    st.selectionDragging = false;
-    if (wasDragging) {
-      finishSelectionDrag(st, evt, dragStart);
-      return; // Le rectangle a déjà tranché la sélection : pas de pick ponctuel en plus.
-    }
-  }
+  // Le rectangle a déjà tranché la sélection : pas de pick ponctuel en plus.
+  if (endSelectionDrag(st, evt)) return;
   const pick = scene.pick(scene.pointerX, scene.pointerY, isPickable);
   if (!pick?.hit || !pick.pickedMesh) return;
   const targetMesh = currentToolRef.current !== 'texture' ? getRootModel(pick.pickedMesh) : pick.pickedMesh;

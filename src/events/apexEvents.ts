@@ -125,7 +125,7 @@ export interface ApexEventMap {
   'apex-gcode-line-visibility': { visibility: Record<string, boolean> };
   'apex-gcode-color-by': { mode: string; scope?: unknown };
   'apex-gcode-render-precision': { mm: number | null };
-  'apex-gcode-show-full-head': { show: boolean };
+  'apex-gcode-head-visibility': { nozzle: boolean; body: boolean };
   'apex-gcode-highlight-offplate': { show: boolean; blinking: boolean };
   'apex-gcode-pick-mode': { active: boolean };
   'apex-gcode-point-picked': { t: number };

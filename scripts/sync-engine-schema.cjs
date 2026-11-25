@@ -97,9 +97,11 @@ function verifyRegistry(schema) {
     if (types !== expected) problems.push(`${s.path} : type ${types} dans le schéma, ${s.type} dans la liste`);
     // Le schéma n'énumère pas toujours les valeurs (ex. `mesher`, chaîne libre côté schéma) : on compare quand il le fait.
     if (s.enum && node.enum && JSON.stringify(node.enum) !== JSON.stringify(s.enum)) problems.push(`${s.path} : valeurs énumérées différentes`);
-    // Défaut : celui du champ, sinon celui de l'objet imbriqué par défaut de PipelineParams (ex. collision.safety_margin).
+    // Défaut effectif : celui de l'objet imbriqué par défaut de PipelineParams (ex. collision.safety_margin ; contrat 5 :
+    // toolpath2d.solid_top_layers vaut 4 là, 0 dans le champ de Step6Params), sinon celui du champ.
     let dflt = node.default;
-    if (dflt === undefined && keys.length === 2 && pipelineDefault) dflt = pipelineDefault[keys[0]]?.default?.[keys[1]];
+    const nested = keys.length === 2 && pipelineDefault ? pipelineDefault[keys[0]]?.default?.[keys[1]] : undefined;
+    if (nested !== undefined) dflt = nested;
     if (dflt !== undefined && dflt !== s.default) problems.push(`${s.path} : défaut ${dflt} dans le schéma, ${s.default} dans la liste`);
   }
   // Chaque réglage doit avoir une vraie explication (règle de l'utilisateur, 2026-10-28) ; aucun texte orphelin.

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type * as BABYLON from 'babylonjs';
 import {
   frameToRect,
@@ -11,6 +12,7 @@ import {
   type FrameRect,
 } from '@/utils/renderFrame4k';
 import { renderRegion4k, saveRender } from './render4kCapture';
+import { captureInterface, composeInterface } from './render4kUi';
 import { ApexButton } from '@/components/apex-ui';
 import styles from './Render4kFrame.module.scss';
 
@@ -21,6 +23,7 @@ interface Props {
 
 type Drag = { kind: 'move' } | { kind: 'resize'; handle: FrameHandle };
 type Size = { width: number; height: number };
+type Box = Size & { left: number; top: number };
 
 const HANDLES: { handle: FrameHandle; style: React.CSSProperties }[] = [
   { handle: 'nw', style: { left: -7, top: -7, cursor: 'nwse-resize' } },
@@ -30,16 +33,23 @@ const HANDLES: { handle: FrameHandle; style: React.CSSProperties }[] = [
 ];
 
 /** Suit la taille du conteneur (le parent du calque). */
-function useContainerSize(ref: React.RefObject<HTMLDivElement | null>): Size {
-  const [size, setSize] = useState<Size>({ width: 0, height: 0 });
+function useContainerSize(ref: React.RefObject<HTMLDivElement | null>): Box {
+  const [size, setSize] = useState<Box>({ width: 0, height: 0, left: 0, top: 0 });
   useEffect(() => {
     const parent = ref.current?.parentElement;
     if (!parent) return;
-    const update = () => setSize({ width: parent.clientWidth, height: parent.clientHeight });
+    const update = () => {
+      const box = parent.getBoundingClientRect();
+      setSize({ width: parent.clientWidth, height: parent.clientHeight, left: box.left, top: box.top });
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(parent);
-    return () => observer.disconnect();
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
   }, [ref]);
   return size;
 }
@@ -82,6 +92,8 @@ export const Render4kFrame: React.FC<Props> = ({ engineRef, cameraRef }) => {
   const { rect, startDrag } = useFrame(container);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Le cadre est masqué le temps de capturer l'interface, pour ne pas figurer dans l'image.
+  const [hidden, setHidden] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Ctrl + Maj + 4 : affiche / masque le cadre. `code` (touche physique) et non `key`, qui change selon la disposition
@@ -111,7 +123,11 @@ export const Render4kFrame: React.FC<Props> = ({ engineRef, cameraRef }) => {
     setBusy(true);
     setError(null);
     try {
-      saveRender(await renderRegion4k(engine, camera, region));
+      const scene = await renderRegion4k(engine, camera, region);
+      const area = { x: container.left + rect.x, y: container.top + rect.y, width: rect.width, height: rect.height };
+      setHidden(true);
+      const ui = await captureInterface(canvas, area).finally(() => setHidden(false));
+      await saveRender(ui ? await composeInterface(scene, ui) : scene);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Le rendu 4K a échoué.');
     } finally {
@@ -120,24 +136,39 @@ export const Render4kFrame: React.FC<Props> = ({ engineRef, cameraRef }) => {
   };
 
   return (
-    <div ref={layerRef} data-render-4k-layer className={styles.layer}>
-      {open && container.width > 0 && (
-        <div className={styles.frame} style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}>
-          <div className={styles.move} onPointerDown={(e) => startDrag({ kind: 'move' }, e)} />
-          {HANDLES.map(({ handle, style }) => (
-            <div key={handle} className={styles.handle} onPointerDown={(e) => startDrag({ kind: 'resize', handle }, e)} style={style} />
-          ))}
-          <div className={styles.actions}>
-            <ApexButton variant="accent" size="lg" disabled={busy} onClick={() => void render()}>
-              {busy ? 'RENDU EN COURS…' : 'RENDRE ET EXPORTER (3840 × 2160)'}
-            </ApexButton>
-            <ApexButton variant="glass" size="lg" disabled={busy} onClick={() => setOpen(false)}>
-              FERMER
-            </ApexButton>
-          </div>
-          {error && <div className={styles.error}>{error}</div>}
-        </div>
-      )}
+    <div ref={layerRef} className={styles.layer}>
+      {open &&
+        container.width > 0 &&
+        createPortal(
+          <div
+            data-render-4k-layer
+            className={styles.host}
+            style={{
+              left: container.left,
+              top: container.top,
+              width: container.width,
+              height: container.height,
+              visibility: hidden ? 'hidden' : 'visible',
+            }}
+          >
+            <div className={styles.frame} style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}>
+              <div className={styles.move} onPointerDown={(e) => startDrag({ kind: 'move' }, e)} />
+              {HANDLES.map(({ handle, style }) => (
+                <div key={handle} className={styles.handle} onPointerDown={(e) => startDrag({ kind: 'resize', handle }, e)} style={style} />
+              ))}
+              <div className={styles.actions}>
+                <ApexButton variant="accent" size="lg" disabled={busy} onClick={() => void render()}>
+                  {busy ? 'RENDU EN COURS…' : 'RENDRE ET EXPORTER (3840 × 2160)'}
+                </ApexButton>
+                <ApexButton variant="glass" size="lg" disabled={busy} onClick={() => setOpen(false)}>
+                  FERMER
+                </ApexButton>
+              </div>
+              {error && <div className={styles.error}>{error}</div>}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

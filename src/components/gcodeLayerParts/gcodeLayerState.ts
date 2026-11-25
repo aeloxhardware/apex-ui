@@ -15,7 +15,10 @@ export interface GCodeLayerState {
   parent: BABYLON.TransformNode;
   plateNode: BABYLON.TransformNode;
   headNode: BABYLON.TransformNode;
-  fullHead: boolean;
+  /** Buse affichée (maillages « NOZZLE » / primitive `nozzle`), cf. `setHeadVisibility`. */
+  showNozzle: boolean;
+  /** Corps de la tête affiché (tout le reste du modèle / primitive `body`). */
+  showHeadBody: boolean;
   nozzle: BABYLON.Mesh;
   bodyMat: BABYLON.StandardMaterial;
   body: BABYLON.Mesh;

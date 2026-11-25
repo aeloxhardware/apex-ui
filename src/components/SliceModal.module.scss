@@ -1,35 +1,10 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 99999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  animation: fadeInBlur 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes fadeInBlur {
-  from {
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
-    background: rgba(0, 0, 0, 0);
-  }
-  to {
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    background: rgba(0, 0, 0, 0.1);
-  }
-}
+// Flou des boîtes de dialogue : 12 px (3 × les 4 px d'origine) ; le fond (couleur) est inchangé.
+$card-blur: 12px;
 
 .modalCard {
   background: rgba(10, 15, 26, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur($card-blur);
+  -webkit-backdrop-filter: blur($card-blur);
   border: none;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 0, 0, 0.4);
   border-radius: 20px;
@@ -43,8 +18,8 @@
 
 .attentionBox {
   background: rgba(239, 68, 68, 0.22);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur($card-blur);
+  -webkit-backdrop-filter: blur($card-blur);
   border: none;
   box-shadow: 0 8px 32px rgba(239, 68, 68, 0.3), inset 0 0 20px rgba(239, 68, 68, 0.15);
   border-radius: 16px;
@@ -126,8 +101,8 @@
 
 .cancelBtn {
   background: rgba(10, 15, 26, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur($card-blur);
+  -webkit-backdrop-filter: blur($card-blur);
   border: none;
   color: rgba(255, 255, 255, 0.8);
   font-family: 'Orbitron', sans-serif !important;
@@ -147,8 +122,8 @@
 
 .confirmBtn {
   background: rgba(245,158,11, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur($card-blur);
+  -webkit-backdrop-filter: blur($card-blur);
   border: none;
   color: #f59e0b;
   font-family: 'Orbitron', sans-serif !important;

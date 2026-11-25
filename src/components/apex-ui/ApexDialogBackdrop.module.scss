@@ -1,0 +1,73 @@
+// Fond des boîtes de dialogue : flou du reste de l'interface. Le flou naît à l'ouverture et se résorbe à la fermeture
+// (même courbe dans les deux sens), au lieu de disparaître d'un coup.
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+// Deux flous distincts : celui de l'arrière-plan (l'interface derrière la boîte) et celui des boîtes elles-mêmes, plus fort (SliceModal.module.scss, `$card-blur`). Le filtre de couleur des cartes ne change pas.
+$bg-blur: 6px;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  // Le flou d'arrière-plan vit sur un calque à part : un `backdrop-filter` posé sur le parent des cartes enfermerait
+  // leur propre flou (il ne verrait plus que le contenu du parent, vide) et le rendrait sans effet.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur($bg-blur);
+    -webkit-backdrop-filter: blur($bg-blur);
+    animation: fadeInBlur 0.4s $ease forwards;
+  }
+}
+
+.closing {
+  pointer-events: none;
+
+  &::before {
+    animation: fadeOutBlur 0.4s $ease forwards;
+  }
+
+  // Les cartes rentrent comme elles sont apparues (la règle l'emporte sur leur animation d'entrée).
+  > * {
+    animation: scaleDown 0.3s $ease forwards;
+  }
+}
+
+@keyframes fadeInBlur {
+  from {
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    background: rgba(0, 0, 0, 0);
+  }
+  to {
+    backdrop-filter: blur($bg-blur);
+    -webkit-backdrop-filter: blur($bg-blur);
+    background: rgba(0, 0, 0, 0.1);
+  }
+}
+
+@keyframes fadeOutBlur {
+  from {
+    backdrop-filter: blur($bg-blur);
+    -webkit-backdrop-filter: blur($bg-blur);
+    background: rgba(0, 0, 0, 0.1);
+  }
+  to {
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    background: rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes scaleDown {
+  from { opacity: 1; transform: scale(1) translateY(0); }
+  to { opacity: 0; transform: scale(0.95) translateY(10px); }
+}

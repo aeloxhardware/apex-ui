@@ -140,7 +140,8 @@ const PlaybackSection: React.FC<{ gp: GCodePreview }> = ({ gp }) => {
           <tr><th>B / C</th><td>{num(cur?.b, 1)}° / {num(cur?.c, 1)}°</td></tr>
         </tbody>
       </table>
-      <Check checked={gp.showFullHead} onChange={gp.setShowFullHead}>Afficher la tête d&apos;outil complète</Check>
+      <Check checked={gp.showNozzle} onChange={gp.setShowNozzle}>Afficher la buse</Check>
+      <Check checked={gp.showHeadBody} onChange={gp.setShowHeadBody}>Afficher la tête d&apos;outil</Check>
     </Section>
   );
 };

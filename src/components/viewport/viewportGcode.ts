@@ -88,8 +88,9 @@ function setupOnGCodeLoaded(st: ViewportState) {
     gcodeLayer.setOffPlateHighlight(!!detail?.show);
     gcodeLayer.setOffPlateBlinking(!!detail?.blinking);
   };
-  const onGCodeShowFullHead = (e: Event) => {
-    gcodeLayer.setFullHead(!!(e as CustomEvent<{ show: boolean }>).detail?.show);
+  const onGCodeHeadVisibility = (e: Event) => {
+    const detail = (e as CustomEvent<{ nozzle: boolean; body: boolean }>).detail;
+    gcodeLayer.setHeadVisibility(detail?.nozzle ?? true, !!detail?.body);
   };
   const onGCodeColorBy = (e: Event) => {
     const detail = (e as CustomEvent<{ mode: ColorByMode; scope?: ColorByScope }>).detail;
@@ -105,11 +106,11 @@ function setupOnGCodeLoaded(st: ViewportState) {
   st.gcodePickMode = false;
   st.gcodePickDown = null;
   Object.assign(st, { onGCodeLoaded, onGCodeTime, onGCodeLineVisibility, onGCodeHighlightOffPlate,
-    onGCodeShowFullHead, onGCodeColorBy, onGCodeRenderPrecision });
+    onGCodeHeadVisibility, onGCodeColorBy, onGCodeRenderPrecision });
 }
 
 function setupPickGCodePoint(st: ViewportState) {
-  const { camera, canvas, engine, gcodeLayer, onGCodeHighlightOffPlate, onGCodeLineVisibility, onGCodeLoaded, onGCodePreviewToggled, onGCodeShowFullHead, onGCodeTime, scene } = st;
+  const { camera, canvas, engine, gcodeLayer, onGCodeHighlightOffPlate, onGCodeLineVisibility, onGCodeLoaded, onGCodePreviewToggled, onGCodeHeadVisibility, onGCodeTime, scene } = st;
   const pickGCodePoint = () => {
     const ray = scene.createPickingRay(scene.pointerX, scene.pointerY, BABYLON.Matrix.Identity(), camera);
     const pxPerUnit = (2 * Math.tan(camera.fov / 2)) / Math.max(1, engine.getRenderHeight());
@@ -150,7 +151,7 @@ function setupPickGCodePoint(st: ViewportState) {
   window.addEventListener('apex-gcode-time', onGCodeTime);
   window.addEventListener('apex-gcode-line-visibility', onGCodeLineVisibility);
   window.addEventListener('apex-gcode-highlight-offplate', onGCodeHighlightOffPlate);
-  window.addEventListener('apex-gcode-show-full-head', onGCodeShowFullHead);
+  window.addEventListener('apex-gcode-head-visibility', onGCodeHeadVisibility);
   Object.assign(st, { pickGCodePoint, onGCodePickMode, gcodePickObserver });
 }
 

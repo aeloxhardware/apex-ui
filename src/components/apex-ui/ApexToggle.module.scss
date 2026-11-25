@@ -22,10 +22,30 @@
     box-shadow: ui.$focus-ring;
   }
 
+  :global([data-apex-no-glow]) &:focus-visible {
+    box-shadow: none;
+    background: ui.$surface-hover;
+  }
+
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
+}
+
+.gooDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+// Calque de l'animation « goutte » : le filtre ne s'applique que pendant le changement d'état, l'apparence au repos
+// reste celle de la pastille carrée.
+.goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .knob {
@@ -35,17 +55,56 @@
   width: 12px;
   height: 12px;
   border-radius: 3px;
+  transform-origin: center;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+// Pastille d'arrêt : se résorbe en glissant vers la position active.
+.knobOff {
   background: ui.$ink;
-  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+// Pastille active : naît à la position d'arrêt de l'autre côté et grossit en place.
+.knobOn {
+  left: 19px;
+  background: ui.$amber;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  transform: translateX(-16px) scale(0);
+
+  // Panneaux sans halo (`data-apex-no-glow`).
+  :global([data-apex-no-glow]) & {
+    box-shadow: none;
+  }
+}
+
+.drop {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: ui.$amber;
+  animation: apex-toggle-drop 0.7s ease-in-out forwards;
+}
+
+// La bille file sur le côté, de la position d'arrêt vers la position active.
+@keyframes apex-toggle-drop {
+  to {
+    transform: translateX(16px);
+    opacity: 0;
+  }
 }
 
 .on {
   background: ui.$amber-fill;
 
-  .knob {
-    left: 19px;
-    background: ui.$amber;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  .knobOff {
+    transform: translateX(16px) scale(0);
+  }
+
+  .knobOn {
+    transform: translateX(0) scale(1);
   }
 }
 
@@ -64,16 +123,41 @@
   border-radius: 7px;
 
   .knob {
-    top: 19px;
     left: 5px;
+  }
+
+  .knobOff {
+    top: 19px;
+  }
+
+  .knobOn {
+    top: 5px;
+    left: 5px;
+    transform: translateY(14px) scale(0);
+  }
+
+  .drop {
+    top: 23px;
+    left: 9px;
+    animation-name: apex-toggle-drop-vertical;
   }
 
   &.on {
     background: ui.$glass;
 
-    .knob {
-      top: 5px;
-      left: 5px;
+    .knobOff {
+      transform: translateY(-14px) scale(0);
     }
+
+    .knobOn {
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+@keyframes apex-toggle-drop-vertical {
+  to {
+    transform: translateY(-14px);
+    opacity: 0;
   }
 }

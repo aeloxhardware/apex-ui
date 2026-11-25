@@ -95,5 +95,6 @@ describe('renderFrame4k', () => {
 
   it('nom de fichier daté', () => {
     expect(renderFileName(new Date(2026, 10, 17, 14, 5, 9))).toBe('apex-rendu-4k-20261117-140509.png');
+    expect(renderFileName(new Date(2026, 10, 17, 14, 5, 9), 'webp')).toBe('apex-rendu-4k-20261117-140509.webp');
   });
 });

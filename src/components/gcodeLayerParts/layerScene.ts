@@ -25,11 +25,11 @@ function setupRoot(st: GCodeLayerState) {
   headNode.parent = root;
   headNode.rotationQuaternion = BABYLON.Quaternion.Identity();
 
-  // Tête complète ou buse seule (cf. `setFullHead`) : simple bascule de visibilité par maillage,
-  // « NOZZLE » (nom du modèle réel, cf. loadHeadModel) faisant office de repère — pas de plan de
-  // coupe : plus simple, et jamais de coquille ouverte à boucher puisque chaque maillage garde ses
-  // propres faces fermées, jamais tronquées à mi-hauteur.
-  st.fullHead = false;
+  // Buse et corps de tête affichés séparément (cf. `setHeadVisibility`) : simple bascule de
+  // visibilité par maillage, « NOZZLE » (nom du modèle réel, cf. loadHeadModel) départageant les
+  // deux — pas de plan de coupe : chaque maillage garde ses propres faces fermées, intactes.
+  st.showNozzle = true;
+  st.showHeadBody = false;
 
   const nozzleMat = new BABYLON.StandardMaterial(`${GCODE_MESH_PREFIX}NozzleMat`, scene);
   nozzleMat.diffuseColor = new BABYLON.Color3(1, 0.55, 0.05);
@@ -52,41 +52,33 @@ function setupApplyHeadVisibility(st: GCodeLayerState) {
   body.parent = headNode;
   nozzle.isPickable = false;
   body.isPickable = false;
-  // `body` (le corps de la tête) n'a pas de contrepartie « NOZZLE » : c'est lui qu'il faut masquer
-  // quand `fullHead` est faux, `nozzle` restant visible dans les deux cas (repli du modèle glTF,
-  // où seuls les maillages nommés NOZZLE restent visibles — cf. le `.then` ci-dessous).
-  body.setEnabled(st.fullHead);
   headNode.setEnabled(false);
 
-  // Tête complète ou buse seule (cf. `setFullHead`), applicable aux deux états possibles de la
+  // Buse et corps de tête (cf. `setHeadVisibility`), applicable aux deux états possibles de la
   // tête : primitives de repli (nozzle/body, avant chargement du modèle ou s'il échoue) ou vrai
   // modèle glTF (après, cf. le `.then` ci-dessous) — jamais les deux en même temps, l'un dispose
-  // l'autre. Sur le modèle réel, seuls les maillages de `headModelNozzleMeshes` (repérés une fois
-  // pour toutes à leur chargement par `loadHeadModel`, cf. plus bas — jamais reconstruits ici par
-  // un `.includes('NOZZLE')` sur un nom déjà transformé) restent visibles ; le reste (corps,
-  // radiateur, ventilateur, connecteurs…) est simplement désactivé — jamais de plan de coupe ni de
-  // bouchon à poser, chaque maillage garde ses propres faces, déjà fermées, intactes.
+  // l'autre. Sur le modèle réel, les maillages de `headModelNozzleMeshes` (repérés une fois pour
+  // toutes à leur chargement par `loadHeadModel` — jamais reconstruits ici par un
+  // `.includes('NOZZLE')` sur un nom déjà transformé) suivent `showNozzle` ; le reste (corps,
+  // radiateur, ventilateur, connecteurs…) suit `showHeadBody`. Bascule par `isVisible` et non
+  // `setEnabled` : `isEnabled()` suit toute la chaîne d'ancêtres (le loader glTF parente souvent
+  // tout sous `__root__`, et un maillage du corps peut être parent d'un maillage NOZZLE) alors que
+  // `isVisible` ne concerne que le maillage lui-même — chaque partie se masque sans emporter l'autre.
   st.headModelNozzleMeshes = null;
   st.headModelReady = false;
   const applyHeadVisibility = () => {
     if (!st.headModelNozzleMeshes) {
       // Modèle glTF pas encore chargé (ou échec) : seules les primitives de repli existent.
-      if (!body.isDisposed()) body.setEnabled(st.fullHead);
+      if (!nozzle.isDisposed()) nozzle.isVisible = st.showNozzle;
+      if (!body.isDisposed()) body.isVisible = st.showHeadBody;
       return;
     }
     const nozzleSet = new Set<BABYLON.Node>(st.headModelNozzleMeshes);
-    // `isEnabled()` d'un maillage suit toute sa chaîne d'ancêtres (cf. Node.isEnabled) : le loader
-    // glTF parente souvent tout sous un noeud technique (`__root__`) — le désactiver, lui, masque
-    // aussi ses enfants NOZZLE bien que LEUR propre drapeau reste actif. Jamais désactiver un
-    // ancêtre d'un maillage NOZZLE, donc, seulement les branches qui n'en contiennent aucun.
-    const ancestorsOfNozzle = new Set<BABYLON.Node>();
-    for (const nozzleMesh of st.headModelNozzleMeshes) {
-      for (let n: BABYLON.Node | null = nozzleMesh.parent; n && n !== headNode; n = n.parent) ancestorsOfNozzle.add(n);
-    }
     for (const mesh of headNode.getChildMeshes()) {
-      if (!nozzleSet.has(mesh) && !ancestorsOfNozzle.has(mesh)) mesh.setEnabled(st.fullHead);
+      mesh.isVisible = nozzleSet.has(mesh) ? st.showNozzle : st.showHeadBody;
     }
   };
+  applyHeadVisibility();
 
   st.disposed = false;
   Object.assign(st, { applyHeadVisibility });
@@ -125,11 +117,15 @@ function setupColors(st: GCodeLayerState) {
     beadMaterials.set(t.id, mat);
   }
   // Matériau partagé des cordons en mode « colorer par » continu (cf. setColorBy) : couleur par
-  // sommet (VertexData.colors), éclairage désactivé pour qu'elle ne soit pas teintée — remplace,
-  // maillage par maillage, le matériau par type ci-dessus sans reconstruire la géométrie.
+  // sommet (VertexData.colors), éclairé comme les matériaux par type : la couleur du dégradé est
+  // multipliée au diffuse blanc, et le relief du cordon (lumières de layerLighting.ts) sépare les
+  // couches. Sans éclairage (émissif blanc, avant 2026-11-18) le dégradé était plat et les couches
+  // se confondaient. Remplace, maillage par maillage, le matériau par type ci-dessus sans
+  // reconstruire la géométrie.
   const vertexColorBeadMat = new BABYLON.StandardMaterial(`${GCODE_MESH_PREFIX}BeadMatVertexColor`, scene);
-  vertexColorBeadMat.disableLighting = true;
-  vertexColorBeadMat.emissiveColor = BABYLON.Color3.White();
+  vertexColorBeadMat.diffuseColor = BABYLON.Color3.White();
+  vertexColorBeadMat.emissiveColor = BABYLON.Color3.Black();
+  vertexColorBeadMat.specularColor = BABYLON.Color3.Black();
   vertexColorBeadMat.backFaceCulling = false;
   attachEditDeform(vertexColorBeadMat);
   // Onglet Édition : cordons d'un gris neutre éclairé (le relief se lit, la teinte violette des

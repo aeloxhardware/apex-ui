@@ -15,8 +15,10 @@ import { emitApex } from '@/events/apexEvents';
  *                (grille TILE_COLS × TILE_ROWS), chacune apparaissant avec un délai croissant
  *                selon sa distance au coin haut-droit, façon touches de pinceau qui balaient
  *                l'écran en diagonale vers le coin bas-gauche.
- *   3. text    — le texte apparaît une fois toutes les tuiles posées ("APEX" en Ethnocentric, le
- *                nom de l'espace en Orbitron) ; c'est aussi à ce moment que le switch réel a lieu.
+ *   3. cover   — toutes les tuiles sont posées : le switch réel a lieu ici. Si aucun chargement n'est en cours
+ *                (l'espace suivant est prêt), la scène est dévoilée tout de suite : ni texte, ni barre.
+ *                Sinon le voile est maintenu et, si l'attente dépasse TEXT_DELAY_MS, le texte (phase `text` :
+ *                "APEX" en Ethnocentric, le nom de l'espace en Orbitron, plus la barre) apparaît.
  *   4. fadeout — même effet de tuiles que l'apparition, rejoué à l'identique (mêmes délais, même
  *                balayage diagonal) mais en disparition ; le flou se dissipe en même temps,
  *                révélant le nouvel espace.
@@ -40,10 +42,18 @@ const PAINT_MS = (TILE_COLS + TILE_ROWS - 2) * TILE_STEP_MS + TILE_ANIM_MS;
 const SCANLINE_CYCLE_MS = 1000;
 const SCANLINE_REPEAT = 1;
 const getScanlineRepeat = (_label: string) => SCANLINE_REPEAT;
-const getTextMs = (label: string) => SCANLINE_CYCLE_MS * getScanlineRepeat(label);
+// Sans chargement, pas de pause perceptible entre le voilage et le dévoilage : le dévoilage démarre à l'image suivant le
+// switch (REVEAL_FRAMES), le temps que l'espace annonce un chargement (`apex-gcode-loading`). Pas de superposition :
+// le switch n'a lieu qu'une fois TOUTES les tuiles posées, sinon la nouvelle scène apparaîtrait sur les tuiles encore
+// transparentes, là où l'écran doit montrer l'espace quitté (le garder en cache demanderait un instantané de la scène 3D).
+const REVEAL_FRAMES = 2;
+// Chargement annoncé pendant le dévoilage : ne relance le rideau que s'il dure au moins ce délai.
+const RELAUNCH_DELAY_MS = 150;
+// Chargement qui se prolonge : au-delà, le texte et la barre apparaissent (sinon l'écran paraîtrait figé).
+const TEXT_DELAY_MS = 500;
 const FADEOUT_MS = PAINT_MS; // 4. même effet de tuiles que l'apparition, même durée totale
 
-type Phase = 'blur' | 'paint' | 'text' | 'fadeout';
+type Phase = 'blur' | 'paint' | 'cover' | 'text' | 'fadeout';
 
 interface SpaceTransitionDetail {
   label: string;
@@ -84,10 +94,18 @@ interface CurtainCtl {
   fading: { current: boolean };
   setLabel: (label: string | null) => void;
   setPhase: (phase: Phase) => void;
+  /** Texte et barre affichés (chargement long, fermeture) ; sinon le voile est nu. */
+  setShowText: (show: boolean) => void;
   setHolding: (holding: boolean) => void;
   setShutdown: (shutdown: boolean) => void;
   setShutdownMsg: (message: string) => void;
 }
+
+/** Exécute `fn` après `n` images affichées. */
+const afterFrames = (n: number, fn: () => void) => {
+  if (n <= 0) fn();
+  else requestAnimationFrame(() => afterFrames(n - 1, fn));
+};
 
 // Rendu 3D en pause tant que le voile est opaque (phase « text » et attente de chargement) :
 // voir `apex-render-pause` dans Viewport3D.
@@ -114,13 +132,12 @@ function createCurtainRunner(c: CurtainCtl) {
   };
 
   const run = (labelText: string, onCovered?: () => void) => {
-    const textMs = getTextMs(labelText);
-
     clearTimeouts();
     pauseRender(false);
     c.waiting.current = false;
     c.fading.current = false;
     c.running.current = true;
+    c.setShowText(false);
     c.setLabel(labelText);
     c.setPhase('blur');
     startVeil('in');
@@ -131,13 +148,20 @@ function createCurtainRunner(c: CurtainCtl) {
         // Le contenu change une fois toutes les tuiles posées, jamais visible.
         pauseRender(true);
         onCovered?.();
-        c.setPhase('text');
+        c.setPhase('cover');
+        afterFrames(REVEAL_FRAMES, () => {
+          // Rien ne charge : l'espace est prêt, on le dévoile directement (ni texte, ni barre).
+          if (!c.running.current || c.fading.current) return;
+          if (!c.loading.current) { beginFadeout(); return; }
+          // Chargement en cours : le rideau reste jusqu'à sa fin, et le texte n'apparaît que si cela dure.
+          c.waiting.current = true;
+          c.timeouts.current.push(window.setTimeout(() => {
+            if (!c.waiting.current) return;
+            c.setShowText(true);
+            c.setPhase('text');
+          }, TEXT_DELAY_MS));
+        });
       }, BLUR_MS + PAINT_MS),
-      window.setTimeout(() => {
-        // Chargement encore en cours : le rideau reste en place jusqu'à sa fin.
-        if (c.loading.current) { c.waiting.current = true; return; }
-        beginFadeout();
-      }, BLUR_MS + PAINT_MS + textMs),
     );
   };
 
@@ -162,7 +186,15 @@ function createCurtainHandlers(c: CurtainCtl, runner: ReturnType<typeof createCu
       c.setHolding(true);
       // Rideau absent, ou déjà en train de se retirer : on en (re)lance un. Sinon (déjà là, ou en
       // train de s'installer) il est simplement maintenu — pas de second rideau par-dessus.
-      if (!c.running.current || c.fading.current) run(detail.label ?? 'Chargement');
+      if (!c.running.current) run(detail.label ?? 'Chargement');
+      // Rideau déjà en train de se retirer : une impulsion de chargement brève (initialisation du viewport après le
+      // switch) ne doit pas le relancer, sinon il clignote ; seul un chargement qui dure remet un rideau.
+      else if (c.fading.current) {
+        const label = detail.label ?? 'Chargement';
+        c.timeouts.current.push(window.setTimeout(() => {
+          if (c.loading.current && c.fading.current) run(label);
+        }, RELAUNCH_DELAY_MS));
+      }
     } else {
       c.loading.current = false;
       c.setHolding(false);
@@ -181,6 +213,7 @@ function createCurtainHandlers(c: CurtainCtl, runner: ReturnType<typeof createCu
     c.fading.current = false;
     c.running.current = true;
     c.setShutdown(true);
+    c.setShowText(true);
     c.setLabel('Fermeture');
     c.setPhase('blur');
     startVeil('in');
@@ -275,7 +308,8 @@ export const SpaceTransitionOverlay: React.FC = () => {
   const timeoutsRef = useRef<number[]>([]);
   const veilCanvasRef = useRef<HTMLCanvasElement>(null);
   const spaceNameRef = useRef<HTMLSpanElement>(null);
-  const painted = phase === 'text' || phase === 'fadeout';
+  const [showText, setShowText] = useState(false);
+  const painted = showText;
   const spaceNameLetterSpacing = useSpaceNameSpacing(label, painted, spaceNameRef);
 
   // Chargement lourd (G-code) : `apex-gcode-loading { active }` affiche le rideau s'il n'est pas déjà
@@ -294,7 +328,7 @@ export const SpaceTransitionOverlay: React.FC = () => {
   useVeilCanvas(veilCanvasRef);
   useEffect(() => attachCurtain({
     timeouts: timeoutsRef, loading: loadingRef, waiting: waitingRef, running: runningRef, fading: fadingRef,
-    setLabel, setPhase, setHolding, setShutdown, setShutdownMsg,
+    setLabel, setPhase, setShowText, setHolding, setShutdown, setShutdownMsg,
   }), []);
 
   const fadingOut = phase === 'fadeout';

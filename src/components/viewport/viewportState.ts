@@ -212,7 +212,7 @@ export interface ViewportState {
   onGCodeTime: (e: Event) => void;
   onGCodeLineVisibility: (e: Event) => void;
   onGCodeHighlightOffPlate: (e: Event) => void;
-  onGCodeShowFullHead: (e: Event) => void;
+  onGCodeHeadVisibility: (e: Event) => void;
   onGCodeColorBy: (e: Event) => void;
   onGCodeRenderPrecision: (e: Event) => void;
   gcodePickMode: boolean;
