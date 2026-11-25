@@ -11,6 +11,7 @@ import { useToolbarGeometry, useTabIndicator, useToolShortcuts, useSpaceEntryEve
 import { TopTabs, SlicerIcons, PreviewTabsSlot } from './SidebarParts';
 import { makePlaySpaceTransition, makeTopTabClick, makeEnterPreview, toolbarMotion } from './sidebarTransitions';
 
+import { useTabKeySwitch } from './useTabKeySwitch';
 import { emitApex } from '@/events/apexEvents';
 interface SidebarProps {
   activeTab: '3d-view' | 'settings' | 'developer' | 'params' | 'home';
@@ -85,6 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   useSpaceEntryEvents({ activeTab, isPreviewActive, isModeling, handleTopTabClick, enterPreview });
+  useTabKeySwitch(activeTab, isPreviewActive, (tab) => (tab === 'layers' ? handleLayerClick() : handleTopTabClick(tab)));
   useViewportToolReset(setActiveToolState);
   useToolShortcuts(activeTool, isPreviewActive, (tool) => {
     setActiveTool(tool);

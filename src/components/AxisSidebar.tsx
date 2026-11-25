@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
 import clsx from 'clsx';
 import styles from './AxisSidebar.module.scss';
 import { CustomTooltip } from './CustomTooltip';
@@ -7,9 +7,47 @@ import { PAN_PERSPECTIVE_EVENT, readPanPerspective, setPanPerspective } from '@/
 import { hideBottomTip, showBottomTip } from './edit-node/bottomTooltip';
 import type { ParsedGCode } from './gcodeLayer';
 
+import { AxisChangeConfirmDialog } from './AxisChangeConfirmDialog';
 import { emitApex } from '@/events/apexEvents';
 import { TOP_RIGHT_SLOT_ID } from './topRightSlot';
 type AxisMode = '3-axes' | '5-axes';
+
+const GOO_MS = 700;
+
+/** Vrai pendant l'animation qui suit un changement de mode (pas au premier rendu). */
+function useGooing(mode: AxisMode): boolean {
+  const [gooing, setGooing] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return undefined;
+    }
+    setGooing(true);
+    const timer = window.setTimeout(() => setGooing(false), GOO_MS);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+  return gooing;
+}
+
+/** Position de la pastille de chaque mode, plus le décalage vers l'autre bouton (d'où elle se résorbe). */
+function measureIndicators(toolbar: HTMLElement, buttons: Map<string, HTMLButtonElement>): Record<AxisMode, React.CSSProperties> {
+  const base = toolbar.getBoundingClientRect();
+  const out = { '3-axes': {}, '5-axes': {} } as Record<AxisMode, React.CSSProperties>;
+  const rects = (['3-axes', '5-axes'] as const).map((m) => [m, buttons.get(m)?.getBoundingClientRect()] as const);
+  for (const [mode, r] of rects) {
+    const other = rects.find(([m]) => m !== mode)?.[1];
+    if (!r) continue;
+    out[mode] = {
+      width: r.width,
+      height: r.height,
+      left: r.left - base.left,
+      top: r.top - base.top,
+      '--dx': `${other ? other.left - r.left : 0}px`,
+    } as React.CSSProperties;
+  }
+  return out;
+}
 
 export const AxisSidebar: React.FC = () => {
   const [axisMode, setAxisMode] = useState<AxisMode>('5-axes');
@@ -17,7 +55,9 @@ export const AxisSidebar: React.FC = () => {
   axisModeRef.current = axisMode;
   const toolbarRef = useRef<HTMLDivElement>(null);
   const buttonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [indicatorStyle, setIndicatorStyle] = useState<React.CSSProperties>({});
+  const [indicatorStyles, setIndicatorStyles] = useState<Record<AxisMode, React.CSSProperties>>({ '3-axes': {}, '5-axes': {} });
+  const gooing = useGooing(axisMode);
+  const gooId = `axis-goo-${useId().replace(/:/g, '')}`;
   // Perspective (Viewport3D) : bas = désactivée (vue orthographique, l'image glisse, même angle de vue),
   // haut = activée (vue en perspective, la caméra se déplace).
   const [panPerspective, setPanPerspectiveState] = useState(readPanPerspective);
@@ -43,9 +83,16 @@ export const AxisSidebar: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : effet à déclenchement ciblé
   }, [panPerspective]);
 
+  // Changement demandé par l'utilisateur : confirmé par une boîte de dialogue (les bascules automatiques n'en passent pas).
+  const [pendingMode, setPendingMode] = useState<AxisMode | null>(null);
   const handleSelect = (mode: AxisMode) => {
-    setAxisMode(mode);
-    emitApex('apex-axis-changed', { mode });
+    if (mode !== axisModeRef.current) setPendingMode(mode);
+  };
+  const confirmPending = () => {
+    if (!pendingMode) return;
+    setAxisMode(pendingMode);
+    emitApex('apex-axis-changed', { mode: pendingMode });
+    setPendingMode(null);
   };
 
   useEffect(() => {
@@ -69,21 +116,7 @@ export const AxisSidebar: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (toolbarRef.current && buttonRefs.current.size > 0) {
-      const activeBtn = buttonRefs.current.get(axisMode);
-      if (activeBtn) {
-        const toolbarRect = toolbarRef.current.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-
-        setIndicatorStyle({
-          width: btnRect.width,
-          height: btnRect.height,
-          left: btnRect.left - toolbarRect.left,
-          top: btnRect.top - toolbarRect.top,
-          opacity: 1,
-        });
-      }
-    }
+    if (toolbarRef.current) setIndicatorStyles(measureIndicators(toolbarRef.current, buttonRefs.current));
   }, [axisMode]);
 
   return (
@@ -111,7 +144,19 @@ export const AxisSidebar: React.FC = () => {
         className={styles.toolbar}
         data-apex-tooltip="Mode d'impression : 3 axes (cartésien standard) ou 5 axes (tête inclinable et plateau rotatif)."
       >
-        <div className={styles.activeIndicator} style={indicatorStyle} />
+        <svg className={styles.gooDefs} aria-hidden="true" focusable="false">
+          <filter id={gooId}>
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+          </filter>
+        </svg>
+        {/* Deux pastilles : celle du mode quitté se résorbe, celle du mode choisi naît ; le filtre « goutte » ne vit que pendant le changement. */}
+        <div className={clsx(styles.goo, gooing && styles.gooing)} style={gooing ? { filter: `url(#${gooId})` } : undefined}>
+          {(['3-axes', '5-axes'] as const).map((mode) => (
+            <div key={mode} className={clsx(styles.activeIndicator, axisMode === mode && styles.indicatorOn)} style={indicatorStyles[mode]} />
+          ))}
+        </div>
 
         <CustomTooltip content="Mode 3 Axes" description="Impression 3D cartésienne / delta standard (X, Y, Z).">
           <button
@@ -137,6 +182,7 @@ export const AxisSidebar: React.FC = () => {
           </button>
         </CustomTooltip>
       </div>
+      <AxisChangeConfirmDialog from={axisMode} to={pendingMode} onConfirm={confirmPending} onCancel={() => setPendingMode(null)} />
     </div>
   );
 };

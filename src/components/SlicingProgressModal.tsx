@@ -5,6 +5,7 @@ import { ImportantBox } from './ImportantBox';
 import { sliceController } from '@/utils/sliceController';
 import { SlicingStepItem } from './SlicingStepItem';
 import { SlicingConfirmCancel } from './SlicingConfirmCancel';
+import { useSlowStepLevel } from './useSlowStepLevel';
 
 interface SlicingProgressModalProps {
   isOpen: boolean;
@@ -52,6 +53,11 @@ export const SlicingProgressModal: React.FC<SlicingProgressModalProps> = ({ isOp
     if (index === slice.stepIndex && slice.phase === 'failed' && slice.steps.length > 0) return 'error';
     return 'pending';
   };
+
+  // Avancement annoncé par le moteur (fraction + sous-étapes) : sa variation prouve qu'il travaille encore.
+  const currentSlug = steps[slice.stepIndex]?.slug;
+  const subSum = Object.values(slice.substeps[currentSlug ?? ''] ?? {}).reduce((a, b) => a + b, 0);
+  const slowLevel = useSlowStepLevel(slice.phase === 'running', slice.stepIndex, slice.fraction + subSum);
 
   const statuses = steps.map((_, index) => stepStatus(index));
   const statusKey = statuses.join(',');
@@ -126,6 +132,7 @@ export const SlicingProgressModal: React.FC<SlicingProgressModalProps> = ({ isOp
             status={statuses[index] ?? 'pending'}
             fraction={slice.fraction}
             substeps={slice.substeps[step.slug]}
+            slowLevel={statuses[index] === 'running' ? slowLevel : null}
             itemRef={(el) => { itemRefs.current[index] = el; }}
           />
         ))}

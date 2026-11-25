@@ -9,3 +9,4 @@ export { ApexSelect, type ApexSelectOption } from './ApexSelect';
 export { ApexSlider } from '../ApexSlider';
 export { ApexNumberField } from '../ApexNumberField';
 export { ApexCheckbox } from '../ApexCheckbox';
+export { ApexDialogBackdrop } from './ApexDialogBackdrop';

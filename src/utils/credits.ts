@@ -93,6 +93,15 @@ export const CREDITS: CreditGroup[] = [
   {
     title: 'Composants d’interface',
     entries: [
+      {
+        name: 'Liquid Toggle',
+        flag: '🌍', by: 'deepaksslibra (21st.dev)',
+        license: 'MIT',
+        use: 'Animation « goutte » (effet gooey) des interrupteurs et du sélecteur 3 / 5 axes.',
+        url: 'https://21st.dev/@deepaksslibra/components/liquid-toggle/liquid-toggle',
+        citation: 'deepaksslibra. Liquid Toggle [composant]. 21st.dev. https://21st.dev/@deepaksslibra/components/liquid-toggle/liquid-toggle. Licence MIT.',
+        obligation: 'La notice de licence MIT (copyright de l’auteur) reste jointe aux distributions et rappelée dans ApexToggle.tsx.',
+      },
       { name: 'shadcn/ui', flag: '🌍', by: 'shadcn', license: 'MIT', use: 'Base des composants.' },
       { name: 'Radix UI', flag: '🇺🇸', by: 'WorkOS', license: 'MIT', use: 'Primitives accessibles.' },
       { name: 'Tailwind CSS', flag: '🇺🇸', by: 'Tailwind Labs', license: 'MIT', use: 'Mise en page.' },

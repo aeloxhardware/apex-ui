@@ -7,24 +7,41 @@
   z-index: 1000;
 }
 
-// Contenu du panneau : colonne du bouton d'orbite, puis le gizmo (même centre qu'avant : 77 px du bord droit).
+// Contenu du panneau : colonne des deux boutons (53 px, bord à bord), puis le gizmo (même position qu'avant).
 .container .content {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
-  padding: 0 15px;
+  gap: 0;
+  padding: 0;
   height: 100%;
   box-sizing: border-box;
   max-height: none;
   overflow: visible;
 }
 
+// Les deux boutons se partagent toute la hauteur de la carte : chaque icône est centrée dans sa moitié
+// et le survol éclaire la moitié entière, coins extérieurs arrondis comme ceux de la carte.
 .buttons {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-self: stretch;
+  width: 53px;
   flex-shrink: 0;
+}
+
+.buttons button.half {
+  flex: 1;
+  width: 100%;
+  height: auto;
+}
+
+.buttons button.halfTop {
+  border-radius: 16px 0 0 0;
+}
+
+.buttons button.halfBottom {
+  border-radius: 0 0 0 16px;
 }
 
 .gizmo {

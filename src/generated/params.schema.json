@@ -294,9 +294,48 @@
       ],
       "type": "object"
     },
+    "ConformParams": {
+      "additionalProperties": false,
+      "description": "ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0)",
+      "properties": {
+        "ceiling_tilt_deg": {
+          "default": 135,
+          "type": "number"
+        },
+        "depth": {
+          "default": 10,
+          "type": "number"
+        },
+        "min_width": {
+          "default": 5,
+          "type": "number"
+        },
+        "ratio": {
+          "default": 0.5,
+          "type": "number"
+        },
+        "sample_spacing": {
+          "default": 0.4,
+          "type": "number"
+        },
+        "surface_reach": {
+          "default": 0.75,
+          "type": "number"
+        },
+        "tilt_max_deg": {
+          "default": 45,
+          "type": "number"
+        },
+        "tilt_min_deg": {
+          "default": 2,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "FieldSolverParams": {
       "additionalProperties": false,
-      "description": "FieldSolverParams(resolution: 'float' = 1.5, max_solver_iterations: 'int' = 2000, convergence_tolerance: 'float' = 1e-08, direct_solve_node_threshold: 'int' = 30000, use_ilu_preconditioner: 'bool' = False, platform_anchor_weight: 'float' = 1000000.0, up_vector: 'Optional[np.ndarray]' = None, heat_method_time_factor: 'float' = 100.0, radial_tilt_origin: 'Optional[np.ndarray]' = None, heat_project_reachable: 'bool' = True)",
+      "description": "FieldSolverParams(resolution: 'float' = 1.5, max_solver_iterations: 'int' = 2000, convergence_tolerance: 'float' = 1e-08, direct_solve_node_threshold: 'int' = 30000, use_ilu_preconditioner: 'bool' = False, platform_anchor_weight: 'float' = 1000000.0, up_vector: 'Optional[np.ndarray]' = None, heat_method_time_factor: 'float' = 100.0, radial_tilt_origin: 'Optional[np.ndarray]' = None, heat_project_reachable: 'bool' = True, planar: 'Optional[PlanarParams]' = None)",
       "properties": {
         "convergence_tolerance": {
           "default": 1e-8,
@@ -317,6 +356,17 @@
         "max_solver_iterations": {
           "default": 2000,
           "type": "integer"
+        },
+        "planar": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanarParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "platform_anchor_weight": {
           "default": 1000000,
@@ -600,6 +650,17 @@
           ],
           "default": null
         },
+        "platform_thickness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "position_coupled_axes": {
           "default": [],
           "items": {
@@ -629,7 +690,7 @@
           "type": "array"
         },
         "toolhead_id": {
-          "default": "aetheris-4",
+          "default": "",
           "type": "string"
         },
         "z_clearance_min": {
@@ -755,6 +816,28 @@
             "heat_method_time_factor": 100,
             "heat_project_reachable": true,
             "max_solver_iterations": 2000,
+            "planar": {
+              "bridge_span": 25,
+              "ceiling_deg": 80,
+              "conform": {
+                "ceiling_tilt_deg": 135,
+                "depth": 10,
+                "min_width": 5,
+                "ratio": 0.5,
+                "sample_spacing": 0.4,
+                "surface_reach": 0.75,
+                "tilt_max_deg": 45,
+                "tilt_min_deg": 2
+              },
+              "core": 2,
+              "flat_height": 0.6,
+              "lip": 1.5,
+              "min_patch_area": 4,
+              "overhang_deg": 60,
+              "ramp": 8,
+              "slope_reach": 2,
+              "smooth_iterations": 20
+            },
             "platform_anchor_weight": 1000000,
             "radial_tilt_origin": null,
             "resolution": 1.5,
@@ -811,6 +894,7 @@
               0
             ],
             "platform_radius": 150,
+            "platform_thickness": 1,
             "position_coupled_axes": [
               0
             ],
@@ -902,6 +986,43 @@
           "default": true,
           "type": "boolean"
         },
+        "planar_sections": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlanarSectionParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "ambiguity_ratio": 2.5,
+            "angle_tol_deg": 0.5,
+            "close_tol": 0.001,
+            "flat_tol": 0.05,
+            "loose_match_tol": 1,
+            "match_tol": 0.5,
+            "neighbourhood": 2,
+            "sample_step": 0.05,
+            "simplify_tol": 0.01,
+            "surface_levels": {
+              "ambiguity_ratio": 2.5,
+              "close_tol": 0.001,
+              "curved_tol": 0.05,
+              "far_match_tol": 3,
+              "far_ratio": 5,
+              "loose_match_tol": 1,
+              "match_tol": 0.5,
+              "max_segment": 0.3,
+              "neighbours": 8,
+              "rival_tangent_fraction": 0.3,
+              "sample_step": 0.05,
+              "simplify_tol": 0.01,
+              "subdivide": 1,
+              "tangent_gradient": 0.17
+            }
+          }
+        },
         "reachable_tilt_from_machine": {
           "default": true,
           "type": "boolean"
@@ -909,6 +1030,18 @@
         "resolution": {
           "default": 1.5,
           "type": "number"
+        },
+        "runtime": {
+          "$ref": "#/$defs/RuntimeOptions",
+          "default": {
+            "gpu": false,
+            "grid_mode": "stamped",
+            "native": false,
+            "speculative_tetgen": true,
+            "step6_threads": null,
+            "tetgen_log": null,
+            "tetgen_worker": true
+          }
         },
         "scheduling": {
           "$ref": "#/$defs/Step7Params",
@@ -955,6 +1088,25 @@
           ],
           "default": null
         },
+        "skin_projection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SkinProjectionParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "batch": 200000,
+            "chord_tolerance": 0.02,
+            "crease_angle_deg": 8,
+            "crease_tolerance": 0.0001,
+            "in_layer": true,
+            "max_rounds": 3,
+            "max_shift": 1.5
+          }
+        },
         "support_check": {
           "anyOf": [
             {
@@ -965,6 +1117,10 @@
             }
           ],
           "default": null
+        },
+        "tetranet_feature_angle_deg": {
+          "default": 0,
+          "type": "number"
         },
         "tetranet_refuse_ratio": {
           "default": 0.05,
@@ -979,11 +1135,15 @@
             "degenerate_area_ratio": 0.000001,
             "infill_density": 0.2,
             "infill_pattern": "crossed_zigzag",
+            "min_fill_length": 0.8,
             "native_fill": true,
             "native_layer": true,
             "nozzle_width": 0.4,
             "out_of_plane_interpolation_power": 2,
             "run_split_min_amplitude": 0.05,
+            "run_split_min_slope_deg": 20,
+            "solid_bottom_layers": 3,
+            "solid_top_layers": 4,
             "spiral_alternation_threshold": null,
             "spiral_axis_origin": null,
             "spiral_peak_spacing": null,
@@ -1007,6 +1167,142 @@
         }
       },
       "title": "PipelineParams",
+      "type": "object"
+    },
+    "PlanarParams": {
+      "additionalProperties": false,
+      "description": "PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, conform: 'Optional[ConformParams]' = <factory>)",
+      "properties": {
+        "bridge_span": {
+          "default": 25,
+          "type": "number"
+        },
+        "ceiling_deg": {
+          "default": 80,
+          "type": "number"
+        },
+        "conform": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConformParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "ceiling_tilt_deg": 135,
+            "depth": 10,
+            "min_width": 5,
+            "ratio": 0.5,
+            "sample_spacing": 0.4,
+            "surface_reach": 0.75,
+            "tilt_max_deg": 45,
+            "tilt_min_deg": 2
+          }
+        },
+        "core": {
+          "default": 2,
+          "type": "number"
+        },
+        "flat_height": {
+          "default": 0.6,
+          "type": "number"
+        },
+        "lip": {
+          "default": 1.5,
+          "type": "number"
+        },
+        "min_patch_area": {
+          "default": 4,
+          "type": "number"
+        },
+        "overhang_deg": {
+          "default": 60,
+          "type": "number"
+        },
+        "ramp": {
+          "default": 8,
+          "type": "number"
+        },
+        "slope_reach": {
+          "default": 2,
+          "type": "number"
+        },
+        "smooth_iterations": {
+          "default": 20,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PlanarSectionParams": {
+      "additionalProperties": false,
+      "description": "PlanarSectionParams(angle_tol_deg: 'float' = 0.5, flat_tol: 'float' = 0.05, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, close_tol: 'float' = 0.001, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, neighbourhood: 'float' = 2.0, surface_levels: 'Optional[SurfaceLevelParams]' = <factory>)",
+      "properties": {
+        "ambiguity_ratio": {
+          "default": 2.5,
+          "type": "number"
+        },
+        "angle_tol_deg": {
+          "default": 0.5,
+          "type": "number"
+        },
+        "close_tol": {
+          "default": 0.001,
+          "type": "number"
+        },
+        "flat_tol": {
+          "default": 0.05,
+          "type": "number"
+        },
+        "loose_match_tol": {
+          "default": 1,
+          "type": "number"
+        },
+        "match_tol": {
+          "default": 0.5,
+          "type": "number"
+        },
+        "neighbourhood": {
+          "default": 2,
+          "type": "number"
+        },
+        "sample_step": {
+          "default": 0.05,
+          "type": "number"
+        },
+        "simplify_tol": {
+          "default": 0.01,
+          "type": "number"
+        },
+        "surface_levels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SurfaceLevelParams"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": {
+            "ambiguity_ratio": 2.5,
+            "close_tol": 0.001,
+            "curved_tol": 0.05,
+            "far_match_tol": 3,
+            "far_ratio": 5,
+            "loose_match_tol": 1,
+            "match_tol": 0.5,
+            "max_segment": 0.3,
+            "neighbours": 8,
+            "rival_tangent_fraction": 0.3,
+            "sample_step": 0.05,
+            "simplify_tol": 0.01,
+            "subdivide": 1,
+            "tangent_gradient": 0.17
+          }
+        }
+      },
       "type": "object"
     },
     "PurgeCostModel": {
@@ -1052,6 +1348,55 @@
         "axis",
         "angle_range_deg"
       ],
+      "type": "object"
+    },
+    "RuntimeOptions": {
+      "additionalProperties": false,
+      "description": "Ce qui change la facon de calculer, jamais le contrat de sortie.",
+      "properties": {
+        "gpu": {
+          "default": false,
+          "type": "boolean"
+        },
+        "grid_mode": {
+          "default": "stamped",
+          "type": "string"
+        },
+        "native": {
+          "default": false,
+          "type": "boolean"
+        },
+        "speculative_tetgen": {
+          "default": true,
+          "type": "boolean"
+        },
+        "step6_threads": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tetgen_log": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tetgen_worker": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
       "type": "object"
     },
     "SegmentationParams": {
@@ -1122,8 +1467,12 @@
     },
     "SkinParams": {
       "additionalProperties": false,
-      "description": "SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'rectilinear', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None)",
+      "description": "SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'rectilinear', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None, stair_min_deg: 'Optional[float]' = 2.0, stair_max_deg: 'Optional[float]' = 80.0, proxy_loop: 'bool' = True, latest_band: 'bool' = False, conf",
       "properties": {
+        "conform_clearance": {
+          "default": 1.5,
+          "type": "number"
+        },
         "exclusion_rounds": {
           "default": 3,
           "type": "integer"
@@ -1146,6 +1495,10 @@
         "head_tolerance_deg": {
           "default": 45,
           "type": "number"
+        },
+        "latest_band": {
+          "default": false,
+          "type": "boolean"
         },
         "loop_sampling": {
           "default": 2,
@@ -1170,6 +1523,32 @@
           ],
           "default": null
         },
+        "proxy_loop": {
+          "default": true,
+          "type": "boolean"
+        },
+        "stair_max_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 80
+        },
+        "stair_min_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 2
+        },
         "thickness": {
           "default": 0.2,
           "type": "number"
@@ -1188,6 +1567,41 @@
             }
           ],
           "default": null
+        }
+      },
+      "type": "object"
+    },
+    "SkinProjectionParams": {
+      "additionalProperties": false,
+      "description": "SkinProjectionParams(chord_tolerance: 'float' = 0.02, max_rounds: 'int' = 3, max_shift: 'float' = 1.5, crease_angle_deg: 'float' = 8.0, crease_tolerance: 'float' = 0.0001, batch: 'int' = 200000, in_layer: 'bool' = True)",
+      "properties": {
+        "batch": {
+          "default": 200000,
+          "type": "integer"
+        },
+        "chord_tolerance": {
+          "default": 0.02,
+          "type": "number"
+        },
+        "crease_angle_deg": {
+          "default": 8,
+          "type": "number"
+        },
+        "crease_tolerance": {
+          "default": 0.0001,
+          "type": "number"
+        },
+        "in_layer": {
+          "default": true,
+          "type": "boolean"
+        },
+        "max_rounds": {
+          "default": 3,
+          "type": "integer"
+        },
+        "max_shift": {
+          "default": 1.5,
+          "type": "number"
         }
       },
       "type": "object"
@@ -1264,6 +1678,10 @@
           ],
           "type": "string"
         },
+        "min_fill_length": {
+          "default": 0,
+          "type": "number"
+        },
         "native_fill": {
           "default": true,
           "type": "boolean"
@@ -1290,6 +1708,18 @@
         "run_split_min_amplitude": {
           "default": 1e-12,
           "type": "number"
+        },
+        "run_split_min_slope_deg": {
+          "default": 0,
+          "type": "number"
+        },
+        "solid_bottom_layers": {
+          "default": 0,
+          "type": "integer"
+        },
+        "solid_top_layers": {
+          "default": 0,
+          "type": "integer"
         },
         "spiral_alternation_threshold": {
           "anyOf": [
@@ -1501,6 +1931,69 @@
       },
       "type": "object"
     },
+    "SurfaceLevelParams": {
+      "additionalProperties": false,
+      "description": "SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8)",
+      "properties": {
+        "ambiguity_ratio": {
+          "default": 2.5,
+          "type": "number"
+        },
+        "close_tol": {
+          "default": 0.001,
+          "type": "number"
+        },
+        "curved_tol": {
+          "default": 0.05,
+          "type": "number"
+        },
+        "far_match_tol": {
+          "default": 3,
+          "type": "number"
+        },
+        "far_ratio": {
+          "default": 5,
+          "type": "number"
+        },
+        "loose_match_tol": {
+          "default": 1,
+          "type": "number"
+        },
+        "match_tol": {
+          "default": 0.5,
+          "type": "number"
+        },
+        "max_segment": {
+          "default": 0.3,
+          "type": "number"
+        },
+        "neighbours": {
+          "default": 8,
+          "type": "integer"
+        },
+        "rival_tangent_fraction": {
+          "default": 0.3,
+          "type": "number"
+        },
+        "sample_step": {
+          "default": 0.05,
+          "type": "number"
+        },
+        "simplify_tol": {
+          "default": 0.01,
+          "type": "number"
+        },
+        "subdivide": {
+          "default": 1,
+          "type": "number"
+        },
+        "tangent_gradient": {
+          "default": 0.17,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "ToolpathParams": {
       "additionalProperties": false,
       "description": "ToolpathParams(line_width: 'float' = 0.4, wall_count: 'int' = 2, infill_density: 'float' = 0.2, solid_bottom_mm: 'float' = 0.6, solid_top_mm: 'float' = 0.8, max_segment: 'float' = 0.5)",
@@ -1580,5 +2073,5 @@
   },
   "title": "Apex engine parameters",
   "type": "object",
-  "x-apex-contract": 3
+  "x-apex-contract": 10
 }

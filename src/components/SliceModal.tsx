@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from './SliceModal.module.scss';
+import { ApexDialogBackdrop } from './apex-ui';
 import { Play, X, TriangleAlert } from '@/lib/icons';
 import { getSlicingMode, slicingAlgorithmName } from '@/utils/slicingMode';
 
@@ -24,12 +25,10 @@ export const SliceModal: React.FC<SliceModalProps> = ({ isOpen, onClose, onConfi
       };
   }, []);
 
-  if (!isOpen) return null;
-
   const algorithmName = slicingAlgorithmName(getSlicingMode());
 
   return (
-    <div className={styles.backdrop}>
+    <ApexDialogBackdrop open={isOpen}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         <div className={styles.modalCard} style={{ width: '440px', padding: '16px 20px', gap: '0' }}>
           <div className={styles.header} style={{ borderBottom: 'none', paddingBottom: '0' }}>
@@ -74,6 +73,6 @@ export const SliceModal: React.FC<SliceModalProps> = ({ isOpen, onClose, onConfi
           Lancer le Slicing
         </button>
       </div>
-    </div>
+    </ApexDialogBackdrop>
   );
 };

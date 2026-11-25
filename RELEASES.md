@@ -1,10 +1,214 @@
-# RELEASES
+﻿# RELEASES
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.3.1.6.1.0.221`**
+**Version actuelle : `alpha-0.2.3.1.8.8.3.221`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.3.1.8.8.3.221 — 2026-11-25
+
+Correctif (hypothèse, non reproduite) : rideau d'espace : une impulsion `apex-gcode-loading` brève arrivant pendant le dévoilage relançait aussitôt un rideau complet (clignotement, rideau « invisible »), ce que l'ancienne attente d'une seconde masquait. Le rideau n'est plus relancé que si le chargement dure 150 ms (`RELAUNCH_DELAY_MS`). Non vérifié : l'extension navigateur n'était pas connectée, aucune exécution de l'application.
+
+**Justification** : Correctif ; Add-ins non levé. Demande : « le rideau ne se voit plus, il y a des bugs ».
+
+## alpha-0.2.3.1.8.8.2.221 — 2026-11-25
+
+Correctif : rideau d'espace : la superposition de 90 ms de la version précédente est retirée, car le switch se faisait alors que des tuiles étaient encore transparentes : la nouvelle scène y apparaissait au lieu de l'espace quitté (saccade). Le switch a de nouveau lieu une fois toutes les tuiles posées et le dévoilage démarre 2 images plus tard (`REVEAL_FRAMES`), sans pause perceptible. Une vraie superposition fluide demanderait un instantané de l'espace source (scène WebGL comprise) : non réalisé. Un dévoilage déjà lancé n'est plus relancé par la vérification. Non vérifié à l'écran.
+
+**Justification** : Correctif (défaut de fluidité introduit par la version précédente), Add-ins non levé. Demande : si superposition, elle doit être fluide, l'espace source restant en cache sur la partie non couverte.
+
+## alpha-0.2.3.1.8.8.1.221 — 2026-11-25
+
+Boutons LiquidGlass « SLICE » et « Exporter » (`SliceSidebar.module.scss`) : bordure inférieure orange `#f59e0b` de 3 px (`box-shadow: inset 0 -3px 0`), qui suit l'arrondi de la pilule, d'après le prototype (onglet « Préparation ») ; atténuée en blanc translucide quand le bouton est désactivé ; conservée dans le repli sans verre WebGL. Non vérifié à l'écran.
+
+**Justification** : Correctif levé (retouche de style d'un bouton existant), Add-ins non levé : aucun bouton ni fonction ajoutés. Demande : appliquer au bouton SLICE (et Export) une bordure inférieure inspirée du code collé et de l'image prototype.
+
+## alpha-0.2.3.1.8.8.1.221 — 2026-11-25
+
+Correctif : rideau d'espace sans pause entre voilage et dévoilage quand rien ne charge : le switch se fait 90 ms avant la fin de la pose des tuiles et le dévoilage démarre 30 ms avant (`SWITCH_LEAD_MS`, `REVEAL_LEAD_MS`), d'où une très légère superposition. Remplace le délai de 100 ms (`COVER_CHECK_MS`). Si un chargement est annoncé après ce point, le comportement de reprise du rideau est inchangé. Non vérifié à l'écran.
+
+**Justification** : Correctif (réglage de la chronologie ajoutée à la version précédente), Add-ins non levé. Demande : pas de pause entre voilage et dévoilage, voire une très légère superposition.
+
+## alpha-0.2.3.1.8.8.0.221 — 2026-11-25
+
+Rideau de changement d'espace (`SpaceTransitionOverlay`) : une fois les tuiles posées et le switch fait, si aucun chargement n'est annoncé (`apex-gcode-loading`) 100 ms plus tard, la scène est dévoilée directement : ni « APEX … », ni barre, et plus de seconde d'attente imposée. Si un chargement est en cours, le voile reste ; le texte et la barre n'apparaissent que si l'attente dépasse 500 ms. Fermeture de l'application inchangée. Nouvelle phase `cover` ; seuils `COVER_CHECK_MS` et `TEXT_DELAY_MS`. Type-check passé ; non vérifié à l'écran (les seuils sont à ajuster au ressenti).
+
+**Justification** : Mineur non levé ; Add-ins levé, car c'est un comportement nouveau de la transition (dévoilement direct), pas un bug. Demande : ne pas afficher texte et barre quand le chargement le permet, dévoiler directement.
+
+## alpha-0.2.3.1.8.7.0.221 — 2026-11-25
+
+Touche Tab : elle ne déplace plus jamais le focus d'un contrôle à l'autre ; elle change d'espace (Préparation → Prévisualisation → Modélisation → Dev → Paramètres, en boucle ; Maj+Tab : précédent ; depuis l'Accueil : premier / dernier). Sans effet pendant une boîte de dialogue, en répétition de touche et dans les 1,2 s qui suivent un changement (rideau de transition). Logique pure testée (`spaceTabCycle.test.ts`), hook `useTabKeySwitch`. Interprétation : « onglet » = onglets d'espace de la barre du haut. Non vérifié à l'écran.
+
+**Justification** : Add-ins levé (nouveau raccourci), Mineur non levé : pas de fonction d'envergure. Demande : Tab ne passe plus de contrôle en contrôle mais change d'onglet.
+
+## alpha-0.2.3.1.8.6.3.221 — 2026-11-25
+
+Correctif : « Réglages Apex » sans halo externe : sélecteur (focus), mode actif de la liste, champ numérique (focus) et interrupteur (pastille active, focus). Le panneau porte `data-apex-no-glow`, lu par `ApexNumberField` et `ApexToggle` : leurs autres usages gardent leur halo. Les ombres noires de relief sont conservées. Type-check non relancé ; non vérifié à l'écran.
+
+**Justification** : Correctif (style), Add-ins non levé : rien d'ajouté. Demande : supprimer les glows externes du panneau et de tous ses sous-composants.
+
+## alpha-0.2.3.1.8.6.2.221 — 2026-11-25
+
+Correctif : flou des boîtes de dialogue porté de 10 à 12 px (`$card-blur`) ; arrière-plan et couleurs inchangés. Non vérifié à l'écran.
+
+**Justification** : Correctif (réglage de valeur), Add-ins non levé : rien d'ajouté. Demande : « de 4 à 12 ».
+
+## alpha-0.2.3.1.8.6.2.221 — 2026-11-25
+
+Correctif : `ApexToggle`, saccade restante au retour (désactivation). Vraie cause : la pastille d'arrêt est blanche à 65 % ; le contraste du filtre « goutte » la rendait opaque, puis elle retombait à 65 % au retrait du filtre. Le filtre rend maintenant à la pastille d'arrêt sa transparence (matrice alpha dépendant du bleu) et travaille en sRGB. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug visuel), Add-ins non levé : aucun élément ajouté. Demande : la saccade subsistait au retour.
+
+## alpha-0.2.3.1.8.6.1.221 — 2026-11-25
+
+Correctif : `ApexToggle`, saccade en fin d'animation. Le filtre « goutte » (flou + contraste) était retiré d'un coup à 700 ms, ce qui faisait sauter la pastille de sa forme arrondie par le filtre à sa forme carrée. Le flou (`stdDeviation`) retombe maintenant de 1,5 à 0 entre 490 et 700 ms (animation SMIL déclenchée à chaque changement d'état), puis le filtre est retiré sans différence visible. Type-check à passer ; non vérifié à l'écran, aucune vidéo produite (pas d'enregistreur d'écran/ffmpeg disponible).
+
+**Justification** : Correctif (bug visuel), Add-ins non levé : aucun élément ajouté. Demande : filmer l'animation de l'interrupteur et corriger la saccade au retour à la forme carrée.
+
+## alpha-0.2.3.1.8.6.1.221 — 2026-11-25
+
+Correctif : dialogues : flou des boîtes distinct du flou d'arrière-plan et 2,5 × plus fort (4 → 10 px ; arrière-plan inchangé à 6 px, couleurs inchangées). Le flou d'arrière-plan passe sur un calque `::before` : posé sur le parent des cartes, il rendait leur propre flou sans effet. Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Correctif (réglage de rendu d'un composant existant), Add-ins non levé : rien d'ajouté. Demande : différencier les deux flous, celui des boîtes 2,5 × plus fort.
+
+## alpha-0.2.3.1.8.6.0.221 — 2026-11-25
+
+Nouveau composant standard `ApexDialogBackdrop` (`apex-ui`) : fond de dialogue flouté, monté sur `<body>`, dont le flou et les cartes se résorbent à la fermeture avec la même courbe qu'à l'ouverture (400 ms), au lieu de disparaître d'un coup. Adopté par `SliceModal`, `UnlayeredDetectedDialog` et `AxisChangeConfirmDialog` (le fond dupliqué de `SliceModal.module.scss` est supprimé). Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Add-ins levé (nouveau composant du standard) ; Mineur et au-dessus non levés. Demande : appliquer ce floutage au composant dialogue par défaut, avec défloutage progressif, boîte comprise.
+
+## alpha-0.2.3.1.8.5.2.221 — 2026-11-25
+
+Correctif : menu d'Auto-disposition (`ArrangeMenu`) : contour du bouton « Organiser » retiré, textes agrandis (lignes 10,7 → 13 px, bouton 10 → 13 px, champ 9,3 → 12 px), menu élargi à 340 px. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style), Add-ins non levé : aucun élément ajouté. Demande : retirer le contour du bouton et agrandir les textes de la boîte.
+
+## alpha-0.2.3.1.8.5.1.221 — 2026-11-25
+
+Correctif : la boîte de confirmation 3 / 5 axes était dessinée dans le conteneur de la barre des axes (contexte d'empilement propre), donc certains panneaux restaient nets derrière elle ; elle est maintenant montée sur `<body>` par portail. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug d'affichage), Add-ins non levé : aucun élément ajouté. Demande : « certains éléments ne sont pas floutés derrière la boîte de dialogue ».
+
+## alpha-0.2.3.1.8.5.0.221 — 2026-11-25
+
+Sélecteur 3 / 5 axes (`AxisSidebar`) : un clic de l'utilisateur sur l'autre mode ouvre d'abord la boîte « Attention » (`AxisChangeConfirmDialog`) : changement du FORMAT D'EXPORT, renvoi vers le sélecteur « Mode de tranchage » de « Réglages Apex » (Prévisualisation), risque pour l'imprimante, « Êtes-vous sûr.e de vouloir continuer ? ». Annuler (Échap) laisse le mode inchangé ; Continuer (Entrée) l'applique. Les bascules automatiques (G-code chargé) ne demandent rien. Type-check passé ; non vérifié à l'écran. Le sélecteur trouvé est celui d'`AxisSidebar` (aucun autre sélecteur 3/5 axes dans un « profil système »).
+
+**Justification** : Add-ins levé (nouvelle boîte de dialogue) ; Mineur et au-dessus non levés. Demande : confirmation au clic sur le sélecteur 3/5 axes. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.4.1.221 — 2026-11-25
+
+Correctif : l'animation du sélecteur 3 / 5 axes ne se voyait pas, car le seuil du filtre « goutte » effaçait la pastille (18 % d'opacité) ; pendant le changement elle est maintenant opaque et c'est le calque qui porte l'opacité. Crédits : « Liquid Toggle » (deepaksslibra, 21st.dev, MIT) ajouté à `credits.ts` et notice MIT en tête de `ApexToggle.tsx`. La page 21st.dev était illisible (404 pour l'outil de lecture, navigateur non connecté) : auteur et licence repris de la demande et de l'adresse ; la ligne de copyright exacte reste à compléter. Non vérifié à l'écran.
+
+**Justification** : niveau Correctif levé (bug d'animation, mentions de licence), Add-ins non levé : aucun élément d'interface ajouté. Demandes : « l'animation ne se fait pas sur le sélecteur 3/5 axes » et ajouter les citations MIT. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.4.0.221 — 2026-11-25
+
+Sélecteur 3 axes / 5 axes (`AxisSidebar`) : même animation « goutte » que `ApexToggle`. La pastille ambre ne glisse plus d'un bouton à l'autre : deux pastilles (une par mode), celle du mode quitté se résorbe, celle du mode choisi naît, et un filtre SVG (flou + contraste) les fait fusionner pendant les 0,7 s du changement. Au repos l'apparence est inchangée. Essai, non vérifié à l'écran (réglage du flou et de la durée à ajuster selon le rendu).
+
+**Justification** : niveau Add-ins levé, car c'est une nouvelle animation d'interface ; Mineur et au-dessus non levés : pas de fonction d'envergure. Demande de l'utilisateur : essayer la même animation sur le sélecteur 3/5 axes. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.3.1.221 — 2026-11-25
+
+`ApexToggle` : la petite bille de l'animation tombait de haut en bas ; elle file maintenant sur le côté, de la position d'arrêt vers la position active (verticalement pour la variante verticale). Non vérifié à l'écran.
+
+**Justification** : niveau Correctif levé, car c'est la correction d'un sens d'animation ; Add-ins et au-dessus non levés : rien d'ajouté. Demande de l'utilisateur : la bille doit apparaître sur le côté. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.3.0.221 — 2026-11-25
+
+Animation « goutte » (effet gooey) sur `ApexToggle`, l'interrupteur unique d'Apex (donc tous les interrupteurs du slicer : Surface-conformal, barre des axes…) : la pastille se résorbe d'un côté et naît de l'autre pendant qu'une goutte tombe, grâce à un filtre SVG (flou + matrice de contraste) appliqué seulement pendant les 0,7 s du changement. Au repos, l'apparence (pastille carrée, ambre, variantes verre et verticale) est inchangée. Non vérifié à l'écran ; l'avertissement `check-limits` sur `Index` (153 lignes) vient de modifications antérieures, non de celle-ci.
+
+**Justification** : niveau Add-ins levé, car c'est une nouvelle animation d'interface sur un composant existant ; Mineur et au-dessus non levés : pas de fonction d'envergure. Demande de l'utilisateur : appliquer l'animation du Toggle fourni aux interrupteurs sans changer leur apparence. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.2.3.221 — 2026-11-25
+
+Interrupteur « Lissage non planaire » du panneau de droite de Préparation renommé « Surface-conformal » (libellé, titre d'infobulle et `aria-label`, `EngineSettingsPanel.tsx`). Les catégories des réglages avancés gardent leur nom.
+
+**Justification** : niveau Correctif levé, car c'est un changement de libellé sans fonction nouvelle ; Add-ins et au-dessus non levés : aucun élément ajouté. Demande de l'utilisateur : remplacer le libellé par « Surface-conformal ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent).
+
+## alpha-0.2.3.1.8.2.2.221 — 2026-11-25
+
+Infobulle « Lissage non planaire » : texte remplacé par « Suit adaptativement la forme des surfaces pour éviter au maximum l'effet d'escalier. » (`EngineSettingsPanel.tsx`).
+
+**Justification** : niveau Correctif levé, car c'est une correction de texte sans fonction nouvelle ; Add-ins et au-dessus non levés : aucun élément ajouté. Demande de l'utilisateur : remplacer le texte de description de l'infobulle. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.8.2.1.221 — 2026-11-25
+
+Demande R-040 (moteur, contrat 10 : tête verticale sous les couches conformes) complétée côté interface : `APEX_CONTRACT_VERSION = 10` et schéma resynchronisé (`pnpm schema:sync`), ce qui couvre aussi R-036 à R-039 (contrats 6 à 9, nouveaux champs du schéma). Sans cela, chaque tranchage était refusé (code 2). Aucun nouveau réglage ni texte d'aide à écrire (`schema:verify` passe). Non vérifié par un tranchage réel ; `apex/VERSION` et `VERSIONS.md` à aligner (dépôt non modifié depuis cette session).
+
+**Justification** : niveau Correctif levé, car il s'agit d'un alignement de contrat sans fonction nouvelle ; Add-ins et au-dessus non levés : aucun élément d'interface ajouté. Demande de l'utilisateur : « Lire en distant et compléter R-040 ».
+
+## alpha-0.2.3.1.8.2.0.221 — 2026-11-24
+
+Fenêtre de tranchage : si une seule étape dépasse dix secondes, un message enfant se déroule sous sa barre (« Cela prend un peu plus de temps que prévu… nous avons détecté un avancement »). Si le moteur n'a annoncé aucun avancement (étape, sous-étape, fraction) depuis une minute, le message devient « Cette étape prend beaucoup de temps et nous n'avons pas de réponse du système de calcul… » (bordure rouge). Logique pure `utils/slowStep.ts` (testée), hook `useSlowStepLevel`. Le seuil d'une minute de silence pour « planté » est un choix de ma part, à confirmer. Non vérifié à l'écran.
+
+**Justification** : niveau Add-ins levé, car c'est un nouvel élément d'interface (message d'attente) ; Mineur et au-dessus non levés : pas de fonction d'envergure ; Correctif seul serait trop bas. Demande de l'utilisateur : messages d'attente sous les barres de progression au-delà de dix secondes. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.8.1.0.221 — 2026-11-24
+
+Demandes R-034 et R-035 (moteur, contrat 5) complétées côté interface. R-035 : `APEX_CONTRACT_VERSION = 5`, schéma resynchronisé (`pnpm schema:sync`, nouveaux champs `skin.stair_min_deg`, `stair_max_deg`, `proxy_loop`, `latest_band`), contrôle du registre adapté au défaut effectif de l'objet imbriqué (`toolpath2d.solid_top_layers` : 4). R-034 : interrupteur « Lissage non planaire » (Element Ardor seulement, éteint par défaut, `utils/ardorSkin.ts`, testé) qui envoie `"skin": {}` quand il est actif et rien sinon, avec son texte d'aide (pente lissée, flancs verticaux hors d'atteinte, durée ×3 à ×5, Z négatif) ; réglages avancés `skin.thickness`, `skin.stair_max_deg`, `skin.latest_band` avec leurs textes. Correction de l'encodage de `engineContract.ts`.
+
+**Justification** : niveau Add-ins levé, car un nouvel interrupteur est ajouté à l'interface ; Mineur et au-dessus non levés : aucune fonction nouvelle d'envergure, le contrat C1 reste compatible. Demande de l'utilisateur : « Consulter en distant R-034-35 et les compléter ».
+
+## alpha-0.2.3.1.6.6.0.221 — 2026-11-19
+
+Rendu 4K : l'interface (panneaux, boutons, menus, HTML) est maintenant incluse dans l'image. La scène reste rendue en 4K par le moteur ; l'interface est capturée dans la fenêtre (`apex:capture-ui`, `capturePage`, résolution de l'écran) avec le canevas 3D masqué et le fond du viewport successivement noir puis blanc, d'où un calque transparent (`utils/overlayAlpha.ts`, testé), agrandi et superposé à la scène (`render4kUi.ts`). Le cadre est masqué pendant la capture. Limite : l'interface est moins nette que la 3D (résolution de l'écran) et le verre dépoli ne floute plus la scène derrière lui. Hors application de bureau, scène seule. Non vérifié à l'écran. Justification : niveau Add-ins, car c'est une fonction nouvelle (interface dans l'export) ; Correctif seul serait trop bas ; mineur et au-dessus non montés. Demande de l'utilisateur : « Maintenant ce sont les éléments d'interface qui ne sont pas exportés » (choix : scène 4K + interface agrandie). `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.5.2.221 — 2026-11-19
+
+Rendu 4K : l'image exportée n'était que la grille, claire, sur fond blanc. Cause : la scène est effacée en transparent (`scene.clearColor` alpha 0, le fond sombre est celui de la page), donc le PNG était transparent. Le rendu utilise maintenant le fond opaque réellement vu derrière le viewport (premier fond opaque des ancêtres du canevas, `#33373f` à défaut), puis rétablit la couleur d'origine (`render4kCapture.ts`). Non vérifié à l'écran. Justification : niveau Correctif, correction d'un défaut sans fonction nouvelle ; Add-ins et au-dessus non montés. Demande de l'utilisateur : « J'obtiens juste une grille blanche ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.5.1.221 — 2026-11-19
+
+Export 4K : « bridge.saveImage is not a function » dans une application lancée avant l'ajout du pont (le preload n'est lu qu'au lancement). `saveRender` retombe sur le téléchargement PNG quand `saveImage` est absent ; le choix PNG/WebP exige de relancer l'application de bureau. Justification : niveau Correctif, correction d'une erreur sans fonction nouvelle ; Add-ins et au-dessus non montés. Demande de l'utilisateur : capture d'écran de l'erreur « bridge.saveImage is not a function ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.5.0.221 — 2026-11-19
+
+Export du rendu 4K en PNG ou WebP au choix : dans l'application de bureau, « Rendre et exporter » ouvre l'explorateur de fichiers (`apex:save-image`, `electron/main.cjs`, `preload.cjs`) avec les filtres PNG et WebP, le format suivant l'extension choisie ; l'interface fournit les deux encodages (`render4kCapture.ts`, WebP qualité maximale). Hors bureau (navigateur), téléchargement PNG comme avant. `renderFileName` prend l'extension (test ajouté). Non vérifié à l'écran. Justification : niveau Add-ins, car c'est une petite fonction nouvelle (choix du format et boîte d'enregistrement) ; Correctif seul serait trop bas ; mineur et au-dessus non montés. Demande de l'utilisateur : « export en WebP ou PNG au choix dans l'explorateur de fichier ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.4.2.221 — 2026-11-19
+
+Cadre de rendu 4K (Ctrl + Maj + 4) : il passait derrière les panneaux (Paramètres…). Il est maintenant rendu dans `document.body` (portail), en position fixe calée sur la zone du viewport, avec un z-index de 100000 (`Render4kFrame.tsx`, `.module.scss`). Non vérifié à l'écran. Justification : niveau Correctif, car c'est la correction d'un défaut d'affichage sans nouvelle fonction ; Add-ins et au-dessus non montés. Demande de l'utilisateur : « Bug, faire en sorte que l'outil capture apparaisse au dessus de tout ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.4.1.221 — 2026-11-19
+
+R-035 (contrat 5) terminée côté interface : `APEX_CONTRACT_VERSION` = 5 et schéma recopié (faits avec R-034) ; deux réglages utilisateur ajoutés dans Trajectoires, « Couches pleines au-dessus » (`toolpath2d.solid_top_layers`, défaut 4) et « Couches pleines en dessous » (`solid_bottom_layers`, défaut 3), avec aide (chiffres du moteur : +5 % à +34 % de filament pour l'ensemble du contrat 5). Choix pris pour le point 3 de R-035 : ne sont affichés que les nouveaux défauts qui sont des feuilles simples ; `field_solver.planar` (objet, nul dans le schéma), l'étape 5d et les anneaux concentriques n'ont pas de réglage dans le registre et restent ceux du moteur. `scripts/sync-engine-schema.cjs` : le défaut vérifié est maintenant celui de l'objet par défaut de `PipelineParams` avant celui du champ (le champ `Step6Params.solid_top_layers` vaut 0, le défaut effectif 4). Justification : niveau Add-ins, car deux réglages nouveaux apparaissent ; mineur et au-dessus non montés. Demande de l'utilisateur : « Choisis pour le point 3. Ensuite termine tout puis lance l'appli de bureau exécutable avec l'algorithme ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.3.1.221 — 2026-11-19
+
+R-034 : interrupteur « Lissage non planaire » dans le panneau de droite de Préparation, visible seulement avec Element Ardor (`EngineSettingsPanel.tsx`, état dans `utils/ardorSkin.ts`, éteint par défaut, mémorisé). Actif, la requête porte `"skin": {}` ; éteint, aucun `skin.*` ne part (`applyArdorSkin`, appelé par `buildEngineOverrides`). Trois réglages avancés ajoutés dans Paramètres › Algorithme, catégorie « Lissage non planaire » : `skin.thickness`, `skin.stair_max_deg`, `skin.latest_band`, avec leur aide (chiffres du moteur : tranchage ×3 à ×5, Z négatif). Schéma recopié depuis le moteur (contrat 5) ; `APEX_CONTRACT_VERSION` passe de 4 à 5, car la copie du schéma l'exige (`schema:verify`) : le reste de R-035 (nouveaux défauts affichés dans le panneau) n'est pas fait. Test `ardorSkin.test.ts`. Non vérifié à l'écran ni par un tranchage réel. Justification : niveau Add-ins, car c'est un nouvel interrupteur ; Correctif seul serait trop bas ; mineur et au-dessus non montés, aucune nouvelle fonction majeure. Demande de l'utilisateur : « Ajouter ça aux paramètres pour Ardor dans le panneau latéral droit de l'espace Préparation, puis appliquer les autres options, ensuite décrire R-035 ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.2.6.221 — 2026-11-18
+
+Prévisualisation, « colorer par » (dégradé) : les couches n'étaient plus distinguables, on ne voyait que la forme d'ensemble et le dégradé. Cause : le matériau des cordons en mode continu (`vertexColorBeadMat`, `gcodeLayerParts/layerScene.ts`) n'était pas éclairé (émissif blanc, `disableLighting`), donc la couleur restait plate. Il est maintenant éclairé (diffuse blanc multiplié par la couleur par sommet, émissif et spéculaire noirs), comme les matériaux par type de ligne : le relief des cordons sépare les couches. Le tronçon vivant sous la buse reste en couleur plate. Non vérifié à l'écran. Justification : niveau Correctif, car c'est la correction d'un défaut d'affichage sans nouvelle fonction ; Add-ins et au-dessus non montés, aucune fonction ajoutée. Demande de l'utilisateur : « Lacune fonctionnelle : en colorant le G-code par gradient, les couches ne sont pas visibles entre elles ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.2.5.221 — 2026-11-18
+
+Prévisualisation : la colonne d'icônes (Coloration / Édition / Fonction) est abaissée de 18 px sous le ViewCube (`PREVIEW_TOOLBAR_TOP_GAP` 10 → 28, `sidebarData.ts`) pour ne plus le frôler. Justification : niveau Correctif, car c'est un ajustement de position d'un élément existant, sans nouvelle fonction ; Add-ins et au-dessus non montés, rien n'est ajouté. Demande de l'utilisateur : « Abaisser la Sidebar ici pour éviter la superposition ». `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.6.2.4.221 — 2026-11-18
+
+Règle de justification du versionnage ajoutée à `CLAUDE.md` (interface et moteur). Justification : niveau Correctif, car c'est un changement de règle de travail sans nouvelle fonction ni correction de l'application ; Add-ins et au-dessus non montés, aucune fonction ajoutée. Demande de l'utilisateur : « Ajouter une règle de justification du versionnage ». `apex/VERSION` et `VERSIONS.md` à aligner.
+
+## alpha-0.2.3.1.6.2.3.221 — 2026-11-18
+
+R-033 (contrat 4) : `APEX_CONTRACT_VERSION` passe de 3 à 4 et le schéma des paramètres est recopié depuis apex-engine @ 5af78794 (`skin_projection` actif par défaut côté moteur). Règle absolue ajoutée à `CLAUDE.md` (interface et moteur) : chaque message de l'utilisateur et chaque fin de tâche de l'IA changent la version, au moins le dernier niveau. Correctif incrémenté. `apex/VERSION` et `VERSIONS.md` à aligner.
+
+## alpha-0.2.3.1.6.2.2.221 — 2026-11-17
+
+ViewCube : les deux boutons (Vue orbitale, Accueil) partagent toute la hauteur de la carte, bord à bord, au lieu d'être centrés : chaque icône est au milieu de sa moitié, et le survol éclaire la moitié entière (coins extérieurs arrondis comme ceux de la carte). Le gizmo d'axes garde sa position. Correctif incrémenté. `apex/VERSION` et `VERSIONS.md` à aligner.
+
+## alpha-0.2.3.1.6.2.1.221 — 2026-11-17
+
+Viewport : un modèle supprimé restait cliquable et survolable (sa zone de clic invisible le resélectionnait). La suppression le désactive (`setEnabled(false)`) pour que Ctrl+Z le ramène, mais un prédicat passé à `scene.pick` court-circuite le test `isEnabled` de Babylon ; le prédicat du clic et du survol (`uiPickPredicate`, `viewport/viewportPointer.ts`) l'exige désormais, parties d'un modèle dont le parent est supprimé comprises. Testé par `viewportPointer.test.ts`. Correctif incrémenté. `apex/VERSION` et `VERSIONS.md` à aligner.
+
+## alpha-0.2.3.1.6.2.0.221 — 2026-11-17
+
+Prévisualisation : la case « Afficher la tête d'outil complète » est remplacée par deux cases indépendantes, **« Afficher la buse »** (cochée par défaut) et **« Afficher la tête d'outil »** (corps de la tête, décochée par défaut), dans le panneau du bas et dans l'interface classique. Événement `apex-gcode-show-full-head { show }` remplacé par `apex-gcode-head-visibility { nozzle, body }`, `setFullHead` par `setHeadVisibility(nozzle, body)` ; la bascule passe par `isVisible` maillage par maillage (et non plus `setEnabled`, qui suit les ancêtres) pour qu'aucune partie n'emporte l'autre. Les cases utilisent désormais `ApexCheckbox`. Textes des infobulles à valider. Add-ins incrémenté. `apex/VERSION` et `VERSIONS.md` à aligner.
+
+## alpha-0.2.3.1.6.1.1.221 — 2026-11-17
+
+ViewCube : les points d'axe situés derrière (X−, Y−, Z−, ou un axe positif qui s'éloigne) ne recouvrent plus les traits des axes situés devant. Tous les traits étaient dessinés d'abord, puis tous les points ; maintenant chaque trait est dessiné avec son point, du plus éloigné au plus proche. Projection et ordre de dessin sortis dans `viewCubeGeometry.ts` (testé par `viewCubeGeometry.test.ts`). Correctif incrémenté. `apex/VERSION` et `VERSIONS.md` à aligner.
 
 ## alpha-0.2.3.1.6.1.0.221 — 2026-11-17
 

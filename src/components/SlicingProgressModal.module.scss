@@ -126,6 +126,41 @@
   gap: 5px;
 }
 
+// Message enfant déroulé sous la barre quand une étape dépasse dix secondes.
+.slowNotice {
+  margin: 0;
+  padding: 6px 0 0 10px;
+  border-left: 2px solid rgba(255, 255, 255, 0.25);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  animation: slowNoticeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Moteur sans réponse : même message, bordure rouge.
+.slowNoticeStalled {
+  border-left-color: #ef4444;
+  color: rgba(255, 190, 190, 0.9);
+}
+
+@keyframes slowNoticeIn {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 120px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slowNotice {
+    animation: none;
+  }
+}
+
 .stepName {
   font-size: 12.5px;
   line-height: 1.3;

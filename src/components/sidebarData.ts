@@ -7,7 +7,7 @@ import type { UiSoundName } from '@/utils/uiSound';
 // Prévisualisation vient se coller au même bord droit, juste sous le gizmo.
 export const VIEWCUBE_RIGHT = 24;
 export const VIEWCUBE_BOTTOM = 70 + 130; // top + height
-export const PREVIEW_TOOLBAR_TOP_GAP = 10; // marge entre le bas du ViewCube et le haut de la colonne
+export const PREVIEW_TOOLBAR_TOP_GAP = 28; // marge entre le bas du ViewCube et le haut de la colonne (10 px avant le 2026-11-18 : la colonne frôlait le cube)
 export const PREVIEW_TOOLBAR_WIDTH = 56; // largeur de la colonne de calques en mode Prévisualisation
 
 // Position de repos (mode box, sans transformation) du haut de `.bottomToolbar` : top du

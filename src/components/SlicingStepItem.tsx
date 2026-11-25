@@ -2,6 +2,7 @@ import React from 'react';
 import styles from './SlicingProgressModal.module.scss';
 import { Check, Loader2, X } from '@/lib/icons';
 import { SlicingSubsteps } from './SlicingSubsteps';
+import { slowStepMessage, type SlowStepLevel } from '@/utils/slowStep';
 
 export type StepStatus = 'done' | 'running' | 'pending' | 'error';
 
@@ -12,6 +13,8 @@ interface SlicingStepItemProps {
   fraction: number;
   substeps: Record<string, number> | undefined;
   itemRef: (el: HTMLDivElement | null) => void;
+  /** Étape en cours trop longue (> 10 s) ou moteur sans réponse : message déroulé sous la barre. */
+  slowLevel: SlowStepLevel | null;
 }
 
 const ICON_CLASS: Record<StepStatus, string> = {
@@ -22,7 +25,7 @@ const ICON_CLASS: Record<StepStatus, string> = {
 };
 
 /** Une étape de la fenêtre de tranchage : icône d'état, nom, barre d'avancement et sous-étapes. */
-export const SlicingStepItem: React.FC<SlicingStepItemProps> = ({ slug, label, status, fraction, substeps, itemRef }) => {
+export const SlicingStepItem: React.FC<SlicingStepItemProps> = ({ slug, label, status, fraction, substeps, itemRef, slowLevel }) => {
   const shown = status === 'done' ? 1 : status === 'running' ? fraction : 0;
   return (
     <div
@@ -43,6 +46,14 @@ export const SlicingStepItem: React.FC<SlicingStepItemProps> = ({ slug, label, s
           />
         </div>
         <SlicingSubsteps stepSlug={slug} fractions={substeps} stepDone={status === 'done'} />
+        {slowLevel !== null && (
+          <p
+            role="status"
+            className={`${styles.slowNotice} ${slowLevel === 'stalled' ? styles.slowNoticeStalled : ''}`}
+          >
+            {slowStepMessage(slowLevel)}
+          </p>
+        )}
       </div>
     </div>
   );

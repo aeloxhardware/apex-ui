@@ -60,7 +60,7 @@ function setupSetPlateActionHovered(st: ViewportState) {
 }
 
 function setupDisposePlateActions(st: ViewportState) {
-  const { PLATE_ACTION_CLICK_THRESHOLD_PX, airCallout, canvas, editController, gcodeLayer, gcodePickObserver, onGCodeColorBy, onGCodeHighlightOffPlate, onGCodeLineVisibility, onGCodeLoaded, onGCodePickMode, onGCodePreviewToggled, onGCodeRenderPrecision, onGCodeShowFullHead, onGCodeTime, onPlateActionModeChanged, onPlateActionPreviewToggled, pickPlateAction, runPlateAction, scene, setEditController, setPlateActionHovered } = st;
+  const { PLATE_ACTION_CLICK_THRESHOLD_PX, airCallout, canvas, editController, gcodeLayer, gcodePickObserver, onGCodeColorBy, onGCodeHighlightOffPlate, onGCodeLineVisibility, onGCodeLoaded, onGCodePickMode, onGCodePreviewToggled, onGCodeRenderPrecision, onGCodeHeadVisibility, onGCodeTime, onPlateActionModeChanged, onPlateActionPreviewToggled, pickPlateAction, runPlateAction, scene, setEditController, setPlateActionHovered } = st;
   const plateActionPointerObserver = scene.onPointerObservable.add((pointerInfo) => {
     const evt = pointerInfo.event as PointerEvent;
     if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERMOVE) {
@@ -89,7 +89,7 @@ function setupDisposePlateActions(st: ViewportState) {
     window.removeEventListener('apex-gcode-time', onGCodeTime);
     window.removeEventListener('apex-gcode-line-visibility', onGCodeLineVisibility);
     window.removeEventListener('apex-gcode-highlight-offplate', onGCodeHighlightOffPlate);
-    window.removeEventListener('apex-gcode-show-full-head', onGCodeShowFullHead);
+    window.removeEventListener('apex-gcode-head-visibility', onGCodeHeadVisibility);
     window.removeEventListener('apex-gcode-color-by', onGCodeColorBy);
     window.removeEventListener('apex-gcode-render-precision', onGCodeRenderPrecision);
     editController.dispose();

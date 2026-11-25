@@ -37,7 +37,7 @@ export async function loadHeadModel(scene: BABYLON.Scene, headNode: BABYLON.Tran
     return { loaded: false as const };
   }
   // Repérés AVANT le renommage ci-dessous (sur le nom d'origine du glTF, jamais reconstruit à
-  // partir du nom préfixé/modifié) et renvoyés tels quels à l'appelant (cf. `setFullHead`) : plus
+  // partir du nom préfixé/modifié) et renvoyés tels quels à l'appelant (cf. `setHeadVisibility`) : plus
   // sûr qu'un `.includes('NOZZLE')` a posteriori sur des noms qui ont pu être transformés.
   const nozzleMeshes = container.meshes.filter((m) => m.name.includes('NOZZLE'));
   const prefix = `${GCODE_MESH_PREFIX}HeadModel_`;

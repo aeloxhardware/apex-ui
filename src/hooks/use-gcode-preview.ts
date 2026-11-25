@@ -145,10 +145,11 @@ function useColorByState(fileInfo: GCodeFileInfo | null) {
   };
 }
 
-/** Types de ligne affichés et tête complète : diffusés au viewport à chaque changement. */
+/** Types de ligne affichés, buse et corps de tête : diffusés au viewport à chaque changement. */
 function useDisplayOptions() {
   const [lineVisibility, setLineVisibility] = useState<LineTypeVisibility>(DEFAULT_LINE_VISIBILITY);
-  const [showFullHead, setShowFullHead] = useState(false);
+  const [showNozzle, setShowNozzle] = useState(true);
+  const [showHeadBody, setShowHeadBody] = useState(false);
   useEffect(() => {
     emitApex('apex-gcode-line-visibility', { visibility: lineVisibility });
   }, [lineVisibility]);
@@ -156,9 +157,9 @@ function useDisplayOptions() {
   const setLineVisible = useCallback((id: LineTypeId, visible: boolean) =>
     setLineVisibility((prev) => ({ ...prev, [id]: visible })), []);
   useEffect(() => {
-    emitApex('apex-gcode-show-full-head', { show: showFullHead });
-  }, [showFullHead]);
-  return { lineVisibility, setLineVisible, showFullHead, setShowFullHead };
+    emitApex('apex-gcode-head-visibility', { nozzle: showNozzle, body: showHeadBody });
+  }, [showNozzle, showHeadBody]);
+  return { lineVisibility, setLineVisible, showNozzle, setShowNozzle, showHeadBody, setShowHeadBody };
 }
 
 /**
@@ -394,7 +395,7 @@ function useGCodeSuspension(suspended: boolean, session: GCodeSession, display: 
       else await reshowGCode(s);
       // Le viewport remonté repart des réglages d'affichage par défaut : on lui rend ceux de l'interface.
       emitApex('apex-gcode-line-visibility', { visibility: displayRef.current.lineVisibility });
-      emitApex('apex-gcode-show-full-head', { show: displayRef.current.showFullHead });
+      emitApex('apex-gcode-head-visibility', { nozzle: displayRef.current.showNozzle, body: displayRef.current.showHeadBody });
     }).catch(() => undefined);
   }, [suspended]);
 }

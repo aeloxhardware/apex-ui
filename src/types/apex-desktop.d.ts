@@ -112,6 +112,8 @@ declare global {
     cancelSlice?(): Promise<boolean>;
     /** Lignes de progression du moteur ({type:'step',slug,fraction} ou {type:'log',…}). */
     onSliceProgress?(callback: (event: ApexSliceEvent) => void): () => void;
+    saveImage(request: { name: string; png: string; webp: string }): Promise<{ saved: boolean; path?: string }>;
+    captureUi(rect: { x: number; y: number; width: number; height: number }): Promise<string>;
     saveGCode(request: { name: string; text: string }): Promise<{ saved: boolean; path?: string }>;
     /** Écrit (atomiquement) un G-code à un chemin connu : modification en place. */
     /** Vrai si l'application a été installée par l'installateur (désinstalleur présent). */

@@ -32,14 +32,46 @@
   gap: 4px;
 }
 
+.gooDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+// Calque de l'animation « goutte » : le filtre ne s'applique que pendant le changement de mode.
+.goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+// Pendant l'animation : le seuil du filtre efface les formes translucides, donc les pastilles deviennent opaques et c'est
+// le calque qui porte les 18 % d'opacité (même teinte à l'écran) ; la lueur, que le seuil transformerait en aplat, est coupée.
+.gooing {
+  opacity: 0.18;
+
+  .activeIndicator {
+    background: rgb(245, 158, 11);
+    box-shadow: none;
+  }
+}
+
 .activeIndicator {
   position: absolute;
+  opacity: 0;
+  transform: translateX(calc(var(--dx, 0px) * 0.5)) scale(0);
   background: rgba(245,158,11, 0.18);
   box-shadow: 0 0 12px rgba(245,158,11, 0.25);
   border-radius: 10px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
   pointer-events: none;
   z-index: 1;
+}
+
+.indicatorOn {
+  opacity: 1;
+  transform: none;
 }
 
 .button {

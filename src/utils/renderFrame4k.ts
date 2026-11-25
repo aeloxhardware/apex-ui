@@ -143,9 +143,9 @@ export function cropProjection(
 }
 
 /** Nom de fichier du rendu, ex. « apex-rendu-4k-20261117-141530.png ». */
-export function renderFileName(date: Date): string {
+export function renderFileName(date: Date, extension: 'png' | 'webp' = 'png'): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   const day = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
   const time = `${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-  return `apex-rendu-4k-${day}-${time}.png`;
+  return `apex-rendu-4k-${day}-${time}.${extension}`;
 }
