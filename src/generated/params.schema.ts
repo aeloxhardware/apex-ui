@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 10.
+// Contrat C1, version 14.
 
-export const SCHEMA_CONTRACT_VERSION = 10;
+export const SCHEMA_CONTRACT_VERSION = 14;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -71,10 +71,12 @@ export interface ColorMap {
   per_face_color?: Record<string, unknown>;
 }
 
-/** ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0) */
+/** ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0, flat_min_width: 'float' = 1.0, flush_tolerance: 'float' = 0.25) */
 export interface ConformParams {
   ceiling_tilt_deg?: number;
   depth?: number;
+  flat_min_width?: number;
+  flush_tolerance?: number;
   min_width?: number;
   ratio?: number;
   sample_spacing?: number;
@@ -135,8 +137,9 @@ export interface HoleCostModel {
   reheat_penalty?: number;
 }
 
-/** LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True) */
+/** LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True, align_levels: 'bool' = True) */
 export interface LayerParams {
+  align_levels?: boolean;
   isovalue_order?: boolean;
   layer_height_base?: number;
   split_disjoint_clusters?: number | null;
@@ -327,6 +330,7 @@ export interface Step6Params {
   run_split_min_amplitude?: number;
   run_split_min_slope_deg?: number;
   solid_bottom_layers?: number;
+  solid_line_resample?: number;
   solid_top_layers?: number;
   spiral_alternation_threshold?: number | null;
   spiral_axis_origin?: [number, number, number] | null;
@@ -376,22 +380,31 @@ export interface SupportCheckParams {
   vertical_search_height_factor?: number;
 }
 
-/** SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8) */
+/** SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8, complete: 'bool' = True, cover_tol: 'float' = 0.4, uncovered_fraction: */
 export interface SurfaceLevelParams {
+  added_flatness?: number;
+  added_max_width?: number;
+  added_min_width?: number;
+  added_tangent_fraction?: number;
   ambiguity_ratio?: number;
   close_tol?: number;
+  complete?: boolean;
+  cover_tol?: number;
   curved_tol?: number;
   far_match_tol?: number;
   far_ratio?: number;
+  fragment_fraction?: number;
   loose_match_tol?: number;
   match_tol?: number;
   max_segment?: number;
+  min_added_length?: number;
   neighbours?: number;
   rival_tangent_fraction?: number;
   sample_step?: number;
   simplify_tol?: number;
   subdivide?: number;
   tangent_gradient?: number;
+  uncovered_fraction?: number;
 }
 
 /** ToolpathParams(line_width: 'float' = 0.4, wall_count: 'int' = 2, infill_density: 'float' = 0.2, solid_bottom_mm: 'float' = 0.6, solid_top_mm: 'float' = 0.8, max_segment: 'float' = 0.5) */

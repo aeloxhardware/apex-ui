@@ -296,7 +296,7 @@
     },
     "ConformParams": {
       "additionalProperties": false,
-      "description": "ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0)",
+      "description": "ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0, flat_min_width: 'float' = 1.0, flush_tolerance: 'float' = 0.25)",
       "properties": {
         "ceiling_tilt_deg": {
           "default": 135,
@@ -304,6 +304,14 @@
         },
         "depth": {
           "default": 10,
+          "type": "number"
+        },
+        "flat_min_width": {
+          "default": 1,
+          "type": "number"
+        },
+        "flush_tolerance": {
+          "default": 0.25,
           "type": "number"
         },
         "min_width": {
@@ -574,8 +582,12 @@
     },
     "LayerParams": {
       "additionalProperties": false,
-      "description": "LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True)",
+      "description": "LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True, align_levels: 'bool' = True)",
       "properties": {
+        "align_levels": {
+          "default": true,
+          "type": "boolean"
+        },
         "isovalue_order": {
           "default": true,
           "type": "boolean"
@@ -822,6 +834,8 @@
               "conform": {
                 "ceiling_tilt_deg": 135,
                 "depth": 10,
+                "flat_min_width": 1,
+                "flush_tolerance": 0.25,
                 "min_width": 5,
                 "ratio": 0.5,
                 "sample_spacing": 0.4,
@@ -850,7 +864,7 @@
           }
         },
         "height_clamp": {
-          "default": false,
+          "default": true,
           "type": "boolean"
         },
         "junction_refinement_angle_deg": {
@@ -875,6 +889,7 @@
         "layers": {
           "$ref": "#/$defs/LayerParams",
           "default": {
+            "align_levels": true,
             "isovalue_order": true,
             "layer_height_base": 0.2,
             "split_disjoint_clusters": null,
@@ -1006,20 +1021,29 @@
             "sample_step": 0.05,
             "simplify_tol": 0.01,
             "surface_levels": {
+              "added_flatness": 0.05,
+              "added_max_width": 2,
+              "added_min_width": 0.4,
+              "added_tangent_fraction": 0.02,
               "ambiguity_ratio": 2.5,
               "close_tol": 0.001,
+              "complete": true,
+              "cover_tol": 0.4,
               "curved_tol": 0.05,
               "far_match_tol": 3,
               "far_ratio": 5,
+              "fragment_fraction": 0.5,
               "loose_match_tol": 1,
               "match_tol": 0.5,
               "max_segment": 0.3,
+              "min_added_length": 2,
               "neighbours": 8,
               "rival_tangent_fraction": 0.3,
               "sample_step": 0.05,
               "simplify_tol": 0.01,
               "subdivide": 1,
-              "tangent_gradient": 0.17
+              "tangent_gradient": 0.17,
+              "uncovered_fraction": 0.95
             }
           }
         },
@@ -1143,6 +1167,7 @@
             "run_split_min_amplitude": 0.05,
             "run_split_min_slope_deg": 20,
             "solid_bottom_layers": 3,
+            "solid_line_resample": 1,
             "solid_top_layers": 4,
             "spiral_alternation_threshold": null,
             "spiral_axis_origin": null,
@@ -1193,6 +1218,8 @@
           "default": {
             "ceiling_tilt_deg": 135,
             "depth": 10,
+            "flat_min_width": 1,
+            "flush_tolerance": 0.25,
             "min_width": 5,
             "ratio": 0.5,
             "sample_spacing": 0.4,
@@ -1286,20 +1313,29 @@
             }
           ],
           "default": {
+            "added_flatness": 0.05,
+            "added_max_width": 2,
+            "added_min_width": 0.4,
+            "added_tangent_fraction": 0.02,
             "ambiguity_ratio": 2.5,
             "close_tol": 0.001,
+            "complete": true,
+            "cover_tol": 0.4,
             "curved_tol": 0.05,
             "far_match_tol": 3,
             "far_ratio": 5,
+            "fragment_fraction": 0.5,
             "loose_match_tol": 1,
             "match_tol": 0.5,
             "max_segment": 0.3,
+            "min_added_length": 2,
             "neighbours": 8,
             "rival_tangent_fraction": 0.3,
             "sample_step": 0.05,
             "simplify_tol": 0.01,
             "subdivide": 1,
-            "tangent_gradient": 0.17
+            "tangent_gradient": 0.17,
+            "uncovered_fraction": 0.95
           }
         }
       },
@@ -1717,6 +1753,10 @@
           "default": 0,
           "type": "integer"
         },
+        "solid_line_resample": {
+          "default": 0,
+          "type": "number"
+        },
         "solid_top_layers": {
           "default": 0,
           "type": "integer"
@@ -1933,14 +1973,38 @@
     },
     "SurfaceLevelParams": {
       "additionalProperties": false,
-      "description": "SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8)",
+      "description": "SurfaceLevelParams(subdivide: 'float' = 1.0, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, far_match_tol: 'float' = 3.0, far_ratio: 'float' = 5.0, tangent_gradient: 'float' = 0.17, rival_tangent_fraction: 'float' = 0.3, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, max_segment: 'float' = 0.3, curved_tol: 'float' = 0.05, close_tol: 'float' = 0.001, neighbours: 'int' = 8, complete: 'bool' = True, cover_tol: 'float' = 0.4, uncovered_fraction:",
       "properties": {
+        "added_flatness": {
+          "default": 0.05,
+          "type": "number"
+        },
+        "added_max_width": {
+          "default": 2,
+          "type": "number"
+        },
+        "added_min_width": {
+          "default": 0.4,
+          "type": "number"
+        },
+        "added_tangent_fraction": {
+          "default": 0.02,
+          "type": "number"
+        },
         "ambiguity_ratio": {
           "default": 2.5,
           "type": "number"
         },
         "close_tol": {
           "default": 0.001,
+          "type": "number"
+        },
+        "complete": {
+          "default": true,
+          "type": "boolean"
+        },
+        "cover_tol": {
+          "default": 0.4,
           "type": "number"
         },
         "curved_tol": {
@@ -1955,6 +2019,10 @@
           "default": 5,
           "type": "number"
         },
+        "fragment_fraction": {
+          "default": 0.5,
+          "type": "number"
+        },
         "loose_match_tol": {
           "default": 1,
           "type": "number"
@@ -1965,6 +2033,10 @@
         },
         "max_segment": {
           "default": 0.3,
+          "type": "number"
+        },
+        "min_added_length": {
+          "default": 2,
           "type": "number"
         },
         "neighbours": {
@@ -1989,6 +2061,10 @@
         },
         "tangent_gradient": {
           "default": 0.17,
+          "type": "number"
+        },
+        "uncovered_fraction": {
+          "default": 0.95,
           "type": "number"
         }
       },
@@ -2073,5 +2149,5 @@
   },
   "title": "Apex engine parameters",
   "type": "object",
-  "x-apex-contract": 10
+  "x-apex-contract": 14
 }
