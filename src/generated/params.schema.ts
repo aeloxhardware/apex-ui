@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 14.
+// Contrat C1, version 15.
 
-export const SCHEMA_CONTRACT_VERSION = 14;
+export const SCHEMA_CONTRACT_VERSION = 15;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -149,16 +149,20 @@ export interface LayerParams {
 /** Cinématique de la machine, décrite comme une liste ORDONNÉE et PARAMÉTRABLE d'axes de rotation — PAS un modèle figé sur une seule machine. La machine actuelle (plateau C + tête B∈[0°,180°]) n'est qu'UN cas d'usage à valider parmi d'autres cinématiques futures (un seul DOF, deux DOF différemment agencés, plus de deux DOF) ; voir CLAUDE.md limite de conception #18. - liste vide : orientation libre (5 axes), aucune contrainte de rotation. - 1 élément, plage `(0,360)` : machine 4 axes classique à 1  */
 export interface MachineProfile {
   build_volume?: AABB | null;
+  kinematics?: string;
   max_angular_acceleration?: number;
   max_angular_velocity?: number;
   nozzle_diameter?: number;
   nozzle_model?: unknown;
+  pivot_to_tip?: number | null;
   platform_origin?: number[];
   platform_radius?: number | null;
+  platform_size?: unknown[] | null;
   platform_thickness?: number | null;
   position_coupled_axes?: number[];
   radial_direction?: number[] | null;
   rotation_axes?: RotationAxisSpec[];
+  toolhead_envelope?: Record<string, unknown> | null;
   toolhead_id?: string;
   z_clearance_min?: number;
 }
@@ -210,13 +214,14 @@ export interface PipelineParams {
   travel_routing?: TravelRoutingParams | null;
 }
 
-/** PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, conform: 'Optional[ConformParams]' = <factory>) */
+/** PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, lean_deg: 'float' = 30.0, conform: 'Optional[ConformParams]' = <factory>) */
 export interface PlanarParams {
   bridge_span?: number;
   ceiling_deg?: number;
   conform?: ConformParams | null;
   core?: number;
   flat_height?: number;
+  lean_deg?: number;
   lip?: number;
   min_patch_area?: number;
   overhang_deg?: number;
@@ -253,6 +258,7 @@ export interface RotationAxisSpec {
 
 /** Ce qui change la facon de calculer, jamais le contrat de sortie. */
 export interface RuntimeOptions {
+  gcode_workers?: number | null;
   gpu?: boolean;
   grid_mode?: string;
   native?: boolean;
@@ -377,6 +383,7 @@ export interface SupportCheckParams {
   locate_supporting_point?: boolean;
   path_sampling_step?: number;
   platform_contact_tolerance_factor?: number;
+  tool_axis_check?: boolean;
   vertical_search_height_factor?: number;
 }
 
