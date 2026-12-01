@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 15.
+// Contrat C1, version 16.
 
-export const SCHEMA_CONTRACT_VERSION = 15;
+export const SCHEMA_CONTRACT_VERSION = 16;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -282,6 +282,7 @@ export interface SegmentationParams {
 /** SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'rectilinear', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None, stair_min_deg: 'Optional[float]' = 2.0, stair_max_deg: 'Optional[float]' = 80.0, proxy_loop: 'bool' = True, latest_band: 'bool' = False, conf */
 export interface SkinParams {
   conform_clearance?: number;
+  contact_deg?: number | null;
   exclusion_rounds?: number;
   face_sample?: number | null;
   head_sample_spacing?: number;

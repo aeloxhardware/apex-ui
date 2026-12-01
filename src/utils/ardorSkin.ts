@@ -1,15 +1,17 @@
 // Interrupteur « Lissage non planaire » d'Element Ardor (R-034). Le moteur coupe le lissage tant que `params.skin` vaut
 // `null` ; un objet, même vide (`"skin": {}`), l'active avec les défauts de `SkinParams`. Le registre des réglages ne gère
 // que des feuilles (`engineSettings.json`) : régler `skin.thickness` créerait déjà l'objet `skin` et activerait le
-// lissage, d'où cet interrupteur, seul à décider de l'envoi de `skin`. Choix mémorisé sur la machine, éteint par défaut
-// (le moteur est éteint par défaut : tranchage ×3 à ×5). Même patron que aeolisNozzle.ts (singleton + écouteurs).
+// lissage, d'où cet interrupteur, seul à décider de l'envoi de `skin`. Choix mémorisé sur la machine, ACTIF par défaut
+// depuis le 2026-12-02 (demande de l'utilisateur : qualité des dessus d'Element Aeolis ; moteur, limite #99 : tranchage
+// ×2 à ×5,5 sur les modèles de référence, 0 collision non résolue). Un choix déjà mémorisé (« false ») est respecté.
+// Même patron que aeolisNozzle.ts (singleton + écouteurs).
 import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'apex-ardor-skin-enabled';
 export const SKIN_PATH_PREFIX = 'skin.';
 
 function readEnabled(): boolean {
-  try { return localStorage.getItem(STORAGE_KEY) === 'true'; } catch { return false; }
+  try { return localStorage.getItem(STORAGE_KEY) !== 'false'; } catch { return true; }
 }
 
 let enabled = readEnabled();
