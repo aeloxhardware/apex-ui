@@ -32,46 +32,12 @@ function apexBlock({ manufacturer, model, trail, orca }) {
   };
 }
 
-/** Aetheris-4 : données de l'ancienne fiche codée en dur + limites du profil machine du moteur. */
+/**
+ * Aetheris-4 : fiche tenue à la main, relue telle quelle (jamais régénérée). Depuis le 2026-12-01 c'est une machine
+ * XYZAB (tête A puis B, plateau carré en Y) : décision de l'utilisateur, limites #97 et #98 du moteur.
+ */
 function aetheris() {
-  return {
-    name: 'Aetheris-4',
-    printer_model: 'Aetheris-4',
-    printer_technology: 'FFF',
-    printer_structure: 'polar',
-    gcode_flavor: 'reprapfirmware',
-    printable_height: '140',
-    apex: {
-      generated: true,
-      manufacturer: 'Aelox Hardware',
-      model: 'Aetheris-4',
-      catalog_path: 'Aelox Hardware',
-      orca_source: null,
-      support_4_axes: true,
-      multicolor: false,
-      bed_shape: 'circular',
-      kinematics_label: 'Polaire à plan de fabrication dynamique',
-      build_volume_label: '250 (R) × 140 (H) mm',
-      max_nozzle_temp_c: 280,
-      max_bed_temp_c: 80,
-      max_print_speed_mm_s: 150,
-      auto_leveling: { tool: null, available: true },
-      connectivity: ['Wi-Fi', 'SD'],
-      enclosed_chamber: false,
-      axes_count: 4,
-      kinematics: ['R', 'C', 'Z', 'B'],
-      kinematics_preview: { type: 'polar', image: null },
-      pivot_distance_mm: { B: 46 },
-      rotary_axes: [
-        { axis: 'B', role: 'head_tilt', range_deg: [0, 185], max_speed_deg_s: 1666.7, max_acceleration_deg_s2: 1300, mass_kg: null, size_mm: null },
-        { axis: 'C', role: 'bed_rotation', range_deg: null, max_speed_deg_s: null, max_acceleration_deg_s2: null, mass_kg: null, size_mm: null },
-      ],
-      motherboard: null,
-      motors: { R: null, C: null, Z: null, B: null, E: null },
-      drivers: { R: null, C: null, Z: null, B: null, E: null },
-      default_nozzle_profile: { diameter_mm: null, profile_id: null, length_mm: null, angle_deg: null, outer_width_mm: null },
-    },
-  };
+  return JSON.parse(fs.readFileSync(path.join(root, 'Aelox Hardware', 'Aetheris-4.json'), 'utf8'));
 }
 
 function build(ctx, forcedOrca) {

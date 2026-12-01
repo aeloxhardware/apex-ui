@@ -2,6 +2,7 @@ import { LINE_TYPES, type LineTypeId } from './gcodeLineTypes';
 import { hasApexSignature } from '@/utils/apexSignature';
 import { LEGACY_KINEMATICS, isPreviewSupported, parseKinematicsHeader, setActiveKinematics, type Kinematics } from '@/utils/kinematics';
 import type { GCodeMove, LineTypeStat } from './gcodeTypes';
+import { parseXyzabKinematics, type XyzabKinematics } from './gcodeParseXyzab';
 import {
   DEFAULT_ACCEL, DEFAULT_FEED_MM_MIN, DEFAULT_FILAMENT_DENSITY_G_CM3, DEFAULT_FILAMENT_DIAMETER_MM,
   DEFAULT_FIRMWARE_RETRACT_MM, DEFAULT_JERK, POLAR_LAYER_BUCKETS, type ConversionMode,
@@ -13,10 +14,10 @@ export const emptyStats = () =>
 
 /** Mots d'une ligne de commande (lettre → valeur), NaN si absent. */
 export interface Words {
-  X: number; Y: number; Z: number; B: number; C: number; E: number; F: number;
+  X: number; Y: number; Z: number; A: number; B: number; C: number; E: number; F: number;
   I: number; J: number; R: number; L: number; P: number; S: number; T: number;
 }
-export const WORD_KEYS = ['X', 'Y', 'Z', 'B', 'C', 'E', 'F', 'I', 'J', 'R', 'L', 'P', 'S', 'T'] as const;
+export const WORD_KEYS = ['X', 'Y', 'Z', 'A', 'B', 'C', 'E', 'F', 'I', 'J', 'R', 'L', 'P', 'S', 'T'] as const;
 
 
 /**
@@ -25,18 +26,21 @@ export const WORD_KEYS = ['X', 'Y', 'Z', 'B', 'C', 'E', 'F', 'I', 'J', 'R', 'L',
  * l'aperçu garde alors ses heuristiques (présence d'un mot B ou C). Les six mots XYZABC sont écrits sur chaque
  * mouvement des fichiers Apex, donc la seule présence d'un mot C ne dit rien de la machine.
  */
-function declaredApexMachine(text: string): 'cartesian' | 'polar' | null {
+function declaredApexMachine(text: string): 'cartesian' | 'polar' | 'xyzab' | null {
   if (!hasApexSignature(text)) return null;
   const m = /^; apex_kinematics_json \{[^\r\n]*?"machine":"([^"]+)"/m.exec(text.slice(0, 20000));
   if (!m) return null;
   if (m[1] === 'cartesian') return 'cartesian';
   if (m[1] === 'apex-polar-4axis') return 'polar';
+  if (m[1] === 'apex-xyzab') return 'xyzab';
   return null;
 }
 
 /** Tout l'état mutable d'un passage d'analyse : modes modaux, position, tableaux par mouvement, en-têtes lus. */
 export interface ParseState {
-  readonly apexMachine: 'cartesian' | 'polar' | null;
+  readonly apexMachine: 'cartesian' | 'polar' | 'xyzab' | null;
+  /** Machine XYZAB : cinématique et état du pivot (gcodeParseXyzab.ts), null ailleurs. */
+  readonly xyzab: XyzabKinematics | null;
   readonly declaredKinematics: Kinematics | null;
   readonly kinematics: Kinematics;
   readonly moves: GCodeMove[];
@@ -120,7 +124,7 @@ export function createParseState(text: string): ParseState {
   }
   const kinematics = declaredKinematics ?? LEGACY_KINEMATICS; setActiveKinematics(kinematics);
   return {
-    apexMachine, declaredKinematics, kinematics,
+    apexMachine, declaredKinematics, kinematics, xyzab: apexMachine === 'xyzab' ? parseXyzabKinematics(text) : null,
     moves: [],
     feeds: [],
     eDeltas: [],
@@ -144,12 +148,12 @@ export function createParseState(text: string): ParseState {
     prevRetracting: false,
     prevRestoring: false,
     polar: false,
-    toolOriented: false,
+    toolOriented: apexMachine === 'xyzab',
     extrudingCount: 0,
     filamentDiameter: DEFAULT_FILAMENT_DIAMETER_MM,
     filamentDensity: DEFAULT_FILAMENT_DENSITY_G_CM3,
     firmwareRetract: DEFAULT_FIRMWARE_RETRACT_MM,
-    bedCenter: null,
+    bedCenter: apexMachine === 'xyzab' ? { x: 0, y: 0 } : null,   // XYZAB : coordonnées déjà centrées sur le plateau
     accels: [],
     jerks: [],
     accelsToDecel: [],

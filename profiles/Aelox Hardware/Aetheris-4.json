@@ -2,7 +2,7 @@
     "name": "Aetheris-4",
     "printer_model": "Aetheris-4",
     "printer_technology": "FFF",
-    "printer_structure": "polar",
+    "printer_structure": "xyzab",
     "gcode_flavor": "reprapfirmware",
     "printable_height": "140",
     "apex": {
@@ -13,9 +13,9 @@
         "orca_source": null,
         "support_4_axes": true,
         "multicolor": false,
-        "bed_shape": "circular",
-        "kinematics_label": "Polaire à plan de fabrication dynamique",
-        "build_volume_label": "250 (R) × 140 (H) mm",
+        "bed_shape": "rectangular",
+        "kinematics_label": "XYZAB : tête A puis B, plateau en Y (bedslinger)",
+        "build_volume_label": "220 × 220 × 140 (H) mm",
         "max_nozzle_temp_c": 280,
         "max_bed_temp_c": 80,
         "max_print_speed_mm_s": 150,
@@ -28,33 +28,39 @@
             "SD"
         ],
         "enclosed_chamber": false,
-        "axes_count": 4,
+        "axes_count": 5,
         "kinematics": [
-            "R",
-            "C",
+            "X",
+            "Y",
             "Z",
+            "A",
             "B"
         ],
         "kinematics_preview": {
-            "type": "polar",
+            "type": "xyzab",
             "image": null
         },
-        "plate_radius_mm": 150,
+        "plate_radius_mm": 110,
         "toolhead_model": "aetheris-4",
         "layer_height_limits_mm": {
             "min": 0.06,
             "max": 0.3
         },
         "pivot_distance_mm": {
-            "B": 46
+            "B": 40
         },
         "rotary_axes": [
             {
-                "axis": "B",
-                "role": "head_tilt",
-                "range_deg": [
+                "axis": "A",
+                "role": "head_roll",
+                "rotation_axis": [
+                    1,
                     0,
-                    185
+                    0
+                ],
+                "range_deg": [
+                    -180,
+                    180
                 ],
                 "max_speed_deg_s": 1666.7,
                 "max_acceleration_deg_s2": 1300,
@@ -62,30 +68,37 @@
                 "size_mm": "Inconnu"
             },
             {
-                "axis": "C",
-                "role": "bed_rotation",
-                "range_deg": [
+                "axis": "B",
+                "role": "head_tilt",
+                "rotation_axis": [
                     0,
-                    360
+                    1,
+                    0
                 ],
-                "max_speed_deg_s": "Inconnu",
-                "max_acceleration_deg_s2": "Inconnu",
+                "range_deg": [
+                    -180,
+                    180
+                ],
+                "max_speed_deg_s": 1666.7,
+                "max_acceleration_deg_s2": 1300,
                 "mass_kg": "Inconnu",
                 "size_mm": "Inconnu"
             }
         ],
         "motherboard": "Inconnu",
         "motors": {
-            "R": "Inconnu",
-            "C": "Inconnu",
+            "X": "Inconnu",
+            "Y": "Inconnu",
             "Z": "Inconnu",
+            "A": "Inconnu",
             "B": "Inconnu",
             "E": "Inconnu"
         },
         "drivers": {
-            "R": "Inconnu",
-            "C": "Inconnu",
+            "X": "Inconnu",
+            "Y": "Inconnu",
             "Z": "Inconnu",
+            "A": "Inconnu",
             "B": "Inconnu",
             "E": "Inconnu"
         },
@@ -95,6 +108,25 @@
             "length_mm": 2,
             "angle_deg": 10,
             "outer_width_mm": "Inconnu"
-        }
+        },
+        "machine_kinematics": "head-ab",
+        "plate_size_mm": [
+            220,
+            220
+        ],
+        "plate_radius_note": "Cercle inscrit dans le plateau carré : la vue et les contrôles de l'interface ne connaissent que le plateau rond (à refaire).",
+        "pivot_distance_note": "PROVISOIRE (40 mm) : vraie valeur à donner par l'utilisateur.",
+        "toolhead_envelope": {
+            "nozzle_length": 6.0,
+            "nozzle_top_radius": 3.0,
+            "block_size": [
+                20.0,
+                20.0,
+                12.0
+            ],
+            "body_radius": 25.0,
+            "body_top": 75.0
+        },
+        "toolhead_envelope_note": "PROVISOIRE : enveloppe de collision du moteur tant que le GLB de la tête XYZAB manque ; toolhead_model reste le modèle d'affichage de l'ancienne tête."
     }
 }

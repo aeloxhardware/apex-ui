@@ -6,6 +6,7 @@ import {
   VELOCITY_PARAM_RE, WIDTH_RE, WIPE_END_RE, WIPE_START_RE, WORD_RE, shapeCenter,
 } from './gcodeParseConstants';
 import { WORD_KEYS, type ParseState, type Words } from './gcodeParseState';
+import { xyzabTip, type XyzabKinematics } from './gcodeParseXyzab';
 
 /** Interprète un commentaire : type de ligne, essuyage, en-têtes (plateau, filament, imprimante…). */
 function handleComment(s: ParseState, comment: string) {
@@ -206,6 +207,7 @@ function handleMCode(s: ParseState, num: number) {
 /** G0 / G1 : déplacement linéaire (polaire, cartésien ou orienté outil). */
 function handleLinear(s: ParseState) {
   const w = s.w;
+  if (s.xyzab) { handleXyzab(s, s.xyzab); return; }
     // Fichier Apex qui déclare sa machine : on ne la déduit pas des mots B et C (écrits à 0 sur tous les mouvements).
     if (s.apexMachine === 'polar') { if (has(w.B)) s.polar = true; }
     else if (s.apexMachine === null) {
@@ -221,6 +223,20 @@ function handleLinear(s: ParseState) {
     const nz = axis(s, s.z, w.Z, s.unit);
     const nb = s.toolOriented ? (has(bWord) ? bWord : s.b) : s.apexMachine === 'cartesian' ? 0 : axis(s, s.b, bWord, 1);
     push(s, nx, ny, nz, nb, extrusionDelta(s), s.toolOriented && has(w.C) ? w.C : s.c);
+}
+
+/** G0 / G1 de la machine XYZAB : le fichier commande le pivot, l'aperçu garde la pointe et l'axe de l'outil. */
+function handleXyzab(s: ParseState, k: XyzabKinematics) {
+  const w = s.w;
+  if (has(w.F) && w.F > 0) s.feed = w.F * s.unit;
+  if (!has(w.X) && !has(w.Y) && !has(w.Z) && !has(w.A) && !has(w.B) && !has(w.E)) return;
+  k.px = axis(s, k.px, w.X, s.unit);
+  k.py = axis(s, k.py, w.Y, s.unit);
+  k.pz = axis(s, k.pz, w.Z, s.unit);
+  k.a = axis(s, k.a, w.A, 1);
+  k.b = axis(s, k.b, w.B, 1);
+  const tip = xyzabTip(k);
+  push(s, tip.x, tip.y, tip.z, tip.tilt, extrusionDelta(s), tip.azimuth);
 }
 
 /** G2 / G3 : arc, découpé en segments. */
