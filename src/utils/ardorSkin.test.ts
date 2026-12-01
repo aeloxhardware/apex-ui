@@ -10,10 +10,23 @@ const { applyArdorSkin, isArdorSkinEnabled, setArdorSkinEnabled } = await import
 describe('lissage non planaire d’Element Ardor (R-034)', () => {
   beforeEach(() => { store.clear(); setArdorSkinEnabled(false); });
 
-  it('est éteint par défaut et n’envoie aucun skin', () => {
+  it('est actif par défaut (aucun choix mémorisé) et envoie skin: {}', async () => {
+    store.clear();
+    vi.resetModules();
+    const fresh = await import('./ardorSkin');
+    expect(fresh.isArdorSkinEnabled()).toBe(true);
     const params: Record<string, unknown> = { resolution: 2 };
-    applyArdorSkin(params);
-    expect(isArdorSkinEnabled()).toBe(false);
+    fresh.applyArdorSkin(params);
+    expect(params).toEqual({ resolution: 2, skin: {} });
+  });
+
+  it('respecte un choix « éteint » mémorisé et n’envoie alors aucun skin', async () => {
+    store.set('apex-ardor-skin-enabled', 'false');
+    vi.resetModules();
+    const fresh = await import('./ardorSkin');
+    expect(fresh.isArdorSkinEnabled()).toBe(false);
+    const params: Record<string, unknown> = { resolution: 2 };
+    fresh.applyArdorSkin(params);
     expect(params).toEqual({ resolution: 2 });
   });
 
