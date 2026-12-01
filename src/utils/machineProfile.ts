@@ -39,12 +39,19 @@ interface ProfileRotaryAxis {
   range_deg?: unknown;
   max_speed_deg_s?: unknown;
   max_acceleration_deg_s2?: unknown;
+  /** Vecteur de l'axe de rotation (machine XYZAB). */
+  rotation_axis?: unknown;
 }
 
 interface ProfileApexBlock {
   rotary_axes?: ProfileRotaryAxis[];
   pivot_distance_mm?: Record<string, unknown>;
   plate_radius_mm?: unknown;
+  /** Cinématique pour le moteur : absente = « polar » (Aetheris-4 d'origine), « head-ab » = XYZAB. */
+  machine_kinematics?: unknown;
+  plate_size_mm?: unknown;
+  /** Enveloppe de collision de la tête, tant que son modèle 3D manque (machine XYZAB). */
+  toolhead_envelope?: unknown;
   /** Identifiant du modèle 3D de la tête (`src/assets/models/<id>.glb`). */
   toolhead_model?: unknown;
   layer_height_limits_mm?: { min?: unknown; max?: unknown };
@@ -56,6 +63,13 @@ export interface MachineFacts {
   bSpeedDegS: number | null;
   bAccelDegS2: number | null;
   cRangeDeg: [number, number] | null;
+  aRangeDeg: [number, number] | null;
+  /** « head-ab » pour une machine XYZAB, « polar » sinon. */
+  kinematics: 'polar' | 'head-ab';
+  aAxis: [number, number, number] | null;
+  bAxis: [number, number, number] | null;
+  plateSizeMm: [number, number] | null;
+  toolheadEnvelope: Record<string, unknown> | null;
   plateRadiusMm: number | null;
   pivotMm: number | null;
   layerMinMm: number | null;
@@ -75,17 +89,31 @@ function range(v: unknown): [number, number] | null {
   return lo !== null && hi !== null && hi >= lo ? [lo, hi] : null;
 }
 
+function vec3(v: unknown): [number, number, number] | null {
+  if (!Array.isArray(v) || v.length !== 3) return null;
+  const out = v.map(num);
+  return out.every((x) => x !== null) ? (out as [number, number, number]) : null;
+}
+
 /** Données utiles de la machine lues dans un profil ; `null` quand le profil dit « Inconnu » ou se tait. */
 export function machineFacts(profile: unknown): MachineFacts {
   const apex = ((profile as { apex?: ProfileApexBlock } | null)?.apex ?? {}) as ProfileApexBlock;
   const axes = Array.isArray(apex.rotary_axes) ? apex.rotary_axes : [];
   const b = axes.find((a) => a.axis === 'B');
   const c = axes.find((a) => a.axis === 'C');
+  const a = axes.find((x) => x.axis === 'A');
   return {
     bRangeDeg: range(b?.range_deg),
     bSpeedDegS: num(b?.max_speed_deg_s),
     bAccelDegS2: num(b?.max_acceleration_deg_s2),
     cRangeDeg: range(c?.range_deg),
+    aRangeDeg: range(a?.range_deg),
+    kinematics: apex.machine_kinematics === 'head-ab' ? 'head-ab' : 'polar',
+    aAxis: vec3(a?.rotation_axis),
+    bAxis: vec3(b?.rotation_axis),
+    plateSizeMm: range(apex.plate_size_mm),
+    toolheadEnvelope: apex.toolhead_envelope && typeof apex.toolhead_envelope === 'object'
+      ? (apex.toolhead_envelope as Record<string, unknown>) : null,
     plateRadiusMm: num(apex.plate_radius_mm),
     pivotMm: num(apex.pivot_distance_mm?.B),
     layerMinMm: num(apex.layer_height_limits_mm?.min),
@@ -112,6 +140,7 @@ const RAD = Math.PI / 180;
  */
 export function engineMachineProfile(profile: unknown): Record<string, unknown> {
   const f = machineFacts(profile);
+  if (f.kinematics === 'head-ab') return engineXyzabProfile(f);
   const out: Record<string, unknown> = {};
   if (f.cRangeDeg && f.bRangeDeg) {
     out.rotation_axes = [
@@ -142,4 +171,34 @@ export function engineLayerLimits(profile: unknown): { min_layer_height?: number
 /** Longueur pivot-pointe de la tête B (`gcode_params.pivot_to_tip`), si le profil la donne. */
 export function enginePivotToTip(profile: unknown): number | null {
   return machineFacts(profile).pivotMm;
+}
+
+/**
+ * `machine_profile` d'une machine XYZAB (tête A puis B, limites #97 et #98 du moteur). Le moteur part de sa machine
+ * par défaut (l'Aetheris-4 polaire) : tout ce qui en diffère est envoyé, y compris ce qui doit être vidé (axe imposé
+ * par la position, direction radiale, modèle de tête). Une donnée manquante est une erreur du profil, jamais devinée.
+ */
+function engineXyzabProfile(f: MachineFacts): Record<string, unknown> {
+  const need = <T>(v: T | null, name: string): T => {
+    if (v === null) throw new Error(`Profil XYZAB incomplet : ${name} manque.`);
+    return v;
+  };
+  const out: Record<string, unknown> = {
+    kinematics: 'head-ab',
+    rotation_axes: [
+      { axis: need(f.aAxis, "l'axe de A"), angle_range_deg: need(f.aRangeDeg, 'la plage de A') },
+      { axis: need(f.bAxis, "l'axe de B"), angle_range_deg: need(f.bRangeDeg, 'la plage de B') },
+    ],
+    position_coupled_axes: [],
+    radial_direction: null,
+    platform_size: need(f.plateSizeMm, 'la taille du plateau'),
+    platform_radius: need(f.plateRadiusMm, 'le rayon du plateau'),
+    pivot_to_tip: need(f.pivotMm, 'la distance pivot-pointe'),
+    // Pas de modèle 3D de la nouvelle tête : le moteur prend l'enveloppe du profil pour les collisions.
+    toolhead_id: '',
+    toolhead_envelope: need(f.toolheadEnvelope, "l'enveloppe de la tête"),
+  };
+  if (f.bSpeedDegS !== null) out.max_angular_velocity = f.bSpeedDegS * RAD;
+  if (f.bAccelDegS2 !== null) out.max_angular_acceleration = f.bAccelDegS2 * RAD;
+  return out;
 }
