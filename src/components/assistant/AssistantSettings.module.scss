@@ -1,0 +1,27 @@
+// Section « Assistant » des Paramètres : même gabarit que les autres sections (filet, titre de 13 px).
+
+.section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.title {
+  margin: 0 0 12px;
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.label {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+}

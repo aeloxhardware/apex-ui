@@ -1,3 +1,4 @@
+@use '../../styles/apex-ui' as ui;
 // Panneau de tous les filaments et fiche technique : calque flouté au-dessus de toute l'interface (GlassPanel : 1003).
 $cyan: #f59e0b;
 $glass: rgba(10, 15, 26, 0.55);
@@ -16,12 +17,14 @@ $line: rgba(255, 255, 255, 0.14);
   -webkit-backdrop-filter: blur(18px);
 }
 
-// La fiche s'ouvre au-dessus du panneau de tous les filaments : pas de second flou, seulement une teinte.
-.level2 {
-  z-index: 1110;
-  background: rgba(6, 9, 16, 0.4);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+// Fiche : le fond (flou, fondu) est celui d'ApexDialogBackdrop ; ce calque ne fait que centrer la fenêtre et capter le clic hors d'elle.
+.dialogFill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px 72px;
 }
 
 // Rappel du texte du bandeau d'aide du bas, que le flou rend illisible.
@@ -208,13 +211,37 @@ $line: rgba(255, 255, 255, 0.14);
 }
 
 // Fiche technique.
-.sheet {
+.sheetWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(640px, 100%);
+  max-height: 100%;
+}
+
+.sheet {
+  width: 100%;
+  min-height: 0;
+  // Même carte que les boîtes de dialogue (SliceModal.module.scss, `.modalCard`) : voile léger, flou propre plus fort, ombre profonde.
+  background: rgba(10, 15, 26, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 0, 0, 0.4);
+}
+
+// Zone défilante : la bobine (hors de cette zone) dépasse de la fenêtre sans être rognée.
+.sheetBody {
+  min-height: 0;
   padding: 20px 22px;
   overflow-y: auto;
+  // Les lignes arrivent en glissant depuis la droite : sans ceci elles font apparaître un ascenseur horizontal le temps de
+  // l'animation, dont la hauteur retirée à la fin fait « sauter » la fenêtre (centrée) de quelques pixels.
+  overflow-x: hidden;
+  border-radius: 20px;
 
   &::-webkit-scrollbar {
     width: 0;
+    height: 0;
     background: transparent;
   }
 }
@@ -223,13 +250,19 @@ $line: rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-bottom: 14px;
+  min-height: 88px;
+  margin-bottom: 24px;
+  padding-left: 48px;
 }
 
+// Bobine deux fois plus grande que dans l'AMS, à cheval sur le coin haut gauche : elle dépasse de la fenêtre.
 .sheetSpool {
-  flex: none;
-  width: 48px;
-  height: 88px;
+  position: absolute;
+  top: -44px;
+  left: -40px;
+  z-index: 2;
+  width: 96px;
+  height: 176px;
 }
 
 .sheetTitle {
@@ -322,17 +355,41 @@ $line: rgba(255, 255, 255, 0.14);
   height: 26px;
   padding: 0 10px;
   border-radius: 8px;
-  border: 1px solid $line;
+  border: none;
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
   font-size: 11px;
   cursor: pointer;
+  box-shadow: ui.$element-shadow;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+// Survol et option choisie : le bouton avance vers l'utilisateur (agrandi, ombre plus longue et plus diffuse).
+.choice:hover,
+.choiceActive {
+  transform: translateY(-1px) scale(1.06);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.45),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.choice:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .choiceActive {
-  background: rgba(245,158,11, 0.22);
-  border-color: rgba(245,158,11, 0.6);
+  background: rgba(245, 158, 11, 0.22);
   color: $cyan;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .choice,
+  .choiceActive {
+    transition: none;
+  }
 }
 
 .rangeFields {

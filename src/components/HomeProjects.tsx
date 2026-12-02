@@ -1,11 +1,16 @@
-import React, { useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FolderOpen, Plus } from '@/lib/icons';
 import { emitApex } from '@/events/apexEvents';
 import { openProjectOnPlate, PROJECT_FILE_EXT } from '@/utils/projectOpen';
-import { showError, showWarning } from '@/utils/toast';
+import { setCurrentProjectPath } from '@/utils/projectSave';
+import { singleFlight } from '@/utils/singleFlight';
 import { CustomTooltip } from './CustomTooltip';
-import { projectLabel, useRecentProjects, type RecentProject } from './useRecentProjects';
+import { ExternalScrollArea } from './ExternalScrollArea';
+import { ProjectCard } from './ProjectCard';
+import { ProjectBulkActions } from './ProjectBulkActions';
+import { ProjectContextMenu } from './ProjectContextMenu';
+import { useRecentProjects, type RecentProject } from './useRecentProjects';
 import styles from './HomeProjects.module.scss';
 
 interface HomeProjectsProps {
@@ -14,64 +19,86 @@ interface HomeProjectsProps {
   panelClassName: string;
 }
 
-const dateOf = (ms: number) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-
-async function open(bytes: Uint8Array, fileName: string) {
+async function open(bytes: Uint8Array, fileName: string, filePath: string | null) {
   try {
-    const count = await openProjectOnPlate(bytes, fileName);
-    if (count === 0) showWarning(`Aucun modèle dans « ${fileName} ».`);
+    const count = await openProjectOnPlate(bytes, fileName, filePath);
+    if (count === 0) console.warn(`Aucun modèle dans « ${fileName} ».`);
   } catch (error) {
     console.error('Ouverture du projet impossible :', error);
-    showError(`Le projet « ${fileName} » n'a pas pu être ouvert.`);
+    console.error(`Le projet « ${fileName} » n'a pas pu être ouvert.`);
   }
 }
 
-const openRecent = (project: RecentProject) =>
-  void window.apexDesktop?.readProject?.(project.path).then(
-    (bytes) => open(bytes, project.name),
-    () => showError('Projet introuvable.'),
-  );
+/** Verrou unique : dès qu'un projet est en cours d'ouverture, tous les autres clics (carte, menu, import) sont ignorés. */
+const guard = singleFlight((job: () => Promise<void>) => job());
 
-const Thumbnail: React.FC<{ project: RecentProject }> = ({ project }) => (
-  <button type="button" className={styles.card} onClick={() => openRecent(project)}>
-    <span className={styles.thumb}>
-      {project.thumbnail ? <img src={project.thumbnail} alt="" /> : <span className={styles.placeholder} aria-hidden />}
-    </span>
-    <span className={styles.name}>{projectLabel(project.name)}</span>
-    <span className={styles.date}>{dateOf(project.modified)}</span>
-  </button>
-);
+const openRecent = (project: RecentProject) =>
+  void guard(async () => {
+    let bytes: Uint8Array | undefined;
+    try {
+      bytes = await window.apexDesktop?.readProject?.(project.path);
+    } catch {
+      console.error('Projet introuvable.');
+      return;
+    }
+    if (bytes) await open(bytes, project.name, project.path);
+  });
 
 /** Boutons « Nouveau projet » / « Importer un projet » et miniatures des projets récents de l'Accueil. */
 export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClassName }) => {
   const input = useRef<HTMLInputElement>(null);
-  const projects = useRecentProjects();
+  const { projects, reload, remove } = useRecentProjects();
+  const [menu, setMenu] = useState<{ project: RecentProject; x: number; y: number } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  // Seuls les projets encore listés comptent (supprimés ou renommés : ils quittent la sélection).
+  const selected = projects.filter((p) => checked.has(p.path));
+  const toggle = (project: RecentProject) =>
+    setChecked((all) => {
+      const next = new Set(all);
+      if (!next.delete(project.path)) next.add(project.path);
+      return next;
+    });
 
   const onPicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!PROJECT_FILE_EXT.test(file.name)) return showWarning('Choisissez un fichier .3mf.');
-    await open(new Uint8Array(await file.arrayBuffer()), file.name);
+    if (!PROJECT_FILE_EXT.test(file.name)) return console.warn('Choisissez un fichier .3mf.');
+    await guard(async () =>
+      open(new Uint8Array(await file.arrayBuffer()), file.name, window.apexDesktop?.pathForFile?.(file) ?? null),
+    );
   };
 
   return (
     <motion.div
       ref={panelRef}
-      className={panelClassName}
+      className={`${panelClassName} ${styles.panel}`}
+      data-scroll-edge
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16 }}
       transition={{ duration: 0.45, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
     >
-      <h3 className={styles.heading}>Projets</h3>
+      <h3 className={styles.heading}>Projets récents</h3>
+      {selected.length > 0 ? (
+        <ProjectBulkActions
+          selected={selected}
+          onClear={() => setChecked(new Set())}
+          onChanged={reload}
+          onRemoved={(paths) => paths.forEach(remove)}
+        />
+      ) : (
       <div className={styles.actions}>
         <CustomTooltip
           inline
           content="Nouveau projet"
           description="Ouvre l'espace Préparation sur un plateau vide, prêt à recevoir un modèle."
         >
-          <button type="button" className={styles.action} onClick={() => emitApex('apex-go-prepare')}>
+          <button type="button" className={styles.action} onClick={() => {
+              setCurrentProjectPath(null);
+              emitApex('apex-go-prepare');
+            }}>
             <Plus size={16} /> Nouveau projet
           </button>
         </CustomTooltip>
@@ -86,16 +113,38 @@ export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClass
         </CustomTooltip>
         <input ref={input} type="file" accept=".3mf" hidden onChange={(e) => void onPicked(e)} />
       </div>
-      <p className={styles.sub}>Projets récents</p>
+      )}
       {projects.length === 0 ? (
         <p className={styles.empty}>Aucun projet récent.</p>
       ) : (
-        <div className={styles.grid}>
+        <ExternalScrollArea className={styles.scrollArea} contentClassName={styles.grid}>
           {projects.map((p) => (
-            <Thumbnail key={p.path} project={p} />
+            <ProjectCard
+              key={p.path}
+              project={p}
+              onOpen={openRecent}
+              onMenu={(project, x, y) => setMenu({ project, x, y })}
+              selected={checked.has(p.path)}
+              onToggle={toggle}
+            />
           ))}
-        </div>
+        </ExternalScrollArea>
       )}
+      {menu ? (
+        <ProjectContextMenu
+          {...menu}
+          onClose={closeMenu}
+          onRemoved={(project) => remove(project.path)}
+          onOpen={(project) => {
+            closeMenu();
+            openRecent(project);
+          }}
+          onChanged={() => {
+            closeMenu();
+            reload();
+          }}
+        />
+      ) : null}
     </motion.div>
   );
 };

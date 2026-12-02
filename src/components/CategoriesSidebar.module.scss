@@ -4,8 +4,22 @@
   top: 212px;
   display: flex;
   flex-direction: column;
-  z-index: 1000;
+  z-index: 1002; // au-dessus du panneau de réglages (.fusionMenuContainer, 1001) qu'elle chevauche de moitié
   pointer-events: none;
+
+  // Ombre portée de la pilule, limitée à sa moitié haute : le panneau de réglages commence au centre de la pilule
+  // (top 233 px), donc l'ombre ne tombe que sur l'espace 3D, jamais sur le panneau. Elle est portée par ce conteneur
+  // (et non par la pilule, dont le `overflow: hidden` la couperait).
+  &:has(.categoriesToolbar:not(.morphing))::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
+    clip-path: inset(-60px -60px 50% -60px);
+    z-index: -1;
+    pointer-events: none;
+  }
 }
 
 .categoriesToolbar {
@@ -16,11 +30,9 @@
   overflow: hidden;
   gap: 6px;
   pointer-events: auto;
-  background: rgba(10, 15, 26, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #181c23; // couleur pleine demandée ; plus d'ombre portée
   border: none;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: none;
   padding: 6px;
   border-radius: 18px;
 
@@ -240,17 +252,18 @@
 .fusionMenuContainer {
   position: fixed;
   left: 0;
-  top: 266px;
+  // 233 px = centre de la pilule (212 + 42 / 2) : la moitié basse de la pilule recouvre le haut du panneau.
+  top: 233px;
   width: 320px;
   // Jusqu'au bord bas de la fenêtre : le sélecteur Global / Par objet (.scopeSwitch) ferme le bloc contre ce bord.
   // `--menu-top` : le haut réel du panneau, repoussé par l'arborescence des modèles (cf. CategoriesPanels.tsx).
   // Toujours jusqu'en bas : hauteur fixe, le vide s'ajoute entre la dernière section et le sélecteur.
   // Marge d'ancrage de 10 px en bas : elle laisse arrondir le coin bas droit sans décoller le bloc du bord gauche.
-  height: calc(100% - var(--menu-top, 266px) - 10px);
+  height: calc(100% - var(--menu-top, 233px) - 10px);
   border: none;
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   // Collé au bord gauche de la fenêtre : les coins droits sont arrondis.
-  border-radius: 0 16px 16px 0;
+  border-radius: 0 8px 8px 0;
   z-index: 1001;
   display: flex;
   flex-direction: column;
@@ -271,6 +284,12 @@
 
   > * {
     transition: opacity 0.2s ease;
+  }
+
+  // Tranchage en cours : le contenu est flouté directement (cf. SlicingLockOverlay).
+  &:has(> [data-slicing-lock]) > :not([data-slicing-lock]) {
+    filter: blur(4px);
+    pointer-events: none;
   }
 
   // Pendant le morphing d'ouverture/fermeture, le verre animé (LiquidGlassMorph) tient lieu de
@@ -341,14 +360,14 @@
 }
 
 .fusionMenuContent {
-  padding: 16px;
+  padding: 33px 16px 16px; // 21 px sous le centre de la pilule + 12 px d'espace entre le bas de la pilule et la première section
   overflow-y: scroll;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-radius: 0 16px 0 0;
+  border-radius: 0 8px 0 0;
 
   &::-webkit-scrollbar {
     width: 0px;
@@ -381,7 +400,7 @@
   display: flex;
   gap: 2px;
   padding: 6px;
-  border-radius: 0 0 16px 0;
+  border-radius: 0 0 8px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 

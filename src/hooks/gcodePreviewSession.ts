@@ -1,4 +1,3 @@
-import { showError, showSuccess, showWarning } from '@/utils/toast';
 import { SUSPICIOUS_C_RANGE_DEG, PLATE_RADIUS_MM, type ParsedGCode, type ConversionMode } from '@/components/gcodeLayer';
 import { resolveGenerator } from '@/components/gcodeGenerator';
 import { runConversion } from '@/utils/gcodeConversion';
@@ -92,7 +91,7 @@ async function applyParsed(s: GCodeSession, parsed: ParsedGCode, text: string, n
     parsed.apexHeader = await readApexHeader(text);
   } catch {
     parsed.apexHeader = null;
-    showWarning("En-tête Apex illisible : l'historique des modifications de ce fichier est ignoré.");
+    console.warn("En-tête Apex illisible : l'historique des modifications de ce fichier est ignoré.");
   }
   // Un seul déchiffrement par fichier : le même bloc donne le journal et la version du générateur.
   parsed.generator = resolveGenerator(text, parsed.generator, parsed.apexHeader);
@@ -128,12 +127,12 @@ export async function loadGCodeText(s: GCodeSession, text: string, name: string)
     try {
       parsed = await parseGCodeAsync(text);
     } catch {
-      showError('Impossible de lire ce fichier G-code.');
+      console.error('Impossible de lire ce fichier G-code.');
       return null;
     }
     if (seq !== s.loadSeqRef.current) return null;
     if (parsed.moves.length < 2) {
-      showError('Aucune trajectoire exploitable dans ce fichier.');
+      console.error('Aucune trajectoire exploitable dans ce fichier.');
       return null;
     }
     return await applyParsed(s, parsed, text, name, seq);
@@ -148,18 +147,17 @@ function announceLoaded(parsed: ParsedGCode, text: string) {
   // un fichier du moteur (Y déroulé, contrat C4 : marqueur `; apex_sliced = 1`).
   if (parsed.kind === 'polar' && !parsed.conversion && !isLocallySliced(text)
     && parsed.maxC - parsed.minC > SUSPICIOUS_C_RANGE_DEG) {
-    showWarning(`L'angle C dérive sur ${(parsed.maxC - parsed.minC).toFixed(0)}° : ce fichier vient probablement d'une version boguée du générateur.`);
+    console.warn(`L'angle C dérive sur ${(parsed.maxC - parsed.minC).toFixed(0)}° : ce fichier vient probablement d'une version boguée du générateur.`);
   } else if (parsed.kind === 'polar' && !parsed.kinematicsDeclared && isLocallySliced(text)) {
     // Fichier du moteur d'avant la ligne `; apex_kinematics` (R-007) : on ne peut que supposer la longueur d'alors.
-    showWarning(`G-code d'une ancienne version du moteur (sans cinématique déclarée) : longueur pivot-pointe supposée à ${parsed.kinematics.pivotToTip} mm.`);
-  } else {
+    console.warn(`G-code d'une ancienne version du moteur (sans cinématique déclarée) : longueur pivot-pointe supposée à ${parsed.kinematics.pivotToTip} mm.`);
   }
 }
 
 /** Charge un fichier G-code (dépôt ou sélecteur). */
 export async function loadGCodeFile(s: GCodeSession, file: File) {
   if (!GCODE_FILE_EXT.test(file.name)) {
-    showError('Format non supporté. Utilisez un fichier .gcode, .gco, .g ou .ngc.');
+    console.error('Format non supporté. Utilisez un fichier .gcode, .gco, .g ou .ngc.');
     return;
   }
   s.setIsLoading(true);
@@ -177,26 +175,6 @@ export async function loadGCodeFile(s: GCodeSession, file: File) {
   s.setConversion(IDLE_CONVERSION);
   setOffPlateHighlight(false);
   announceLoaded(parsed, text!);
-}
-
-type ConversionSummary = NonNullable<Awaited<ReturnType<typeof runConversion>>['summary']>;
-
-/** Texte du message de succès d'une conversion (écart, avertissements du convertisseur natif). */
-function conversionMessage(mode: ConversionMode, summary: ConversionSummary | null | undefined): string {
-  const detail = summary
-    ? ` (écart max ${summary.maxErrorMm.toFixed(3).replace('.', ',')} mm${mode === 'dynamic' ? `, B de ${summary.bMin.toFixed(0)}° à ${summary.bMax.toFixed(0)}°` : ''}${summary.droppedMoves ? `, ${summary.droppedMoves} mouvements hors plateau supprimés` : ''})`
-    : '';
-  // Convertisseur natif : avertissements que le script Python ne produisait pas.
-  const notes: string[] = [];
-  if (summary?.collisionChecked) {
-    notes.push(summary.collisionsAfter
-      ? `${summary.collisionsAfter} pose(s) de tête encore en collision sur ${summary.posesTested} testées`
-      : `aucune collision de la tête sur ${summary.posesTested} poses testées${summary.collisionsBefore ? ` (${summary.collisionsBefore} évitées)` : ''}`);
-  }
-  if (summary?.beyondPlateMoves) {
-    notes.push(`${summary.beyondPlateMoves} mouvements au-delà du plateau (rayon max ${summary.maxTipRadiusMm?.toFixed(1)} mm)`);
-  }
-  return `G-code converti en polaire${mode === 'dynamic' ? ' à angle dynamique' : ''}${detail}.${notes.length ? ` ${notes.join(' ; ')}.` : ''}`;
 }
 
 /** Convertit la source 3 axes en G-code polaire Apex (script Python de l'application de bureau)
@@ -229,47 +207,65 @@ export async function convertSource(s: GCodeSession, mode: ConversionMode, dropO
     publishEditFileInfo(s);
     setOffPlateHighlight(false);
     s.setConversion({ status: 'done', progress: 100, mode, error: null });
-    showSuccess(conversionMessage(mode, summary));
   } catch (err) {
     // Échec : les traits hors-plateau du fichier source restent affichés s'ils l'étaient, mais
     // arrêtent de clignoter — le clignotement ne signifie qu'une conversion EN COURS.
     if (hasOffPlate) setOffPlateHighlight(true, false);
     const message = err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err);
     s.setConversion({ status: 'error', progress: 0, mode, error: message });
-    showError(`Conversion impossible : ${message}`);
+    console.error(`Conversion impossible : ${message}`);
   }
 }
 
-/** Enregistre un texte G-code (boîte d'enregistrement native, ou téléchargement hors application). */
-async function exportText(text: string, name: string) {
+/** Téléchargement navigateur (hors application de bureau). */
+function downloadText(text: string, name: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+/**
+ * Exporte une copie du G-code affiché. Application de bureau : la boîte « Enregistrer sous » vient AVANT la fabrication
+ * du texte, puisque sa case « Chiffrage multiniveau des headers » en change le contenu.
+ */
+async function exportCopy(s: GCodeSession, name: string) {
   try {
-    if (window.apexDesktop) {
-      const result = await window.apexDesktop.saveGCode({ name, text });
-      if (result.saved) showSuccess(`G-code exporté : ${result.path}`);
+    const desktop = window.apexDesktop;
+    if (!desktop) {
+      const text = await currentGCodeText(s);
+      if (text !== null) downloadText(text, name);
       return;
     }
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    const target = await desktop.beginGCodeExport({ name });
+    if (target.canceled) return;
+    const text = await currentGCodeText(s, { encryptHeader: target.encryptHeader });
+    if (text !== null) await desktop.commitGCodeExport({ text });
   } catch (err) {
-    showError(`Export impossible : ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`Export impossible : ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
 /** Texte du G-code affiché, modifications de l'onglet Édition comprises (lignes réécrites, et
  * journal dans l'en-tête chiffré si le réglage est activé) ; null si la réécriture est impossible
  * (erreur déjà signalée). */
-export async function currentGCodeText(s: GCodeSession): Promise<string | null> {
+export async function currentGCodeText(s: GCodeSession, options: { encryptHeader?: boolean } = {}): Promise<string | null> {
+  const text = await editedGCodeText(s);
+  // Case « Chiffrage multiniveau des headers » décochée à l'export : aucun bloc d'en-tête chiffré dans le fichier.
+  if (text === null || options.encryptHeader !== false) return text;
+  return writeApexHeader(text, null);
+}
+
+async function editedGCodeText(s: GCodeSession): Promise<string | null> {
   const current = s.currentRef.current;
   const parsed = s.parsedRef.current;
   if (!current) return null;
   if (!parsed) return current.text;
   const result = writeEditedGCode(current.text, parsed);
   if ('error' in result) {
-    showError(`Enregistrement impossible : ${result.error}`);
+    console.error(`Enregistrement impossible : ${result.error}`);
     return null;
   }
   const journal = parsed.editJournal;
@@ -285,7 +281,7 @@ export async function currentGCodeText(s: GCodeSession): Promise<string | null> 
   try {
     return await writeApexHeader(result.text, empty ? null : payload);
   } catch (err) {
-    showError(`En-tête Apex impossible à écrire : ${err instanceof Error ? err.message : String(err)}`);
+    console.error(`En-tête Apex impossible à écrire : ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
 }
@@ -293,27 +289,26 @@ export async function currentGCodeText(s: GCodeSession): Promise<string | null> 
 /** Enregistre le G-code affiché, modifications comprises. */
 export async function exportCurrentGCode(s: GCodeSession) {
   const current = s.currentRef.current;
-  const text = await currentGCodeText(s);
-  if (current && text !== null) await exportText(text, current.name);
+  if (current) await exportCopy(s, current.name);
 }
 
 /** Modification en place (G-code tranché par Apex, chemin connu — CDC D4, D6) ou EXPORT COPY.
  * Si l'écriture en place échoue, la copie est proposée à la place. */
 export async function saveEditedGCode(s: GCodeSession, mode: EditSaveMode) {
   const current = s.currentRef.current;
-  const text = await currentGCodeText(s);
-  if (!current || text === null) return;
+  if (!current) return;
   if (mode === 'inplace' && canSaveInPlace(s) && window.apexDesktop) {
+    const text = await currentGCodeText(s);
+    if (text === null) return;
     try {
       await window.apexDesktop.writeGCode({ path: current.path!, text });
-      showSuccess(`G-code enregistré : ${current.path}`);
       return;
     } catch (err) {
       const reason = err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err);
-      showError(`Écriture impossible (${reason}) : enregistrez une copie.`);
+      console.error(`Écriture impossible (${reason}) : enregistrez une copie.`);
     }
   }
-  await exportText(text, current.name);
+  await exportCopy(s, current.name);
 }
 
 /** Retire les contours dans l'air du G-code affiché et affiche le résultat (le fichier d'origine
@@ -323,12 +318,11 @@ export async function removeAirContoursFromCurrent(s: GCodeSession) {
   const parsed = s.parsedRef.current;
   if (!current || !parsed) return;
   const result = removeAirContours(current.text, parsed);
-  if ('error' in result) { showError(`Suppression impossible : ${result.error}`); return; }
+  if ('error' in result) { console.error(`Suppression impossible : ${result.error}`); return; }
   const path = current.path;
   const next = await loadGCodeText(s, result.text, current.name);
   if (!next) return;
   if (s.currentRef.current) s.currentRef.current.path = path;
   publishEditFileInfo(s);
   s.sourceRef.current = next.kind === 'cartesian' ? { text: result.text, name: current.name, parsed: next } : null;
-  showSuccess(`${result.contours} contour${result.contours > 1 ? 's' : ''} en l'air supprimé${result.contours > 1 ? 's' : ''} (${result.removedMm.toFixed(0)} mm de matière) : exportez une copie pour l'enregistrer.`);
 }

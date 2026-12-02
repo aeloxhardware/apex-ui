@@ -10,8 +10,8 @@ import type { GizmoAxisInternal, InspectableMaterial } from './viewportTypes';
 import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
-function setupUpdateFlatOutline(st: ViewportState) {
-  const { gizmoManagerRef, scene, selectedMeshesRef } = st;
+function setupGizmoManager(st: ViewportState) {
+  const { gizmoManagerRef, scene } = st;
   const gizmoManager = new BABYLON.GizmoManager(scene); 
   gizmoManagerRef.current = gizmoManager; 
   gizmoManager.usePointerToAttachGizmos = false;
@@ -29,29 +29,12 @@ function setupUpdateFlatOutline(st: ViewportState) {
     }
   });
 
-  // Interface classique : sélection = contour blanc (renderOutline), sans HighlightLayer (passes de rendu + flou).
-  const outlinedMeshes = new Set<BABYLON.AbstractMesh>();
-  const updateFlatOutline = () => {
-    outlinedMeshes.forEach((m) => { if (!m.isDisposed()) m.renderOutline = false; });
-    outlinedMeshes.clear();
-    selectedMeshesRef.current.forEach((mesh) => {
-      if (!mesh || mesh.isDisposed()) return;
-      [mesh, ...mesh.getChildMeshes(false)].forEach((m) => {
-        if (!(m instanceof BABYLON.Mesh) || m.getTotalVertices() === 0 || m.isDisposed()) return;
-        m.renderOutline = true;
-        m.outlineColor = BABYLON.Color3.White();
-        m.outlineWidth = 0.6;
-        outlinedMeshes.add(m);
-      });
-    });
-  };
-  Object.assign(st, { gizmoManager, updateFlatOutline });
+  Object.assign(st, { gizmoManager });
 }
 
 function setupUpdateHighlight(st: ViewportState) {
-  const { flat, hlRef, selectedMeshesRef, updateFlatOutline } = st;
+  const { hlRef, selectedMeshesRef } = st;
   const updateHighlight = () => {
-    if (flat) { updateFlatOutline(); return; }
     if (!hlRef.current) return;
     hlRef.current.removeAllMeshes();
     selectedMeshesRef.current.forEach((mesh) => {
@@ -71,11 +54,11 @@ function setupUpdateHighlight(st: ViewportState) {
 }
 
 function setupApplyCustomGizmoColors(st: ViewportState) {
-  const { flat, gizmoManager } = st;
+  const { gizmoManager } = st;
   const applyCustomGizmoColors = () => {
     const setGizmoColor = (axisGizmo: GizmoAxisInternal | undefined, axisColor: BABYLON.Color3) => {
       if (!axisGizmo) return;
-      const color = flat ? BABYLON.Color3.White() : axisColor; // interface classique : noir et blanc
+      const color = axisColor;
       if (axisGizmo._coloredMaterial) {
         axisGizmo._coloredMaterial.diffuseColor = color;
         axisGizmo._coloredMaterial.emissiveColor = color;
@@ -537,7 +520,7 @@ function setupOnRequestTextures(st: ViewportState) {
 }
 
 export function setupViewportGizmos(st: ViewportState) {
-  setupUpdateFlatOutline(st);
+  setupGizmoManager(st);
   setupUpdateHighlight(st);
   setupApplyCustomGizmoColors(st);
   setupUpdateSelectedPosition(st);

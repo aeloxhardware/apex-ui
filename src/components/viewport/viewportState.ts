@@ -59,7 +59,6 @@ export interface ViewportState {
   onCanvasWheel: (event: WheelEvent) => void;
   modelingActive: boolean;
   zoomTowardCursorObserver: BABYLON.Observer<BABYLON.Scene>;
-  flat: boolean;
   renderPipeline: BABYLON.DefaultRenderingPipeline | null;
   cameraRef: React.RefObject<BABYLON.ArcRotateCamera | null>;
   backdropColor: string;
@@ -72,7 +71,6 @@ export interface ViewportState {
   hlRef: React.RefObject<BABYLON.HighlightLayer | null>;
   gizmoManager: BABYLON.GizmoManager;
   gizmoManagerRef: React.RefObject<BABYLON.GizmoManager | null>;
-  updateFlatOutline: () => void;
   selectedMeshesRef: React.RefObject<Set<BABYLON.AbstractMesh>>;
   updateHighlight: () => void;
   applyCustomGizmoColors: () => void;
@@ -119,9 +117,6 @@ export interface ViewportState {
   glassDiscMat: BABYLON.ShaderMaterial;
   onSetBlurLevel: (e: Event) => void;
   glassDisc: BABYLON.Mesh;
-  applyModelShading: () => void;
-  applyPlateShading: () => void;
-  unsubscribeShading: () => void;
   makeScreenLine: (name: string, points: BABYLON.Vector3[], color: BABYLON.Color3, alpha?: number, widthScale?: number) => BABYLON.Mesh;
   outline: BABYLON.Mesh;
   topOutline: BABYLON.Mesh;
@@ -450,14 +445,14 @@ export interface ViewportState {
   onDeleteAll: () => void;
   offArrange: () => void;
   offCut: () => void;
+  offTetPreview: () => void;
+  offSliceZoom: () => void;
   offModelStash: () => void;
   renderPaused: boolean;
   onRenderPause: (e: Event) => void;
   handleResize: () => void;
   resizeFrame: number;
   resizeObserver: ResizeObserver;
-  FLAT_FRAME_MS: number;
-  nextFrameAt: number;
   disposed: boolean;
   onShutdown3d: (e: Event) => void;
 }

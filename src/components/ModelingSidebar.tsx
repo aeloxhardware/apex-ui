@@ -6,7 +6,6 @@ import { SketchBar } from './ModelingSketchBar';
 import { ModelingPanel } from './ModelingPanel';
 import { ModelingToolbar } from './ModelingToolbar';
 import { LiquidGlassShadow } from './LiquidGlassMorph';
-import { showError } from '@/utils/toast';
 import type { Feature, FeatureKind, SketchEntityKind } from '@/modeling/types';
 import { useModelingMorph } from './useModelingMorph';
 import { useModelingSelection } from './useModelingSelection';
@@ -115,7 +114,7 @@ export const ModelingSidebar: React.FC<ModelingSidebarProps> = ({ morph }) => {
 
   const handleSketchEntity = (kind: SketchEntityKind) => {
     if (!sketch.sketchPlaneChosen) {
-      showError('Choisissez d\'abord un plan ou une face plane.');
+      console.error('Choisissez d\'abord un plan ou une face plane.');
       return;
     }
     // Re-cliquer sur la forme active la désactive.

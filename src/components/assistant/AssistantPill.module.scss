@@ -1,0 +1,77 @@
+@use '../../styles/apex-ui' as ui;
+
+// Contenu de la pilule de l'Assistant. Texte à la taille des autres champs de texte d'Apex (12,5 px).
+
+.layout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.conversation,
+.failure,
+.confirm {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 8px 4px 8px 14px;
+}
+
+.conversation {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+// Colonne de commandes à gauche : elle porte déjà la marge, le fil de discussion est décalé d'autant.
+.beside {
+  padding-left: 12px;
+}
+
+.failure,
+.confirm {
+  justify-content: center;
+  gap: 6px;
+}
+
+.centered {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.status {
+  margin: 0;
+  padding: 0 4px 0 14px;
+  color: ui.$ink;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.confirm .status {
+  padding: 0;
+}
+
+.error,
+.micError {
+  margin: 0;
+  color: #ff2d55; // rouge d'alerte d'Apex (verrou, collisions)
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.micError {
+  flex: 0 0 auto;
+  padding: 2px 0 0 26px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}

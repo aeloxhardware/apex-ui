@@ -113,6 +113,23 @@ function cancelSlice() {
 }
 
 /**
+ * Aperçu du maillage tétraédrique (Element Ardor, `core/preview.py` du moteur) : le moteur l'écrit en float32 dans le
+ * dossier du tranchage ; il est lu ici et transmis tel quel (n tétraèdres x 4 sommets x 3, repère moteur Z vers le
+ * haut). Un fichier hors du dossier, absent ou mal dimensionné est ignoré : ce n'est qu'une animation.
+ */
+function forwardTetMesh(event, dir, onEvent) {
+  try {
+    const file = path.resolve(String(event.path ?? ''));
+    const same = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+    if (!same(path.dirname(file), path.resolve(dir))) return;
+    const bytes = fs.readFileSync(file);
+    if (bytes.byteLength === 0 || bytes.byteLength % 48 !== 0) return;
+    const coords = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    onEvent?.({ type: 'tet_mesh', coords, total: Number(event.total) || coords.length / 12 });
+  } catch { /* aperçu seulement */ }
+}
+
+/**
  * Tranche un maillage.
  * @param request { contract, stl: Uint8Array, params?, gcode_params?, name? }
  * @param options { packagedExe, onEvent(event) }  `onEvent` reçoit les lignes {type:'step'|'log',…} du moteur.
@@ -163,6 +180,7 @@ async function runSlice(request, { packagedExe, onEvent }) {
           let event = null;
           if (line.startsWith('{')) { try { event = JSON.parse(line); } catch { /* journal libre */ } }
           if (event && (event.type === 'step' || event.type === 'substep' || event.type === 'log')) onEvent?.(event);
+          else if (event && event.type === 'tet_mesh') forwardTetMesh(event, dir, onEvent);
           else { tailLines.push(line); if (tailLines.length > 20) tailLines.shift(); }
         }
       });

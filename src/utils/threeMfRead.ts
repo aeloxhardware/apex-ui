@@ -191,19 +191,20 @@ export async function readThreeMf(bytes: Uint8Array, fallbackName = 'Projet'): P
 }
 
 /**
- * STL binaire du maillage dans le repère de la scène (x, y, z)imprimante → (x, z, y)scène, comme à l'export (threeMf.ts) :
- * c'est un miroir, l'ordre des sommets de chaque triangle est donc inversé. Il entre par le même chemin que tout STL.
+ * STL binaire du maillage, dans le repère de l'imprimante (Z vers le haut) tel quel, comme tout STL : c'est le
+ * chargeur STL de la scène qui l'échange vers Y vers le haut (x, y, z)fichier → (x, z, y)scène, inverse de l'export
+ * (threeMf.ts). Un fichier déjà échangé ici serait échangé deux fois : modèle couché. Il entre par le même chemin que tout STL.
  */
-export function sceneStlBytes(mesh: ThreeMfMesh): Uint8Array {
+export function printerStlBytes(mesh: ThreeMfMesh): Uint8Array {
   const count = Math.floor(mesh.indices.length / 3);
   const out = new DataView(new ArrayBuffer(84 + count * 50));
   out.setUint32(80, count, true);
   const p = mesh.positions;
-  const at = (i: number): [number, number, number] => [p[i * 3] ?? 0, p[i * 3 + 2] ?? 0, p[i * 3 + 1] ?? 0];
+  const at = (i: number): [number, number, number] => [p[i * 3] ?? 0, p[i * 3 + 1] ?? 0, p[i * 3 + 2] ?? 0];
   for (let t = 0; t < count; t++) {
     const a = at(mesh.indices[t * 3] ?? 0),
-      b = at(mesh.indices[t * 3 + 2] ?? 0),
-      c = at(mesh.indices[t * 3 + 1] ?? 0);
+      b = at(mesh.indices[t * 3 + 1] ?? 0),
+      c = at(mesh.indices[t * 3 + 2] ?? 0);
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]] as const,
       w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]] as const;
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];

@@ -11,7 +11,7 @@ export const SLOW_STEP_MESSAGE =
   'Cela prend un peu plus de temps que prévu. Nous résolvons les opérations mathématiques nécessaires au traitement de votre objet, mais nous avons détecté un avancement.';
 
 export const STALLED_STEP_MESSAGE =
-  "Cette étape prend beaucoup de temps et nous n'avons pas de réponse du système de calcul. Nous vous suggérons d'améliorer votre ordinateur ou de réparer votre maillage.";
+  "Cette étape prend beaucoup de temps et nous n'avons pas de réponse du système de calcul. Une divergence du solveur ou un plantage de l'algorithme a pu entraîner l'arrêt du traitement.";
 
 /**
  * `stepElapsedMs` : temps écoulé depuis le début de l'étape ; `silenceMs` : temps écoulé depuis le dernier

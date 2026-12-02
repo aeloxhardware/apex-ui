@@ -14,15 +14,21 @@ import { emitApex } from '@/events/apexEvents';
  * Suréchantillonnage de l'aperçu G-code : les cordons font 0,3 mm de haut et des centaines de
  * couches s'empilent sur quelques pixels, ce que le MSAA et le FXAA ne suffisent pas à lisser
  * (escaliers sur les arêtes, moiré sur les bords du modèle). Dans l'espace Prévisualisation, la
- * scène est donc dessinée à plus haute résolution puis réduite à l'affichage. Écrans déjà denses
- * (ratio ≥ 2) : un facteur plus faible suffit, pour ne pas multiplier le coût par quatre.
+ * scène est donc dessinée à plus haute résolution puis réduite à l'affichage. Le coût croît avec le
+ * carré du facteur, multiplié par les échantillons MSAA : 2× avec MSAA ×8 coûtait 4× les pixels à
+ * 8 échantillons (chute de FPS même sur un modèle simple). Facteur modeste + MSAA ×4 ; écrans déjà
+ * denses (ratio ≥ 2) : aucun suréchantillonnage, le ratio fait déjà le travail.
  */
 function gcodeSupersampling(): number {
-  return window.devicePixelRatio >= 2 ? 1.5 : 2;
+  return window.devicePixelRatio >= 2 ? 1 : 1.25;
 }
 
+/** MSAA du pipeline pendant la Prévisualisation (8 ailleurs, cf. setupRenderPipeline). */
+const GCODE_PIPELINE_SAMPLES = 4;
+const DEFAULT_PIPELINE_SAMPLES = 8;
+
 function setupSyncGCodePicking(st: ViewportState) {
-  const { camera, canvas, engine, glassDisc, modelsRef, originAxesRoot, scene, setEditController, volumeRoot } = st;
+  const { camera, canvas, engine, glassDisc, modelsRef, originAxesRoot, renderPipeline, scene, setEditController, volumeRoot } = st;
   // Espace Prévisualisation : trajectoire G-code polaire (cf. gcodeLayer.ts) posée sur le
   // plateau de cette même scène, pour garder exactement le décor de Préparation. Les modèles
   // de préparation sont masqués le temps de l'espace, sans être touchés. Le chargement de
@@ -49,6 +55,7 @@ function setupSyncGCodePicking(st: ViewportState) {
     const active = !!(e as CustomEvent<{ active: boolean }>).detail?.active;
     st.gcodePreviewActive = active;
     engine.setHardwareScalingLevel(active ? baseScalingLevel / gcodeSupersampling() : baseScalingLevel);
+    if (renderPipeline) renderPipeline.samples = active ? GCODE_PIPELINE_SAMPLES : DEFAULT_PIPELINE_SAMPLES;
     st.syncGCodePicking();
     // L'infobulle d'un espace ne doit pas survivre au passage dans l'autre.
     emitApex('apex-model-hover', { visible: false, x: 0, y: 0, modelName: '', hasTexture: false });

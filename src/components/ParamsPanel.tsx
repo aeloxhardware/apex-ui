@@ -2,6 +2,10 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ApexSlider } from './ApexSlider';
 import { EngineSettingsEditor } from './EngineSettingsEditor';
+import { HomeBackground } from './HomeBackground';
+import { ApexSelect } from './apex-ui';
+import { BACKGROUNDS, setBackground, useBackground } from '@/utils/backgroundPrefs';
+import { ProjectSettingsPanel } from './ProjectSettingsPanel';
 import {
   isColorByDeferred,
   setColorByDeferred,
@@ -18,12 +22,17 @@ import {
   setUiScale,
   subscribeUiScale,
 } from '@/utils/uiScalePrefs';
-import { getLaunchInterfaceMode, getStoredInterfaceMode, relaunchApp, setStoredInterfaceMode } from '@/utils/interfaceMode';
 import { START_PAGES, setStartPage, useStartPage } from '@/utils/startPagePrefs';
 import clsx from 'clsx';
+import { AssistantSettings } from './assistant/AssistantSettings';
 import styles from './ParamsPanel.module.scss';
 
 import { emitApex } from '@/events/apexEvents';
+const BACKGROUND_TOOLTIP = {
+  title: "Fond d'écran",
+  desc: "Fond de l'Accueil et de Paramètres. Orage numérique : le fond actuel. Grille infinie : un espace 3D sans limite, fixe, avec une grille au sol et une au plafond à petits carreaux qui s'estompent vers l'horizon, comme dans la vue 3D.",
+};
+
 const UI_NEUTRAL_TOOLTIP = {
   title: 'Apex Neutral',
   desc: "Adapte l'échelle à la résolution de la fenêtre pour afficher la même quantité d'éléments que sur un écran 2K (2560 × 1440). Le curseur d'échelle se multiplie à ce facteur.",
@@ -39,15 +48,13 @@ const COLOR_BY_DEFER_TOOLTIP = {
   desc: "Sur un très gros fichier, recalcule la coloration du tracé une image après le changement de mode plutôt que dans le même instant, pour ne jamais bloquer le clic. Sans effet visible sur un fichier de taille courante.",
 };
 
-/** Échelle de l'interface, Apex Neutral et interface à plat au prochain lancement. */
+/** Échelle de l'interface, fond d'écran et Apex Neutral. */
 const DisplaySection: React.FC = () => {
   const [, forceRender] = useState(0);
   useEffect(() => subscribeUiScale(() => forceRender((n) => n + 1)), []);
   const uiScale = getUiScale();
   const uiNeutral = isUiNeutral();
-  // Interface du PROCHAIN lancement (lue une seule fois au lancement, cf. utils/interfaceMode.ts) :
-  // le réglage est mémorisé tout de suite, la session en cours ne change pas.
-  const [classicNext, setClassicNext] = useState(() => getStoredInterfaceMode() === 'classic');
+  const background = useBackground();
   return (
   <section className={styles.section}>
     <h3 className={styles.sectionTitle}>Affichage</h3>
@@ -63,6 +70,14 @@ const DisplaySection: React.FC = () => {
         format={(v) => `${Math.round(v * 100)} %`}
       />
     </div>
+    <div
+      className={styles.sliderRow}
+      onMouseEnter={() => emitApex('apex-set-tooltip', BACKGROUND_TOOLTIP)}
+      onMouseLeave={() => emitApex('apex-reset-tooltip')}
+    >
+      <span className={styles.subtitle}>Fond d'écran</span>
+      <ApexSelect block value={background} options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.label }))} onChange={setBackground} ariaLabel="Fond d'écran" />
+    </div>
     <label
       className={styles.checkboxRow}
       onMouseEnter={() => emitApex('apex-set-tooltip', UI_NEUTRAL_TOOLTIP)}
@@ -76,26 +91,6 @@ const DisplaySection: React.FC = () => {
       />
       <span>Apex Neutral</span>
     </label>
-    <label className={styles.checkboxRow}>
-      <input
-        type="checkbox"
-        className={styles.checkbox}
-        checked={classicNext}
-        onChange={(e) => {
-          setClassicNext(e.target.checked);
-          setStoredInterfaceMode(e.target.checked ? 'classic' : 'liquid');
-        }}
-      />
-      <span>Interface à plat au prochain lancement (noir et blanc, sans verre, flou, transparence, sons ni animations)</span>
-    </label>
-    {(classicNext ? 'classic' : 'liquid') !== getLaunchInterfaceMode() && (
-      <>
-        <p className={styles.subtitle}>Pris en compte au prochain lancement de l'application.</p>
-        <button type="button" className={styles.actionButton} onClick={relaunchApp}>
-          Relancer l'app
-        </button>
-      </>
-    )}
   </section>
   );
 };
@@ -215,6 +210,8 @@ const UninstallSection: React.FC = () => {
  * est tout ce qui s'affiche sous la barre d'onglets et la barre fichier/son.
  */
 export const ParamsPanel: React.FC = () => (
+  <>
+    <HomeBackground />
     <div className={styles.container}>
       <motion.div
         className={styles.panel}
@@ -230,6 +227,7 @@ export const ParamsPanel: React.FC = () => (
         <DisplaySection />
         <StartPageSection />
         <PreviewSection />
+        <AssistantSettings />
 
         <section className={styles.section}>
           <h3 className={styles.sectionTitle}>Algorithme (avancé)</h3>
@@ -241,5 +239,7 @@ export const ParamsPanel: React.FC = () => (
 
         <UninstallSection />
       </motion.div>
+      <ProjectSettingsPanel />
     </div>
+  </>
 );

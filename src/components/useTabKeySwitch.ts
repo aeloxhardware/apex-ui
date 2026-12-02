@@ -5,8 +5,8 @@ import { currentSpaceTab, stepSpaceTab, type SpaceTab } from '@/utils/spaceTabCy
 const LOCK_MS = 1200;
 
 /**
- * Touche Tab : jamais de navigation de contrôle en contrôle comme dans un navigateur ; elle change d'onglet d'espace
- * (Maj+Tab : l'onglet précédent). Les champs qui gèrent Tab eux-mêmes (esquisse) arrêtent l'événement avant qu'il
+ * Touche Tab : jamais de navigation de contrôle en contrôle comme dans un navigateur ; elle alterne uniquement entre
+ * Préparation et Prévisualisation (Maj+Tab de même). Les champs qui gèrent Tab eux-mêmes (esquisse) arrêtent l'événement avant qu'il
  * n'arrive ici. Pendant une boîte de dialogue, Tab ne fait rien (mais ne déplace toujours pas le focus).
  */
 export function useTabKeySwitch(activeTab: string, isPreviewActive: boolean, select: (tab: SpaceTab) => void) {
@@ -22,7 +22,7 @@ export function useTabKeySwitch(activeTab: string, isPreviewActive: boolean, sel
       if (now - lastRef.current < LOCK_MS) return;
       lastRef.current = now;
       const s = stateRef.current;
-      s.select(stepSpaceTab(currentSpaceTab(s.activeTab, s.isPreviewActive), e.shiftKey ? -1 : 1));
+      s.select(stepSpaceTab(currentSpaceTab(s.activeTab, s.isPreviewActive)));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

@@ -5,7 +5,7 @@
  * elle (processus, caches, fichiers temporaires, verrous). Les réglages de l'utilisateur sont voulus : conservés.
  *
  * Affichage : interface LiquidGlass → événements `apex-shutdown-begin` / `apex-shutdown-message` au rideau plein écran
- * (SpaceTransitionOverlay, au-dessus de tout) ; interface classique → écran noir à plat (ShutdownSequence.tsx).
+ * (SpaceTransitionOverlay, au-dessus de tout).
  */
 import { cancelAllParsing } from '@/utils/gcodeParseAsync';
 import { closeUiAudio } from '@/utils/uiSound';
@@ -84,24 +84,20 @@ function buildSteps(): Step[] {
 
 let running = false;
 
-/** Joue la fermeture. `showMessage` sert à l'interface classique (écran à plat) ; en LiquidGlass le rideau s'en charge. */
-export async function runShutdownSequence(flat: boolean, showMessage: (text: string) => void) {
+/** Joue la fermeture : le rideau de transition affiche les messages. */
+export async function runShutdownSequence() {
   if (running) return;
   running = true;
   emit('apex-shutdown-started');
   try {
-    if (flat) {
-      showMessage('');
-    } else {
-      // Le rideau s'installe d'abord (flou, tuiles) ; sans lui (interface pas encore montée) on n'attend pas plus que nécessaire.
-      const covered = new Promise<void>((resolve) => window.addEventListener('apex-shutdown-curtain-ready', () => resolve(), { once: true }));
-      emit('apex-shutdown-begin');
-      await Promise.race([covered, sleep(CURTAIN_WAIT_MS)]);
-    }
+    // Le rideau s'installe d'abord (flou, tuiles) ; sans lui (interface pas encore montée) on n'attend pas plus que nécessaire.
+    const covered = new Promise<void>((resolve) => window.addEventListener('apex-shutdown-curtain-ready', () => resolve(), { once: true }));
+    emit('apex-shutdown-begin');
+    await Promise.race([covered, sleep(CURTAIN_WAIT_MS)]);
     const steps = buildSteps();
     for (let i = 0; i < steps.length; i++) {
       const { text, run } = steps[i];
-      if (flat) showMessage(text); else emit('apex-shutdown-message', { text });
+      emit('apex-shutdown-message', { text });
       // Un message ne reste affiché que le temps de son opération : aucune attente ajoutée.
       try { await run(); } catch (error) { console.warn(`[apex] fermeture, « ${text} » :`, error); }
     }

@@ -1,6 +1,5 @@
 /**
- * Page de démarrage (Paramètres) : l'espace sur lequel l'application s'ouvre. Même patron que
- * plateShadingPrefs.ts (singleton + localStorage). Lue au lancement ; « Modélisation » n'existe
+ * Page de démarrage (Paramètres) : l'espace sur lequel l'application s'ouvre. Singleton + localStorage. Lue au lancement ; « Modélisation » n'existe
  * aucune condition (le mode dev n'y change plus rien).
  */
 

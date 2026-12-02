@@ -1,0 +1,43 @@
+// Texte de l'Assistant qui s'écrit : fondu de 180 ms par caractère, curseur « _ » qui clignote.
+// Environ 1,8 Hz (doublé à la demande de l'utilisateur, 2026-12-02) : reste sous le seuil de 3 flashs par seconde de WCAG 2.3.1.
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.glyph {
+  animation: glyph-in 0.18s ease-out both;
+}
+
+.cursor {
+  margin-left: 1px;
+  animation: cursor-blink 0.55s steps(1, end) infinite;
+}
+
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cursor-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph,
+  .cursor {
+    animation: none;
+  }
+}

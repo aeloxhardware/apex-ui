@@ -98,6 +98,16 @@ $glass-bg-home: rgba(214, 226, 255, 0.3); // filtre clair dans l'Accueil (data-a
   }
 }
 
+/// Entrée destructive (suppression) : rouge, texte et surlignage au survol.
+@mixin item-danger {
+  color: #f87171;
+
+  &:hover:not(:disabled) {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.18);
+  }
+}
+
 @mixin separator {
   height: 1px;
   margin: 5px 8px;

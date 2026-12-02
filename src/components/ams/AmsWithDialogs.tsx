@@ -30,6 +30,12 @@ export const AmsWithDialogs: React.FC = () => {
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ at: number; left: number; top: number } | null>(null);
   const closePicker = useCallback(() => setPicker(null), []);
+  const [sheetFrom, setSheetFrom] = useState<DOMRect | undefined>(undefined);
+  /** `from` : bobine cliquée dans l'AMS (elle vole jusqu'à la fiche) ; absent depuis le panneau de tous les filaments. */
+  const openSheet = (id: string, from?: DOMRect) => {
+    setSheetFrom(from);
+    setSheetId(id);
+  };
 
   const sheetEntry = entries.find((e) => e.id === sheetId);
   const sheetProfile = sheetEntry ? profiles.get(sheetEntry.key) : undefined;
@@ -58,7 +64,8 @@ export const AmsWithDialogs: React.FC = () => {
         profiles={profiles}
         onReorder={(ids) => updateAmsEntries((list) => reorderByIds(list, ids))}
         onRemove={(id) => updateAmsEntries((list) => list.filter((e) => e.id !== id))}
-        onOpenSheet={setSheetId}
+        onOpenSheet={openSheet}
+        hiddenId={sheetFrom ? sheetId : null}
         onOpenAll={() => setLibrary(true)}
         onAdd={(at, anchor) => setPicker({ at, ...pickerAnchor(anchor, zone) })}
       />
@@ -75,7 +82,7 @@ export const AmsWithDialogs: React.FC = () => {
             entries={entries}
             profiles={profiles}
             active={sheetId === null}
-            onOpenSheet={setSheetId}
+            onOpenSheet={(id) => openSheet(id)}
             onClose={() => setLibrary(false)}
           />
         )}
@@ -86,6 +93,8 @@ export const AmsWithDialogs: React.FC = () => {
             key={sheetEntry.id}
             profile={sheetProfile}
             color={sheetEntry.color}
+            from={sheetFrom}
+            backRect={() => document.querySelector(`[data-ams-spool="${sheetEntry.id}"]`)?.getBoundingClientRect() ?? null}
             factory={sheetProfile.baseKey ? profiles.get(sheetProfile.baseKey) : undefined}
             onSave={saveCopy}
             onRevert={revert}

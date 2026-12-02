@@ -5,8 +5,7 @@ import { stashPlateModels } from './viewportModelStash';
 import type { ViewportState } from './viewportState';
 
 function disposeEngine(st: ViewportState) {
-  const { engine, engineRef, gizmoManager, gizmoManagerRef, hlRef, orcaRotateGizmo, orcaScaleGizmo, renderPipeline, scene, sceneRef, unsubscribeShading } = st;
-  unsubscribeShading();
+  const { engine, engineRef, gizmoManager, gizmoManagerRef, hlRef, orcaRotateGizmo, orcaScaleGizmo, renderPipeline, scene, sceneRef } = st;
   if (st.disposed) return;
   renderPipeline?.dispose();
   orcaRotateGizmo.dispose();
@@ -23,7 +22,7 @@ function disposeEngine(st: ViewportState) {
 }
 
 function removeExtrudeAndCameraListeners(st: ViewportState) {
-  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offCut, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
+  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offCut, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
   canvas.removeEventListener('pointerdown', onExtrudeDown);
   canvas.removeEventListener('pointermove', onExtrudeMove);
   canvas.removeEventListener('pointerup', onExtrudeUp);
@@ -50,6 +49,8 @@ function removeExtrudeAndCameraListeners(st: ViewportState) {
   scene.onBeforeRenderObservable.remove(zoomTowardCursorObserver);
   offArrange();
   offCut();
+  offTetPreview();
+  offSliceZoom();
   disposePlateActions();
   canvas.removeEventListener("wheel", onCanvasWheel);
   window.removeEventListener(PAN_PERSPECTIVE_EVENT, onPanPerspective);

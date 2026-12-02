@@ -3,9 +3,9 @@
 .container {
   position: fixed;
   right: 0; // ancré au bord droit de la fenêtre
-  top: 284px; // abaissé de 82 px sous le ViewCube (qui finit à 194 px), demande de l'utilisateur 2026-11-17
-  // Hauteur inchangée depuis 2026-10-28 ; plus courte si la fenêtre l'est (le panneau a été descendu de 82 px).
-  height: min(457px, calc(100vh - 382px));
+  top: 224px; // abaissé de 82 px sous le ViewCube (qui finit à 194 px) le 2026-11-17, puis relevé de 60 px à la demande de l'utilisateur (2026-12-01)
+  // Hauteur inchangée depuis 2026-10-28 ; plus courte si la fenêtre l'est (même marge basse qu'à 284 px : 100vh - 382px).
+  height: min(457px, calc(100vh - 322px));
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -14,6 +14,7 @@
 }
 
 .panel {
+  position: relative; // ancre le voile de verrouillage pendant le tranchage
   align-self: stretch;
   width: 308px;
   display: flex;
@@ -23,10 +24,16 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
-  border-radius: 20px 0 0 20px; // coins droits droits : le panneau touche le bord
+  border-radius: 8px 0 0 8px; // coins droits droits : le panneau touche le bord
   padding: 14px 8px 10px 14px;
   pointer-events: auto;
   color: rgba(255, 255, 255, 0.85);
+
+  // Tranchage en cours : le contenu est flouté directement (cf. SlicingLockOverlay).
+  &:has(> [data-slicing-lock]) > :not([data-slicing-lock]) {
+    filter: blur(4px);
+    pointer-events: none;
+  }
 }
 
 .header {

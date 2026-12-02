@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import styles from './SpaceTransitionOverlay.module.scss';
 import { ShutdownLoaders } from './ShutdownLoaders';
 import VeilWorker from '@/workers/veil.worker?worker&inline';
+import { beginInstantSwitch, endInstantSwitch } from '@/utils/instantSwitch';
 import { BLUR_MS, TILE_ANIM_MS, TILE_COLS, TILE_ROWS, TILE_STEP_MS, veilNow, veilState, type VeilClock } from '@/utils/veilTimeline';
 
 import { emitApex } from '@/events/apexEvents';
@@ -58,6 +59,8 @@ type Phase = 'blur' | 'paint' | 'cover' | 'text' | 'fadeout';
 interface SpaceTransitionDetail {
   label: string;
   onCovered?: () => void;
+  /** Préparation ↔ Prévisualisation : l'interface se pose sans animation (cf. utils/instantSwitch.ts). */
+  instant?: boolean;
 }
 
 // Tuiles peintes par un Worker (OffscreenCanvas, cf. veil.worker.ts) : l'animation ne dépend pas du thread
@@ -127,12 +130,14 @@ function createCurtainRunner(c: CurtainCtl) {
       c.running.current = false;
       c.fading.current = false;
       clearVeil();
+      endInstantSwitch();
       c.setLabel(null);
     }, FADEOUT_MS));
   };
 
-  const run = (labelText: string, onCovered?: () => void) => {
+  const run = (labelText: string, onCovered?: () => void, instant = false) => {
     clearTimeouts();
+    if (!instant) endInstantSwitch();
     pauseRender(false);
     c.waiting.current = false;
     c.fading.current = false;
@@ -147,6 +152,7 @@ function createCurtainRunner(c: CurtainCtl) {
       window.setTimeout(() => {
         // Le contenu change une fois toutes les tuiles posées, jamais visible.
         pauseRender(true);
+        if (instant) beginInstantSwitch(); // avant le switch : tout se pose d'un coup, jusqu'à la fin du dévoilage
         onCovered?.();
         c.setPhase('cover');
         afterFrames(REVEAL_FRAMES, () => {
@@ -175,7 +181,7 @@ function createCurtainHandlers(c: CurtainCtl, runner: ReturnType<typeof createCu
   const handleTransition = (e: Event) => {
     const detail = (e as CustomEvent<SpaceTransitionDetail>).detail;
     if (!detail?.label) return;
-    run(detail.label, detail.onCovered);
+    run(detail.label, detail.onCovered, detail.instant);
   };
 
   const handleLoading = (e: Event) => {

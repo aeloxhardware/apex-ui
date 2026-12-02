@@ -2,9 +2,1177 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.3.1.8.8.3.221`**
+**Version actuelle : `alpha-0.2.3.1.14.6.0.310`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.3.1.14.6.0.310 — 2026-12-02
+
+Builds : commit et envoi sur GitHub de tout le travail de l'interface resté non commité (versions `…284` à `…309` de ce journal : Assistant, projets, progression du tranchage, aperçu des tétraèdres, boîte « Enregistrer sous » native, etc.), fait par la session du moteur à la demande de l'utilisateur.
+
+**Justification** : Builds seul, car ce message n'écrit ni ne corrige rien : le contenu était déjà écrit et versionné par les sessions de l'interface. Pas plus haut : aucun correctif, réglage ni fonction nouveaux. Demande : « Check les commits et push tout dans repos respectifs, interface et moteur ». Connu : `orcaRotateGizmo.test.ts` échoue (1 test sur 518, travail en cours du gizmo de rotation).
+
+## alpha-0.2.3.1.14.6.0.309 — 2026-12-02
+
+Add-ins : la grande sphère de l'Assistant accélère et s'arrête progressivement quand on développe ou réduit la boîte, et change de couleur (orange ↔ blanc) en douceur.
+- `RampedOrb` remplace `Orb` pour les états de la bibliothèque : le temps de la sphère s'écoule à une vitesse qui rejoint sa cible (pleine vitesse / arrêt) en 220 ms caractéristiques (`utils/orbClock.ts`, intégrale exacte, indépendante de la cadence, 5 tests). La bibliothèque ne sait que « marche / pause » et remonte la sphère à son image de départ si on change sa vitesse : on la monte donc avec un `requestAnimationFrame` capturé (le temps de l'appel seulement) et on lui rejoue ses images avec l'horloge ralentie ; une fois arrêtée, plus aucun redessin.
+- Couleur : transition de 0,45 s (courbe de Bézier) entre orange et blanc, sur la sphère du coin.
+- Coins entre les cases de la colonne latérale : rayon 8 → 4 px, le bouton de case peint lui-même ses coins (version précédente).
+
+**Justification** : Add-ins : un comportement d'animation nouveau (rampe de vitesse) plus qu'un simple réglage ; Mineur non levé (pas de nouvelle fonction du service) ; Correctif remis à 0 ; Builds incrémenté. Demande : la sphère accélère/s'arrête progressivement à l'ouverture/fermeture, « même chose pour la couleur ». Vérifié : calcul de l'horloge par exécution directe (30 et 60 images/s donnent le même temps ; freinage 0,93 à la première image puis arrêt complet), type-check, capture du banc (sphère affichée). Non vérifié : la rampe en direct à l'écran, Electron ; vitest a cessé de démarrer en fin de session (paquets `@vitest/*` manquants dans `node_modules`, cause extérieure), les tests d'`OrbClock` n'ont donc pas été lancés sous vitest. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.7.308 — 2026-12-02
+
+Correctif : la grande sphère de l'Assistant devient blanche quand l'écoute est interrompue ou quand l'Assistant n'est pas en ligne (arrêté, en chargement, en erreur) ; orange sinon (`assistantListening`, 2 tests).
+
+**Justification** : Correctif : retouche de couleur selon l'état demandée, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « la sphère devient blanche si l'écoute est désactivée ou si l'assistant n'est pas en ligne ». Interprétation : « pas en ligne » = phase autre que prête (arrêté, chargement, erreur). Les coins de cette même version (rayon ÷ 2) sont versionnés dans l'entrée précédente. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.6.307 — 2026-12-02
+
+Correctif : coins entre les cases de la colonne latérale de l'Assistant, rayon divisé par deux (8 px → 4 px) pour qu'elles paraissent liées ; le bouton de case (`ApexButton` variante `pane`) peint lui-même ses coins (`border-radius: inherit`) au lieu d'être rogné par la case, pour des bords lissés.
+
+**Justification** : Correctif : retouche d'aspect demandée, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : coins plus liés, rayon ÷ 2, anti-alias. Le lissage n'a pas d'interrupteur en CSS : le rognage par `overflow` est remplacé par un arrondi propre au bouton. Vérifié par capture agrandie du banc. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.5.306 — 2026-12-02
+
+Correctif : la grande sphère de l'Assistant est orange dans tous ses états (chargement, écoute, réflexion, outils, voix), plus seulement quand il parle ; le micro en panne garde son dessin d'alerte.
+
+**Justification** : Correctif : retouche de couleur demandée, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « la grande aussi ». Non vérifié par capture. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.4.305 — 2026-12-02
+
+Correctif : la miniature de la sphère de l'Assistant dans la conversation est orange tout le temps (et non seulement pendant que sa voix est active) ; la sphère audio du coin reste orange quand il parle.
+
+**Justification** : Correctif : retouche de couleur demandée, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « Oranges tout le temps, en fait ». Non vérifié par capture (changement d'une couleur). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.3.304 — 2026-12-02
+
+Correctif : couleurs des icônes de la conversation inversées (utilisateur blanche) ; les sphères de l'Assistant sont orange tant que sa voix est active (miniature du point de sa réponse, et sphère du coin), blanches au repos.
+
+**Justification** : Correctif : retouche de couleur demandée, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : inverser les couleurs user/Assistant, sphères orange lorsqu'elles sont actives. Interprétation : « inverser » = utilisateur blanc, Assistant orange ; « actives » = pendant que sa voix est active, la miniature étant blanche au repos. Vérifié : type-check, capture du banc (état au repos ; l'état actif n'a pas été capturé). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.2.303 — 2026-12-02
+
+Correctif : le curseur « _ » de l'Assistant clignote deux fois plus vite (période 1,1 s → 0,55 s, soit environ 1,8 Hz).
+
+**Justification** : Correctif : réglage d'un élément existant, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : multiplier par 2 la fréquence de clignotement. Reste sous les 3 flashs par seconde de WCAG 2.3.1 (règle photosensibilité du projet). Non vérifié à l'écran. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.1.302 — 2026-12-02
+
+Correctif : les icônes de la conversation de l'Assistant ne sont plus dans de petits ronds : l'icône seule (utilisateur 16 px orange, sphère de l'Assistant 18 px blanche) sur le fil, avec une ombre portée suivant son dessin.
+
+**Justification** : Correctif : retouche d'aspect demandée, aucune fonction nouvelle ; Add-ins et au-dessus non levés ; Builds incrémenté. Demande : « Ne pas mettre les icônes dans de petits ronds ». Vérifié : capture du banc, type-check. Non vérifié dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.5.0.301 — 2026-12-02
+
+Add-ins : confirmation avant d'annuler les modifications de la fiche filament.
+- « Annuler » en édition : sans modification, l'édition se ferme comme avant ; avec des modifications, une boîte demande « Souhaitez-vous vraiment annuler toutes vos modifications ? » (Non / Oui ; Échap = Non, Entrée = Oui).
+- Nouveau `ams/DiscardChangesDialog.tsx`, même rendu que les autres confirmations (`ApexDialogBackdrop` + cartes de `SliceModal`). Les touches sont prises en phase de capture et arrêtées, pour qu'Échap ne ferme pas aussi la fiche.
+
+**Justification** : Add-ins : un petit élément ajouté (boîte de confirmation) ; Mineur non levé (pas de nouvelle fonction du service) ; Correctif remis à 0 (pas de bug corrigé) ; Builds incrémenté. Demande : demander confirmation en cliquant sur « Annuler » si des modifications ont été faites. Vérifié : type-check (aucune nouvelle erreur ; les erreurs `Variants` de framer-motion lignes 42/45 existaient déjà), `check-limits` (pas de régression dans les fichiers touchés). Non vérifié : rendu et clavier dans l'application. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.4.0.300 — 2026-12-02
+
+Add-ins : boutons « Aspect » de la fiche filament sans contour, avec ombre portée et effet d'avancée.
+- `.choice` / `.choiceActive` (`AmsOverlays.module.scss`) : contour supprimé, ombre portée du standard (`ui.$element-shadow`).
+- Survol et option choisie : le bouton avance vers l'utilisateur (`translateY(-1px) scale(1.06)`, ombre plus longue), transition 0,15 s, coupée si `prefers-reduced-motion`.
+
+**Justification** : Add-ins : retouche visuelle d'un petit élément ; Mineur non levé (aucune nouvelle fonction) ; Correctif remis à 0 (pas de bug corrigé) ; Builds incrémenté. Demande : supprimer les contours des boutons d'aspect, leur ajouter des ombres portées, et faire avancer vers l'utilisateur le bouton survolé et l'option sélectionnée. Vérifié : compilation Sass. Non vérifié : rendu dans l'application. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.3.0.299 — 2026-12-02
+
+Add-ins : micro barré animé, « Saisie interrompue », points de la conversation (user orange, Assistant = sa sphère en miniature) ; un clic ne cache plus le texte du bandeau du bas.
+- `CustomTooltip` : un clic cache la bulle de souris mais plus le texte du bandeau du bas ; si le texte de l'élément change à cause du clic, le bandeau suit ; si l'élément disparaît sous la souris, il est effacé. Vaut pour toute l'application.
+- Micro : un trait diagonal se dessine (0,32 s, courbe de Bézier) sur l'icône quand l'écoute est interrompue, et se retire à la reprise ; texte du bandeau « Écoute interrompue. Cliquer pour continuer. ».
+- Bulle d'attente : « Saisie interrompue », sans curseur, quand l'écoute est interrompue (`awaitingUser` reste vrai en pause) ; plus de bulle quand le contexte est plein.
+- Points : icône de l'utilisateur orange, celle de l'Assistant blanche = miniature de sa sphère (`AudioOrb`, nouvelle option `still`), animée tant que sa réponse est dite, figée ensuite. Points de 18 px.
+
+**Justification** : Add-ins : nouveaux éléments (animation du micro, miniature de la sphère, bulle d'arrêt) et retouches ; Mineur non levé (pas de nouvelle fonction du service) ; Correctif remis à 0 (le comportement du bandeau est corrigé dans ce lot) ; Builds incrémenté. Demande : le bandeau ne disparaît plus au clic, micro barré avec animation fluide, textes « Écoute interrompue… » et « Saisie interrompue », icônes blanche (Assistant)/orange (user), Assistant = sphère miniature statique à l'arrêt. Vérifié : 76 tests de l'Assistant, type-check, captures du banc. Non vérifié : le bandeau du bas au clic dans l'application réelle (pas de test de ce composant), la transition en direct du micro, Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.2.0.298 — 2026-12-02
+
+Add-ins : paroles de l'utilisateur dans la police du titre de l'IA, et bulle d'attente « Parlez à l'Assistant... ».
+- Paroles de l'utilisateur : 14,5 px, graisse 650, en blanc (comme le texte parlé de l'IA, mais blanc) ; graisse 400 tant qu'il parle encore.
+- Quand l'IA a fini de répondre et de parler (et que l'écoute est active, le contexte non plein), une bulle utilisateur apparaît en bas du fil avec « Parlez à l'Assistant... » en italique (l'ancien style des paroles utilisateur) suivi du curseur « _ » clignotant (`awaitingUser`, 3 tests ; texte `ASSISTANT_PROMPT_TEXT`).
+
+**Justification** : Add-ins : un nouvel élément d'interface (la bulle d'attente) et un changement de style ; Mineur non levé (pas de nouvelle fonction du service) ; Correctif remis à 0 ; Builds incrémenté. Demande : paroles utilisateur dans la police de l'IA en blanc, poids moins élevé en cours de saisie, bulle d'attente avec curseur et « Parlez à l'Assistant... » en italique. Vérifié : 76 tests, type-check, captures du banc. Non vérifié : la bulle d'attente après une vraie réponse dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.1.0.297 — 2026-12-02
+
+Add-ins : points de la conversation de l'Assistant refaits sur le modèle de la boîte de tranchage, barres du micro plus sensibles.
+- Points : plus de contour ni de halo ; ombre portée du standard (`$element-shadow`) ; trait coupé à 4 px de chaque point (un segment par entrée, plus de trait continu derrière les points).
+- Masquage : la zone de défilement rognait les points (et leur ombre) ; elle a maintenant une marge de 8 px à gauche et en haut.
+- Barres du micro : voix « forte » à 0,045 au lieu de 0,12, silence à 0,004 au lieu de 0,008, gain 1,6 au lieu de 1,25 : une voix douce (0,02) dépasse la moitié de la hauteur.
+
+**Justification** : Add-ins : ombres, espacement et sensibilité = retouches d'éléments existants regroupées, avec un défaut corrigé (masquage) ; Correctif seul sous-estimerait le lot ; Mineur non levé (pas de fonction nouvelle) ; Correctif remis à 0 ; Builds incrémenté. Demande : contours/glows retirés, ombres, fil espacé, masquage corrigé, barres plus sensibles. Vérifié : 73 tests de l'Assistant, type-check, capture du banc. Non vérifié : la sensibilité sur un vrai micro (seuils à régler à l'oreille/à l'œil), Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.0.3.296 — 2026-12-02
+
+Correctif : l'Assistant ne recouvre plus la boîte de tranchage, et l'infobulle de la jauge fonctionne avec un service ancien.
+- La boîte de tranchage annonce son bas à l'écran (`apex-slicing-box`, bus typé) ; l'Assistant réduit sa hauteur pour rester sous elle (12 px d'écart), jamais sous la hauteur du cercle, avec la même courbe de Bézier que son ouverture (`utils/assistantLayout.ts`, 6 tests). Banc d'essai : `?box=<px>` simule la boîte.
+- Infobulle de la jauge : un service lancé avant 2026-12-02 00:13 n'annonce pas la fenêtre (`window`), la phrase « carte peu puissante » n'apparaissait donc pas ; la fenêtre est maintenant déduite de la capacité quand elle n'est pas annoncée (`contextWindow`, 2 tests). Le service doit aussi être relancé pour mesurer la vraie fenêtre (8 192).
+- `package.json` avait reçu un BOM (écriture extérieure à cette session) qui faisait échouer le banc d'essai (PostCSS) : retiré.
+
+**Justification** : Correctif : défauts (recouvrement de la boîte, infobulle sans effet), aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : limiter la hauteur de l'Assistant avec une courbe de Bézier quand la boîte de tranchage apparaît ; « l'infobulle ne marche pas ». Vérifié : 73 tests de l'Assistant, type-check, capture du banc (pilule réduite avec `?box=180`). Non vérifié : avec la vraie boîte de tranchage dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.0.2.295 — 2026-12-02
+
+Correctif : dans le panneau de progression du tranchage, un léger espace sépare maintenant les traits de liaison des ronds d'étapes, comme sur la maquette.
+- `SlicingProgressPanel.module.scss` : `.link` reçoit `margin: 0 3px` (`.linkFirst` sans marge gauche).
+
+**Justification** : Correctif : écart visuel avec la maquette, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : laisser un léger espace entre le trait de progression et les ronds.
+
+## alpha-0.2.3.1.14.0.1.294 — 2026-12-02
+
+Correctif : infobulle de la jauge de contexte fournie par l'utilisateur, avec une phrase en plus quand la carte graphique est peu puissante.
+- Le message `context` du service porte maintenant `window` (fenêtre du modèle en jetons) ; l'interface la garde (`AssistantContext.window`) et `contextTip(window)` ajoute « Économisez votre contexte ! Votre carte graphique est peu puissante et votre contexte est limité. » quand la fenêtre est sous 16 384 jetons. Fenêtre inconnue (0) : rien d'ajouté. 3 tests.
+
+**Justification** : Correctif : texte fourni et champ de protocole rétrocompatible qui le rend exact, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : le texte de l'infobulle de la jauge, avec la phrase conditionnelle sous 16 k jetons. Vérifié : 65 tests de l'Assistant, 45 tests Python, type-check. Non vérifié à l'écran ni dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.0.0.293 — 2026-12-02
+
+Mineur : la fenêtre de l'Assistant passe de 4 096 à au moins 8 192 jetons, et monte jusqu'à 65 536 selon la puissance de la machine.
+- Le service choisit au démarrage le plus grand palier (8 192, 16 384, 32 768, 65 536) dont le cache du modèle tient dans la mémoire vidéo libre (ou la moitié de la mémoire vive sans carte NVIDIA), modèle et marge déduits (`conversation_context.choose_window`, 4 tests). `context.total` en tient compte : la jauge reste juste.
+- Mesuré sur la GTX 1050 Ti de cette machine : palier minimal 8 192 (capacité 6 919 jetons, modèle encore entièrement sur la carte, 18/18 à l'essai de bout en bout).
+
+**Justification** : Mineur : nouvelle capacité du service (fenêtre adaptée à la machine) et changement de comportement du compteur, plus qu'un ajout (Add-ins) ; Moyen non levé (protocole inchangé) ; Correctif non levé (aucun bogue) ; Add-ins et Correctif remis à 0 ; Builds incrémenté. Demande : « monter à 8192, osciller entre 8192 et 65,736 tk selon la carte graphique ». Le plafond est lu 65 536 (2^16) : « 65,736 » n'est pas un palier possible, à confirmer. Non vérifié : un palier supérieur à 8 192 (cette machine n'en atteint pas), la qualité de Qwen3 1,7B au-delà de sa longueur d'entraînement (32 768), la durée de traitement d'un très long contexte. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.3.5.292 — 2026-12-02
+
+Correctif : textes d'infobulle fournis par l'utilisateur pour la nouvelle conversation, la jauge de contexte et la pause de l'écoute (source unique `assistantTooltips.ts`) ; les titres restent des propositions à valider. Le texte de pause précise que l'Assistant n'entend pas la musique de l'ordinateur.
+
+**Justification** : Correctif : textes remplacés, aucune fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : les trois infobulles de bas d'écran. Non vérifié à l'écran. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.3.4.291 — 2026-12-02
+
+Correctif : ombre portée (`$element-shadow` du standard Apex) sur les trois cases de la colonne latérale de l'Assistant et sur le bouton de parole seul.
+
+**Justification** : Correctif : retouche d'aspect d'un élément existant, aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : « ajouter des ombres portées aux trois éléments, et aussi au bouton du micro seul ». Non vérifié par capture ni dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.3.3.290 — 2026-12-02
+
+Zoom cinématique du début de tranchage : plus près (marge autour de la sphère englobante 1,6 → 1,3) et plus calme au milieu du mouvement (courbe de Bézier (0.65, 0, 0.35, 1) → (0.42, 0, 0.58, 1), durée 1,6 s → 2,6 s : vitesse maximale environ deux fois plus faible).
+
+**Justification** : Correctif : réglage d'un mouvement existant, pas de fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : zoomer un peu plus et ne pas aller si vite au milieu de la courbe. Vérifié : tests du cadrage. Non vérifié : le mouvement à l'écran.
+
+## alpha-0.2.3.1.13.3.2.289 — 2026-12-02
+
+Animation du maillage tétraédrique : fondu rétabli et glissement retiré. Pendant la coupe le long de X (des X croissants vers les X décroissants), chaque tétraèdre s'efface sur place, un à un ; pendant le retour le long de Z, chacun réapparaît sur place, de bas en haut. Constante d'essai `TET_PREVIEW_FADE` supprimée.
+
+**Justification** : Correctif : ajustement d'une animation existante conformément à la demande, pas de fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : remettre le fondu et enlever le glissement (apparition et disparition un par un). Vérifié : shaders compilés et liés en WebGL1 et WebGL2 (Electron), type-check, tests. Non vérifié : le rendu dans l'application.
+
+## alpha-0.2.3.1.13.3.1.288 — 2026-12-02
+
+Accueil : un clic sur un projet récent (ou « Ouvrir » du menu contextuel, ou « Importer un projet ») verrouille désormais tous les autres clics de ce type tant que l'ouverture n'est pas terminée ; avant, des clics répétés importaient le projet autant de fois sur le plateau. Verrou `utils/singleFlight.ts` (2 tests), unique et partagé dans `HomeProjects.tsx`.
+
+**Justification** : Correctif : bug corrigé, aucune fonction nouvelle ; Add-ins non levé ; Builds incrémenté. Demande : verrouiller les clics sur les projets dès le premier. Vérifié : tests du verrou. Non vérifié : type-check/lint complets, comportement à l'écran.
+## alpha-0.2.3.1.13.3.1.288 — 2026-12-02
+
+Correctif : bouton de parole de l'Assistant en croissant, d'une seule pièce, dans la pilule.
+- Le croissant reste à l'intérieur de la pilule (6 px du bord) et suit son arc (rayon 47,5 − 6 px) ; il dépassait.
+- Chaque bouton de la colonne latérale EST sa case (nouvelle variante `pane` d'`ApexButton` : remplit sa case, découpée par elle) ; il y avait une case et un petit bouton dedans, deux pièces. Même chose pour « nouvelle conversation ».
+- Plus de halo : actif = icône ambre seule (la variante `pane` retire le halo de l'état actif).
+- Icône `microphone` redessinée selon la charte : capsule en facette pleine taillée comme les emblèmes Element, étrier en ruban à pans droits coupé net ; l'ancien dessin (capsule et étrier arrondis) était le pictogramme courant. Proposition à valider.
+- Banc d'essai : scénario `?mock=ready` (prêt, avant la première phrase).
+
+**Justification** : Correctif : défauts d'affichage signalés (débordement, deux pièces, halo, icône non conforme à la charte), aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : « il dépasse et il est en deux parties, glow externe non demandé, icône basique non accordée avec la charte ». Vérifié : captures du banc (avant la conversation, en conversation), type-check et prettier. Non vérifié : les tests vitest ne tournent plus (paquets `@vitest/runner`, `expect`, `utils`, `snapshot` absents de `node_modules`, cause extérieure à ce changement) ; Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.3.0.287 — 2026-12-01
+
+Zoom cinématique au lancement du tranchage : dès que la découpe démarre (`apex-slicing-started`, donc après la confirmation quand la fenêtre « Lancer la découpe » s'est ouverte), la caméra cadre les modèles du plateau en 1,6 s sur une courbe de Bézier (0.65, 0, 0.35, 1) : cible au centre de leur boîte englobante, distance pour que la sphère englobante tienne dans le champ le plus étroit avec une marge de 1,6 (place pour l'éclaté des tétraèdres), vue de trois quarts (inclinaison 1,05 rad) et 0,35 rad de rotation autour du modèle. Bornes de distance de la caméra respectées, décalage de lentille remis à zéro. Cadrage pur dans `utils/sliceZoomFraming.ts` (4 tests), animation dans `viewport/viewportSliceZoom.ts`.
+
+**Justification** : Add-ins : petit comportement ajouté (un mouvement de caméra), pas un ensemble de fonctions (Mineur non levé) ; Correctif remis à 0 ; Builds incrémenté. Demande : zoom automatique cinématique avec courbe de Bézier sur le modèle au début du tranchage, après la confirmation si elle s'affiche. Vérifié : type-check, qualité, tests. Non vérifié : le mouvement à l'écran.
+
+## alpha-0.2.3.1.13.2.3.286 — 2026-12-01
+
+Animation du maillage tétraédrique : la coupe le long de X part maintenant des X croissants vers les X décroissants, chaque tétraèdre glissant vers -X. Fondu coupé pour essai (`TET_PREVIEW_FADE = false` dans `viewport/tetPreviewShaders.ts`) : chaque tétraèdre glisse puis disparaît d'un coup à la fin de la coupe, et apparaît d'un coup au début du retour.
+
+**Justification** : Correctif : ajustement du sens et du rendu d'une animation existante, pas de fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : l'autre sens de X, et désactiver le fondu pour voir. Vérifié : shaders compilés et liés en WebGL1 et WebGL2 (Electron), type-check, tests. Non vérifié : le rendu dans l'application.
+
+## alpha-0.2.3.1.13.2.2.285 — 2026-12-01
+
+Correctif : les cases de la colonne latérale de l'Assistant remplissent enfin toute la hauteur de la pilule. Cause : l'infobulle qui enveloppe chaque case était l'enfant de la colonne, la case ne s'étirait donc pas ; l'infobulle porte maintenant la répartition de la hauteur. Le bouton de parole seul (avant la conversation) est un croissant sur toute la hauteur.
+
+**Justification** : Correctif : défaut d'affichage (corrige 261 et 284 qui n'avaient pas eu d'effet), aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : le bouton doit avoir la forme du croissant dessiné en vert. Vérifié par capture du banc d'essai (conversation : trois cases pleine hauteur) ; le bouton seul n'a pas de scénario de banc et n'est pas vu à l'écran ; Electron non vérifié. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.2.1.284 — 2026-12-01
+
+Correctif : le bouton de parole de l'Assistant est toujours dans la colonne latérale, seul en croissant sur toute la hauteur avant la conversation, sans texte (infobulle et libellé d'accessibilité conservés) ; les petits traits de la voix de l'utilisateur passent de 14 à 42.
+
+**Justification** : Correctif : mise en page corrigée (un bouton, une place), aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : bouton « Parler à l'Assistant » en croissant sur le côté sans texte ; tripler les barres du visualiseur humain. Non vérifié par capture ni dans Electron (42 barres × 7 px : coupées si la pilule est trop étroite). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.13.2.0.283 — 2026-12-01
+
+- **Animation du maillage tétraédrique, chorégraphie refaite** (elle allait à l'envers de la demande) : 0–6 s assemblage depuis l'éclaté, tétraèdres de couleurs variées qui rejoignent leur place un à un ; 6–8 s tous prennent la même couleur et leurs arêtes se tracent ; 8–20 s coupe le long de X, chacun glisse vers +X en s'effaçant, un à un ; 20–32 s retour le long de Z (hauteur), de bas en haut, chacun redescend à sa place en apparaissant ; puis coupe et retour en boucle jusqu'à la fin du tranchage. Effacement par tramage fixe à l'écran (pas de transparence triée, pas de scintillement). Arêtes tirées des coordonnées barycentriques (`tetBary`), ordre et couleur d'une graine par tétraèdre (`tetSeed`). Les deux shaders compilent et se lient en WebGL1 et WebGL2 (vérifié dans Electron) ; l'ancien nom `centroid` échoue bien en WebGL2.
+- **Moteur sans réponse** (message « … pas de réponse du système de calcul ») : l'étape en cours prend le tourniquet 10 de la planche (remplissage conique orange) et les bandes défilantes de la barre passent en gris clair / rouge. L'attente simplement longue garde les comètes et les bandes grises.
+
+**Justification** : Add-ins : nouvel état visuel (moteur sans réponse) ; la nouvelle chorégraphie corrige le comportement demandé pour une fonction de cette même version Mineur (pas un nouvel ensemble de fonctions : Mineur non levé) ; Correctif remis à 0 ; Builds incrémenté. Demandes : tétraèdres en éclaté qui se remettent en place, couleur unique, arêtes, dissipation un par un le long de X puis animation inverse le long de Z ; dans le cas « pas de réponse », animation 10 et bandes gris clair / rouge. Vérifié : type-check, qualité, 12 tests, compilation réelle des shaders. Non vérifié : le rendu de l'animation dans l'application.
+
+## alpha-0.2.3.1.13.1.1.282 — 2026-12-01
+
+Animation du maillage tétraédrique : le maillage n'apparaissait pas (les modèles, eux, disparaissaient). Cause : l'attribut de sommet s'appelait `centroid`, mot réservé de GLSL ES 3.00 ; Babylon traduit les shaders dans cette version sous WebGL2, le shader ne compilait donc pas. Attributs renommés `tetCenter` / `tetDelay` ; shaders sortis dans `viewport/tetPreviewShaders.ts`, avec un test qui refuse les mots réservés (il échoue avec l'ancien nom). Les modèles ne sont plus masqués qu'une fois le shader compilé ; en cas d'erreur de compilation, ils restent visibles et l'erreur est journalisée.
+
+**Justification** : Correctif : corrige un bogue de la fonction ajoutée en 13.0.0.279, sans fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Demande : le maillage tétraédrique n'apparaît pas, le STL disparaît. Vérifié : type-check, contrôle de qualité, 7 tests. Non vérifié : le rendu dans Electron (compilation réelle du shader sur la carte graphique).
+
+## alpha-0.2.3.1.13.1.0.281 — 2026-12-01
+
+Panneau de progression du tranchage : quand l'étape en cours dure plus que prévu (plus de 10 s, même seuil que le message d'attente), la partie grise de la barre défile en bandes diagonales gris clair / gris foncé, comme des bandes de chantier. Défilement lent, contraste doux (pas de clignotement) ; arrêté si le système demande moins de mouvement.
+
+**Justification** : Add-ins : petit ajout visuel (un indicateur), pas un ensemble de fonctions (Mineur non levé) ; Correctif remis à 0 ; Builds incrémenté. Demande : bandes de chantier défilantes dans la partie grise de la barre si une opération prend plus de temps que prévu. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.13.0.1.280 — 2026-12-01
+
+Le son de démarrage n'apparaît plus dans le panneau de lecture de Windows (barre des tâches, « Apex » en lecture avec précédent / pause / suivant). Cause : le splash le jouait avec un `<audio>`, que Chromium inscrit dans les contrôles média du système. `electron/splash-process.cjs` le joue maintenant avec la Web Audio API (`AudioBufferSourceNode`, base64 décodé à la main à cause de la CSP du splash), non inscrite ; la balise `<audio id="splash-sound">` est retirée de `electron/splash.html`. Le processus du splash attend toujours la fin du son avant de s'arrêter.
+
+**Justification** : Correctif : comportement non voulu corrigé (le son s'affiche dans le système), aucune fonction nouvelle ; Add-ins non levé (aucun bouton ni ajout) ; Mineur, Moyen et au-dessus non levés (pas de nouvelle fonction ni de refonte) ; Builds incrémenté. Demande : « peut-on faire en sorte que le son de démarrage d'Apex ne soit pas lu dans la Taskbar ? », puis « versionne pour le splash ». Vérifié : Apex relancé sans erreur dans le log. Non vérifié : le panneau a-t-il disparu et le son joue-t-il encore (pas d'accès à l'écran ni au son) ; pas de test automatisé du splash. Note : `apex/VERSION` était resté à `alpha-0.2.3.1.12.0.1.226` alors que l'interface était à `13.0.0.279` ; il est réaligné sur ce numéro.
+
+## alpha-0.2.3.1.13.0.0.279 — 2026-12-01
+
+Animation du maillage tétraédrique pendant le tranchage (Element Ardor).
+- **Moteur** (modification mineure, autorisée par l'utilisateur) : `core/preview.py` (nouveau) publie, à la fin de l'étape « tetrahedralization », un échantillon du maillage (au plus 60 000 tétraèdres, graine fixe) ; `slice_cli.py` l'écrit en float32 (`apercu_tetraedres.f32`, dossier du tranchage) et émet `{type: 'tet_mesh', path, tets, total}`. Appel ajouté dans `main._ingest_stage`. Calcul et G-code inchangés ; une erreur de l'aperçu n'arrête jamais le tranchage. Contrat inchangé (15) : ajout compatible noté dans `slicer_engine/CONTRACT_CHANGES.md`. Tests `tests/test_preview.py` (4).
+- **Electron** : `engine-runner.cjs` lit le fichier (seulement dans le dossier du tranchage, taille multiple de 48 octets) et le transmet en `Float32Array`.
+- **Interface** : `sliceController` émet `apex-slice-tet-preview` (déclaré dans `apexEvents.ts`), `null` à la fin du tranchage. `viewport/viewportTetPreview.ts` masque les modèles du plateau et dessine les tétraèdres (shader) : ils se détachent lentement, du haut vers le bas, en rétrécissant autour de leur centre et en s'écartant du centre du modèle (chacun 4 s, le dernier commence à 14 s), teinte grise qui tire vers l'orange en se détachant. Fin du tranchage : maillage supprimé, modèles réaffichés. Géométrie pure dans `utils/tetPreviewGeometry.ts` (repère moteur Z haut → scène Y haut, recalage vertical sur le bas des modèles), testée.
+- Qualité : `SlicingProgressPanel` (complexité 17) et `sliceController.start` (15 → 13, dette existante) découpés ; l'appel du viewport passe par `setupViewportLifecycle` pour ne pas allonger `Viewport3D`.
+
+**Justification** : Mineur : nouvelle fonction visible qui traverse moteur, Electron et interface (plus qu'un bouton, Add-ins) ; Moyen non levé (pas de refonte, contrat compatible) ; Add-ins et Correctif remis à 0 ; Builds incrémenté. Demande : animation du maillage tétraédrique généré, décomposé lentement, après la tétraédralisation pour Element Ardor, avec droit de modifier le moteur pour des changements mineurs. Vérifié : type-check, 307 tests de l'interface, 4 tests moteur, émission réelle par `main.py slice` sur `l_shape_overhang.stl` (1 677 tétraèdres, fichier de 80 496 octets). Non vérifié : le rendu dans Electron (animation, recalage sur les modèles), les gros maillages, l'exécutable du moteur empaqueté (à reconstruire pour embarquer l'aperçu). Note : sous Git Bash, `vitest` échoue (« reading 'config' ») quand le chemin est en `r:` minuscule ; lancé depuis `R:` il passe.
+
+## alpha-0.2.3.1.12.2.13.278 — 2026-12-01
+
+Panneau de progression du tranchage : le nom de chaque opération se termine par un point (`stepTitle`, `utils/sliceProgressView.ts`, sans doubler une ponctuation finale : « Démarrage du moteur… » reste tel quel). Les messages d'échec ne sont pas touchés.
+
+**Justification** : Correctif : affichage non conforme à la demande ; pas de fonction nouvelle ; Builds incrémenté. Vérifié : type-check. Non vérifié : les tests (`vitest` 5.0.5 échoue sur tous les fichiers, « Cannot read properties of undefined (reading 'config') », y compris des tests non touchés : environnement de test en cours de changement par une autre session).
+
+## alpha-0.2.3.1.12.2.12.277 — 2026-12-01
+
+Panneau de progression du tranchage : le nom de l'étape en cours n'est plus en italique.
+
+**Justification** : Correctif : mise en forme non conforme à la demande ; pas de fonction nouvelle ; Builds incrémenté. Le texte « N % effectués » reste en italique (non demandé).
+
+## alpha-0.2.3.1.12.2.11.276 — 2026-12-01
+
+Interrupteur de perspective voisin du bouton « Découper le plateau » : l'attraction du verre (`useGlassReaction`) ne s'exerce plus quand le pointeur est sur un autre contrôle (`isOverOtherControl`), pour que la matière ne gonfle plus par-dessus l'interrupteur.
+
+**Justification** : Correctif : corrige un défaut signalé, pas de fonction nouvelle ; Builds incrémenté. Demande : rendre l'interrupteur cliquable malgré l'attraction du bouton. Cause exacte non reproduite (navigateur indisponible) : correction non vérifiée à l'écran.
+
+## alpha-0.2.3.1.12.2.10.275 — 2026-12-01
+
+Panneau de progression du tranchage : l'étape en cours prend le tourniquet « 02 bis » choisi sur la planche (deux comètes opposées sur l'anneau extérieur, 1,1 s par tour ; double arc intérieur en sens inverse, 0,8 s), à la place de l'arc classique.
+
+**Justification** : Correctif : remplace l'apparence de l'étape en cours, pas de fonction nouvelle ; Builds incrémenté. Demande : appliquer l'animation retenue. Animation coupée si le système demande moins de mouvement. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.9.274 — 2026-12-01
+
+Panneau de progression du tranchage : même arrière-plan que la barre des espaces (`Sidebar`, `.toolbar`) : fond `rgba(10, 15, 26, 0.25)`, flou 4 px, même ombre portée (au lieu du verre plus opaque des panneaux latéraux, 0,5 et 16 px).
+
+**Justification** : Correctif : apparence du panneau alignée sur la demande ; pas de fonction nouvelle ; Builds incrémenté. Le filtre clair de l'Accueil de la barre n'est pas repris (le panneau n'apparaît pas à l'Accueil). Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.8.273 — 2026-12-01
+
+Aucun changement du code : sur la planche de choix des tourniquets, ajout du concept « 02 bis » (deux comètes opposées à l'extérieur, double arc contrarotatif à l'intérieur), montré à 80, 40 et 20 px.
+
+**Justification** : Builds seul : proposition à valider, l'interface n'est pas modifiée ; niveaux supérieurs non levés. Demande : le 02 avec des comètes à la place des arcs extérieurs, montré sur l'artéfact.
+
+## alpha-0.2.3.1.12.2.8.272 — 2026-12-01
+
+Aucun changement du code : planche de dix concepts de tourniquet rond orange (page de choix hors application) pour l'étape en cours du panneau de tranchage.
+
+**Justification** : Builds seul : aucune modification de l'interface, seulement des propositions à choisir ; niveaux supérieurs non levés. Demande : afficher dix idées d'animation de chargement circulaire pour en choisir une.
+
+## alpha-0.2.3.1.12.2.8.271 — 2026-12-01
+
+Panneau de progression du tranchage : facteur de longueur (largeur) ramené de 1,5 à 1,3, soit 400 px (308 x 1,3 = 400,4).
+
+**Justification** : Correctif : dimension du panneau non conforme à la demande ; pas de fonction nouvelle ; Builds incrémenté. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.7.270 — 2026-12-01
+
+Panneau de progression du tranchage : longueur (largeur) multipliée par 1,5, de 308 px à 462 px, toujours collé au bord droit.
+
+**Justification** : Correctif : dimension du panneau non conforme à la demande ; pas de fonction nouvelle ; Builds incrémenté. « Longueur » comprise comme la dimension horizontale. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.6.269 — 2026-12-01
+
+Panneau de progression du tranchage : l'étape en cours est un tourniquet rond classique (arc orange qui tourne sur un anneau orange pâle) au lieu du cercle en pointillés vert.
+
+**Justification** : Correctif : apparence de l'étape en cours non conforme à la demande ; pas de fonction nouvelle ; Builds incrémenté. Le reste du panneau reste vert. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.5.268 — 2026-12-01
+
+Verrouillage des réglages pendant le tranchage : le flou ne rendait pas (un `backdrop-filter` imbriqué dans un panneau déjà en verre flouté est ignoré). Le contenu des panneaux est maintenant flouté directement (`filter: blur(4px)`, sélecteur `:has`) sous le voile et son message.
+
+**Justification** : Correctif : le flou demandé ne s'affichait pas correctement ; pas de fonction nouvelle ; Builds incrémenté. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.4.267 — 2026-12-01
+
+Panneau de progression du tranchage : croix de fermeture retirée pendant l'opération (et la confirmation d'annulation qui allait avec). Elle reste affichée après un échec ou une annulation, pour que le panneau puisse être fermé.
+
+**Justification** : Correctif : retrait d'un contrôle demandé, pas de fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Conséquence : un tranchage en cours ne peut plus être annulé depuis l'interface. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.3.266 — 2026-12-01
+
+Panneau de progression du tranchage : déplacé sous « Réglages Apex » (bord droit, même largeur, 26 px sous lui, d'après le cadre rouge de la capture) et repassé en vert (`#34f50a`, proche de la capture) au lieu de l'orange.
+
+**Justification** : Correctif : emplacement et couleur du panneau (ajouté en 12.1.0.262) non conformes à la demande ; pas de fonction nouvelle ; niveaux supérieurs non levés ; Builds incrémenté. Le vert déroge à la règle « orange seul pour la mise en valeur », sur demande explicite de l'utilisateur. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.2.265 — 2026-12-01
+
+Vue orbitale (`orbitViewGizmo.ts`) : dès qu'un axe est choisi, les deux autres anneaux disparaissent (au lieu d'être estompés) et les flèches de sens apparaissent ; dès qu'un sens est choisi, tout le gizmo (anneau et flèches) disparaît pendant l'orbite. Un clic dans la vue arrête l'orbite et ré-affiche les trois anneaux.
+
+**Justification** : Correctif : comportement d'affichage à corriger, pas de nouvelle fonction (Add-ins non levé). Demande : masquer les deux autres axes à la sélection, masquer le gizmo à la sélection du sens. `apex/VERSION` non mis à jour (dépôt absent). Non vérifié à l'écran ; pas de test ajouté (logique Babylon dans la classe).
+
+## alpha-0.2.3.1.12.2.1.264 — 2026-12-01
+
+Correctif : le bandeau du bas n'affiche que la description, donc « Arc de pivot de rotation. » (alors en titre) n'apparaissait pas ; la phrase est désormais au début de la description des deux infobulles des anneaux de Rotation.
+
+**Justification** : Correctif : bogue d'affichage d'un texte déjà demandé ; pas de nouveauté (Add-ins non levé). Demande : « je ne vois pas "Arc de pivot de rotation." ». `apex/VERSION` non mis à jour (dépôt absent). Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.2.0.263 — 2026-12-01
+
+Infobulles de bas d'écran des anneaux de l'outil Rotation (`orcaRotateGizmo.ts`) : au survol « Arc de pivot de rotation — Maintenez le bouton gauche de souris enfoncé pour tourner l'objet autour de cet axe. » ; pendant le glissement « … Glisser sur les graduations pour la rotation par crans, glisser n'importe où ailleurs pour la rotation libre. » Textes de l'utilisateur, via `showBottomTip` / `hideBottomTip`.
+
+**Justification** : Add-ins : nouveau texte d'aide sur un élément existant, petite chose ; pas de bogue corrigé (Correctif à 0), pas de nouvelle fonction (Mineur non levé) ; Builds incrémenté. Demande : ces deux infobulles pour les cercles de Rotation. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent). Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.1.0.262 — 2026-12-01
+
+Progression du tranchage dans un petit panneau et verrouillage des réglages pendant l'opération.
+- `SlicingProgressPanel` remplace la boîte de dialogue floutée (`SlicingProgressModal`, `SlicingStepItem`, `SlicingSubsteps`, `SlicingConfirmCancel` supprimés) : rangée de marques d'étapes reliées par un trait (faite = disque coché, à venir = cercle en pointillés), nom de l'étape en cours, barre et « N % effectués ». Plus de fond flouté sur la fenêtre. Le moteur ne publie pas de compte (« 900/1 000 ») : seul le pourcentage réel est affiché. Les sous-barres de la tétraédralisation ne sont plus affichées. Logique pure dans `utils/sliceProgressView.ts` (testée).
+- `SlicingLockOverlay` : pendant le tranchage, les panneaux de réglages (menu des catégories à gauche, « Réglages Apex » à droite) sont floutés avec le message « Le traitement est en cours. Vous ne pouvez pas modifier les paramètres pendant l'opération. »
+
+**Justification** : Add-ins : nouveau panneau et nouveau voile, sans refonte d'architecture (Mineur non levé) ; pas de bogue corrigé (Correctif à 0) ; Builds incrémenté. Demande : panneau compact d'après la capture, puis flou des réglages avec ce message. Couleurs : orange `#f59e0b` (règle de mise en valeur) au lieu du vert de la capture. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent). Vérifié : type-check, 7 tests. Non vérifié à l'écran ; textes des infobulles (`data-apex-tooltip`) provisoires, à valider.
+
+## alpha-0.2.3.1.12.0.1.261 — 2026-12-01
+
+Correctif : la colonne latérale de l'Assistant (nouvelle conversation, compteur, parole) remplit toute la hauteur de la pilule ; les cases se partagent la hauteur (le compteur un peu plus haut) au lieu d'avoir une taille fixe.
+
+**Justification** : Correctif : défaut d'affichage corrigé, aucune fonction nouvelle ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : « Les boutons doivent toujours remplir le panneau ». Non vérifié dans Electron ni par capture. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.12.0.0.260 — 2026-12-01
+
+Panneau « Réglages Apex » relevé de 60 px (`top` 284 px → 224 px, hauteur recalculée pour garder la même marge basse).
+
+**Justification** : Builds seul : simple réglage de position, ni fonction nouvelle (Add-ins) ni bogue (Correctif) ; niveaux supérieurs non levés. Demande : « encore le lever ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de cette machine). Non vérifié à l'écran.
+
+## alpha-0.2.3.1.12.0.0.259 — 2026-12-01
+
+Mineur : nouvelle conversation, compteur de contexte et deux visualiseurs distincts pour l'Assistant, plus un filtre des hallucinations de Whisper.
+- **Colonne latérale** (à gauche de la pilule, d'après le croquis fourni, dès qu'une conversation a démarré) : bouton « nouvelle conversation » (en haut), compteur de contexte (au milieu), bouton de parole (en bas) ; le fil de discussion est décalé d'autant. Avant la première phrase, le bouton « Parlez à l'Assistant. » reste dans la rangée du bas.
+- **Nouvelle conversation** : efface l'affichage, l'historique du modèle, la réponse en cours (plus rien n'est écrit pour ce tour), la voix et les phrases en attente (`reset_conversation`).
+- **Compteur de contexte** : part de la fenêtre du modèle occupée, en jetons (`/tokenize` du serveur) : il suit le nombre de messages, la quantité de texte et la complexité du contenu. Orange à partir de 80 %, rouge et « Contexte épuisé : démarrez une nouvelle conversation. » à 100 % : la conversation ne peut plus être continuée (le service met l'écoute en pause et ignore `ask` et `resume`). Pas de compactage. L'historique n'est plus tronqué à 6 messages.
+- **Petits traits** (14 barres) : la voix de l'utilisateur (`mic.level`). **Voix de l'Assistant** : la sphère audio de `music-visualizer` (`components/assistant/audioOrb/`, dérivée de @yogesharc/thinking-orbs sous licence MIT, copiée avec sa licence), qui remplace l'animation « tâches de fond » pendant qu'il parle ; le service envoie le spectre de la voix en 32 bandes (`speech_levels`, 40 par seconde, analysé avant lecture).
+- **Whisper** : les phrases apprises sur des sous-titres (« Merci d'avoir regardé cette vidéo », « Sous-titres réalisés par la communauté d'Amara.org », abonnements, crédits…) sont retirées de la transcription, phrase par phrase (`stt_filters.py`) ; « Merci. » seul est conservé.
+- Supprimé : le bouton « Couper la voix » n'est plus à l'écran (déjà retiré à la version précédente).
+
+**Justification** : Mineur : un ensemble de fonctions nouvelles (nouvelle conversation, limite de contexte avec ses règles, deux visualiseurs, filtre de transcription) et un changement de comportement du service (historique complet, conversation qui se termine), plus qu'un bouton (Add-ins) ; Moyen non levé (pas de refonte d'architecture, protocole rétrocompatible) ; Correctif non levé (aucun bogue) ; Add-ins et Correctif remis à 0 ; Builds incrémenté. Demande : le croquis de la colonne latérale, le bouton de nouvelle conversation, le compteur de contexte (pas de compactage, conversation pleine = terminée), les petits traits pour l'utilisateur et la sphère audio de `music-visualizer` pour l'Assistant, et l'exclusion des phrases que Whisper invente. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de cette machine). Vérifié : 494 tests de l'interface, 41 tests Python, essai de bout en bout avec les vrais modèles 18/18 (contexte 105 sur 2 823 jetons après une question, remis à 0 par la nouvelle conversation, 110 messages de niveaux pendant une phrase), captures du banc d'essai (conversation, contexte plein). `check-limits` signale toujours deux dépassements d'une autre session (`Index`, `useThumbnailOrbit`). Non vérifié : le rendu dans Electron, la synchronisation son / sphère à l'oreille, le filtre Whisper sur du vrai son, la tenue d'une conversation longue jusqu'à 100 %. Textes des infobulles du bouton de nouvelle conversation et du compteur : propositions à valider.
+
+## alpha-0.2.3.1.11.1.1.258 — 2026-12-01
+
+Correctif : réglage du visualiseur de la voix de l'Assistant. Les barres sont deux fois plus petites (3 × 18 px au lieu de 6 × 36), leur espacement est divisé par 1,5 (4 px au lieu de 6) et leur nombre est doublé (14 au lieu de 7). Chaque barre interpole désormais entre les deux bandes voisines de sa position (`barTargets`), puisque 14 barres ne se répartissent plus par paires de bandes. Le bouton « Couper la voix » n'est plus affiché : retirés avec lui sa prop, son infobulle (`ASSISTANT_STOP_SPEAKING_TIP`) et `stopSpeaking` du hook (le message `stop_speaking` reste dans le protocole du service).
+
+**Justification** : Correctif (ajustement de dimensions et de nombre, retrait d'un bouton, d'un composant déjà livré à la version précédente ; aucune fonction nouvelle) ; Add-ins non levé ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « Ne pas afficher le bouton pour couper le son de l'Assistant. Diviser par deux la taille des barres, diviser par 1.5 leur espacement et multiplier par 2 leur nombre ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de cette machine). Vérifié : 473 tests, capture du banc d'essai (14 barres).
+
+## alpha-0.2.3.1.11.1.0.257 — 2026-12-01
+
+Add-ins : la pilule de l'Assistant n'a plus de champ de texte. Il ne reste qu'un bouton d'écoute « Parlez à l'Assistant. » (pause / reprise de l'écoute, mêmes infobulles qu'avant) et un visualiseur de la voix : sept barres verticales blanches, symétriques, sans lueur, qui sont des points au repos. Le service analyse chaque phrase avant de la jouer (8 bandes logarithmiques de 80 Hz à 8 kHz, normalisées par phrase, `research/assistant/speech_levels.py`, 25 tests Python) et envoie les niveaux au rythme de la lecture (message `speech_levels`, 40 par seconde) ; l'interface les lisse (montée rapide, retombée lente, indépendant de la cadence d'affichage, `utils/assistantLevels.ts`) et écrit les hauteurs directement sur les barres à chaque image, sans rendu React (`SpeechBars`). Inspiré du visualiseur audio de l'utilisateur (bandes, lissage, avance de 40 ms). Supprimés : le champ de saisie, le bouton d'envoi et leurs deux infobulles. Ajout du script `dev:lab-assistant-pill`.
+
+**Justification** : Add-ins (nouveau visualiseur, nouveau bouton ; le champ de texte retiré est une simplification de ce même composant) ; Correctif non levé (aucun bogue) ; Mineur et au-dessus non levés ; Builds incrémenté. Demande : « Retirer le champ de texte. Ne laisser qu'un bouton d'écoute avec "Parlez à l'Assistant.", et un visualiseur audio de barres verticales… en blanc et sans lueur externe… s'inspirer de music-visualizer ». Dépôt `apex` partagé absent de cette machine : `apex/VERSION` et `VERSIONS.md` non mis à jour (à reporter). Vérifié : 47 tests de l'Assistant, `tsc` sans erreur sur ces fichiers, capture du banc d'essai (barres animées pendant la voix simulée). Non vérifié : la synchronisation son / barres avec le vrai service et la vraie voix.
+
+## alpha-0.2.3.1.11.0.0.256 — 2026-12-01
+
+Mineur : suppression du mode « Classique » (interface à plat, noir et blanc, sans verre, flou, sons ni animations). Il n'existe plus qu'une interface, LiquidGlass. Supprimés : `src/components/classic/` (ClassicApp, ClassicPanels, FlatUi), `src/styles/flat.css`, `utils/interfaceMode.ts` (choix de l'interface, plafond de 25 images/s, `isFlatUi`), `utils/plateShadingPrefs.ts` (ombrage du plateau propre au mode à plat) et `docs/CLASSIC_INTERFACE.md` ; la case « Interface à plat au prochain lancement » et le bouton « Relancer l'app » de Paramètres ; l'argument `--ui=` / `APEX_UI`, `launchUi` du pont, l'IPC `apex:relaunch` et l'écran de démarrage plat (Electron) ; les branches « à plat » du viewport (`flat` de l'état, contour de sélection blanc, lettres d'axes, matériau uniforme, plafonnement de cadence, grille et fond masqués, absence de pipeline de rendu) ; celles de la fermeture, du rideau et de l'info-bulle des contours en l'air. Les dernières lignes de `scripts/quality-baseline.json` concernant ces fichiers sont retirées. Le message d'avertissement GPU (`GpuWarningFrame`) devient unique. L'Assistant (cercle du coin inférieur droit, Thinking Orb) s'appuie sur ce même rendu.
+
+**Justification** : Mineur : une fonctionnalité entière (un mode d'interface, avec ses réglages, ses arguments de lancement et ses branches de rendu) disparaît, ce qui est plus qu'un ajout de bouton (Add-ins) ou une correction (Correctif) ; Moyen non levé (aucune refonte d'architecture : le chemin LiquidGlass reste tel quel) ; Majeur et au-dessus non levés ; Add-ins, Correctif remis à 0 ; Builds incrémenté. Demande : « Faudrait supprimer ce mode Classique. Ça peut tourner sur 1050 Ti, alors je vois pas bien ce que je peux faire de plus pour eux » (réponse 10), puis « Continue ». Dépôt `apex` partagé absent de cette machine : `apex/VERSION` et `VERSIONS.md` non mis à jour (à reporter). Vérifications : `tsc` sans erreur nouvelle, 466 tests réussis ; `check-limits` signale deux dépassements qui ne viennent pas de ce changement (`Index` 153 lignes, `useThumbnailOrbit` 81 lignes), `pnpm build` non lancé, rendu non revalidé dans Electron.
+
+## alpha-0.2.3.1.10.12.4.255 — 2026-11-29
+
+Correctif : le fond « Grille infinie » n'a plus de graduations (tous les traits ont la même épaisseur et la même teinte : plus de traits principaux tous les 5 carreaux) et reprend le rendu du Viewport3D : fond plat `#33373f` (celui de la page derrière le viewport, `Index.tsx`), plus de lueur d'horizon ni de vignette, traits de la couleur `uMajorColor` de la grille du viewport fondus par transparence (0,6 de face, estompés vers l'horizon). Le cadre `HomeBackground` prend aussi `#33373f` pour ce fond. À valider à l'œil : l'opacité de face (`LINE_ALPHA`) est entre celle des traits fins (0,2) et principaux (0,75) du viewport. Non vérifié à l'écran (build de développement OK, 410 tests passent).
+
+**Justification** : Correctif (ajustement d'un fond existant, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « la grille ne doit pas avoir de graduations … les couleurs et l'éclairage doivent être les mêmes que ceux du Viewport3D ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.12.3.254 — 2026-11-29
+
+La sphère de l'Assistant n'est animée que pendant que la pilule est ouverte : prop `paused={!open}` d'`Orb`. Figée tant qu'on n'a pas cliqué ; elle s'anime à l'ouverture et se fige de nouveau (sur sa dernière image) à la fermeture. (Numéro pris après les entrées 251 à 253 d'une autre passe sur le même dépôt.)
+
+**Justification** : Builds seul (réglage d'une prop sur un élément existant : Correctif et Add-ins non levés ; niveaux supérieurs non levés). Demandes : « Tant qu'on n'a pas cliqué, la sphère ne doit pas être animée » et « si on referme, la sphère doit se remettre en statique ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.12.3.253 — 2026-11-29
+
+Correctif : le fond « Grille infinie » (introduit en 10.8.0.239) est maintenant FIXE (le moteur ne dessine qu'une image, option `animated: false` de `DigitalStorm` / `startDigitalStorm`), à carreaux plus petits (côté 0,4 au lieu de 1), sol et plafond seulement (pas de parois latérales), estompage vers l'horizon conservé. Écart avec l'entrée 239 : le défilement lent y est supprimé. Non vérifié à l'écran (build de développement OK, 410 tests passent).
+
+**Justification** : Correctif (ajustement d'un fond existant, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « la grille ne doit pas être animée et doit ressembler à [l'image de référence], sans les grilles du côté et avec des carreaux plus petits ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.12.2.252 — 2026-11-29
+
+Correctif : la liste d'un `ApexSelect` en mode `block` (Licence, Fond d'écran) ne flotte plus par-dessus la page : elle se déplie en ligne sous le champ et pousse les contrôles du dessous, hauteur animée (grid-template-rows 0fr → 1fr, chevron qui pivote, sans animation si le système réduit les animations). Se referme au choix, à Échap ou au clic ailleurs. `ApexSelect` découpé en `OptionList`, `InlineSelect` et `PopoverSelect` (le menu flottant de la barre d'outils est inchangé). Non vérifié à l'écran (build de développement OK, 410 tests passent).
+
+**Justification** : Correctif (comportement d'un contrôle existant, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « quand il est développé, il doit décaler les contrôles en dessous pour ne pas faire de superpositions, avec une animation fluide ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.12.1.251 — 2026-11-29
+
+Correctif : la liste déroulante d'un `ApexSelect` en mode `block` (Licence, Fond d'écran) avait la largeur minimale de 140 px, alignée à droite, bien plus étroite que le champ. Elle prend maintenant exactement la largeur du champ (variable Radix `--radix-popover-trigger-width`) et s'aligne à gauche. Non vérifié à l'écran.
+
+**Justification** : Correctif (défaut d'affichage, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « le drop down est tout petit par rapport à la taille du contrôle ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.12.0.250 — 2026-11-29
+
+Add-ins : un clic sur le cercle de l'Assistant (coin inférieur droit) le développe en pilule de 448 × 95 px (largeur lue sur le cadre rouge de la capture fournie, hauteur du cercle), vers la gauche, bord droit fixe, la sphère restant à son extrémité droite ; un second clic (ou Entrée / Espace au clavier) la referme. Animation de largeur 0,35 s. La pilule est vide pour l'instant : son contenu reste à définir.
+
+**Justification** : Add-ins (nouveau comportement d'interface) ; Correctif non levé (aucun bogue) ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « Cliquer sur l'Assistant développe le cercle en une pilule de cette taille ».
+
+## alpha-0.2.3.1.10.11.0.249 — 2026-11-29
+
+Add-ins : le cercle du coin inférieur droit porte son infobulle (`CustomTooltip`) : bulle de souris « Assistant » et texte du bandeau du bas « Assistant intelligent d'Apex, qui supporte la discussion vocale et tourne sans réseau directement sur votre ordinateur » (textes fournis par l'utilisateur). `CustomTooltip` gagne la prop `placement` (`'below'` par défaut, `'above-end'` : bulle au-dessus, alignée sur le bord droit) : la bulle sous le cercle sortait de l'écran. Le cercle est désormais enveloppé dans un `div` fixe qui porte sa taille et reçoit la souris.
+
+**Justification** : Add-ins (nouvelle infobulle et nouvelle option de composant) ; Correctif non levé (aucun bogue corrigé) ; niveaux supérieurs non levés ; Builds incrémenté. Demande : infobulle « Assistant » + texte du bandeau du bas.
+
+## alpha-0.2.3.1.10.10.1.248 — 2026-11-29
+
+La sphère du cercle du coin inférieur droit tourne deux fois moins vite (prop `speed={0.5}` d'`Orb`, défaut 1).
+
+**Justification** : Builds seul (réglage d'une valeur sur un élément existant : Correctif et Add-ins non levés ; niveaux supérieurs non levés). Demande : « Diviser par deux la vitesse de rotation de la sphère ».
+
+## alpha-0.2.3.1.10.10.1.247 — 2026-11-29
+
+Le facteur de taille du cercle du coin inférieur droit passe de 2 à 1,7 (56 px → 95 px ; sphère 89 px), constante `SCALE` de `CornerGlassCircle.tsx`.
+
+**Justification** : Builds seul (réglage de taille d'un élément existant : Correctif et Add-ins non levés ; niveaux supérieurs non levés). Demande : « 1.7 ».
+
+## alpha-0.2.3.1.10.10.1.246 — 2026-11-29
+
+Le cercle du coin inférieur droit passe au facteur 2 sur sa taille de base (56 px → 112 px, au lieu de ×1,3 = 73 px) ; la sphère garde sa proportion (104 px). Facteur centralisé dans la constante `SCALE`. Aucun facteur « 1,5 » n'existait dans le code : lu comme le facteur de taille du cercle (celui demandé était 1,3).
+
+**Justification** : Builds seul (réglage de taille d'un élément existant : Correctif et Add-ins non levés ; niveaux supérieurs non levés) ; le chiffre de Correctif reste 1 car il n'y a pas de remise à zéro à faire sans nouveau niveau levé. Demande : « Remplacer le facteur de 1.5 par 2 pour la taille ».
+
+## alpha-0.2.3.1.10.10.1.245 — 2026-11-29
+
+Correctif : la sphère n'était pas centrée dans le cercle du coin inférieur droit. Le contenu du panneau (`.content`) ne faisait que la hauteur de la sphère (68 px) et restait calé en haut du cercle (73 px) ; il occupe maintenant toute la hauteur (`flex-1`) et la sphère est centrée dans les deux sens.
+
+**Justification** : Correctif (bogue de centrage de l'ajout précédent, aucune fonction nouvelle) ; Add-ins non levé ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « Pas tout à fait centrée ».
+
+## alpha-0.2.3.1.10.10.0.244 — 2026-11-29
+
+La sphère du cercle du coin inférieur droit passe de 48 à 68 px (le cercle fait 73 px) : elle paraissait trop petite.
+
+**Justification** : Builds seul (réglage d'une taille sur un élément existant, ni bogue ni fonction nouvelle : Correctif et Add-ins non levés ; niveaux supérieurs non levés). Demande : « La sphère est aussi trop petite ».
+
+## alpha-0.2.3.1.10.10.0.243 — 2026-11-29
+
+La sphère du cercle du coin inférieur droit est remise à l'état par défaut du paquet (`idle`, sans prop `state`) au lieu de « reasoning ».
+
+**Justification** : Builds seul (réglage d'une valeur d'un élément existant, ni bogue ni fonction nouvelle : Correctif et Add-ins non levés ; niveaux supérieurs non levés). Demande : « le mettre à l'état par défaut ».
+
+## alpha-0.2.3.1.10.10.0.242 — 2026-11-29
+
+Add-ins : le cercle en verre du coin inférieur droit passe de 56 à 73 px (×1,3) et contient une sphère animée `Orb` (état « reasoning », 48 px) de `@yogesharc/thinking-orbs` 0.1.2 (MIT). Le paquet était déjà installé (épinglé, `pnpm-lock.yaml`), cité dans `src/utils/credits.ts` et listé dans `docs/THIRD_PARTY_LICENSES.md` : rien à ajouter aux citations.
+
+**Justification** : Add-ins (nouveau contenu visible dans un élément d'interface) ; Correctif non levé (aucun bogue) ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « 1,3 fois plus gros, et ajouter à l'intérieur ce paquet ».
+
+## alpha-0.2.3.1.10.9.1.241 — 2026-11-29
+
+Correctif : le cercle en verre apparaissait en bas à GAUCHE. La classe Tailwind `fixed` était écrasée par `position: relative` de `.panel` (GlassPanel) ; le cercle utilise désormais `portal` (classe `.fixed` du panneau) avec `right/bottom: 12px`.
+
+**Justification** : Correctif (bogue de placement de l'ajout précédent) ; Add-ins non levé (aucune fonction nouvelle) ; plus haut non levé ; Builds incrémenté. Demande : « Dans le coin inférieur DROIT, et retirer ce bandeau non demandé ».
+
+## alpha-0.2.3.1.10.9.0.240 — 2026-11-29
+
+Add-ins : cercle en verre flou (`CornerGlassCircle`, 56 px, même verre que `GlassPanel`) au coin inférieur droit de l'écran, rendu avec la rangée du bas du plateau. Non interactif ; son texte d'infobulle reste à fournir par l'utilisateur.
+
+**Justification** : Add-ins (nouvel élément d'interface) ; Correctif non levé (aucun bogue) ; niveaux supérieurs non levés ; Builds incrémenté. Demande : « Au coin inférieur droit, ajouter un cercle en panneau flou ».
+
+## alpha-0.2.3.1.10.6.3.236 — 2026-11-29
+
+Correctif : au survol d'une carte de projet récent, la case de sélection ne suivait pas l'agrandissement. L'échelle (1,06 au survol, 1,025 à l'appui) est désormais portée par l'enveloppe `.cardWrap`, qui contient la carte et la case ; le fond et l'ombre « avancés » s'appliquent aussi quand c'est la case qui est survolée.
+
+**Justification** : Correctif (défaut d'animation de l'ajout précédent, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « Quand la carte est survolée, la case à cocher n'est pas concernée par le changement de taille et de position ».
+
+## alpha-0.2.3.1.10.6.2.235 — 2026-11-29
+
+Correctif : la case de sélection des projets récents apparaissait hors de la carte. Posée en absolu, elle se plaçait par rapport à l'enveloppe de l'infobulle (`position: relative`, minuscule) et non par rapport à la carte. C'est désormais une enveloppe `.select` qui est placée en bas à droite de la carte ; la case reprend telle quelle le style d'`ApexCheckbox` (le contour et le fond ajoutés à la version précédente sont retirés), arrondie en cercle (`border-radius: 50%`).
+
+**Justification** : Correctif (bogue de placement et de style de l'ajout précédent, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « Elle est en dehors de la carte, avec un contour, et carrée. Utiliser le composant de case à cocher d'Apex » puis « Avec le style rond ».
+
+## alpha-0.2.3.1.10.8.0.239 — 2026-11-29
+
+Add-ins : option « Fond d'écran » dans Paramètres › Affichage : « Orage numérique » (fond actuel, défaut) ou « Grille infinie » (espace 3D sans limite, grille au sol et au plafond, teintes de la grille du Viewport3D, estompage progressif vers l'horizon, défilement lent, figé si le système réduit les animations). Appliqué à l'Accueil et à Paramètres, au changement immédiat. Même boucle WebGL que l'orage (`DigitalStorm` accepte un `fragment`), shader `infiniteGrid.frag`, préférence `utils/backgroundPrefs.ts` (testée).
+Bogue corrigé dans la même passe : la liste « Licence » s'affichait en noir (pastille compacte d'`ApexSelect` héritant d'une couleur sombre). Nouvelle prop `block` (look champ de formulaire), utilisée par Licence et Fond d'écran.
+Non vérifié à l'écran (build de développement OK, 410 tests passent) ; le shader n'est pas passé par `pnpm check:photosensitivity` (aucun clignotement par construction).
+
+**Justification** : Add-ins (nouvelle option, pas de refonte) ; le correctif du bogue de Licence est inclus dans ce numéro ; Mineur non levé ; Correctif remis à 0 ; Builds incrémenté. Demandes : « laisser choisir le fond d'écran … option dans les Paramètres » et « le contrôle de licence est affiché en noir ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.7.1.238 — 2026-11-29
+
+Correctif : l'espace Paramètres reprend le fond de l'Accueil (orage numérique). `HomeBackground` extrait de `HomePanel.tsx` vers `HomeBackground.tsx` (prop `onReady` facultative : l'Accueil seul annonce `apex-home-ready`), utilisé par `ParamsPanel`. Non vérifié à l'écran ; pas de test (rendu WebGL).
+
+**Justification** : Correctif (changement d'apparence, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « mettre dans l'espace Paramètres le fond d'Accueil ». `apex/VERSION` non mis à jour : dépôt absent.
+
+## alpha-0.2.3.1.10.7.0.237 — 2026-11-29
+
+Add-ins : nouveau panneau « Paramètres du projet » à côté de « Paramètres » (espace Paramètres), à onglets : Informations de base (auteur, nom du modèle, licence, description), Photos, Nomenclature, Guide d'assemblage, Autres fichiers, chacun avec « Ajouter un fichier » et liste des fichiers joints. Traductions corrigées : « Des photos » → « Photos », « Ajouter un Fichier » → « Ajouter un fichier », « Autres » → « Autres fichiers ». État dans `utils/projectInfo.ts` (testé, 5 tests ; le test a révélé et fait corriger un doublon au sein d'un même lot). Limite connue : l'état vit le temps de la session, il n'est pas encore écrit dans le 3MF. Textes d'infobulle provisoires, à valider par l'utilisateur.
+
+**Justification** : Add-ins (nouveau panneau, aucune refonte) ; Mineur non levé (pas de nouvelle fonction structurante) ; Correctif remis à 0 ; Builds incrémenté. Demande : « ajouter un panneau Paramètres du projet regroupant les écrans en onglets (corriger les erreurs de traduction) ». `apex/VERSION` et `VERSIONS.md` non mis à jour : dépôt `apex` absent de cette machine.
+
+## alpha-0.2.3.1.10.6.1.234 — 2026-11-29
+
+Correctif : la case de sélection des projets récents était invisible. Le style de `ApexCheckbox` (`position: relative`, fond blanc à 8 %) l'emportait sur celui de la carte : la case restait dans le flux sous la carte, et son fond se confondait avec la teinte de la carte. Sélecteur `.cardWrap .select` plus spécifique et fond/contour plus marqués.
+
+**Justification** : Correctif (bogue d'affichage de l'ajout précédent, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « Je ne vois pas la petite case ».
+
+## alpha-0.2.3.1.10.6.3.236 — 2026-11-29
+
+Correctif : régression de 10.6.2.235. Le `zOffset = -4` du disque de verre était permanent ; or les boutons d'action du plateau partagent ce matériau, donc ils passaient devant les traits de la grille (couches de flou) et leurs icônes (plans posés juste au-dessus) disparaissaient, et le disque recouvrait les axes X et Y vus du dessus. Le décalage n'est plus appliqué que caméra sous le plateau (`viewportPlate.ts`, `scene.onBeforeRenderObservable`, 0 au-dessus). Vérifié dans l'app en direct : dessus = axes X/Y/Z visibles, boutons avec icônes, grille derrière eux ; dessous = dessous du modèle flouté (corrige toujours le clignotement). 403 tests passent ; pas de test automatisé (profondeur GPU).
+
+**Justification** : Correctif (régression d'affichage, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « les axes X et Y ne se voient plus du dessus, les boutons sont affichés par-dessus les traits du plateau et sont dépourvus d'icônes ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.6.2.235 — 2026-11-29
+
+Correctif : vue de dessous, le dessous d'un modèle posé (dans le même plan que le disque de verre) clignotait, net et clair, par-dessus le verre quand on bougeait la caméra, au lieu d'être flouté : égalité de profondeur (z-fighting). `glassDiscMat.zOffset = -4` (`viewportPlate.ts`) : le disque gagne l'égalité. Mesuré dans l'app en direct (cube posé sur le plateau) : dessous net avant, flouté après ; vue du dessus inchangée. Le correctif précédent (boutons masqués par-dessous) n'était pas en cause : même rendu net avec les boutons forcés actifs, et la capture floutée `blurRT` reste stable image par image. Pas de test automatisé : effet de profondeur GPU, non testable sans rendu (vérifié à la main). 403 tests passent.
+
+**Justification** : Correctif (bogue d'affichage, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « la surface inférieure clignote quand on bouge la caméra et apparaît claire alors qu'elle devrait être floutée ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.6.1.234 — 2026-11-29
+
+Correctif : Ctrl+S pouvait ouvrir deux boîtes « Enregistrer sous ». Deux garde-fous : l'enregistrement interactif est réentrant-protégé (`saveProjectInteractive` renvoie l'enregistrement en cours au lieu d'en lancer un second) et le processus principal ne montre qu'une boîte de projet à la fois (`apex:save-project-begin` partage la boîte déjà ouverte). Test ajouté (deux appels simultanés : une seule demande de boîte). Cause exacte du doublon non reproduite ici : si deux boîtes apparaissent encore, le repli de la boîte native vers celle d'Electron (message « boîte native en échec » dans la console du processus principal) est le suspect suivant. Non vérifié dans Electron (relance nécessaire).
+
+**Justification** : Correctif (bogue, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « le raccourci ouvre deux boîtes au lieu d'une ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.6.0.233 — 2026-11-29
+
+Add-ins : Accueil › Projets récents : une petite case à cocher en bas à droite de chaque carte (`ProjectCard`, `ApexCheckbox`) permet de sélectionner plusieurs projets. Dès qu'un projet est coché, les actions groupées (`ProjectBulkActions` : Dupliquer, Supprimer vers la corbeille, Désélectionner, avec le nombre de projets sélectionnés) remplacent les boutons « Nouveau projet » / « Importer un projet ». Textes d'infobulle rédigés par la session : à valider par l'utilisateur.
+
+**Justification** : Add-ins (nouvelle case à cocher et nouvelle barre d'actions) ; Mineur non levé (pas de fonction majeure) ; Correctif non levé (pas de bogue) ; Builds incrémenté. Demande : « ajouter une petite case à cocher pour pouvoir sélectionner plusieurs projets à la fois et faire des actions groupées, afficher les actions groupées à la place des deux boutons ».
+
+## alpha-0.2.3.1.10.5.0.232 — 2026-11-29
+
+Add-ins : Vue orbitale en deux temps. Cliquer un anneau choisit l'axe ; deux flèches de rotation (sens inverse / sens direct) apparaissent alors sur l'anneau, de part et d'autre de son point le plus proche de la caméra, et suivent la vue. Cliquer une flèche lance l'orbite dans ce sens (la flèche active reste éclairée, et on peut changer de sens en cliquant l'autre). Avant, le clic sur l'anneau lançait directement l'orbite, toujours dans le même sens. `orbitViewGizmo.ts` (flèches, pointage en pixels écran) ; `orbitMath.ts` : `frontAngle` (testé) ; texte de l'infobulle « Vue orbitale » mis à jour (à valider par l'utilisateur). Non vérifié dans l'app.
+
+**Justification** : Add-ins (nouveaux éléments d'interface : les flèches) ; Mineur non levé (pas de fonction majeure) ; Builds incrémenté. Demande : « une fois qu'on a sélectionné l'axe de rotation, on doit voir deux flèches de rotation […] pour sélectionner le sens ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.4.1.231 — 2026-11-29
+
+Correctif : un arc de contours blancs segmenté en quatre apparaissait hors du plateau quand la caméra passait sous le plateau (lu comme un surlignage de la surface inférieure). C'étaient les 4 boutons d'action du plateau (`plateAction0..3` et leurs contours), toujours activés vus du dessous. Nouveau `viewport/plateActionsPolicy.ts` (`cameraAbovePlate`, `plateActionsEnabled`, 3 tests) ; `viewportPlateActions.ts` désactive `plateActionRoot` caméra sous le plateau (bascule suivie à chaque image, `setEnabled` seulement au changement de côté). Vérifié dans l'app en direct : boutons absents par-dessous, présents par-dessus ; 399 tests passent.
+
+**Justification** : Correctif (bogue d'affichage, aucune fonction nouvelle ; repart de 0.228 d'une autre session en parallèle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « bogue de surlignage de la surface inférieure en-dessous du plateau » (capture jointe). `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.3.1.229 — 2026-11-29
+
+Correctif : Ctrl+S sur un projet sans fichier construisait d'abord tout le 3MF (export du plateau, ajout du G-code, compression) puis seulement ouvrait la boîte « Enregistrer sous » : plusieurs centaines de ms de latence. Désormais la boîte est demandée immédiatement (`apex:save-project-begin`, nom proposé connu sans attendre le 3MF), le 3MF se construit pendant qu'elle est affichée, puis il est écrit au chemin choisi (`apex:save-project-commit`, rien n'est écrit sans choix préalable). L'addon natif de la boîte est chargé au démarrage (`warmUpSaveDialog`). Remplace `apex:save-project-as` (ADR 0007 mis à jour). Test ajouté (boîte demandée avant que le plateau soit prêt). Non vérifié dans Electron, délai réel non mesuré (relance nécessaire : `main.cjs`/`preload.cjs`) ; le temps propre à Windows pour afficher la boîte n'est pas sous notre contrôle.
+
+**Justification** : Correctif (latence, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « Ctrl-S fait apparaître la boîte Windows avec beaucoup de latence, […] moins de 0.1s après le raccourci ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.3.0.228 — 2026-11-29
+
+Add-ins : la barre d'onglets affiche au-dessus des onglets le chemin du fichier du projet en cours, ou « Sans titre » (composant `TopTabs`, hook `useProjectPath`, événement `apex-project-path` émis par `setCurrentProjectPath`) ; la barre est un peu plus haute (rangée de titre de 14 px). Le chemin est tronqué par la gauche s'il est long et ne change pas la largeur de la barre ; l'indicateur d'onglet reste mesuré par rectangles. L'enregistrement avant fermeture réécrivait déjà le projet ouvert depuis 10.2.7 (`saveProject` passe par `saveProjectTo`) : test ajouté qui le garantit. Non vérifié dans Electron.
+
+**Justification** : Add-ins (nouvel élément d'interface : le titre) ; Mineur non levé (pas de fonction majeure) ; Builds incrémenté. Demande : « Même chose pour l'autoenregistrement à la fermeture. […] augmenter légèrement la hauteur de cette barre et afficher en haut le chemin d'accès du projet, sinon "Sans titre" ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.7.227 — 2026-11-29
+
+Correctif : Ctrl+S / « Enregistrer le projet » sur un projet existant ouvrait toujours la boîte « Enregistrer sous » (et l'enregistrement avant fermeture créait un nouveau fichier horodaté). Le fichier du projet ouvert (projet récent ou importé) est maintenant retenu (`projectSave.ts` : `setCurrentProjectPath`, posé par `openProjectOnPlate`, effacé par « Nouveau projet ») et réécrit sur place, sans boîte, par le nouveau canal `apex:save-project-to` (écriture atomique, .3mf seulement, fichier existant exigé). Si le fichier a disparu, retour à la boîte ; après un « Enregistrer sous », ce fichier devient le projet en cours. Deux tests ajoutés. Non vérifié dans Electron (relance nécessaire : `main.cjs` et `preload.cjs` ne sont lus qu'au lancement).
+
+**Justification** : Correctif (bogue d'enregistrement, aucune fonction nouvelle visible) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : « si le projet est un projet existant, enregistrer dans le projet existant ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.6.226 — 2026-11-29
+
+Correctif : l'ouverture d'un projet attendait un second `apex-viewport-ready` qui ne vient jamais (le viewport est monté et préparé une fois au démarrage, étape « Ouverture du portail d'accès à l'espace virtuel 3D… » du splash, et reste monté, invisible, sur l'Accueil) : le garde-fou de 8 s était donc toujours atteint, d'où la lenteur. Nouveau `utils/viewportReadiness.ts` : l'état « prêt » est posé par `viewportLifecycle.ts` (remis à faux à la purge) et lu par `projectOpen.ts`, qui n'attend plus si le viewport est prêt. Non vérifié dans Electron.
+
+**Justification** : Correctif (bogue de lenteur, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé ; Builds incrémenté. Demande : le viewport devrait être préchargé au démarrage (étape du splash), donc l'ouverture d'un projet ne devrait pas l'attendre. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.5.225 — 2026-11-29
+
+Builds : réponse à une question (sens de l'étape « Ouverture de la Préparation… » de la barre d'ouverture d'un projet), aucun changement de code.
+
+**Justification** : Builds seul (question, règle du 2026-11-29) ; Correctif et plus haut non levés, rien n'a été modifié. Demande : « "Ouverture de la Préparation", c'est quoi ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.5.224 — 2026-11-29
+
+Builds (aucun changement de code) : question sur le rôle du deuxième nombre du numéro (Global). Réponse tirée de `docs/VERSIONING.md`.
+
+**Justification** : Builds seul (simple réponse, ni défaut corrigé ni fonction ajoutée) ; Correctif, Add-ins et plus haut non levés. Demande : « le second numéro (donc 2) sert à quoi ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.5.223 — 2026-11-29
+
+Builds (aucun changement de code) : recherche du passage de l'alpha 0.1 à 0.2 (Global 1 → 2). Réponse : aucune entrée n'en donne la date exacte ; le Global 1 (LiquidGlass v1 sans espaces de travail) est hors dépôt, et le dépôt commence au Global 2 le 2026-08-17.
+
+**Justification** : Builds seul (simple recherche, ni défaut corrigé ni fonction ajoutée) ; Correctif, Add-ins et plus haut non levés. Demande : « Quand l'alpha est-elle passée de 0.1 à 0.2 ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.5.222 — 2026-11-29
+
+Builds (règle de travail, aucun changement de code) : `CLAUDE.md` de `slicer_ux` (et sa copie `apex-ui/CLAUDE.md`), `apex-ui/docs/VERSIONING.md` et `CLAUDE.md` de `slicer_engine` disent maintenant que le dernier nombre (Builds) est incrémenté à la fin de **chaque** message et qu'il est le niveau monté par défaut quand il n'y a rien d'autre à monter (une question ne monte plus Correctif). Première application : cette entrée ne monte que Builds, 221 → 222.
+
+**Justification** : Builds seul (changement de règle documentaire, ni défaut corrigé ni fonction ajoutée, donc ni Correctif ni Add-ins) ; plus haut non levé. Demande : « ce dernier numéro doit être incrémenté à CHAQUE fin de message, et est le numéro par défaut quand il n'y a rien d'autre à incrémenter ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local ; `config/APEX_VERSION` du moteur passe de `alpha-0.2.3.1.11.0.10.221` à `alpha-0.2.3.1.11.0.10.222`.
+
+## alpha-0.2.3.1.10.2.5.221 — 2026-11-29
+
+Correctif (aucun changement de code) : question sur le rôle du dernier nombre (`221`, Builds). Réponse tirée de `CLAUDE.md` et `docs/VERSIONING.md`.
+
+**Justification** : Correctif (simple réponse, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Le dernier numéro (ici, 221) sert à quoi déjà ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.4.221 — 2026-11-29
+
+Correctif (aucun changement de code) : recherche de la dernière version où le ViewCube n'était pas dans une fenêtre de verre. Aucune entrée ne note ce passage ; le composant `GlassPanel` apparaît en `alpha-0.2.3.1.3.1.0.221` (2026-10-31), et `ViewCube.tsx` l'utilise aujourd'hui.
+
+**Justification** : Correctif (simple recherche, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « quelle est la dernière version où le ViewCube n'était PAS dans une fenêtre ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.3.221 — 2026-11-29
+
+Correctif (aucun changement de code) : recherche de la période où l'interface était en cyan. Le cyan était la couleur de mise en valeur jusqu'à la décision de l'utilisateur du 2026-11-17 (ADR 0006, point 5) : l'orange `#f59e0b` devient LA couleur de surlignage. Aucune entrée de ce fichier ne note ce basculement.
+
+**Justification** : Correctif (simple recherche, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Quand l'interface était-elle encore en cyan ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.2.221 — 2026-11-29
+
+Correctif (aucun changement de code) : recherche de la dernière version où la pilule des catégories était encore flottante : `alpha-0.2.3.1.9.3.6.221` (2026-11-26), juste avant `9.3.7`.
+
+**Justification** : Correctif (simple recherche, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Quelle est la dernière version où elle était flottante ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.1.221 — 2026-11-29
+
+Correctif (aucun changement de code) : recherche dans l'historique de la version où la pilule des catégories (Qualité / Solidité / Vitesse) a cessé d'être flottante pour recouvrir le panneau de réglages : `alpha-0.2.3.1.9.3.7.221` (2026-11-26).
+
+**Justification** : Correctif (simple recherche, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « quand la pilule a-t-elle été arrêtée d'être flottante pour être superposée au panneau latéral ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.2.0.221 — 2026-11-29
+
+Add-ins : ouvrir un projet récent affiche une barre de progression « Lecture du projet… » (puis « Préparation des modèles… », « Ouverture de la Préparation… », « Mise en place sur le plateau… ») : événement `apex-project-opening`, composant `ProjectOpenProgress` monté dans `Index.tsx`, étapes émises par `openProjectOnPlate`. Correctif joint : le modèle d'un projet apparaissait couché. Le chargeur STL de Babylon échange déjà Y et Z (fichier Z vers le haut → scène Y vers le haut) ; `sceneStlBytes` faisait l'échange une seconde fois. Remplacé par `printerStlBytes`, qui écrit les coordonnées de l'imprimante telles quelles (test ajouté). Non vérifié dans Electron ; la durée de l'ouverture n'est pas réduite, seulement rendue visible.
+
+**Justification** : Add-ins (nouvel élément d'interface : la barre) ; Correctif non seul, car la barre est une nouveauté ; plus haut non levé. Demande : « le modèle apparaît dans la mauvaise orientation ; le modèle met très longtemps à apparaître (mettre une barre de progression "Lecture du projet...") ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.1.1.221 — 2026-11-29
+
+Correctif : l'image affichée avant le rendu vivant d'une carte de projet est maintenant le rendu du maillage lui-même, avec la même vue, le même cadrage et la même taille que la miniature interactive (`projectThumbnail` utilise `rasterMeshes`, constantes `ORBIT_*` déplacées dans `utils/threeMfThumbnail.ts`). L'image enregistrée dans le fichier (point de vue d'Orca/Bambu) ne sert plus que si le fichier n'a pas de maillage lisible. Code mort retiré (`paint`, `paintTriangles`). Tests passés ; non vérifié dans Electron.
+
+**Justification** : Correctif (bogue d'affichage) ; Add-ins non levé ; plus haut non levé. Demande : « Faire en sorte que l'image du projet soit correcte aussi ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.1.0.221 — 2026-11-29
+
+Add-ins : (1) la boîte « Enregistrer sous » de Windows (Common Item Dialog, addon natif `apex_filedialog.node`, ADR 0007) porte maintenant, à l'export du G-code, la case « Chiffrage multiniveau des headers » (cochée par défaut ; décochée, le fichier ne contient aucun bloc d'en-tête chiffré). Le texte n'est fabriqué qu'après la boîte (`apex:save-gcode-begin` / `-commit`, écriture limitée au chemin choisi). (2) Ctrl+S (et « Enregistrer le projet ») ouvre la boîte « Enregistrer sous » du projet : nom et dossier au choix, .3mf seulement, aucune option (`apex:save-project-as`) ; l'enregistrement silencieux avant fermeture est inchangé. Tests : `use-save-shortcut`, `projectSave` (annulation, état « modifié »), `gcodeExportHeader`. Vérifié : l'addon se charge dans Electron 44 et la case s'affiche dans la vraie boîte (lecture UI Automation), Échap renvoie `canceled`. Non vérifié : validation et écriture d'un fichier de bout en bout dans l'application.
+
+**Justification** : Add-ins (une case et un raccourci, sans refonte des panneaux) ; Mineur non levé (pas de changement de fonctionnalité majeure) ; Correctif remis à 0 (niveau à droite d'Add-ins). Demande : « côté win32 […] une case "Chiffrage multiniveau des headers" à l'export G-code ; Ctrl-S enregistre le projet avec un dialogue sans options spéciales ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.0.2.221 — 2026-11-29
+
+Correctif : les miniatures des projets récents de l'Accueil montraient l'image enregistrée dans le fichier (autre point de vue, mal cadrée) tant qu'on n'avait pas cliqué dessus. Une fois le maillage préchargé, la carte affiche maintenant directement le rendu vivant (`useThumbnailOrbit`, vue par défaut), identique à celui obtenu après interaction ; l'image enregistrée ne sert que le temps du chargement. Non vérifié dans Electron.
+
+**Justification** : Correctif (bogue d'affichage, aucune fonction nouvelle ; repart de 0.228 d'une autre session en parallèle) ; Add-ins non levé ; plus haut non levé. Demande : « les projets ressemblent à ceci tant qu'on n'a pas cliqué sur la zone d'interaction : c'est moche, et la vue n'est pas la bonne ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.0.1.221 — 2026-11-29
+
+Correctif : dans le menu du clic droit d'un projet, l'entrée « Supprimer » est rouge (texte et surlignage au survol ; mixin `item-danger` dans `styles/_dropdown.scss`). La suppression ne laisse plus le fichier en place : si la corbeille du système échoue, le fichier est supprimé directement (`apex:project-trash`). Cause probable du projet qui restait dans la liste : `main.cjs` et `preload.cjs` ne sont lus qu'au lancement ; sans relance d'Electron, `trashProject` n'existe pas et, sans notification, l'échec n'était pas visible. Non vérifié dans Electron (relance nécessaire).
+
+**Justification** : Correctif (bogue de suppression et style) ; Add-ins non levé ; plus haut non levé. Demande : « Lors de la suppression, il ne disparaît toujours pas de la liste […] Le texte supprimer doit être rouge et le surlignage aussi (dans le dropdown) ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.10.0.0.221 — 2026-11-29
+
+Mineur : le système de notifications est supprimé de l'application (décision de l'utilisateur, portée « partout »). Retirés : `utils/toast.ts`, `utils/notificationStore.ts`, `NotificationStack` (composant, styles, géométrie, mouvement, gestes `useCardMotion`/`useSwipeGesture`), la pile de l'interface classique et la notification de progression de la disposition automatique. Les 64 appels : erreurs et avertissements vont à la console (`console.error` / `console.warn`), les messages de succès ne sont plus annoncés. Aucun message d'erreur n'est donc plus visible à l'écran. `CLAUDE.md` et `docs/ARCHITECTURE.md` mis à jour, entrées de `quality-baseline.json` des fichiers supprimés retirées. Correctif joint : un projet supprimé disparaît aussitôt de la liste de l'Accueil (retrait immédiat, puis relecture du répertoire, même si l'action échoue). `@radix-ui/react-toast` et `sonner` restent dans `package.json` (dépendances du kit généré `components/ui`). Non vérifié dans Electron.
+
+**Justification** : Mineur (retrait d'une fonctionnalité transversale notable) ; Moyen non levé (ni ajout ni refonte) ; niveaux à droite remis à 0 comme aux versions précédentes. Demande : « Doit aussi disparaître de la liste lors de la suppression. Supprimer le système de notifications ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.6.1.221 — 2026-11-29
+
+Correctif : dans le menu du clic droit d'un projet récent, « Mettre à la corbeille » devient « Supprimer » (libellé, titre d'info-bulle et message de confirmation « … supprimé. »). L'action est inchangée : le fichier va toujours dans la corbeille du système, récupérable. Non vérifié dans Electron.
+
+**Justification** : Correctif (changement de libellé, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « "mettre à la corbeille" : "supprimer" (ne pas changer l'action) ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.6.0.221 — 2026-11-29
+
+Add-ins : un clic droit sur un projet récent de l'Accueil ouvre un menu déroulant (style commun des menus, info-bulle de bas d'écran par entrée) : Ouvrir, Afficher dans le dossier, Renommer (champ en place, Entrée valide, Échap annule ; l'horodatage du fichier est conservé, un nom déjà pris est refusé), Dupliquer (la copie devient le projet le plus récent), Copier le chemin, Mettre à la corbeille (corbeille du système : récupérable, pas de confirmation). Nouveaux canaux du processus principal `apex:project-reveal|trash|duplicate|rename`, tous limités au répertoire des projets ; liste relue après chaque changement (`useRecentProjects` renvoie `{ projects, reload }`). Textes des info-bulles rédigés ici, à valider. Non vérifié dans Electron (à relancer : `main.cjs` et `preload.cjs` ont changé).
+
+**Justification** : Add-ins (nouveau menu contextuel) ; Mineur non levé (pas de fonctionnalité d'ampleur) ; Correctif non seul. Demande : « Un clic droit sur un projet doit afficher un dropdown avec des options (proposer des idées d'options) ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.5.3.221 — 2026-11-29
+
+Correctif : la barre de progression de la miniature n'apparaissait que si l'on appuyait pendant le préchargement ; elle s'affiche maintenant pendant tout le préchargement du rendu de la carte (lecture du fichier, analyse du maillage), puis disparaît et ne revient plus. L'avancement est partagé par fichier (une carte qui s'affiche en cours de lecture reprend la barre là où elle en est) et le navigateur peint la barre avant chaque étape lourde. Non vérifié dans Electron.
+
+**Justification** : Correctif (la barre ne s'affichait pas au bon moment) ; Add-ins non levé ; plus haut non levé. Demande : « Pendant le préchargement, je ne vois pas la barre de progression ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.5.2.221 — 2026-11-29
+
+Correctif : rendu « bizarre » de la miniature orbitable : l'allègement à 120 000 triangles sautait un triangle sur deux (projet de 225 706 triangles), on voyait donc l'intérieur du modèle. `rasterMeshes` dessine désormais TOUS les triangles directement dans le tampon de profondeur (sans objet par triangle) ; écriture des pixels sans allocation. Préchargement : le maillage de chaque carte est lu dès son affichage, pendant les temps morts, une carte à la fois (cache par fichier, conservé au retour à l'Accueil), plus vite si le pointeur y entre ; la barre de progression ne s'affiche que si l'on appuie avant la fin du préchargement, jamais après. Test : `rasterMeshes` sans trou. Non vérifié dans Electron.
+
+**Justification** : Correctif (rendu faux, comportement de la barre) ; Add-ins non levé (aucun élément nouveau) ; plus haut non levé. Demandes : « le rendu est bizarre » et « Le rendu doit être préchargé (…) la barre ne doit plus s'afficher après le préchargement ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.5.1.221 — 2026-11-29
+
+Correctif : sens vertical de l'orbite de la miniature inversé : glisser vers le bas abaisse maintenant la vue (élévation = élévation − glissement vertical) ; glisser vers le haut la relève. Test mis à jour (`thumbnailOrbit.test.ts`). Non vérifié dans Electron.
+
+**Justification** : Correctif (bogue de sens, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Le haut/bas est aussi inversé, corriger ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.5.0.221 — 2026-11-29
+
+Add-ins : barre de progression en bas de la miniature d'un projet récent, même surlignage orange que le bouton Découper (3 px, `#f59e0b`) ; elle avance quand on appuie dans la fenêtre (lecture du fichier, analyse du maillage, premier dessin) puis s'efface. Corrections jointes sur l'orbite de la miniature : sens de rotation horizontal inversé (le modèle suit la souris) ; nouveau rendu logiciel à tampon de profondeur (`thumbnailRaster.ts`, testé) à la place du tracé de chemins : plus de « toile de triangles vides » en mouvement, rendu à 360 × 240 réduit en douceur, sinus et cosinus calculés une fois par point de vue ; le maillage se lit dès l'entrée du pointeur dans la carte. Non vérifié dans Electron.
+
+**Justification** : Add-ins (nouvelle barre de progression) ; les corrections ne lèvent pas de niveau à elles seules ; Mineur non levé (pas de fonctionnalité d'ampleur). Demandes : « Le sens de rotation est inversé et le rendu est un peu nul » et « Ajouter une petite barre de progression en bas de la fenêtre ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.4.0.221 — 2026-11-29
+
+Add-ins : à l'Accueil, la miniature d'un projet récent s'oriente à la souris : le bouton gauche glissé la fait tourner autour du modèle (lacet et élévation bornée), rendu à plat sans WebGL (`flatTriangles` accepte un point de vue et un cadrage stable, `paintTriangles`), maillage lu au premier appui ; un glissement n'ouvre pas le projet, un simple clic si. Composants `ProjectCard`, `useThumbnailOrbit`, `utils/thumbnailOrbit.ts` (testés). Correctif joint : le panneau Projets prend toute la hauteur restante de la colonne, de sorte que le panneau de la promesse finit en bas de la page ; la liste y défile. Non vérifié dans Electron.
+
+**Justification** : Add-ins (nouvelle interaction sur une miniature : le plus petit ajout fonctionnel) ; Correctif non seul levé car il y a une fonction nouvelle ; Mineur non levé (pas de nouvelle fonctionnalité d'ampleur). Demandes : « La petite fenêtre doit être interagissable avec le bouton gauche qui orbite autour du modèle » et « Toujours modifier la taille du panneau Projets de manière à ce que le panneau Promesses et valeurs arrive en bas de la page ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.50.221 — 2026-11-29
+
+Correctif : à l'Accueil, le sous-titre des projets récents est supprimé (texte « Cliquer pour prévisualiser… » et son style, qui annulait l'italique de la version précédente) ; la grille remonte sous les boutons avec un espace de 14 px. Le titre « Projets récents » reste. Non vérifié à l'écran.
+
+**Justification** : Correctif (retrait d'un libellé, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « annuler et juste supprimer "Cliquer pour prévisualiser,..." ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.49.221 — 2026-11-29
+
+Correctif : à l'Accueil, le sous-titre des projets récents est en italique, en casse normale (plus de majuscules ni d'espacement des lettres), corps 12 px. Non vérifié à l'écran.
+
+**Justification** : Correctif (style de texte, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « En italique et pas tout en majuscule ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.48.221 — 2026-11-29
+
+Correctif : à l'Accueil, le titre du bloc devient « Projets récents » et le sous-titre « Cliquer pour prévisualiser, double-cliquer pour ouvrir » (coquilles de la demande corrigées). Textes seuls ; le comportement des cartes n'est pas modifié. Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de libellés, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Remplacer "Projets" par "Projets récents" et "PROJETS RÉCENTS" par "Cliquer pour prévisualiser, double-cliquer pour ouvrir" ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.47.221 — 2026-11-29
+
+Correctif : à l'Accueil, une carte de projet survolée ne s'incline plus (plus de perspective ni de rotation) : elle s'avance vers l'utilisateur, comme posée au-dessus des autres — agrandissement de 6 %, ombre portée sombre plus longue et plus douce, halo lumineux conservé. À l'appui : 2,5 % et ombre réduite. Non vérifié à l'écran.
+
+**Justification** : Correctif (réglage d'animation de survol, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Quand elles sont survolées, elles ne doivent pas s'incliner mais s'avancer vers l'utilisateur ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.46.221 — 2026-11-29
+
+Correctif : annulation du fondu de fin de liste des projets récents (version `…45.221`) : le composant `ProjectsScrollFade` est supprimé, l'Accueil retrouve `ExternalScrollArea` seul (état de `…44.221`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retour arrière d'une fonction demandée par erreur, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Annuler le changement au sujet du message "À la toute fin ici, les cartes projet doivent progressivement devenir floues… " ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.46.221 — 2026-11-29
+
+Correctif : à l'Accueil, la teinte des cartes de projet récent est plus claire (fond 0,14 → 0,26 d'opacité en blanc bleuté plus clair, 0,26 → 0,38 au survol, halo un peu plus marqué) pour mieux les distinguer du panneau. Non vérifié à l'écran.
+
+**Justification** : Correctif (réglage de couleur, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Mettre un filtre de couleur plus clair encore sur les cartes projet pour pouvoir les distinguer ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.45.221 — 2026-11-29
+
+Add-ins : à l'Accueil, le bas de la liste des projets récents s'efface progressivement tant qu'il y a une suite (cartes transparentes par masque, floues par flou progressif en trois couches, déformées par un filtre de déplacement SVG façon verre) ; l'effet disparaît en fin de défilement. Nouveau composant `ProjectsScrollFade`. Non vérifié à l'écran (le rendu du `backdrop-filter: url()` est à confirmer dans Electron).
+
+**Justification** : Add-ins (nouvel effet visuel, aucune correction de bogue) ; Mineur non levé (pas de fonction ni de panneau nouveau) ; plus haut non levé. Demande : « les cartes projet doivent progressivement devenir floues, déformées selon le verre, et transparentes ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.45.221 — 2026-11-29
+
+Correctif : à l'Accueil, le bas de la liste des projets récents s'estompe progressivement tant qu'il reste des cartes à faire défiler, pour signaler qu'il y a une suite ; arrivé en bas, plus d'estompage. `ExternalScrollArea` expose `--scroll-more-below` (0 à 1) sur son conteneur ; masque dans `HomeProjects.module.scss`. Non vérifié à l'écran.
+
+**Justification** : Correctif (finition d'affichage du défilement, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « les cartes projet doivent progressivement devenir transparentes à la toute fin ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.44.221 — 2026-11-29
+
+Correctif : à l'Accueil, la zone défilante des projets récents dépassait de 14 px sous le panneau (compensation basse de 34 px pour un rembourrage de panneau de 20 px) et rognait les cartes de la dernière ligne. Elle ne dépasse plus que de 20 px, le rembourrage du panneau. Non vérifié à l'écran.
+
+**Justification** : Correctif (bogue d'affichage) ; Add-ins non levé ; plus haut non levé. Demande : « Les cartes projet dépassent toujours un peu ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.43.221 — 2026-11-29
+
+Correctif : un projet enregistré automatiquement portait le nom du G-code (« plateau »). Il prend maintenant le nom du premier modèle importé sur le plateau (extension retirée) ; à défaut de modèle nommé, le nom du G-code, puis « Projet ». Quand le viewport est démonté (autre espace), ce nom est déposé avec la copie 3MF (`PROJECT_NAME_KEY`). Test : `projectSave.test.ts`. Non vérifié dans Electron.
+
+**Justification** : Correctif (comportement erroné du nom, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Quand un projet est enregistré automatiquement, il doit prendre le nom du premier modèle importé sur le plateau ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.42.221 — 2026-11-29
+
+Correctif : à l'Accueil, la liste « Projets récents » utilisait la barre de défilement native (blanche, collée au bord, non assortie) et les cartes dépassaient du panneau. Elle utilise maintenant `ExternalScrollArea` (curseur flottant externe, comme les autres panneaux ; `data-scroll-edge` sur le panneau). Non vérifié à l'écran (pas d'essai dans Electron).
+
+**Justification** : Correctif (bogue d'affichage, aucune fonction nouvelle ; repart de 0.228 d'une autre session en parallèle) ; Add-ins non levé ; plus haut non levé. Demande : « Corriger dans l'espace Accueil : le menu d'import a un curseur qui n'est pas assorti (curseur flottant) et les éléments dépassent ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.41.221 — 2026-11-28
+
+Correctif : à l'Accueil, une partie du bouton « Découper le plateau » restait visible en haut à droite. Le calque de verre WebGL (`GlassPanelBackdrop`) est porté hors du panneau ; le `visibility: hidden` hérité d'Accueil / Paramètres ne le cachait donc pas. Il ne se dessine plus quand l'élément cible est en `visibility: hidden`. Non vérifié à l'écran (pas d'essai dans Electron).
+
+**Justification** : Correctif (bogue d'affichage, aucune fonction nouvelle ; repart de 0.228 d'une autre session en parallèle) ; Add-ins non levé ; plus haut non levé. Demande : « Une partie du bouton Slice s'affiche sur l'espace Accueil ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.40.221 — 2026-11-27
+
+Correctif : passage au contrat 14 du moteur (demande R-044, qui remplace R-043 ; couvre aussi R-041 et R-042). `APEX_CONTRACT_VERSION` 13 → 14 dans `engineContract.ts` ; schéma copié et types régénérés par `schema:sync` (nouveau `field_solver.planar.conform.flush_tolerance`, `level_spread` supprimé). Aucun code d'interface n'utilisait `level_spread`. Sans ce passage, chaque tranchage était refusé (code 2).
+
+**Justification** : Correctif (mise en conformité avec le contrat du moteur, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Fermer R044 après avoir fait le nécessaire ». `apex/VERSION` monté dans le même mouvement.
+
+## alpha-0.2.3.1.9.3.39.221 — 2026-11-26
+
+Correctif : chute de FPS en Prévisualisation. (1) Suréchantillonnage ramené de 2× (1,5× sur écran dense) à 1,25× (1× sur écran dense) et MSAA du pipeline ramené de ×8 à ×4 pendant l'espace (rétabli à ×8 en sortie) — `viewportGcode.ts`. (2) Capture floutée du tracé enfoui (`gcodeBlurRT`) : demi-résolution, sans MSAA, noyaux de flou réduits d'autant, et rendue seulement quand elle peut contenir quelque chose (vue du dessous, ou tracé sous le plateau) — `viewportPlate.ts`, politique testée dans `gcodeBlurPolicy.ts`. Gain non mesuré (pas d'essai dans Electron) ; qualité des arêtes à vérifier à l'écran.
+
+**Justification** : Correctif (performance, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Lance les corrections 1 à 2 » (diagnostic de la chute de FPS en Prévisualisation). `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.38.221 — 2026-11-26
+
+Correctif : les sous-menus du menu contextuel du viewport (« Ajouter une primitive », « Ajouter des modèles pratiques ») n'avaient plus de fenêtre (fond de verre) : la règle `.submenu` avait été supprimée par erreur de `ViewportContextMenu.module.scss` lors de la refonte de l'animation (version .34). Règle rétablie à l'identique. Non vérifié à l'écran.
+
+**Justification** : Correctif (régression, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « les sous menus n'apparaissent plus dans des fenêtres ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.37.221 — 2026-11-26
+
+Correctif : menu contextuel du viewport : au départ, les deux séparateurs du groupe « Ajouter… » étaient présents et espacés (marges de 5 px chacune). Ils sont maintenant superposés (une seule barre, marges ramenées à 0 / −1 px) et s'écartent avec l'extension du menu (`ViewportContextMenu.module.scss`). Non vérifié à l'écran.
+
+**Justification** : Correctif (bug d'animation, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Les barres sont présentes et espacées au départ, elles ne devraient pas l'être ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.36.221 — 2026-11-26
+
+Correctif : (1) bascule Préparation ↔ Prévisualisation (dans les deux sens) sans animation d'interface : sous le rideau, plus de mitose/fusion de la pilule, de fondus ni de glissements ; tout se pose d'un coup (`utils/instantSwitch.ts` : Framer Motion en `skipAnimations`, animations/transitions CSS à 0 s hors rideau dans `globals.css`, morphs de verre court-circuités dans `categoriesPreviewState.ts`, `apex-entering-preview` plus émis depuis Préparation). Le rideau garde ses animations ; le placement et la réorganisation des éléments ont lieu normalement. Modélisation inchangée. (2) Menu contextuel du viewport : les séparateurs apparaissent avec le texte (plus de délai propre), le groupe « Ajouter… » n'a plus d'espace vide au départ : le menu s'étend ensuite pour déployer les deux entrées. Non vérifié à l'écran ; l'emplacement du menu près du bord bas est calculé sur sa hauteur de départ.
+
+**Justification** : Correctif (retrait/retouche d'animations, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demandes : supprimer les animations superflues au switch Préparation/Prévisualisation ; étendre le dropdown avec les barres de séparation sans espace initial et sans délai des barres. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.35.221 — 2026-11-26
+
+Aucun changement de code : vérification du rideau de transition entre espaces. Testé en Chrome headless (Préparation → Prévisualisation, Modélisation, Dev, Paramètres, et touche Tab) et dans Electron réel (serveur de dev, CDP, captures d'écran en continu) : le flou, le balayage des tuiles depuis le coin haut-droit, le voile plein écran puis le dévoilement apparaissent à chaque fois ; aucune erreur de page. Le rideau n'a pas pu être reproduit comme absent.
+
+**Justification** : Correctif (le niveau minimal exigé à chaque message, aucun code modifié) ; Add-ins non levé ; plus haut non levé. Demande : « Visionne la transition du rideau entre les espaces : le rideau n'apparaît plus ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.34.221 — 2026-11-26
+
+Correctif : nouvelle séquence d'apparition du menu contextuel du viewport (`ViewportContextMenu`) : (1) le fond glisse et se fond de gauche à droite (pseudo-élément `::before`) ; (2) tout le texte apparaît d'un coup, de droite à gauche, sauf le groupe « Ajouter… » laissé vide ; (3) les deux séparateurs de ce groupe apparaissent superposés au milieu du vide puis s'écartent ; (4) les deux entrées « Ajouter… » apparaissent. Le groupe est enveloppé dans `.group` ; la cascade commune `dropdown.cascade` n'y est plus utilisée. Les autres menus ne changent pas. Non vérifié à l'écran ; la distance de départ des séparateurs suppose des entrées de 26 px.
+
+**Justification** : Correctif (retouche d'une animation existante, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : réviser la séquence d'affichage du dropdown en trois étapes (fond, texte, séparateurs puis « Ajouter… »). `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.33.221 — 2026-11-26
+
+Correctif : le flou d'arrière-plan de `ModelStatusBox` (repli sans verre WebGL compris) et d'`AmsBox` passe de 4 px à 16 px, comme « Réglages Apex ». Non vérifié à l'écran.
+
+**Justification** : Correctif (ajustement de style, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Aligner aussi le flou à 16px comme Réglages Apex ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.32.221 — 2026-11-26
+
+Correctif : le fond des panneaux de modèle (`ModelStatusBox`) et de l'AMS (`AmsBox`) passe de 0,25 à 0,5 d'opacité, comme le panneau « Réglages Apex » (`rgba(10, 15, 26, 0.5)`), y compris le repli sans verre WebGL. Seule l'opacité change, pas le flou ni la teinte. Non vérifié à l'écran.
+
+**Justification** : Correctif (ajustement de style, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Ajuster le niveau d'opacité de ces deux panneaux pour matcher celui du panneau Réglages Apex ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.31.221 — 2026-11-26
+
+Correctif : suppression de la pastille de statut du plateau (nom du fichier, dimensions, « Prêt à trancher ») en bas à droite de `Index.tsx`, avec son état, ses événements et ses imports devenus inutiles. Niveau Correctif : retrait d'un élément, aucun ajout de fonction ; Add-ins et au-dessus non relevés. Demande : « Supprimer cette pilule ». Type-check OK, tests non lancés.
+
+## alpha-0.2.3.1.9.3.30.221 — 2026-11-26
+
+Correctif : la touche Tab parcourait tous les onglets d'espace (Préparation, Prévisualisation, Paramètres, Dev, Algorithme). Elle alterne désormais uniquement entre Préparation et Prévisualisation (Maj+Tab de même) ; depuis un autre espace, elle ramène à Préparation (`spaceTabCycle.ts`, `useTabKeySwitch.ts`, test mis à jour). Tests non lancés.
+
+**Justification** : Correctif (comportement erroné d'un raccourci, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « La touche Tab ne doit switcher qu'entre Préparation et prévisualisation ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.30.221 — 2026-11-26
+
+Correctif : la pastille de statut du plateau affichait « Ready to slice » (anglais) ; elle affiche maintenant « Prêt à trancher » en Préparation et « Prêt pour l’export » en Prévisualisation (`ModelStatusPill`, `Index.tsx`). Non vérifié à l'écran.
+
+**Justification** : Correctif (texte d'interface, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : remplacer « Ready to slice » par « Prêt à trancher » (Préparation) et « Prêt pour l’export » (Prévisualisation). `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.29.221 — 2026-11-26
+
+Correctif : la grille se voyait à travers une partie des boutons d'action du plateau et hachurait leurs contours. Cause probable : les traits de la grille portent un décalage de profondeur (`zOffset -4`) qui l'emporte sur le verre, posé juste au-dessus du sol. Les boutons, leurs contours et leurs icônes passent dans le groupe de rendu 2, dont la profondeur est effacée avant le dessin (`PLATE_ACTION_RENDER_GROUP`, `viewportPlateActions.ts`) : ils sont dessinés par-dessus la grille. Contrepartie : un modèle ne peut plus les masquer (ils sont hors du plateau). Non vérifié à l'écran.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « On voit la grille à travers une partie des boutons, ce qui hachure les contours, corriger ceci ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.29.221 — 2026-11-26
+
+Correctif, cette fois **testé dans l'app** (dev server, Chrome headless + Playwright, événement `apex-set-camera-custom`, captures de beta 1,3 à 2,0). Constat : sous le plateau à angle rasant, les axes X et Y restaient nets car le depth-test contre le disque (écart de 0,1 mm) ne les cache pas de façon fiable. Désormais X et Y (posés sur le verre) ne sont tracés nets que caméra au-dessus du plateau ; l'axe vertical, qui dépasse du verre, reste toujours net (le depth-test le coupe correctement) ; la copie floutée de tous les axes n'entre dans la capture que caméra sous le plateau (`setupCapturedInBlur`, `viewportPlate.ts`). Vérifié sur captures : dessus net sans halo, dessous flou, axe vertical net au-dessus de l'horizon.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « certaines fois les axes apparaissent sous le plateau, d'autres ils disparaissent complètement… tu ne veux pas mener toi-même des tests ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.28.221 — 2026-11-26
+
+Correctif : depuis .26, les axes nets disparaissaient entièrement quand la caméra passait sous le plateau (masqués dans l'image principale, y compris la part de l'axe vertical qui dépasse du verre). Ils sont de nouveau toujours tracés nets, le depth-test contre le disque ne laissant voir que ce que le verre ne couvre pas ; la copie floutée n'est ajoutée à la capture que caméra sous le plateau (`setupCapturedInBlur`, `viewportPlate.ts`). Le flou vu juste avant la bascule (deuxième capture) venait de ce même masquage : à vérifier à l'écran, la cause exacte n'est pas confirmée.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : axes conventionnels qui disparaissent sous le plateau, flou avant la bascule. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.27.221 — 2026-11-26
+
+Correctif : le test « caméra au-dessus / au-dessous du plateau » qui bascule les axes entre net et flou comparait la hauteur monde de la caméra à `glassDisc.position.y` (0,1, repère local de `volumeRoot`) au lieu de la surface réelle du plateau (`PLATE_SURFACE_Y` = HEIGHT/2 + 0,1). Sous le plateau mais au-dessus de 0,1, les axes restaient donc nets. Corrigé dans `setupCapturedInBlur` (`viewportPlate.ts`). Non vérifié à l'écran.
+
+**Justification** : Correctif (bug de repère, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Ils ne se floutent pas tant que ceux de dessus ne sont pas tous derrière. Corriger ce problème ? ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.26.221 — 2026-11-26
+
+Correctif : vus du dessous, X et Y restaient nets malgré .25. Au lieu de compter sur le depth-test contre le disque, les axes sont désormais masqués dans l'image principale quand la caméra est sous le plateau et ne sont rendus que dans la capture floutée (`setupCapturedInBlur`, `viewportPlate.ts`) ; vus du dessus, l'inverse. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « toujours pas ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.25.221 — 2026-11-26
+
+Correctif : vus du dessous, les axes X et Y apparaissaient nets (l'axe vertical, flou, était correct). Le décalage de profondeur par défaut (`zOffset -4`) les faisait passer devant le disque de verre, qui ne les cachait plus. Retour à `zOffset: 0` et axes relevés à y = 0,2 (`viewportPlate.ts`) : le disque les occulte vus du dessous, seule leur copie floutée reste visible. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « les axes X et Y apparaissent non floutés ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.24.221 — 2026-11-26
+
+Correctif : vus du dessous du disque de verre, les 3 axes réapparaissent floutés comme le reste. Les axes (désormais au-dessus du disque, nets) sont retirés de la capture floutée `blurRT` seulement quand la caméra est au-dessus du plateau (`setupCapturedInBlur`, `viewportPlate.ts`) : pas de halo vu du dessus, flou vu du dessous. Non vérifié à l'écran.
+
+**Justification** : Correctif (régression de rendu introduite en .22/.23, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « par le dessous du disque de verre, on devrait voir les 3 axes, floutés comme le reste ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.23.221 — 2026-11-26
+
+Correctif : axes X et Y du plateau crénelés et plus fins. Ils étaient posés sous le disque de verre (y = 0,08 < 0,1) et ne se voyaient que par morceaux au travers (z-fighting), l'aspect épais venant de la copie floutée retirée en .22. Ils sont maintenant au-dessus du disque (y = 0,13, `viewportPlate.ts`), avec le décalage de profondeur par défaut ; le bord adouci du shader `screenLine` fait l'anticrénelage. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Crénelage sur les axes X et Y ; ils semblent également moins épais ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.22.221 — 2026-11-26
+
+Correctif : le glow externe des axes du plateau est retiré. Il venait de la copie floutée des axes (`originAxis*`) capturée dans `blurRT` pour le verre dépoli ; ils sont exclus de cette capture (`capturedInBlur`, `viewportPlate.ts`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Retirer le glow externe sur les axes du plateau ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.21.221 — 2026-11-26
+
+Correctif : au premier survol d'un bouton de la rangée d'actions du plateau, le bouton devenait brièvement transparent. Cause probable : le matériau de survol (`plateActionHoverMat`, un `ShaderMaterial`) n'était compilé qu'à ce moment-là, et Babylon n'affiche pas un maillage dont le shader n'est pas prêt. Il est maintenant compilé dès la création des boutons (`forceCompilationAsync`, `viewportPlateActions.ts`). Non vérifié à l'écran, et sans test automatisé (rendu WebGL) : à confirmer par vous.
+
+**Justification** : Correctif (bug de rendu, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : « Quand on survole un de ces boutons, il devient brièvement transparent, corriger ceci ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.20.221 — 2026-11-26
+
+Correctif : icônes de la rangée d'actions du plateau portées à 22 mm (`PLATE_ACTION_ICON_MM` 19 → 22, `viewportPlateActions.ts`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de dimension) ; Add-ins non levé ; plus haut non levé. Demande : « passer à 22 », interprété comme la taille des icônes. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.19.221 — 2026-11-26
+
+Correctif : erreur de syntaxe introduite par 9.3.18 dans `AmsBox.tsx` : le commentaire `//` placé au milieu de la ligne `METRICS` en avalait la fin (`pad`, `maxSize`, `gapRatio`, `};`). Le commentaire passe sur sa propre ligne au-dessus. Largeur de l'AMS inchangée (293 px).
+
+**Justification** : Correctif (correction d'un bug de ma modification précédente, aucune fonction nouvelle) ; Add-ins non levé ; plus haut non levé. Demande : capture de l'erreur Vite « Unexpected token `interface` » dans `AmsBox.tsx`. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.18.221 — 2026-11-26
+
+Correctif : l'AMS replié a la même largeur que l'arborescence des modèles, **293 px** au lieu de 240 (`METRICS.caseW`, `AmsBox.tsx`) ; l'emplacement (`AmsCard`) faisait déjà 293 px. Les bobines peuvent donc être un peu plus grandes (taille calculée depuis la largeur, plafonnée à 52 px). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de dimension, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Faire en sorte que l'AMS ait la même largeur que l'arborescence ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.17.221 — 2026-11-26
+
+Correctif : la hauteur minimale du panneau des modèles (`.toolbar`, `ModelStatusBox.module.scss`) passe de 280 à **200 px** (le maximum reste 360 px). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de dimensions, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « minimum de 200px ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.16.221 — 2026-11-26
+
+Correctif : le panneau des modèles (`.toolbar` de `ModelStatusBox.module.scss`) passe de 120–280 px à **280–360 px** de haut (`min-height` 280, `max-height` 360). La demande disait « 280-3600 px » : « 3600 » lu comme 360 (faute de frappe probable). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de dimensions, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Agrandir le panneau des modèles à 280-3600 px de haut ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.15.221 — 2026-11-26
+
+Correctif : les espacements de la colonne de gauche (barre de fichiers → arborescence des modèles → AMS → pilule) valent tous **8 px** au lieu de 12 (`.container` de `ModelStatusBox.module.scss` : `top` 80 → 76, `gap` 12 → 8 ; `MODEL_TREE_TOP` 80 → 76 et `MODEL_TREE_PILL_GAP` 12 → 8 dans `spaceMorphGeometry.ts`). La hauteur de l'arborescence (120–280 px) n'est pas encore modifiée. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche d'espacement, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Réduire les espacements pour qu'ils aient la même taille et pour pouvoir agrandir le panneau des modèles ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.14.221 — 2026-11-26
+
+Correctif : l'espace entre le bas de la pilule des catégories et la première section du panneau de réglages passe d'environ 28 à 12 px (`.fusionMenuContent`, `padding-top` 49 → 33 px, `CategoriesSidebar.module.scss`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche d'espacement, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Réduire cet espace ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.13.221 — 2026-11-26
+
+Correctif : la pilule des catégories retrouve une ombre portée, limitée à sa moitié haute (`.leftSidebarContainer::before` avec `clip-path`, `CategoriesSidebar.module.scss`) : elle tombe sur l'espace 3D et pas sur le panneau de réglages, qui commence au centre de la pilule. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Appliquer une ombre à la pilule, mais seulement par dessus l'espace 3d, pas par dessus le panneau ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.12.221 — 2026-11-26
+
+Correctif : les boutons de la rangée d'actions du plateau (arc autour du plateau) sont plus larges dans le sens radial (`PLATE_ACTION_WIDTH` 20 → 30 mm) et leurs icônes plus grandes (`PLATE_ACTION_ICON_MM` 12 → 19 mm) (`viewportPlateActions.ts`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de dimensions, pas de nouvelle fonction) ; Add-ins non levé (aucun bouton ajouté) ; plus haut non levé. Demande : « rendre les boutons plus larges pour améliorer la taille des icônes dedans ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.11.221 — 2026-11-26
+
+Correctif : la couleur de la pilule des catégories (`.categoriesToolbar`) passe de `#32363c` à `#181c23`. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style) ; Add-ins non levé ; plus haut non levé. Demande : le message « 181c23 », interprété comme la nouvelle couleur de la pilule, comme les précédents. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.10.221 — 2026-11-26
+
+Correctif : la couleur de la pilule des catégories (`.categoriesToolbar`) passe de `#46494f` à `#32363c`. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style) ; Add-ins non levé ; plus haut non levé. Demande : le message « 32363c », interprété comme la nouvelle couleur de la pilule, comme le précédent. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.9.221 — 2026-11-26
+
+Correctif : la couleur de la pilule des catégories (`.categoriesToolbar`) passe de `#292d36` à `#46494f`. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style) ; Add-ins non levé ; plus haut non levé. Demande : le message « 46494f », interprété comme la nouvelle couleur de la pilule (message ambigu). `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.8.221 — 2026-11-26
+
+Correctif : la pilule des catégories (`.categoriesToolbar`, `CategoriesSidebar.module.scss`) perd son ombre portée et son flou, et prend la couleur pleine `#292d36`. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Retirer l'ombre portée et rendre la pilule de couleur 292d36 ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.7.221 — 2026-11-26
+
+Correctif : le panneau de réglages de gauche (`.fusionMenuContainer`) remonte de 266 à 233 px (centre de la pilule des catégories) : la moitié basse de la pilule le recouvre, avec l'ombre portée de la pilule (`z-index` de la pilule 1000 → 1002). Le contenu garde sa place (`padding-top` 16 → 49 px), le décalage suit l'arborescence des modèles (`CategoriesPanels.tsx`), et `MENU_OFFSET_Y` (forme du morphing) passe de 54 à 21 pour rester aligné. Non vérifié à l'écran, morphings Prévisualisation / Modélisation non essayés.
+
+**Justification** : Correctif (retouche de mise en page, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : étendre ce panneau vers le haut pour que 50 % de la pilule soit par-dessus, avec ombre portée. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.6.221 — 2026-11-26
+
+Correctif : le rectangle de verre de l'AMS (`.ams`, `AmsBox.module.scss`) passe à **8 px** d'arrondi (16 → 8 px). Aucun glow externe orange n'existe sur l'AMS (seul le halo rouge de la poubelle, `.trashNear`, qui n'est pas un surlignage), donc rien à supprimer. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Même chose pour l'AMS ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.5.221 — 2026-11-26
+
+Correctif : suppression du glow externe (`box-shadow` orange) du surlignage du sélecteur 3 / 5 axes (`.activeIndicator`, `AxisSidebar.module.scss`). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Supprimer le glow externe du surlignage du sélecteur ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.4.221 — 2026-11-26
+
+Correctif : le sélecteur 3 / 5 axes (`AxisSidebar`) passe à **8 px** d'arrondi : barre 16 → 8 px, surlignage orange (`.activeIndicator`) 10 → 8 px, boutons (zone de survol) 10 → 8 px. Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Même chose pour le sélecteur 3/5 axes et son surlignage ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.3.221 — 2026-11-26
+
+Correctif : l'arrondi des coins de l'arborescence des modèles, du panneau de paramètres de gauche, du ViewCube et de Réglages Apex est fixé à **8 px** partout (au lieu de 7 / 5 px). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé ; plus haut non levé. Demande : « Changer pour 8px partout ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.2.221 — 2026-11-26
+
+Correctif : arrondi des coins divisé par 3 pour l'arborescence des modèles (`ModelStatusBox` 22 → 7 px), le panneau de paramètres de gauche (`CategoriesSidebar` : coins droits, contenu et sélecteur Global / Par objet, 16 → 5 px), le ViewCube (`GlassPanel radius` 16 → 5, boutons haut et bas) et Réglages Apex (`EngineSettingsPanel` 20 → 7 px). Non vérifié à l'écran.
+
+**Justification** : Correctif (retouche de style, aucun nouvel élément) ; Add-ins non levé (aucun bouton ni réglage) ; plus haut non levé. Demande : diviser par 3 l'arrondi des coins des menus entourés en rouge et de Réglages Apex. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.3.1.221 — 2026-11-26
+
+Correctif : l'interface passe au **contrat 13** du moteur (`APEX_CONTRACT_VERSION = 13`, `pnpm schema:sync` avec `APEX_ENGINE_DIR` ; schéma et types régénérés : `layers.align_levels`, `field_solver.planar.conform.flat_min_width` et `level_spread`, ainsi que les champs des contrats 11 et 12). Demandes R-041, R-042 et R-043 fermées dans `apex/integration/REQUESTS.md`. `pnpm schema:verify` et `pnpm test` passent ; `pnpm typecheck` signale deux erreurs préexistantes dans `positionGizmoDrag.test.ts` (travaux en cours, sans rapport). Tranchage non essayé avec le moteur.
+
+**Justification** : Correctif (alignement de contrat, aucune fonction nouvelle) ; Add-ins non levé (aucun bouton ni réglage exposé, les nouveaux champs ne sont pas dans l'éditeur) ; plus haut non levé. Demande : « Résoudre et fermer R-041 à 43 ». `apex/VERSION` et `VERSIONS.md` mis à jour dans le clone du dépôt `apex` (non poussé).
+
+## alpha-0.2.3.1.9.2.9.221 — 2026-11-26
+
+Correctif : le statut du splash (`electron/main.cjs`) « Préparation de l'interface… » devient « Préparation de l'interface. Ceci peut prendre plusieurs minutes. ». Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de texte, aucun nouvel élément) ; Add-ins non levé. Demande : remplacer ce texte du splash. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.8.221 — 2026-11-26
+
+Correctif : le message d'étape sans réponse du système de calcul (`STALLED_STEP_MESSAGE`, `slowStep.ts`) remplace sa dernière phrase par « Une divergence du solveur ou un plantage de l'algorithme a pu entraîner l'arrêt du traitement. » (l'ancienne suggérait d'améliorer l'ordinateur ou de réparer le maillage). Le test compare à la constante, il n'a pas besoin de changer. Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de texte, aucun nouvel élément) ; Add-ins non levé. Demande : remplacer la dernière phrase de ce message. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.7.221 — 2026-11-25
+
+Correctif : l'avis Bambu Lab (`PrinterConfigSidebar.tsx`) commence par « L'écosystème *propriétaire fermé* Bambu Lab n'est pas encore supporté. », « propriétaire fermé » en italique (`<em>`). Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de texte, aucun nouvel élément) ; Add-ins non levé. Demande : ajouter « propriétaire fermé » en italique au début du message. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.6.221 — 2026-11-25
+
+Correctif : dans l'avis Bambu Lab (`PrinterConfigSidebar.tsx`), « imprimantes tierces » devient « imprimantes de cette marque ». Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de texte, aucun nouvel élément) ; Add-ins non levé. Demande : remplacer « tierces » par « de cette marque ». `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.5.221 — 2026-11-25
+
+Correctif : l'avis du menu imprimantes pour Bambu Lab (`PrinterConfigSidebar.tsx`) devient « L'écosystème Bambu Lab n'est pas encore supporté. Nous travaillons à ne pas rendre compatible Apex avec les imprimantes tierces. », avec « ne pas » barré d'une croix rouge tracée au stylo à la main (`.noticeStruck`, `PrinterConfigSidebar.module.scss` : deux traits inégaux en angle, épaisseur et longueur, qui dépassent du mot ; la rature « crayon » puis la croix parfaite en dégradés ont été écartées à la demande de l'utilisateur). Le titre est inchangé ; l'ancien style « écriture kitsch » (inutilisé) est retiré. Non vérifié à l'écran.
+
+**Justification** : Correctif (changement de texte et de style d'un avis existant, aucun nouvel élément) ; Add-ins non levé. Demande : remplacer le message avec « ne pas » barré au crayon rouge. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.4.221 — 2026-11-25
+
+Correctif : les deux bandes (joues) des côtés de la bobine sont toujours gris `#474951`, en toute position (AMS, en vol, fiche, panneau de tous les filaments) et quel que soit le profil. Les variantes translucide, opaque et orange « profil modifié » sont supprimées (`AmsSpool.tsx`), y compris la règle CSS qui les changeait quand la bobine est tenue (`.held`, `AmsBox.module.scss`), ainsi que les props `edited` et `solid` devenues inutiles ; le profil modifié reste signalé par l'icône « personne » et le badge. Type-check et lint passés ; non vérifié à l'écran.
+
+**Justification** : Correctif (couleur imposée, simplification, aucun nouvel élément) ; Add-ins non levé. Demande : joues toujours 474951. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.3.221 — 2026-11-25
+
+Correctif : quand la bobine rentre dans l'AMS, son ombre portée disparaissait d'un coup et le nom du matériau apparaissait d'un coup. La copie volante (`SpoolFlight.tsx`) fait maintenant évoluer l'ombre (`spoolShadow.ts`) et l'opacité du texte (`amsLabelColor.ts` pour sa couleur) tout au long du vol : au retour l'ombre s'estompe et le texte apparaît, à l'ouverture l'inverse. Les joues, elles, passent encore de grises opaques à translucides à l'arrivée dans l'AMS. Type-check et lint passés ; non vérifié à l'écran.
+
+**Justification** : Correctif (défaut d'animation) ; Add-ins non levé : aucun nouvel élément. Demande : adoucir la disparition de l'ombre et l'apparition du texte. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.2.221 — 2026-11-25
+
+Correctif : la fenêtre de la fiche « sautait » de quelques pixels vers le bas en fin d'animation. Cause probable : les lignes d'information glissent depuis la droite et débordent de la zone défilante, ce qui fait apparaître un ascenseur horizontal pendant l'animation ; sa hauteur disparaît à la fin et la fenêtre (centrée) se recentre. `overflow-x: hidden` et ascenseur de hauteur nulle sur `.sheetBody` (`AmsOverlays.module.scss`). Non vérifié à l'écran.
+
+**Justification** : Correctif (bug) ; Add-ins non levé. Demande : corriger le saut de la fenêtre. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.9.2.1.221 — 2026-11-25
+
+Contrat moteur 12 : `APEX_CONTRACT_VERSION = 12` et schéma resynchronisé (`pnpm schema:sync`, nouveaux champs : `height_clamp` par défaut, `toolpath2d.solid_line_resample`, `planar_sections.surface_levels.complete` et ses bornes, `skin.conform_clearance`). Sans cela, le moteur (contrats 11 et 12 publiés) refusait chaque tranchage (code 2). Demandes R-034 à R-040 fermées dans `apex` (contrats 5 à 10 faits dans les versions précédentes, contrats 11 et 12 sans demande propre). Aucun nouveau réglage ni texte d'aide (`schema:verify` passe, 387 tests passent ; `pnpm typecheck` signale des erreurs déjà présentes dans `positionGizmoDrag.test.ts`, non liées). Non vérifié par un tranchage réel.
+
+**Justification** : niveau Correctif levé (au-dessus du 1.9.2.0 du moteur), car il s'agit d'un alignement de contrat sans fonction nouvelle ; Add-ins et au-dessus non levés : aucun élément d'interface ajouté. Demande de l'utilisateur : « Compléter R-035 à 040 », puis « Les deux » (passer au contrat 12 et fermer les demandes dans `apex`).
+
+## alpha-0.2.3.1.8.13.2.221 — 2026-11-25
+
+Correctif : à l'arrivée sur la fiche, la bobine « se téléportait » de quelques pixels vers le bas. Cause probable : l'arrivée du vol était mesurée une seule fois, au montage ; la mise en page de la fiche (centrage vertical) bouge ensuite de quelques pixels. Le vol (`SpoolFlight.tsx`) relit maintenant son rectangle d'arrivée à chaque image (aussi pour le retour vers l'AMS) et se pose sur la position réelle. Type-check et lint passés ; non vérifié à l'écran.
+
+**Justification** : Correctif (bug, aucune nouvelle fonction) ; Add-ins non levé. Demande : corriger le saut de la bobine à l'arrivée sur la carte. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.13.1.221 — 2026-11-25
+
+Correctif : après son retour dans l'AMS, la bobine disparaissait (emplacement resté vide). Cause : la copie volante du retour était rendue à l'intérieur du fond de dialogue (`ApexDialogBackdrop`), qui démonte son contenu après 0,4 s, avant la fin du vol (0,5 s) ; l'arrivée du vol, qui ferme la fiche et réaffiche l'emplacement, n'avait donc jamais lieu. Les vols sont maintenant rendus hors du fond (`FilamentSheet.tsx`, fichier reformaté par Prettier car touché). Type-check passé ; non vérifié à l'écran (extension Chrome non connectée).
+
+**Justification** : Correctif (bug, aucune nouvelle fonction) ; Add-ins non levé. Demande : corriger la disparition de la bobine après son retour. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.13.0.221 — 2026-11-25
+
+Add-ins : (1) le fond de la fiche du filament est celui des boîtes de dialogue (`AmsBackdrop.tsx` niveau 2 → `ApexDialogBackdrop`) : flou global léger sans voile de couleur, puis carte de fenêtre au flou propre (12 px, voile 25 %, ombre profonde), qui se résorbent à la fermeture. (2) La fenêtre et le vol de la bobine partent ensemble et s'achèvent ensemble (0,5 s) ; les lignes en cascade démarrent aussitôt (12 ms d'écart). (3) Joues de la bobine de la fiche grises et opaques (`solid`, `AmsSpool.tsx`) au lieu de translucides, et ombre portée renforcée sur la bobine et sa copie volante. Type-check et lint passés ; non vérifié à l'écran.
+
+**Justification** : Add-ins (styles et animations, aucun bug) ; Mineur non levé : pas de nouvelle fonction. Demandes : fond de dialogue standard pour la fiche ; bobine et fenêtre simultanées ; ombres portées et côtés gris. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.12.0.221 — 2026-11-25
+
+Add-ins : (1) la fiche du filament apparaît en glissant vers la gauche en fondu (et repart vers la droite à la fermeture), ses lignes d'information arrivent en cascade, chacune glissant vers la gauche en fondu, et repartent en cascade vers la droite à la fermeture (`ROW_VARIANTS`, `FilamentSheet.tsx`). (2) Ombre portée sur la bobine de la fiche et sur sa copie volante (`SPOOL_SHADOW`, `SpoolFlight.tsx`), pour ne pas apparaître d'un coup à l'arrivée. Interprétation : « glissement-fadeout vers la droite » appliqué au départ des informations (fermeture) ; à l'apparition elles glissent vers la gauche. Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Add-ins (nouvelles animations et ombre, pas de bug corrigé) ; Mineur non levé : pas de nouvelle fonction. Demandes : fenêtre en glissement-fondu vers la gauche et informations en cascade ; ombre portée à la bobine. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.11.0.221 — 2026-11-25
+
+Add-ins : suite du vol de la bobine. L'emplacement de la bobine dans l'AMS reste vide tant que sa fiche est ouverte (`hiddenId` → `AmsSlot`), et à la fermeture (croix, Échap ou clic hors de la fiche) la fiche s'estompe puis la bobine redevient sa copie volante, rapetisse et regagne la taille et la place exactes de son emplacement (`backRect`, `FilamentSheet.tsx`). La copie volante a son propre calque (`SpoolFlight.tsx`), pour ne pas s'estomper avec le fond flouté. Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Add-ins (nouveau comportement visuel d'un élément récent) ; Correctif non retenu : ce n'est pas un bug ; Mineur non levé : pas de nouvelle fonction. Demande : emplacement de la bobine vide pendant la fenêtre, retour à la taille et à la place d'origine à la fermeture. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.10.0.221 — 2026-11-25
+
+Add-ins : au double-clic sur une bobine de l'AMS, une copie de la bobine s'agrandit et vole jusqu'à sa place dans la fiche du filament (`SpoolFlight.tsx`), puis la fenêtre apparaît en fondu. Sur la fiche, la bobine est deux fois plus grande (96 × 176 px) et dépasse du coin haut gauche de la fenêtre (zone défilante `sheetBody` séparée de la bobine pour ne pas la rogner). Depuis le panneau de tous les filaments, la fiche s'ouvre comme avant, sans vol. Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Add-ins (nouvelle animation et nouvel élément visuel, aucun changement de contrat) ; Correctif remis à 0 ; Mineur non levé : pas de nouvelle fonction. Demande : agrandir et déplacer la bobine avant d'ouvrir la fenêtre, bobine deux fois plus grande et dépassant. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.9.4.221 — 2026-11-25
+
+Correctif : l'ouverture du menu de sélection d'imprimante ne ferme plus le menu du bas (Qualité, Solidité, Vitesse…) : `Index.tsx` ne remet plus la catégorie à `null` et ne ferme plus le menu imprimante au choix d'une catégorie. Le bandeau et les colonnes du menu (`PrinterConfigSidebar.module.scss`) descendent de 56 px (top 76 / 132) pour ne plus passer sous la barre de fichiers, devenue plus large. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug, aucune fonction nouvelle) ; Add-ins non levé : aucun nouvel élément. Demande : corriger la superposition et la fermeture du menu du bas.
+
+## alpha-0.2.3.1.8.9.3.221 — 2026-11-25
+
+Correctif : le nom de l'imprimante dans la barre de fichiers (`FileSidebar.module.scss`) passe en violet (`#a78bfa`, la couleur du bouton Configuration), au lieu du blanc. Non vérifié à l'écran.
+
+**Justification** : Correctif (couleur d'un élément ajouté à la version précédente, non conforme à la demande) ; Add-ins non levé : aucun nouvel élément. Demande : afficher le nom en violet.
+
+## alpha-0.2.3.1.8.9.2.221 — 2026-11-25
+
+Correctif : le soulignement orange du bouton « Découper le plateau » (shader `liquidGlass.ts`) laissait ~1 px d'orange sur tout le contour de la pilule, à cause du lissage anticrénelé là où l'épaisseur du croissant est nulle. Il est maintenant éteint selon la normale (`smoothstep` sur `-normal.y`) et s'arrête à sa fin. Non vérifié à l'écran.
+
+**Justification** : Correctif (bug visuel, aucune nouvelle fonction) ; Add-ins non levé. Demande : le liseré orange ne doit pas faire tout le contour. `apex/VERSION` et `VERSIONS.md` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.9.2.221 — 2026-11-25
+
+Correctif : l'ouverture de la fiche du profil d'une bobine de l'AMS (`AmsSlot.tsx`) se fait au double-clic au lieu du clic, comme l'annonce déjà son tooltip (« Cliquer deux fois pour consulter et éditer le profil filament »). Non vérifié à l'écran.
+
+**Justification** : Correctif (comportement aligné sur le texte, aucun nouvel élément) ; Add-ins non levé. Demande : l'action du clic actuel au double-clic. `apex/VERSION` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.9.1.221 — 2026-11-25
+
+Correctif : sur la zone non documentée de l'AMS (fond, espaces entre bobines), le tooltip de bas d'écran affiche « Sélectionnez les filaments utilisés par votre imprimante 3D et modifiez leurs paramètres. » (`data-apex-tooltip` sur `AmsBox`, texte dans `amsTooltips.ts`). Les éléments documentés (bobine, « + », partie basse) gardent leur texte. Non vérifié à l'écran.
+
+**Justification** : Correctif (texte manquant sur une zone, aucun nouvel élément) ; Add-ins non levé. Demande : fixer le tooltip de la zone non documentée de l'AMS. `apex/VERSION` et `VERSIONS.md` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.9.0.221 — 2026-11-25
+
+Add-ins : la barre de fichiers (`FileSidebar.tsx`) affiche le nom de l'imprimante sélectionnée à côté de l'icône imprimante (le bouton s'élargit, nom tronqué avec points de suspension au-delà de 200 px). Non vérifié à l'écran.
+
+**Justification** : Add-ins (nouvel élément affiché dans la barre) ; Correctif remis à 0 (niveau inférieur) ; Mineur non levé : pas de changement de comportement. Demande : afficher le nom de l'imprimante actuelle à côté de l'icône. `apex/VERSION` et `VERSIONS.md` non mis à jour : dépôt `apex` introuvable en local.
+
+## alpha-0.2.3.1.8.8.6.221 — 2026-11-25
+
+Correctif : erreur de compilation Vite « Expected a semicolon » dans `liquidGlass.ts` : un commentaire GLSL contenait des accents graves (`inset 0 -3px 0`) à l'intérieur d'un gabarit de chaîne JS, ce qui fermait la chaîne. Remplacés par des guillemets français.
+
+**Justification** : Correctif (bug de syntaxe, aucune nouvelle fonction) ; Add-ins non levé. Demande : corriger l'erreur affichée par Vite.
+
+## alpha-0.2.3.1.8.8.5.221 — 2026-11-25
+
+Correctif : à l'import d'un modèle, la ligne de l'arborescence (`ModelStatusBox.tsx`) et la pastille de statut en bas à droite (`Index.tsx`) apparaissaient d'un coup. La ligne s'ouvre maintenant en 0,45 s avec son contenu en fondu glissé ; la pastille s'élargit en douceur (`layout`) et ses informations (nom, dimensions, « Ready to slice ») arrivent en fondu échelonné. Type-check non lancé, non vérifié à l'écran.
+
+**Justification** : Correctif (apparition brusque = défaut d'animation), Add-ins non levé : aucun nouveau bouton. Demande : animation fluide de l'apparition des informations dans ces deux éléments.
+
+## alpha-0.2.3.1.8.8.4.221 — 2026-11-25
+
+Correctif : la bordure orange des boutons « SLICE » / « Exporter » ne suivait pas la déformation du verre (ombre CSS fixe). Elle est maintenant dessinée dans le shader du verre (`liquidGlass.ts`, uniforms `u_underline` / `u_underlineColor`, option `underline` de `GlassPanelBackdrop`) : croissant sur le bord bas, calculé sur la forme déformée (gonflement, aimant, écrasement). Ombres CSS retirées (sauf repli sans WebGL). Type-check passé ; non vérifié à l'écran.
+
+**Justification** : Correctif (le rendu précédent était défectueux), Add-ins non levé : pas de nouveau bouton. Demande : la bordure doit se déformer avec le bouton.
 
 ## alpha-0.2.3.1.8.8.3.221 — 2026-11-25
 
@@ -47,6 +1215,12 @@ Touche Tab : elle ne déplace plus jamais le focus d'un contrôle à l'autre ; e
 Correctif : « Réglages Apex » sans halo externe : sélecteur (focus), mode actif de la liste, champ numérique (focus) et interrupteur (pastille active, focus). Le panneau porte `data-apex-no-glow`, lu par `ApexNumberField` et `ApexToggle` : leurs autres usages gardent leur halo. Les ombres noires de relief sont conservées. Type-check non relancé ; non vérifié à l'écran.
 
 **Justification** : Correctif (style), Add-ins non levé : rien d'ajouté. Demande : supprimer les glows externes du panneau et de tous ses sous-composants.
+
+## alpha-0.2.3.1.8.6.3.221 — 2026-11-25
+
+Correctif : `ApexToggle`, voile noir et crénelage pendant l'animation. Le masque d'alpha ajouté en 8.6.2 rendait toute la zone du filtre opaque (noire) : il se multiplie maintenant à la forme. Le contraste du filtre retombe à l'identité en fin de course (avec le flou), ce qui supprime le crénelage des bords et tout saut au retrait du filtre. Non vérifié à l'écran.
+
+**Justification** : Correctif (régression visuelle de 8.6.2 et crénelage), Add-ins non levé : rien n'est ajouté. Demande : « voile noir pendant l'animation, aliasing ».
 
 ## alpha-0.2.3.1.8.6.2.221 — 2026-11-25
 

@@ -1,6 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-vi.mock('@/utils/interfaceMode', () => ({ isFlatUi: () => false }));
-
+import { describe, expect, it } from 'vitest';
 import { DROP_IN_MS, dropInOffset } from './viewportDropIn';
 
 describe('dropInOffset', () => {

@@ -8,14 +8,15 @@ import { SLOT_HIDDEN, SLOT_TRANSITION } from './amsMotion';
 import { AMS_MAX_SPOOLS, amsLayout, type AmsMetrics } from './amsLayout';
 import type { AmsEntry } from './amsSpoolsState';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
-import { materialsTip } from '@/utils/amsTooltips';
+import { AMS_AREA_TIP, materialsTip } from '@/utils/amsTooltips';
 import type { FilamentProfile } from '@/utils/filamentCatalog';
 import styles from './AmsBox.module.scss';
 
 // Rectangle 240 × 176 px, largeur réglée sur 4 bobines (le cas le plus courant) ; la partie haute (110 px) porte les bobines.
 // `maxSize` est ici la LARGEUR d'une bobine ; la hauteur est fixe (94 px, celle d'une bobine à pleine largeur) : réduire une bobine ne change que sa largeur.
 const SPOOL_HEIGHT = 94;
-const METRICS: AmsMetrics = { caseW: 240, pad: 8, maxSize: 52, gapRatio: 0.1 };
+// caseW = largeur de l'arborescence des modèles (ModelStatusBox) et de l'emplacement (AmsCard).
+const METRICS: AmsMetrics = { caseW: 293, pad: 8, maxSize: 52, gapRatio: 0.1 };
 
 export interface AmsBoxProps {
   entries: AmsEntry[];
@@ -23,13 +24,15 @@ export interface AmsBoxProps {
   /** Glisser-déposer : nouvel ordre des identifiants (le numéro d'une bobine suit sa position). */
   onReorder: (ids: string[]) => void;
   /** Clic sur une bobine : fiche de son profil. */
-  onOpenSheet: (id: string) => void;
+  onOpenSheet: (id: string, from: DOMRect) => void;
   /** Clic sur la partie basse : tous les filaments, chacun avec sa fiche. */
   onOpenAll: () => void;
   /** « + » : ajouter un matériau à la position `at`, le menu s'ouvrant près de `anchor`. */
   onAdd: (at: number, anchor: HTMLElement) => void;
   /** Bobine lâchée sur la poubelle : la retirer. */
   onRemove: (id: string) => void;
+  /** Bobine dont la fiche est ouverte : son emplacement est vide. */
+  hiddenId?: string | null;
 }
 
 /** Rangée des numéros, sous les bobines : même largeur, mêmes écarts et mêmes animations que les bobines. */
@@ -57,7 +60,7 @@ const NumberRow: React.FC<{ count: number; size: number; gap: number }> = ({ cou
  * elle ouvre tous les filaments). Il montre 4 bobines ; au-delà, le bout s'estompe (masque animé par --apex-fade) et le
  * survol allonge le boîtier, jusqu'à 12 bobines. Au-delà de 12 le bout reste estompé même au survol.
  */
-export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, onOpenSheet, onOpenAll, onAdd, onRemove }) => {
+export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, onOpenSheet, onOpenAll, onAdd, onRemove, hiddenId = null }) => {
   const count = entries.length;
   const trashRef = useRef<HTMLButtonElement>(null);
   const [drag, setDrag] = useState({ dragging: false, near: false });
@@ -73,7 +76,7 @@ export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, on
   } as React.CSSProperties;
 
   return (
-    <div className={clsx(styles.ams, layout.overflowing && styles.overflowing, layout.truncated && styles.truncated, drag.dragging && styles.dragging)} style={vars}>
+    <div className={clsx(styles.ams, layout.overflowing && styles.overflowing, layout.truncated && styles.truncated, drag.dragging && styles.dragging)} style={vars} data-apex-tooltip={AMS_AREA_TIP}>
       <div className={styles.top}>
         <Reorder.Group as="div" axis="x" values={entries.map((e) => e.id)} onReorder={onReorder} className={styles.track}>
           <AnimatePresence initial={false}>
@@ -90,6 +93,7 @@ export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, on
                 near={drag.near}
                 onDragState={(dragging, near) => setDrag({ dragging, near })}
                 onRemove={onRemove}
+                hidden={hiddenId === self.entry.id}
               />
             ))}
           </AnimatePresence>

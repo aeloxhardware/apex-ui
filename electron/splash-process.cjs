@@ -21,7 +21,6 @@ const { app, BrowserWindow, nativeImage } = require('electron');
 const backdrop = require('./backdrop.cjs');
 const { createSphere } = require('./splash-sphere.cjs');
 
-const flat = process.argv.includes('--apex-splash-flat');
 const versionArg = process.argv.find((a) => a.startsWith('--apex-splash-version='));
 const version = versionArg ? decodeURIComponent(versionArg.slice('--apex-splash-version='.length)) : '';
 const SPLASH_GLASS_WAIT_MS = 1500;
@@ -49,9 +48,7 @@ function createSplashWindow() {
     height: 300,
     frame: false,
     icon: nativeImage.createFromPath(path.join(__dirname, 'icon-256.png')),
-    // Interface classique : carte noire pleine, sans transparence ni verre.
-    transparent: !flat,
-    backgroundColor: flat ? '#000000' : undefined,
+    transparent: true,
     hasShadow: false,
     resizable: false,
     maximizable: false,
@@ -80,8 +77,18 @@ function soundPlayer(splash) {
     let src;
     try { src = `data:audio/mpeg;base64,${fs.readFileSync(path.join(__dirname, 'splash-sound.mp3')).toString('base64')}`; }
     catch { return; }
-    const js = `(() => { const a = document.getElementById('splash-sound'); a.src = ${JSON.stringify(src)}; a.volume = 1;
-      return a.play().then(() => new Promise((r) => { a.onended = r; a.onerror = r; })); })()`;
+    // Web Audio et non <audio> : un élément média s'inscrit dans le panneau de lecture de Windows (barre des tâches,
+    // « Apex » en lecture) ; un AudioBufferSourceNode non. Décodage du base64 à la main (pas de fetch : CSP du splash).
+    const js = `(async () => {
+      const bin = atob(${JSON.stringify(src.slice(src.indexOf(',') + 1))});
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const ctx = new AudioContext();
+      await ctx.resume();
+      const node = ctx.createBufferSource();
+      node.buffer = await ctx.decodeAudioData(bytes.buffer);
+      node.connect(ctx.destination);
+      return new Promise((r) => { node.onended = r; node.start(); });
+    })()`;
     soundDone = Promise.race([
       splash.webContents.executeJavaScript(js).catch(() => undefined),
       new Promise((r) => setTimeout(r, SOUND_MAX_MS)),
@@ -102,13 +109,6 @@ function setVersion(splash) {
   splash.webContents.once('did-finish-load', () => {
     void splash.webContents.executeJavaScript(`document.getElementById('version').textContent = ${JSON.stringify(version)}`).catch(() => undefined);
   });
-}
-
-/** Interface classique : la carte s'affiche telle quelle, sans verre ni sphère. */
-function startFlat(splash, playSound) {
-  splash.once('ready-to-show', () => { splash.show(); playSound(); send('shown'); });
-  setVersion(splash);
-  splash.loadFile(path.join(__dirname, 'splash.html'), { query: { ui: 'flat' } });
 }
 
 // Polices chargées (sinon le texte est invisible tant qu'elles ne le sont pas) puis deux images peintes.
@@ -194,6 +194,6 @@ function readParent(splash, socket) {
 void app.whenReady().then(() => {
   const splash = createSplashWindow();
   const playSound = soundPlayer(splash);
-  if (flat) startFlat(splash, playSound); else startGlass(splash, playSound);
+  startGlass(splash, playSound);
   listenParent(splash);
 });

@@ -68,7 +68,10 @@ declare global {
     | { type: 'step'; slug: string; fraction: number }
     /** Avancement réel d'une sous-étape de `slug` (TetraNet : prepare / tetrahedralize / verify). */
     | { type: 'substep'; slug: string; sub: string; fraction: number }
-    | { type: 'log'; level: string; code?: string; message: string };
+    | { type: 'log'; level: string; code?: string; message: string }
+    /** Aperçu du maillage tétraédrique (Element Ardor, après « tetrahedralization ») : n x 4 sommets x (x, y, z),
+     *  repère moteur (Z vers le haut, mm), au plus 60 000 tétraèdres ; `total` : nombre réel. */
+    | { type: 'tet_mesh'; coords: Float32Array; total: number };
 
   interface ApexSliceResult {
     /** 'ok' | 'invalid_request' | 'model_refused' | 'surface_inconsistent' | 'export_refused' | 'error' | 'cancelled' */
@@ -81,8 +84,6 @@ declare global {
   }
 
   interface ApexDesktopBridge {
-    /** Interface imposée au lancement (`--ui=` / APEX_UI) : « liquid » ou « classic », sinon null. */
-    launchUi?: string | null;
     /** GPU moins puissant qu'une RTX 3080 (variable low_gpu_pwr=1) : animations coûteuses remplacées par du statique. */
     lowGpuPower?: boolean;
     /** Nom de l'OS (« Windows 11 », « macOS », « Linux ») pour les messages de fermeture. */
@@ -94,8 +95,6 @@ declare global {
     shutdownFinish?(): void;
     /** Fermeture immédiate, sans les étapes de nettoyage (bouton « Forcer la fermeture »). */
     shutdownForce?(): void;
-    /** Relance l'application : fermeture propre (rideau), puis nouveau lancement avec son écran de démarrage. */
-    relaunch?(): void;
     /** L'interface est prête : ferme l'écran de démarrage et affiche la fenêtre principale. */
     appReady(): void;
     /** Étape affichée sur l'écran de démarrage tant que l'interface n'est pas prête. */
@@ -114,7 +113,9 @@ declare global {
     onSliceProgress?(callback: (event: ApexSliceEvent) => void): () => void;
     saveImage(request: { name: string; png: string; webp: string }): Promise<{ saved: boolean; path?: string }>;
     captureUi(rect: { x: number; y: number; width: number; height: number }): Promise<string>;
-    saveGCode(request: { name: string; text: string }): Promise<{ saved: boolean; path?: string }>;
+    /** Boîte d'export du G-code (case « Chiffrage multiniveau des headers » dans la boîte Windows). Le texte s'écrit ensuite par `commitGCodeExport`, au seul chemin choisi. */
+    beginGCodeExport(request: { name: string }): Promise<{ canceled: true } | { canceled: false; path: string; encryptHeader: boolean }>;
+    commitGCodeExport(request: { text: string }): Promise<{ saved: boolean; path?: string }>;
     /** Écrit (atomiquement) un G-code à un chemin connu : modification en place. */
     /** Vrai si l'application a été installée par l'installateur (désinstalleur présent). */
     canUninstall?(): Promise<boolean>;
@@ -125,10 +126,23 @@ declare global {
     pathForFile?(file: File): string | null;
     /** Écrit le projet (3MF) dans le répertoire dédié d'Apex ; renvoie le chemin du fichier. */
     saveProject?(request: { name: string; bytes: Uint8Array }): Promise<{ path: string }>;
+    /** Réécrit un projet existant à son chemin (atomique, .3mf seulement) ; refuse un fichier absent. */
+    saveProjectTo?(request: { path: string; bytes: Uint8Array }): Promise<{ path: string }>;
+    /** Ouvre la boîte « Enregistrer sous » (nom proposé, .3mf seulement) sans attendre le contenu du projet. */
+    saveProjectBegin?(request: { name: string }): Promise<{ canceled: boolean; path?: string }>;
+    /** Écrit le projet au chemin choisi par `saveProjectBegin` ; refuse s'il n'y en a pas. */
+    saveProjectCommit?(request: { bytes: Uint8Array }): Promise<{ saved: boolean; path: string }>;
     /** Projets 3MF du répertoire dédié, du plus récent au plus ancien (`modified` : ms depuis 1970). */
     listProjects?(limit?: number): Promise<{ name: string; path: string; modified: number }[]>;
     /** Octets d'un projet de la liste ; refuse tout chemin hors du répertoire dédié. */
     readProject?(path: string): Promise<Uint8Array>;
+    /** Actions sur un projet de la liste (refusent tout chemin hors du répertoire dédié). */
+    revealProject?(path: string): Promise<void>;
+    /** Met le projet à la corbeille du système (récupérable). */
+    trashProject?(path: string): Promise<void>;
+    duplicateProject?(path: string): Promise<{ path: string }>;
+    /** Renomme en gardant l'horodatage du fichier ; refuse un nom déjà pris. */
+    renameProject?(path: string, name: string): Promise<{ path: string }>;
     /** Réserve de fichiers temporaires (cf. electron/stash.cjs, src/utils/spaceStash.ts). */
     stashWrite?(key: string, bytes: Uint8Array): Promise<void>;
     stashRead?(key: string): Promise<Uint8Array | null>;
@@ -140,6 +154,11 @@ declare global {
     /** Demande un canal vers le noyau C++ d'édition : le MessagePort arrive ensuite par
      * window.postMessage({ type: 'apex-edit-port' }) — cf. src/utils/editKernelClient.ts. */
     openEditChannel(): void;
+    /** Service de l'Assistant (electron/assistant-process.cjs) : lancé au clic sur l'Assistant, arrêté à sa fermeture. */
+    assistant?: {
+      start(): Promise<{ ok: true; port: number } | { ok: false; error: string }>;
+      stop(): Promise<void>;
+    };
     /** Zoom natif de la fenêtre (échelle de l'interface, cf. utils/uiScalePrefs.ts). */
     setZoomFactor?(factor: number): void;
     /** Barre de titre native masquée : la page dessine le bandeau Apex (components/TitleBar.tsx). */

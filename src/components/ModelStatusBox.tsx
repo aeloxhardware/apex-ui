@@ -201,9 +201,13 @@ const ModelTree: React.FC<{
                   initial={{ opacity: 0, height: 0, scale: 0.9 }}
                   animate={{ opacity: 1, height: 'auto', scale: 1 }}
                   exit={{ opacity: 0, height: 0, scale: 0.9, marginBottom: 0 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <div 
+                  <motion.div
+                    // Contenu de la ligne : apparaît en fondu échelonné après l'ouverture de la ligne.
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
                     className={`${styles.nodeRow} ${isSelected ? styles.selectedNode : ''}`}
                     onClick={(e) => {
                       onSelect(model.name);
@@ -221,7 +225,7 @@ const ModelTree: React.FC<{
                     </button>
                     <Box size={14} className="text-[#f59e0b] ml-1" />
                     <span className={styles.nodeName}>{model.name}</span>
-                  </div>
+                  </motion.div>
                   <AnimatePresence>
                     {isExpanded && model.children && model.children.length > 0 && (
                       <motion.ul 

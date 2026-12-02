@@ -1,0 +1,27 @@
+@use '../styles/dropdown';
+
+@include dropdown.keyframes;
+
+// Menu du clic droit sur un projet récent : style commun des menus déroulants (réf. menu Fichier).
+.menu {
+  position: fixed;
+  z-index: 1200;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 200px;
+  @include dropdown.panel;
+  @include dropdown.cascade;
+}
+
+.item {
+  @include dropdown.item;
+  white-space: nowrap;
+}
+
+.rename {
+  padding: 2px;
+}
+
+.itemDanger {
+  @include dropdown.item-danger;
+}

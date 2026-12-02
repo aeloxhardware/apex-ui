@@ -8,6 +8,7 @@ import { ApexToggle } from './apex-ui';
 import { setArdorSkinEnabled, useArdorSkinEnabled } from '@/utils/ardorSkin';
 import { ENGINE_ALGORITHM, SLICING_MODES, SLICING_MODE_LOGOS, isSlicingModeAvailable, useSlicingMode } from '@/utils/slicingMode';
 import { AEOLIS_NOZZLE_BOUNDS, setAeolisNozzle, useAeolisNozzle } from '@/utils/aeolisNozzle';
+import { SlicingLockOverlay } from './SlicingLockOverlay';
 import styles from './EngineSettingsPanel.module.scss';
 
 /**
@@ -38,6 +39,7 @@ export const EngineSettingsPanel: React.FC = () => {
       <div className={styles.header}>
         <h2 className={styles.title}>Réglages Apex</h2>
       </div>
+      <SlicingLockOverlay />
       <CustomTooltip content="Mode de tranchage" description="Choisissez parmi différents algorithmes de tranchage de couches afin d'assurer une génération adaptée à l'objet.">
         <div className={clsx(styles.selectorRow, { [styles.selectorOpen]: selectorOpen })} role="button" tabIndex={0}
           onClick={() => setSelectorOpen((open) => !open)}

@@ -72,3 +72,22 @@
 .active:hover:not(:disabled) {
   @include ui.selected;
 }
+
+// Case de panneau : le bouton EST la case qui le contient (toute sa surface, sa forme vient de la case qui le découpe),
+// sans halo : la teinte ambre suffit à dire qu'il est actif.
+.pane {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: inherit; // le bouton peint lui-même les coins de sa case (bords lissés, pas rognés par la case)
+  background: transparent;
+
+  &.active,
+  &.active:hover:not(:disabled) {
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 1.5px ui.$amber;
+  }
+}

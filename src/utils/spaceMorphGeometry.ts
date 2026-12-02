@@ -13,12 +13,12 @@ export const PILL: GlassRect = { x: 0, y: 0, w: 293, h: 42, r: 18 };
 
 // Haut fixe de l'arborescence des modèles (ModelStatusBox.module.scss, .container) et marge
 // minimale à toujours conserver entre son bord bas réel et la pilule ci-dessous — jamais recouverte
-// ni collée, y compris quand l'arborescence grandit (dépliage d'un modèle). PILL_TOP (212) est déjà
-// exactement `MODEL_TREE_TOP + hauteur mini du panneau (120) + MODEL_TREE_PILL_GAP (12)` : la pilule
-// ne bouge donc que lorsque l'arborescence dépasse effectivement sa hauteur mini (cf.
-// apex-model-tree-resized dans ModelStatusBox.tsx).
-export const MODEL_TREE_TOP = 80;
-export const MODEL_TREE_PILL_GAP = 12;
+// ni collée, y compris quand l'arborescence grandit (dépliage d'un modèle). Tous les espacements de la
+// colonne de gauche (barre de fichiers → arborescence → AMS → pilule) valent 8 px. PILL_TOP (212) reste la
+// position de la pilule sans la colonne ; avec elle, le décalage est calculé (cf. apex-model-tree-resized
+// dans ModelStatusBox.tsx).
+export const MODEL_TREE_TOP = 76;
+export const MODEL_TREE_PILL_GAP = 8;
 
 // Prévisualisation : panneau du haut sur toute la hauteur disponible, panneau du bas de hauteur
 // fixe, le tout s'arrêtant à 236px du bas de l'écran (au-dessus de la barre d'aide).

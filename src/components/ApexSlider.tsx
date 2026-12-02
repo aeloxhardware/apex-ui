@@ -4,7 +4,6 @@ import clsx from 'clsx';
 import styles from './ApexSlider.module.scss';
 
 import { emitApex } from '@/events/apexEvents';
-import { isFlatUi } from '@/utils/interfaceMode';
 // Curseur unique d'Apex, sur le modèle du curseur de vitesse de Prévisualisation (piste fendue
 // autour d'une poignée en verre, valeur cyan). Tout curseur de réglage doit l'utiliser : ne pas
 // recréer d'<input type="range"> ni de piste dédiée.
@@ -132,23 +131,6 @@ export const ApexSlider: React.FC<ApexSliderProps> = ({
         aria-valuenow={value}
         aria-valuetext={format(value)}
       >
-        {isFlatUi() ? (
-          // Interface classique : mêmes éléments (piste scindée, poignée), posés sans aucune animation ;
-          // flat.css les met en noir et blanc par les attributs data-apex-slider.
-          <>
-            <div
-              className={styles.trackFill}
-              data-apex-slider="fill"
-              style={{ right: `calc(${100 - ratio * 100}% + var(--handle-gap))` }}
-            />
-            <div
-              className={styles.trackRemainder}
-              data-apex-slider="remainder"
-              style={{ left: `calc(${ratio * 100}% + var(--handle-gap))` }}
-            />
-            <div className={styles.trackHandle} data-apex-slider="handle" style={{ left: `${ratio * 100}%` }} />
-          </>
-        ) : (
           <>
             {/* Animation de MONTAGE seule (`initial` figé quand il y a une intro, absent sinon) : la
                 valeur cible suit ensuite 1:1 sans rejouer les phases. */}
@@ -183,7 +165,6 @@ export const ApexSlider: React.FC<ApexSliderProps> = ({
               onAnimationComplete={() => setIntroDone(true)}
             />
           </>
-        )}
       </div>
       <span className={styles.value} data-apex-slider="text">{format(value)}</span>
     </div>

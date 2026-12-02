@@ -6,13 +6,9 @@ import * as BABYLON from 'babylonjs';
 import { emitApex, onApex } from '@/events/apexEvents';
 import { getArrangePrefs } from '@/utils/arrangePrefs';
 import { ArrangeCancelled, arrangeAsync, type ArrangeInput, type ArrangeResult } from '@/utils/orcaArrange';
-import { pushNotification, removeNotification } from '@/utils/notificationStore';
-import { showSuccess, showWarning } from '@/utils/toast';
 import { fixedFlags, lockToggleTarget, nothingToMove } from './arrangePlan';
 import type { ViewportState } from './viewportState';
 
-const PROGRESS_DELAY_MS = 400;
-const PROGRESS_REFRESH_MS = 250;
 
 const isLocked = (mesh: BABYLON.AbstractMesh): boolean => mesh.metadata?.apexLocked === true;
 
@@ -47,25 +43,6 @@ function applyResult(mesh: BABYLON.AbstractMesh, r: ArrangeResult): boolean {
   return true;
 }
 
-/** Notification de progression : n'apparaît que si la disposition dure, se met à jour au plus 4 fois par seconde. */
-function createProgress() {
-  const startedAt = Date.now();
-  let shownAt = 0;
-  let id: string | null = null;
-  return {
-    update(done: number, total: number) {
-      const now = Date.now();
-      if (now - startedAt < PROGRESS_DELAY_MS || now - shownAt < PROGRESS_REFRESH_MS) return;
-      if (id) removeNotification(id);
-      id = pushNotification('loading', `Disposition automatique : ${done} / ${total} (Échap pour annuler)`);
-      shownAt = now;
-    },
-    close() {
-      if (id) removeNotification(id);
-    },
-  };
-}
-
 async function arrangeModels(st: ViewportState, selectedOnly: boolean, signal: AbortSignal) {
   const meshes = Array.from(st.modelsRef.current).filter((m) => !m.isDisposed());
   const fixed = fixedFlags(
@@ -73,24 +50,19 @@ async function arrangeModels(st: ViewportState, selectedOnly: boolean, signal: A
     selectedOnly,
   );
   if (nothingToMove(fixed)) {
-    if (meshes.length > 0) showWarning(selectedOnly ? 'Aucun modèle sélectionné à disposer.' : 'Tous les modèles sont verrouillés.');
+    if (meshes.length > 0) console.warn(selectedOnly ? 'Aucun modèle sélectionné à disposer.' : 'Tous les modèles sont verrouillés.');
     return;
   }
   const prefs = getArrangePrefs();
   const inputs: ArrangeInput[] = meshes.map((mesh, i) => ({ outline: worldOutline(mesh), fixed: fixed[i] === true }));
-  const progress = createProgress();
-  try {
-    const results = await arrangeAsync(
-      inputs,
-      { binRadius: st.RADIUS, spacing: prefs.spacingMm, allowRotations: prefs.allowRotations, alignToY: prefs.alignToY },
-      { onProgress: (p) => progress.update(p.done, p.total), signal },
-    );
-    const skipped = results.filter((r, i) => !applyResult(meshes[i] as BABYLON.AbstractMesh, r)).length;
-    if (skipped > 0) showWarning(`${skipped} modèle(s) ne tiennent pas sur le plateau et n'ont pas été déplacés.`);
-    st.updateSelectedPosition();
-  } finally {
-    progress.close();
-  }
+  const results = await arrangeAsync(
+    inputs,
+    { binRadius: st.RADIUS, spacing: prefs.spacingMm, allowRotations: prefs.allowRotations, alignToY: prefs.alignToY },
+    { signal },
+  );
+  const skipped = results.filter((r, i) => !applyResult(meshes[i] as BABYLON.AbstractMesh, r)).length;
+  if (skipped > 0) console.warn(`${skipped} modèle(s) ne tiennent pas sur le plateau et n'ont pas été déplacés.`);
+  st.updateSelectedPosition();
 }
 
 function setupArrangeRunner(st: ViewportState) {
@@ -110,7 +82,7 @@ function setupArrangeRunner(st: ViewportState) {
     try {
       await arrangeModels(st, selectedOnly, controller.signal);
     } catch (err) {
-      if (err instanceof ArrangeCancelled) showWarning("Disposition automatique annulée : rien n'a bougé.");
+      if (err instanceof ArrangeCancelled) console.warn("Disposition automatique annulée : rien n'a bougé.");
       else throw err;
     } finally {
       window.removeEventListener('keydown', onKey);
@@ -138,16 +110,11 @@ function setupToggleLock(st: ViewportState) {
   return onApex('apex-toggle-lock-models', () => {
     const selected = Array.from(st.selectedMeshesRef.current).filter((m) => st.modelsRef.current.has(m));
     if (selected.length === 0) {
-      showWarning("Sélectionnez d'abord un ou plusieurs modèles à verrouiller.");
+      console.warn("Sélectionnez d'abord un ou plusieurs modèles à verrouiller.");
       return;
     }
     const lock = lockToggleTarget(selected.map(isLocked));
     for (const m of selected) m.metadata = { ...(m.metadata ?? {}), apexLocked: lock };
-    showSuccess(
-      lock
-        ? `${selected.length} modèle(s) verrouillé(s) : la disposition automatique les laisse en place.`
-        : `${selected.length} modèle(s) déverrouillé(s).`,
-    );
   });
 }
 

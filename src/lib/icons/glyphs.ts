@@ -97,6 +97,20 @@ export const GLYPHS = {
   },
   'volume-on': { d: `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12` },
   'volume-off': { d: `${SPEAKER}M16 9.5l5 5M21 9.5l-5 5` },
+  // Assistant : « Parlez à l'Assistant », la voix que l'Assistant écoute : la capsule est une facette pleine taillée comme les
+  // emblèmes Element, l'étrier qui la recueille est un ruban à pans droits, coupé net, posé sur son pied.
+  microphone: {
+    d: 'M5.5 10v2.5L9 17h6l3.5-4.5V10M12 17v4M8.5 21h7',
+    solid: facet([
+      [12, 2.5],
+      [15.5, 5],
+      [15.5, 11],
+      [12, 13.5],
+      [8.5, 11],
+      [8.5, 5],
+    ]),
+  },
+  assistant: { d: CIRCLE, solid: dot(9, 9, 1.15) + dot(15, 9, 1.15) + dot(12, 12, 1.15) + dot(9, 15, 1.15) + dot(15, 15, 1.15) },
   eye: { d: EYE, solid: dot(12, 12, 2.5) },
   'eye-off': { d: `${EYE}M4.5 3.5l15 17` },
   lock: { d: 'M10 21h7a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v4M8 11V7.5a4 4 0 0 1 8 0V11' },

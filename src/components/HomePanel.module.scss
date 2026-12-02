@@ -60,6 +60,9 @@
   gap: 16px;
   width: 100%;
   max-width: 520px;
+  // Hauteur de la page : le panneau Projets prend la place restante, la promesse finit en bas de page.
+  align-self: stretch;
+  min-height: 0;
 }
 
 .promise {

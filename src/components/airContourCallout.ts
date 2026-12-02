@@ -2,7 +2,6 @@ import * as BABYLON from 'babylonjs';
 import type { ParsedGCode } from './gcodeParse';
 import type { LineTypeVisibility } from './gcodeLineTypes';
 import type { GCodeLayer } from './gcodeLayer';
-import { isFlatUi } from '@/utils/interfaceMode';
 
 /**
  * Infobulle ancrée aux contours imprimés dans l'air (type `airContour`, cf. gcodeAirContours.ts) : une
@@ -33,32 +32,27 @@ interface Options {
   isPreviewActive: () => boolean;
 }
 
-/** Carte (texte, bouton de suppression, croix de fermeture) ; l'interface classique n'a ni flou, ni ombre, ni animation. */
-function buildCard(flat: boolean) {
+/** Carte (texte, bouton de suppression, croix de fermeture) . */
+function buildCard() {
   const card = document.createElement('div');
   card.setAttribute('data-apex-tooltip', AIR_CONTOUR_TOOLTIP);
   card.style.cssText = [
     'position:absolute;left:0;top:0;box-sizing:border-box;padding:10px 12px;pointer-events:auto;',
     `width:${CARD_WIDTH_PX}px;font:12px/1.4 system-ui,sans-serif;color:#fff;`,
-    // Interface classique : ni flou, ni ombre, ni animation (cf. CLAUDE.md).
-    flat
-      ? 'background:#000;border:1px solid #fff;'
-      : 'background:rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;'
-        + 'backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1);'
-        + 'box-shadow:0 10px 30px rgba(0,0,0,0.5);',
+    'background:rgba(255,255,255,0.06);border-radius:14px;overflow:hidden;',
+    'backdrop-filter:blur(6px) saturate(1.1);-webkit-backdrop-filter:blur(6px) saturate(1.1);',
+    'box-shadow:0 10px 30px rgba(0,0,0,0.5);',
   ].join('');
   // Filtre rouge qui pulse à 1 Hz derrière le texte.
-  if (!flat) {
-    if (!document.getElementById(PULSE_STYLE_ID)) {
-      const style = document.createElement('style');
-      style.id = PULSE_STYLE_ID;
-      style.textContent = '@keyframes apexAirPulse{0%,100%{opacity:.04}50%{opacity:.2}}';
-      document.head.appendChild(style);
-    }
-    const tint = document.createElement('div');
-    tint.style.cssText = `position:absolute;inset:0;background:${RED};pointer-events:none;animation:apexAirPulse 1s ease-in-out infinite;`;
-    card.appendChild(tint);
+  if (!document.getElementById(PULSE_STYLE_ID)) {
+    const style = document.createElement('style');
+    style.id = PULSE_STYLE_ID;
+    style.textContent = '@keyframes apexAirPulse{0%,100%{opacity:.04}50%{opacity:.2}}';
+    document.head.appendChild(style);
   }
+  const tint = document.createElement('div');
+  tint.style.cssText = `position:absolute;inset:0;background:${RED};pointer-events:none;animation:apexAirPulse 1s ease-in-out infinite;`;
+  card.appendChild(tint);
   const title = document.createElement('div');
   title.style.cssText = 'position:relative;font-weight:600;margin-bottom:4px;padding-right:16px;';
   const body = document.createElement('div');
@@ -75,7 +69,7 @@ function buildCard(flat: boolean) {
   remove.setAttribute('data-apex-tooltip', "Retire du G-code les contours imprimés dans l'air et affiche le résultat ; le fichier d'origine n'est pas modifié, une copie est enregistrée à l'export.");
   remove.style.cssText = [
     'position:relative;display:block;width:100%;margin-top:10px;padding:7px 10px;cursor:pointer;color:#fff;font:inherit;font-weight:600;',
-    flat ? 'background:#000;border:1px solid #fff;' : 'background:rgba(255,255,255,0.14);border:0;border-radius:9px;',
+    'background:rgba(255,255,255,0.14);border:0;border-radius:9px;',
   ].join('');
   remove.addEventListener('click', () => window.dispatchEvent(new CustomEvent(AIR_CONTOURS_REMOVE_EVENT)));
   card.append(title, body, remove, close);
@@ -128,14 +122,13 @@ function anchorsOf(parsed: ParsedGCode | null, layer: GCodeLayer): { anchors: BA
 
 export function createAirContourCallout({ scene, engine, camera, canvas, layer, isPreviewActive }: Options) {
   const host = canvas.parentElement;
-  const flat = isFlatUi();
   const root = document.createElement('div');
   root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none;z-index:5;';
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('width', '100%');
   svg.setAttribute('height', '100%');
   svg.style.cssText = 'position:absolute;inset:0;overflow:visible;';
-  const { card, title, close } = buildCard(flat);
+  const { card, title, close } = buildCard();
   root.append(svg, card);
   host?.appendChild(root);
 

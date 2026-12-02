@@ -160,3 +160,12 @@
 [data-apex-plate-action-hover] {
   cursor: pointer !important;
 }
+
+/* Bascule Préparation ↔ Prévisualisation : le rideau masque déjà le changement, l'interface se pose d'un coup
+   (cf. utils/instantSwitch.ts). Le rideau lui-même (`data-veil-*`) garde ses animations. */
+html[data-apex-instant-switch='1'] :is(*, *::before, *::after):not([data-veil-root], [data-veil-root] *, [data-veil-blur]) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}

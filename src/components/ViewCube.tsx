@@ -95,9 +95,9 @@ export const ViewCube: React.FC = () => {
   };
 
   return (
-    <GlassPanel portal flush className={styles.container} contentClassName={styles.content}>
+    <GlassPanel portal flush radius={8} className={styles.container} contentClassName={styles.content}>
       <div className={styles.buttons}>
-        <CustomTooltip wrapperStyle={HALF_WRAPPER} content="Vue orbitale" description="Affiche trois cercles : cliquez-en un pour faire orbiter la caméra automatiquement autour de cet axe, à partir de la vue actuelle, jusqu'à votre prochaine interaction.">
+        <CustomTooltip wrapperStyle={HALF_WRAPPER} content="Vue orbitale" description="Affiche trois cercles : cliquez-en un pour choisir l'axe, puis l'une des deux flèches de rotation qui apparaissent pour choisir le sens ; la caméra orbite alors automatiquement autour de cet axe, à partir de la vue actuelle, jusqu'à votre prochaine interaction.">
           <ApexButton icon active={orbitOn} className={`${styles.half} ${styles.halfTop}`} onClick={toggleOrbit} aria-label="Vue orbitale">
             <OrbitView size={18} />
           </ApexButton>

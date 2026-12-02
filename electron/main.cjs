@@ -21,13 +21,6 @@ const SPLASH_MIN_MS = 1200;
 const SPLASH_TIMEOUT_MS = isDev ? 180000 : 30000;  // en développement, Vite peut mettre longtemps à démarrer à froid
 const SPLASH_SHOWN_WAIT_MS = 6000;  // au plus tard : le splash est annoncé affiché (processus lent à démarrer ou absent)
 
-/** Interface de ce lancement : même priorité que src/utils/interfaceMode.ts (ligne de commande, environnement, réglage mémorisé). */
-function isFlatLaunch() {
-  const [arg] = launchUiArgument();
-  const mode = arg ? arg.slice('--apex-ui='.length) : prefsStore.get('apex-interface-mode');
-  return mode === 'classic';
-}
-
 /**
  * Tube nommé (socket Unix hors Windows) vers le splash : une ligne JSON par message. Ouvert AVANT le lancement du splash ;
  * les messages envoyés avant sa connexion sont gardés puis livrés. Pas stdin : Electron le voit fermé dès le départ sous
@@ -64,7 +57,6 @@ function createSplash() {
   const pipe = openSplashPipe();
   const args = app.isPackaged ? [] : [app.getAppPath()];
   args.push('--apex-splash', `--apex-splash-pipe=${pipe.path}`, `--apex-splash-version=${encodeURIComponent(require('../package.json').apexVersion || `v${app.getVersion()}`)}`);
-  if (isFlatLaunch()) args.push('--apex-splash-flat');
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;  // sinon le binaire démarre en pur Node.js (cf. scripts/run-electron.cjs)
   const child = spawn(process.execPath, args, { env, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: false });
@@ -100,6 +92,9 @@ const { detectLowGpuPower } = require('./gpu-tier.cjs');
 const shutdown = require('./shutdown.cjs');
 const stash = require('./stash.cjs');
 const { scanProfiles, readProfile } = require('./profiles.cjs');
+const { askSavePath, warmUpSaveDialog } = require('./file-dialog.cjs');
+const { createAssistantProcess } = require('./assistant-process.cjs');
+const assistantProcess = createAssistantProcess({ resourcesPath: process.resourcesPath, appRoot: path.join(__dirname, '..') });
 
 // Icône d'Apex (fenêtres et barre des tâches) : sans elle, Electron affiche la sienne en développement.
 const APP_ICON = nativeImage.createFromPath(path.join(__dirname, 'icon-256.png'));
@@ -136,14 +131,6 @@ ipcMain.handle('apex:uninstall', () => {
   return true;
 });
 
-// Interface au lancement : « liquid » ou « classic » (cf. src/utils/interfaceMode.ts). Priorité à la ligne de
-// commande, puis à la variable d'environnement ; sans l'un ni l'autre, c'est le réglage mémorisé par l'interface.
-function launchUiArgument() {
-  const fromArgv = process.argv.find((a) => a.startsWith('--ui='));
-  const value = String(fromArgv ? fromArgv.slice(5) : process.env.APEX_UI || '').trim().toLowerCase();
-  return value === 'liquid' || value === 'classic' ? [`--apex-ui=${value}`] : [];
-}
-
 /** Fenêtre principale, cachée tant que le splash est à l'écran. */
 function newMainWindow() {
   return new BrowserWindow({
@@ -164,9 +151,7 @@ function newMainWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       preload: path.join(__dirname, 'preload.cjs'),
-      // Interface demandée au lancement (`--ui=classic` ou APEX_UI=classic), relayée au preload.
       additionalArguments: [
-        ...launchUiArgument(),
         ...(process.env.low_gpu_pwr === '1' ? ['--apex-low-gpu=1'] : []),
         `--apex-os=${shutdown.osDisplayName()}`,
       ],
@@ -179,7 +164,7 @@ function wireSplash(win, splash, splashShownAt) {
   // Étape affichée sur la carte de démarrage.
   const setStatus = (text) => splash.setStatus(text);
   win.webContents.once('dom-ready', () => setStatus("Chargement de l'interface…"));
-  win.webContents.once('did-finish-load', () => setStatus("Préparation de l'interface…"));
+  win.webContents.once('did-finish-load', () => setStatus("Préparation de l'interface. Ceci peut prendre plusieurs minutes."));
   // Étapes annoncées par l'interface elle-même (ex. ouverture du viewport 3D quand on démarre en Préparation).
   const onStatus = (event, text) => { if (event.sender === win.webContents && typeof text === 'string') setStatus(text.slice(0, 80)); };
   ipcMain.on('apex:app-status', onStatus);
@@ -318,7 +303,12 @@ ipcMain.handle('apex:slice', (event, request) => {
   }).finally(() => { if (!event.sender.isDestroyed()) event.sender.removeListener('did-start-navigation', stop); });
 });
 ipcMain.handle('apex:slice-cancel', () => engineRunner.cancelSlice());
-app.on('before-quit', () => { engineRunner.cancelSlice(); });
+app.on('before-quit', () => { engineRunner.cancelSlice(); assistantProcess.stop(); });
+
+// Assistant : le service Python (modèles d'écoute, de texte et de voix) ne se lance qu'au clic sur l'Assistant
+// et s'arrête à sa fermeture (réglage) ou à la fermeture d'Apex. Voir electron/assistant-process.cjs.
+ipcMain.handle('apex:assistant-start', () => assistantProcess.start());
+ipcMain.handle('apex:assistant-stop', () => assistantProcess.stop());
 app.on('will-quit', () => { stash.purge(); });
 
 // Projet (3MF : modèles + G-code) : répertoire dédié Documents/Apex/Projets, un fichier horodaté par enregistrement.
@@ -331,6 +321,24 @@ ipcMain.handle('apex:save-project', async (_event, request) => {
   const base = (typeof name === 'string' ? name : 'Projet').replace(/[^\p{L}\p{N} _.-]/gu, '_').slice(0, 80) || 'Projet';
   const target = path.join(dir, `${base}_${stamp}.3mf`);
   await fs.promises.writeFile(target, bytes);
+  return { path: target };
+});
+
+// Enregistrement dans un projet existant (Ctrl+S sur un projet ouvert) : écriture atomique (fichier voisin puis
+// renommage) à son chemin, .3mf seulement ; le fichier doit déjà exister, ce n'est jamais une création.
+ipcMain.handle('apex:save-project-to', async (_event, request) => {
+  const { path: target, bytes } = request ?? {};
+  if (typeof target !== 'string' || !path.isAbsolute(target) || !/.3mf$/i.test(target)) throw new Error('Chemin de projet invalide.');
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0) throw new Error("Requête d'enregistrement de projet invalide.");
+  await fs.promises.access(target);
+  const temp = `${target}.apex-tmp`;
+  try {
+    await fs.promises.writeFile(temp, bytes);
+    await fs.promises.rename(temp, target);
+  } catch (error) {
+    await fs.promises.rm(temp, { force: true }).catch(() => undefined);
+    throw error;
+  }
   return { path: target };
 });
 
@@ -359,6 +367,47 @@ ipcMain.handle('apex:projects-read', async (_event, file) => {
   return new Uint8Array(await fs.promises.readFile(target));
 });
 
+// Actions du menu contextuel d'un projet récent. Toutes refusent un chemin hors du répertoire dédié.
+const projectFile = (file) => {
+  const target = path.resolve(String(file ?? ''));
+  const inside = path.relative(projectsDir(), target);
+  if (inside.startsWith('..') || path.isAbsolute(inside) || !target.toLowerCase().endsWith('.3mf')) {
+    throw new Error('Projet hors du répertoire dédié.');
+  }
+  return target;
+};
+const STAMPED = /^(.*?)(_\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})?\.3mf$/i;
+const safeBase = (name) => String(name ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '_').trim().slice(0, 80);
+const nowStamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+ipcMain.handle('apex:project-reveal', (_event, file) => shell.showItemInFolder(projectFile(file)));
+// Corbeille du système (récupérable) ; si elle est indisponible, suppression directe : le projet doit disparaître.
+ipcMain.handle('apex:project-trash', async (_event, file) => {
+  const target = projectFile(file);
+  try {
+    await shell.trashItem(target);
+  } catch (error) {
+    console.warn('Corbeille indisponible, suppression directe :', error);
+    await fs.promises.rm(target, { force: true });
+  }
+});
+ipcMain.handle('apex:project-duplicate', async (_event, file) => {
+  const source = projectFile(file);
+  const base = path.basename(source).match(STAMPED)?.[1] || 'Projet';
+  const target = path.join(projectsDir(), `${base}_${nowStamp()}.3mf`);
+  await fs.promises.copyFile(source, target, fs.constants.COPYFILE_EXCL);
+  return { path: target };
+});
+ipcMain.handle('apex:project-rename', async (_event, file, name) => {
+  const source = projectFile(file);
+  const base = safeBase(name);
+  if (!base) throw new Error('Nom de projet vide.');
+  const stamp = path.basename(source).match(STAMPED)?.[2] ?? '';
+  const target = path.join(projectsDir(), `${base}${stamp}.3mf`);
+  if (target !== source && fs.existsSync(target)) throw new Error('Un projet porte déjà ce nom.');
+  await fs.promises.rename(source, target);
+  return { path: target };
+});
+
 // Réserve temporaire des espaces quittés (cf. stash.cjs, src/utils/spaceStash.ts).
 ipcMain.handle('apex:stash-write', (_event, key, bytes) => stash.write(key, bytes));
 ipcMain.handle('apex:stash-read', (_event, key) => stash.read(key));
@@ -370,17 +419,67 @@ const profilesRoot = () =>
 ipcMain.handle('apex:profiles-scan', () => scanProfiles(profilesRoot()));
 ipcMain.handle('apex:profiles-read', (_event, rel) => readProfile(profilesRoot(), rel));
 
-ipcMain.handle('apex:save-gcode', async (event, request) => {
-  const { name, text } = request ?? {};
-  if (typeof text !== 'string') throw new Error("Requête d'enregistrement invalide.");
-  const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+// Export du G-code en deux temps : la boîte native (avec la case « Chiffrage multiniveau des headers », cf.
+// file-dialog.cjs) AVANT la fabrication du texte, puisque la case en change le contenu ; puis l'écriture, qui ne
+// va QUE au chemin choisi par l'utilisateur (le renderer ne peut pas désigner un autre fichier).
+let approvedGCodePath = null;
+ipcMain.handle('apex:save-gcode-begin', async (event, request) => {
+  const { name } = request ?? {};
+  approvedGCodePath = null;
+  const answer = await askSavePath(BrowserWindow.fromWebContents(event.sender), {
     title: 'Exporter le G-code',
     defaultPath: typeof name === 'string' && name ? path.basename(name) : 'apex.gcode',
     filters: [{ name: 'G-code', extensions: ['gcode', 'gco', 'g'] }],
+    checkboxes: [{ id: 'encryptHeader', label: 'Chiffrage multiniveau des headers', checked: true }],
   });
-  if (canceled || !filePath) return { saved: false };
-  await fs.promises.writeFile(filePath, text, 'utf8');
-  return { saved: true, path: filePath };
+  if (answer.canceled) return { canceled: true };
+  approvedGCodePath = answer.path;
+  return { canceled: false, path: answer.path, encryptHeader: answer.checks.encryptHeader !== false };
+});
+ipcMain.handle('apex:save-gcode-commit', async (_event, request) => {
+  const { text } = request ?? {};
+  const target = approvedGCodePath;
+  approvedGCodePath = null;
+  if (!target || typeof text !== 'string') throw new Error("Aucun export de G-code en attente.");
+  await fs.promises.writeFile(target, text, 'utf8');
+  return { saved: true, path: target };
+});
+
+// Projet enregistré par l'utilisateur (Ctrl+S) : boîte native de base (nom, dossier), un seul type de fichier (.3mf),
+// aucune option ; le dossier proposé est celui des projets d'Apex.
+// En deux temps, comme le G-code : la boîte s'ouvre AU RACCOURCI (begin), pendant que l'interface construit le 3MF
+// (plusieurs centaines de ms), puis le fichier est écrit au chemin choisi (commit). Rien n'est écrit sans choix préalable.
+let approvedProjectPath = null;
+let projectDialogOpen = null;
+// Une seule boîte à la fois : une seconde demande pendant que la première est affichée reçoit la même réponse.
+ipcMain.handle('apex:save-project-begin', (event, request) => {
+  projectDialogOpen ??= askProjectPath(event, request).finally(() => {
+    projectDialogOpen = null;
+  });
+  return projectDialogOpen;
+});
+async function askProjectPath(event, request) {
+  const { name } = request ?? {};
+  approvedProjectPath = null;
+  const dir = projectsDir();
+  await fs.promises.mkdir(dir, { recursive: true });
+  const base = safeBase(name) || 'Projet';
+  const answer = await askSavePath(BrowserWindow.fromWebContents(event.sender), {
+    title: 'Enregistrer le projet',
+    defaultPath: path.join(dir, `${base}.3mf`),
+    filters: [{ name: 'Projet Apex (3MF)', extensions: ['3mf'] }],
+  });
+  if (answer.canceled) return { canceled: true };
+  approvedProjectPath = answer.path;
+  return { canceled: false, path: answer.path };
+}
+ipcMain.handle('apex:save-project-commit', async (_event, request) => {
+  const { bytes } = request ?? {};
+  const target = approvedProjectPath;
+  approvedProjectPath = null;
+  if (!target || !(bytes instanceof Uint8Array) || bytes.length === 0) throw new Error('Aucun enregistrement de projet en attente.');
+  await fs.promises.writeFile(target, bytes);
+  return { saved: true, path: target };
 });
 
 // Export d'une image (rendu 4K) : boîte « Enregistrer sous » native, PNG ou WebP au choix ; le format suit
@@ -478,6 +577,7 @@ function registerUninstallTask() {
 }
 
 app.whenReady().then(async () => {
+  warmUpSaveDialog(); // addon de la boîte « Enregistrer sous » chargé d'avance : Ctrl+S l'ouvre sans délai
   pendingSplash?.setStatus('Lancement des dépendances logicielles…');
   prefsStore.register();
   shutdown.register({ stopEditProcess: () => { try { editProcess?.kill(); } catch { /* déjà arrêté */ } editProcess = null; } });

@@ -1,0 +1,19 @@
+// Petits traits blancs pleins, sans lueur ni ombre : la voix de l'utilisateur se lit sur le fond de la pilule.
+.bars {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 18px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  width: 3px;
+  min-height: 3px;
+  border-radius: 999px;
+  background: #fff;
+}

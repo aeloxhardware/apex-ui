@@ -15,6 +15,7 @@ import { CATEGORIES, type CategoryItem } from './categoriesData';
 import { pillIconsContainerVariants, pillIconVariants } from './categoriesMotion';
 import type { useExternalScrollThumb } from '@/hooks/use-external-scroll-thumb';
 import type { MorphPhase, PreviewSpace } from './categoriesPreviewState';
+import { SlicingLockOverlay } from './SlicingLockOverlay';
 
 type ScrollThumb = ReturnType<typeof useExternalScrollThumb>;
 
@@ -306,14 +307,15 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
               })}
               // Le menu suit la pilule quand l'arborescence des modèles / la carte Filament la repoussent.
               style={{
-                '--menu-top': `${266 + modelTreeOverflow}px`,
-                ...(modelTreeOverflow > 0 ? { top: 266 + modelTreeOverflow } : {}),
+                '--menu-top': `${233 + modelTreeOverflow}px`,
+                ...(modelTreeOverflow > 0 ? { top: 233 + modelTreeOverflow } : {}),
               } as MotionStyle}
               variants={menuEnterVariants}
               initial={animateIn && morphPhase === null ? 'hidden' : false}
               animate="shown"
               exit={{ opacity: 0, transition: { duration: 0 } }}
             >
+              <SlicingLockOverlay />
               <div
                 ref={contentRef}
                 className={styles.fusionMenuContent}

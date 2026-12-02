@@ -20,6 +20,10 @@ interface SliceSidebarProps {
   } | undefined;
 }
 
+// Soulignement orange (#f59e0b) dessiné dans le verre, donc déformé avec lui ; blanc translucide quand le bouton est inactif.
+const UNDERLINE_ON = { px: 3, color: [0.961, 0.62, 0.043, 1] } as const;
+const UNDERLINE_OFF = { px: 3, color: [1, 1, 1, 0.12] } as const;
+
 /** Bouton posé directement sur la scène : son verre Liquid Glass WebGL est celui du bandeau d'aide du bas (TopRightMenu). */
 const GlassActionButton: React.FC<{
   enabled: boolean;
@@ -33,7 +37,7 @@ const GlassActionButton: React.FC<{
     <>
       {/* warp 0,6 : la bande réfractée (30 px × warp ≈ 18 px) doit tenir dans la demi-hauteur du bouton (22 px), sinon
           les bandes du haut et du bas se rejoignent et plient la grille en un pli au milieu. */}
-      <GlassPanelBackdrop targetRef={ref} corner={999} warp={0.6} liveRef={live} />
+      <GlassPanelBackdrop targetRef={ref} corner={999} warp={0.6} liveRef={live} underline={enabled ? UNDERLINE_ON : UNDERLINE_OFF} />
       <button
         ref={ref}
         className={clsx(styles.button, styles.sliceButton, 'w-full', { [styles.disabledButton]: !enabled })}

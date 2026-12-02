@@ -6,7 +6,6 @@ import { createOrcaModelMaterial } from '../orcaModelMaterial';
 import { suggestModelUnit } from '@/utils/modelUnit';
 import { apexEase } from '@/utils/easing';
 import { localPointOf, scaleKeepingPoint } from '@/utils/meshScale';
-import { showSuccess, showError } from '@/utils/toast';
 import { getArrangePrefs } from '@/utils/arrangePrefs';
 import { findFreeSpotAmong } from './freeSpot';
 import { uniqueModelName } from './modelNaming';
@@ -196,8 +195,7 @@ function suggestUnitForImport(st: ViewportState, name: string, boundingInfo: { m
 
 /** Sélectionne le modèle importé et en informe l'interface. */
 function announceImport(st: ViewportState, r: BABYLON.AbstractMesh) {
-  const { applyModelShading, selectedMeshesRef, setSelectedMeshName, updateHighlight, updateSelectedPosition, updateSelectedRotation } = st;
-  applyModelShading();
+  const { selectedMeshesRef, setSelectedMeshName, updateHighlight, updateSelectedPosition, updateSelectedRotation } = st;
   selectedMeshesRef.current.clear();
   selectedMeshesRef.current.add(r);
   setSelectedMeshName(r.name || "Modèle 3D");
@@ -265,7 +263,7 @@ function setupOnImportModel(st: ViewportState) {
       }
     } catch (err) {
       console.error("Failed to import 3D model:", err);
-      showError(`Échec de l'import du modèle : ${file.name}.`);
+      console.error(`Échec de l'import du modèle : ${file.name}.`);
     } finally {
       // Fin de l'import (succès ou échec) : l'import de plusieurs fichiers déposés s'enchaîne dessus.
       window.dispatchEvent(new Event('apex-import-model-settled'));
@@ -342,7 +340,6 @@ function setupOnExportPlateStl(st: ViewportState) {
       // Un modèle sous le plateau est coupé à sa surface avant le tranchage (section rebouchée).
       resolve(buildPlateStl(parts, {
         clipBelowZ: PLATE_SURFACE_Y,
-        onClipped: () => showSuccess('Partie du modèle sous le plateau coupée avant le tranchage.'),
       }));
     } catch (err) {
       console.error('Export du plateau en STL échoué :', err);

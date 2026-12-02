@@ -12,6 +12,7 @@ import { APP_TAGLINE } from '@/utils/devModePrefs';
 import { iconVariants } from './sidebarData';
 import { CUT_TOOL_TIP } from '@/utils/cutTooltips';
 import type { SidebarTool, TabName } from './sidebarHooks';
+import { useProjectPath } from './useProjectPath';
 
 import { emitApex } from '@/events/apexEvents';
 interface TopTabsProps {
@@ -28,7 +29,9 @@ interface TopTabsProps {
 /** Barre d'onglets des espaces de travail (Accueil, Préparation, Prévisualisation, Modélisation, Dev, Paramètres). */
 export const TopTabs: React.FC<TopTabsProps> = ({
   topToolbarRef, buttonRefs, indicatorStyle, indicatorOnLogo, activeTab, isPreviewActive, onTabClick, onLayerClick,
-}) => (
+}) => {
+  const projectPath = useProjectPath();
+  return (
       <div
         ref={topToolbarRef}
         data-apex-tooltip="Barre d'onglets des espaces de travail d'Apex : cliquez un onglet pour changer d'espace."
@@ -38,6 +41,13 @@ export const TopTabs: React.FC<TopTabsProps> = ({
           <div className={styles.activeIndicatorShape} style={{ clipPath: indicatorOnLogo ? TRIANGLE_CLIP : PILL_CLIP }} />
         </div>
 
+        <div
+          className={styles.projectTitle}
+          data-apex-tooltip={projectPath ? 'Fichier du projet en cours : Ctrl+S l’enregistre à cet emplacement.' : 'Projet sans fichier : Ctrl+S demande où l’enregistrer.'}
+        >
+          <bdi>{projectPath ?? 'Sans titre'}</bdi>
+        </div>
+        <div className={styles.topRow}>
         <CustomTooltip content="Apex Studio" description={APP_TAGLINE}>
           <button
             ref={(el) => { if (el) buttonRefs.current.set('home', el); }}
@@ -123,8 +133,10 @@ export const TopTabs: React.FC<TopTabsProps> = ({
             <span className={styles.topButtonLabel}>Paramètres</span>
           </button>
         </CustomTooltip>
+        </div>
       </div>
-);
+  );
+};
 
 /** Icônes de la barre slicer (import, outils de manipulation, caméra) ; elles se replient hors de ce mode. */
 export const SlicerIcons: React.FC<{

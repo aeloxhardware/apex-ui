@@ -1,0 +1,117 @@
+@use '../../styles/apex-ui' as ui;
+
+// Conversation de l'Assistant : un point par prise de parole, reliés par un trait continu.
+// Texte à la taille des autres champs de texte d'Apex (12,5 px).
+
+$rail-x: 7px; // centre du trait et des points, depuis le bord gauche
+$node: 18px;
+$gutter: 26px; // retrait du texte
+$link-gap: 4px; // espace entre un point et le trait
+
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  // Marge de tous côtés pour l'ombre portée des points : un `overflow` coupe ce qui dépasse (les points étaient rognés).
+  margin-left: -8px;
+  padding: 4px 6px 8px 8px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+}
+
+.entry {
+  position: relative;
+  padding: 3px 0 10px $gutter;
+  font-size: 12.5px;
+  line-height: 1.4;
+
+  // Le trait qui relie un point au suivant : il s'arrête à `$link-gap` de chaque point (point, espace, trait, espace, point).
+  &::after {
+    content: '';
+    position: absolute;
+    left: $rail-x - 1px;
+    top: 4px + $node + $link-gap;
+    bottom: 0;
+    width: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  &:last-child::after {
+    display: none;
+  }
+}
+
+// Point : l'icône seule (pas de rond), posée sur le trait.
+.node {
+  position: absolute;
+  left: $rail-x - $node * 0.5;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: $node;
+  height: $node;
+  // Ombre portée de l'icône elle-même (le standard Apex, `$element-shadow`, suit la forme du dessin) ; ni contour ni halo.
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+// Utilisateur : icône blanche ; Assistant : sa sphère en miniature, orange (en mouvement quand il parle, figée sinon).
+.nodeUser {
+  color: #fff;
+}
+
+.nodeAi {
+  color: ui.$amber;
+}
+
+// Utilisateur : même police que le titre de l'IA (texte parlé), en blanc ; d'un poids moins élevé tant qu'il parle encore.
+.userText {
+  margin: 0;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.partial .userText {
+  font-weight: 400;
+}
+
+// Invite, quand l'IA a fini de parler : une bulle utilisateur qui attend, en italique (l'ancien style des paroles utilisateur).
+.prompt {
+  margin: 0;
+  color: ui.$ink;
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 400;
+}
+
+// IA : le texte parlé est le titre (orange, plus grand, plus gras), le texte écrit le corps en dessous.
+.title {
+  margin: 0;
+  color: ui.$amber;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.body {
+  margin: 3px 0 0;
+  color: ui.$ink-strong;
+}
+
+.failed {
+  margin: 3px 0 0;
+  color: #ff2d55;
+}

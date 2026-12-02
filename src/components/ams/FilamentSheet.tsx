@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Pencil, RotateCcw, User, X } from '@/lib/icons';
 import { AmsBackdrop } from './AmsBackdrop';
 import { AmsSpool } from './AmsSpool';
+import { SpoolFlight } from './SpoolFlight';
+import { DiscardChangesDialog } from './DiscardChangesDialog';
+import { SPOOL_SHADOW } from './spoolShadow';
 import { FINISH_CHOICES, NUM_FIELDS, draftOf, isDirty } from './filamentSheetData';
 import { ApexNumberField } from '@/components/ApexNumberField';
 import { ApexTextField } from '@/components/apex-ui';
@@ -16,6 +20,10 @@ interface SheetProps {
   profile: FilamentProfile;
   /** Couleur de la bobine dans l'AMS. */
   color: string;
+  /** Bobine cliquée dans l'AMS (écran) : elle s'agrandit et vole jusqu'à la fiche, qui n'apparaît qu'ensuite. */
+  from?: DOMRect;
+  /** Rectangle actuel de la bobine dans l'AMS, où elle retourne à la fermeture. */
+  backRect?: () => DOMRect | null;
   /** Profil d'usine dont celui-ci est une copie (pour y revenir), s'il existe. */
   factory: FilamentProfile | undefined;
   onSave: (edits: FilamentEdits) => void;
@@ -23,41 +31,69 @@ interface SheetProps {
   onClose: () => void;
 }
 
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+// Cascade des informations : chaque ligne (libellé + valeur) glisse vers la gauche en s'affichant, vers la droite en partant.
+const ROW_VARIANTS = {
+  hidden: (i: number) => ({ opacity: 0, x: 28, transition: { delay: i * 0.012, duration: 0.2, ease: 'easeIn' } }),
+  shown: (i: number) => ({ opacity: 1, x: 0, transition: { delay: 0.05 + i * 0.012, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }),
+} as const;
+
+const Row: React.FC<{ label: string; i: number; children: React.ReactNode }> = ({ label, i, children }) => (
   <>
-    <dt>{label}</dt>
-    <dd>{children}</dd>
+    <motion.dt variants={ROW_VARIANTS} custom={i}>
+      {label}
+    </motion.dt>
+    <motion.dd variants={ROW_VARIANTS} custom={i}>
+      {children}
+    </motion.dd>
   </>
 );
 
+/** Liste des lignes de la fiche : montre (`shown`) ou retire ses lignes en cascade. */
+const Rows: React.FC<{ shown: boolean; children: React.ReactNode }> = ({ shown, children }) => (
+  <motion.dl className={styles.sheetRows} initial="hidden" animate={shown ? 'shown' : 'hidden'}>
+    {children}
+  </motion.dl>
+);
+
 /** Lecture seule : tous les champs du profil. */
-const SheetView: React.FC<{ profile: FilamentProfile }> = ({ profile }) => (
-  <dl className={styles.sheetRows}>
-    <Row label="Type">{profile.type ?? '—'}</Row>
-    <Row label="Aspect">{finishLabel(profile.finish)}</Row>
-    {NUM_FIELDS.map((f) => (
-      <Row key={f.key} label={f.label}>
+const SheetView: React.FC<{ profile: FilamentProfile; shown: boolean }> = ({ profile, shown }) => (
+  <Rows shown={shown}>
+    <Row label="Type" i={0}>
+      {profile.type ?? '—'}
+    </Row>
+    <Row label="Aspect" i={1}>
+      {finishLabel(profile.finish)}
+    </Row>
+    {NUM_FIELDS.map((f, k) => (
+      <Row key={f.key} label={f.label} i={2 + k}>
         {withUnit(profile[f.key], f.unit)}
       </Row>
     ))}
-    <Row label="Plage de buse">{rangeText(profile.nozzle_temp_range)}</Row>
-    <Row label="Fabricant du profil">{profile.vendor}</Row>
-    <Row label="Source">{profile.user ? 'Profil utilisateur (copie)' : profile.orca_source}</Row>
-  </dl>
+    <Row label="Plage de buse" i={2 + NUM_FIELDS.length}>
+      {rangeText(profile.nozzle_temp_range)}
+    </Row>
+    <Row label="Fabricant du profil" i={3 + NUM_FIELDS.length}>
+      {profile.vendor}
+    </Row>
+    <Row label="Source" i={4 + NUM_FIELDS.length}>
+      {profile.user ? 'Profil utilisateur (copie)' : profile.orca_source}
+    </Row>
+  </Rows>
 );
 
 /** Édition : le brouillon part du profil ; l'enregistrement crée une copie (cf. userFilaments.ts). */
-const SheetEdit: React.FC<{ draft: FilamentEdits; setDraft: (d: FilamentEdits) => void }> = ({ draft, setDraft }) => {
+const SheetEdit: React.FC<{ draft: FilamentEdits; setDraft: (d: FilamentEdits) => void; shown: boolean }> = ({
+  draft,
+  setDraft,
+  shown,
+}) => {
   const range = draft.nozzle_temp_range ?? [null, null];
   return (
-    <dl className={styles.sheetRows}>
-      <Row label="Type">
-        <ApexTextField
-          value={draft.type ?? ''}
-          onChange={(e) => setDraft({ ...draft, type: e.target.value || null })}
-        />
+    <Rows shown={shown}>
+      <Row label="Type" i={0}>
+        <ApexTextField value={draft.type ?? ''} onChange={(e) => setDraft({ ...draft, type: e.target.value || null })} />
       </Row>
-      <Row label="Aspect">
+      <Row label="Aspect" i={1}>
         <div className={styles.finishChoices}>
           {FINISH_CHOICES.map((f) => (
             <button
@@ -71,8 +107,8 @@ const SheetEdit: React.FC<{ draft: FilamentEdits; setDraft: (d: FilamentEdits) =
           ))}
         </div>
       </Row>
-      {NUM_FIELDS.map((f) => (
-        <Row key={f.key} label={f.label}>
+      {NUM_FIELDS.map((f, k) => (
+        <Row key={f.key} label={f.label} i={2 + k}>
           <ApexNumberField
             value={draft[f.key] ?? null}
             nullable
@@ -84,7 +120,7 @@ const SheetEdit: React.FC<{ draft: FilamentEdits; setDraft: (d: FilamentEdits) =
           />
         </Row>
       ))}
-      <Row label="Plage de buse">
+      <Row label="Plage de buse" i={2 + NUM_FIELDS.length}>
         <span className={styles.rangeFields}>
           <ApexNumberField
             value={range[0]}
@@ -104,25 +140,20 @@ const SheetEdit: React.FC<{ draft: FilamentEdits; setDraft: (d: FilamentEdits) =
           />
         </span>
       </Row>
-    </dl>
+    </Rows>
   );
 };
 
 /** En-tête : bobine, nom, marque, crayon d'édition (hors édition) et fermeture. */
 const SheetHead: React.FC<{
   profile: FilamentProfile;
-  color: string;
-  finish: FilamentProfile['finish'];
   editing: boolean;
   onEdit: () => void;
   onClose: () => void;
-}> = ({ profile, color, finish, editing, onEdit, onClose }) => {
+}> = ({ profile, editing, onEdit, onClose }) => {
   const edited = profile.user === true;
   return (
     <div className={styles.sheetHead}>
-      <div className={styles.sheetSpool}>
-        <AmsSpool color={color} finish={finish} edited={edited} />
-      </div>
       <div className={styles.sheetTitle}>
         <h2>{materialNameOf(profile)}</h2>
         <div className={styles.cardBrand}>
@@ -192,32 +223,82 @@ const SheetFoot: React.FC<{
  * d'origine (usine ou utilisateur) : il crée « [profil] - Copie (n) » et la bobine passe dessus. Pour un profil modifié,
  * « revenir au profil d'usine » reprend le profil d'origine et conserve la copie.
  */
-export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, factory, onSave, onRevert, onClose }) => {
+export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, backRect, factory, onSave, onRevert, onClose }) => {
   const [draft, setDraft] = useState<FilamentEdits | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const spoolRef = useRef<HTMLDivElement>(null);
+  const [to, setTo] = useState<DOMRect | null>(null);
+  const [landed, setLanded] = useState(from === undefined);
+  // La bobine de la fiche est mesurée (cachée) avant le premier affichage : c'est l'arrivée du vol.
+  useLayoutEffect(() => {
+    if (from && spoolRef.current) setTo(spoolRef.current.getBoundingClientRect());
+  }, [from]);
+  const [back, setBack] = useState<{ from: DOMRect; to: DOMRect } | null>(null);
+  // Fermer : la fiche s'estompe et la bobine revient à sa place dans l'AMS ; la fiche n'est retirée qu'à son arrivée.
+  const requestClose = () => {
+    if (back) return;
+    const target = landed ? backRect?.() : null;
+    const start = spoolRef.current?.getBoundingClientRect();
+    if (target && start) setBack({ from: start, to: target });
+    else onClose();
+  };
+  // La fenêtre et le vol de la bobine partent ensemble et s'achèvent ensemble (0,5 s) ; seule la vraie bobine attend l'arrivée.
+  const open = back === null;
+  const finish = draft?.finish ?? profile.finish;
+  const edited = profile.user === true;
+  const dirty = draft !== null && isDirty(draft, profile);
+  // Annuler : sans modification, on quitte l'édition ; avec, on demande d'abord confirmation.
+  const cancelEdit = () => (dirty ? setConfirmDiscard(true) : setDraft(null));
   return (
-    <AmsBackdrop onClose={onClose} level={2}>
-      <div className={styles.sheet} {...bottomTip(materialNameOf(profile), spoolTip(profile))}>
-        <SheetHead
-          profile={profile}
-          color={color}
-          finish={draft?.finish ?? profile.finish}
-          editing={draft !== null}
-          onEdit={() => setDraft(draftOf(profile))}
-          onClose={onClose}
-        />
-        {draft === null ? <SheetView profile={profile} /> : <SheetEdit draft={draft} setDraft={setDraft} />}
-        <SheetFoot
-          editing={draft !== null}
-          canRevert={profile.user === true && factory !== undefined}
-          dirty={draft !== null && isDirty(draft, profile)}
-          onRevert={onRevert}
-          onCancel={() => setDraft(null)}
-          onSave={() => {
-            if (draft) onSave(draft);
-            setDraft(null);
-          }}
-        />
-      </div>
-    </AmsBackdrop>
+    <>
+      <AmsBackdrop onClose={requestClose} level={2} fading={back !== null}>
+        <div className={styles.sheetWrap}>
+          <motion.div
+            className={styles.sheet}
+            initial={{ opacity: from ? 0 : 1, x: from ? 48 : 0 }}
+            animate={{ opacity: open ? 1 : 0, x: open ? 0 : 48 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            style={{ pointerEvents: open ? 'auto' : 'none' }}
+            {...bottomTip(materialNameOf(profile), spoolTip(profile))}
+          >
+            <div className={styles.sheetBody}>
+              <SheetHead profile={profile} editing={draft !== null} onEdit={() => setDraft(draftOf(profile))} onClose={requestClose} />
+              {draft === null ? <SheetView profile={profile} shown={open} /> : <SheetEdit draft={draft} setDraft={setDraft} shown={open} />}
+              <SheetFoot
+                editing={draft !== null}
+                canRevert={edited && factory !== undefined}
+                dirty={dirty}
+                onRevert={onRevert}
+                onCancel={cancelEdit}
+                onSave={() => {
+                  if (draft) onSave(draft);
+                  setDraft(null);
+                }}
+              />
+            </div>
+          </motion.div>
+          <div
+            ref={spoolRef}
+            className={styles.sheetSpool}
+            style={{ visibility: landed && open ? 'visible' : 'hidden', filter: SPOOL_SHADOW }}
+          >
+            <AmsSpool color={color} finish={finish} />
+          </div>
+        </div>
+      </AmsBackdrop>
+      {/* Hors du fond : celui-ci démonte son contenu au bout de 0,4 s, avant la fin du vol de retour (0,5 s), dont l'arrivée ferme la fiche. */}
+      {from && to && !landed && (
+        <SpoolFlight from={from} to={() => spoolRef.current?.getBoundingClientRect() ?? to} color={color} finish={finish} toAms={false} label={profile.type ?? ''} onDone={() => setLanded(true)} />
+      )}
+      <DiscardChangesDialog
+        open={confirmDiscard}
+        onConfirm={() => {
+          setConfirmDiscard(false);
+          setDraft(null);
+        }}
+        onCancel={() => setConfirmDiscard(false)}
+      />
+      {back && <SpoolFlight from={back.from} to={() => backRect?.() ?? back.to} color={color} finish={finish} toAms label={profile.type ?? ''} onDone={onClose} />}
+    </>
   );
 };

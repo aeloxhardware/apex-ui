@@ -1,5 +1,4 @@
 import type * as BABYLON from 'babylonjs';
-import { isFlatUi } from '@/utils/interfaceMode';
 
 /** Durée totale de l'apparition d'une primitive (chute + rebonds) — doit rester sous la seconde. */
 export const DROP_IN_MS = 900;
@@ -29,14 +28,9 @@ export function dropInOffset(t: number): number {
 /**
  * Fait apparaître `mesh` en fondu légèrement au-dessus de sa position finale, puis le fait tomber
  * et rebondir un peu. `mesh.position.y` au moment de l'appel est la position d'arrivée.
- * `onDone` est appelé une fois le mesh posé (aussitôt en interface classique, sans animation).
+ * `onDone` est appelé une fois le mesh posé.
  */
 export function dropInMesh(scene: BABYLON.Scene, mesh: BABYLON.Mesh, onDone: () => void) {
-  if (isFlatUi()) {
-    mesh.visibility = 1;
-    onDone();
-    return;
-  }
   const finalY = mesh.position.y;
   const start = performance.now();
   mesh.visibility = 0;

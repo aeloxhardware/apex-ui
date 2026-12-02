@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flatTriangles } from './threeMfThumbnail';
+import { flatTriangles, rasterMeshes } from './threeMfThumbnail';
 
 // Cube de 10 mm posé sur le plateau (repère imprimante, Z vers le haut).
 const CUBE = {
@@ -32,5 +32,23 @@ describe('flatTriangles', () => {
 
   it('renvoie une liste vide sans géométrie', () => {
     expect(flatTriangles([], 240, 160)).toEqual([]);
+  });
+});
+
+describe('flatTriangles avec orbite', () => {
+  it("change l'image quand l'angle change", () => {
+    const a = flatTriangles([CUBE], 240, 160, 8, { yaw: 0, elevation: 0.6 });
+    const b = flatTriangles([CUBE], 240, 160, 8, { yaw: 1.2, elevation: 0.6 });
+    expect(a.length).toBeGreaterThan(0);
+    expect(a.map((t) => t.points)).not.toEqual(b.map((t) => t.points));
+  });
+});
+
+describe('rasterMeshes', () => {
+  it('remplit le modèle sans trou, sous tous les angles', () => {
+    for (const yaw of [0, 1, 2.5, -1.7]) {
+      const px = rasterMeshes([CUBE], 120, 80, 8, { yaw, elevation: 0.5 });
+      expect(px[(40 * 120 + 60) * 4 + 3]).toBe(255);
+    }
   });
 });

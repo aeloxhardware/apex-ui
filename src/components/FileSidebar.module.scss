@@ -51,9 +51,22 @@
 
 .configButton {
   color: #a78bfa;
+  width: auto;
+  gap: 8px;
+  padding: 0 10px;
   &:hover {
     background: rgba(167, 139, 250, 0.15) !important;
   }
+}
+
+.printerName {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  color: #a78bfa;
 }
 
 .separator {
@@ -69,7 +82,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  max-width: 120px;
+  max-width: 320px;
   margin-left: 0;
   opacity: 1;
   transform: scale(1);

@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import { X } from '@/lib/icons';
 import { TitleBar } from '@/components/TitleBar';
-import { isFlatUi } from '@/utils/interfaceMode';
 import { DEV_MODE } from '@/utils/devModePrefs';
 import { BetaBannerBottom, BetaBannerTop } from '@/components/BetaBanners';
 
@@ -13,9 +12,7 @@ import { BetaBannerBottom, BetaBannerTop } from '@/components/BetaBanners';
  * Même cadre pour le bandeau Apex ancré de l'application de bureau (TitleBar.tsx), au-dessus de la zone.
  * Ni l'un ni l'autre (navigateur, GPU suffisant sans fenêtre sans cadre) : les enfants sont rendus tels quels.
  */
-const MESSAGE_LIQUID =
-  "Votre processeur de calcul graphique est susceptible de ne pas répondre aux exigences minimales d'Apex. Vous devriez basculer l'interface en mode Classique.";
-const MESSAGE_CLASSIC =
+const MESSAGE =
   "Votre processeur de calcul graphique est susceptible de ne pas répondre aux exigences minimales d'Apex. Le traitement logiciel est susceptible de prendre plus de temps, de conduire à des absences de réponse du logiciel, voire de ne jamais aboutir.";
 
 const MESSAGE_TOOLTIP =
@@ -59,7 +56,7 @@ const CLOSE_STYLE: React.CSSProperties = {
 /** Le bandeau d'avertissement, avec sa croix : masqué jusqu'au prochain lancement (l'état n'est pas conservé). */
 const GpuWarningBanner: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   <div role="alert" data-apex-tooltip={MESSAGE_TOOLTIP} style={BANNER_STYLE}>
-    {isFlatUi() ? MESSAGE_CLASSIC : MESSAGE_LIQUID}
+    {MESSAGE}
     <button type="button" aria-label="Fermer le bandeau" data-apex-tooltip="Fermer le bandeau" onClick={onClose} style={CLOSE_STYLE}>
       <X size={16} />
     </button>

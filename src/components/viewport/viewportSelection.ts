@@ -8,7 +8,7 @@ import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
 function setupCloneModelToPlate(st: ViewportState) {
-  const { PLATE_SURFACE_Y, applyModelShading, modelsRef } = st;
+  const { PLATE_SURFACE_Y, modelsRef } = st;
   // Duplique un modèle du plateau (clone profond de sa hiérarchie) : nom unique à la Explorer
   // ("(copie)", puis "(copie 2)"...), matériaux partagés avec l'original (comme un vrai clone),
   // posé sur un emplacement libre du plateau plutôt que superposé à la source. Reprend les mêmes
@@ -36,7 +36,6 @@ function setupCloneModelToPlate(st: ViewportState) {
     clone.position.addInPlace(new BABYLON.Vector3(spot.x - center.x, PLATE_SURFACE_Y - boundingInfo.min.y, spot.z - center.z));
 
     modelsRef.current.add(clone);
-    applyModelShading();
     return clone;
   };
   Object.assign(st, { cloneModelToPlate });

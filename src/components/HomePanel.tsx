@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { GlassPanel } from './GlassPanel';
 import { ExternalScrollArea } from './ExternalScrollArea';
 import { CreditsPanel } from './CreditsPanel';
-import DigitalStorm from './DigitalStorm';
+import { HomeBackground } from './HomeBackground';
 import { GlassPanelBackdrop } from './edit-node/GlassPanelBackdrop';
 import { HomeProjects } from './HomeProjects';
 import { ShortcutsPage } from './ShortcutsPage';
@@ -23,13 +23,6 @@ const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.html';
 const AELOX_URL = 'https://aeloxhardware.com';
 
 const notifyHomeReady = () => emitApex('apex-home-ready');
-
-/** Fond de l'Accueil : orage numérique (un seul passage WebGL, plafonné en pixels) ; il reste animé sur GPU faible. */
-const HomeBackground: React.FC = () => (
-  <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: '#02040a' }}>
-    <DigitalStorm onReady={notifyHomeReady} />
-  </div>
-);
 
 export const HomePanel: React.FC = () => {
   const portalRoot = usePortalRoot();
@@ -61,7 +54,7 @@ export const HomePanel: React.FC = () => {
 
   return (
     <>
-      <HomeBackground />
+      <HomeBackground onReady={notifyHomeReady} />
       {shortcutsOpen ? (
         <div className={styles.container}>
           <ShortcutsPage onBack={() => setShortcutsOpen(false)} />

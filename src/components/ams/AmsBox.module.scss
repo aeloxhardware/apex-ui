@@ -17,10 +17,10 @@ $fade-length: 56px;
   width: var(--w-collapsed);
   max-width: 100%;
   height: 176px;
-  border-radius: 16px;
-  background: rgba(10, 15, 26, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  border-radius: 8px;
+  background: rgba(10, 15, 26, 0.5); // même opacité que le panneau Réglages Apex
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   overflow: hidden;
   // Deux parties : 110 px pour les bobines, le reste (66 px) pour les numéros, sur 176 px.
@@ -255,15 +255,6 @@ $fade-length: 56px;
   mask-image: none;
   -webkit-mask-image: none;
   overflow: visible;
-}
-
-// Bobine tenue : ses joues deviennent pleines (opaques), sans transparence.
-.held svg rect[stroke] {
-  fill: #3c4354;
-}
-
-.held svg rect[stroke='#f59e0b'] {
-  fill: #6e4a0c;
 }
 
 // Poubelle (le « + » de fin pendant qu'on glisse une bobine) : grossit et rougit quand la bobine s'en approche.

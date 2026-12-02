@@ -33,8 +33,9 @@ const thumbnailCache = new Map<string, string | null>();
  * Projets du répertoire dédié d'Apex, du plus récent au plus ancien. La liste s'affiche aussitôt ; les miniatures
  * se dessinent une à une ensuite (une seule archive en mémoire à la fois). Hors application de bureau : liste vide.
  */
-export function useRecentProjects(): RecentProject[] {
+export function useRecentProjects(): { projects: RecentProject[]; reload: () => void; remove: (path: string) => void } {
   const [projects, setProjects] = useState<RecentProject[]>([]);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     let cancelled = false;
     const desktop = window.apexDesktop;
@@ -55,6 +56,10 @@ export function useRecentProjects(): RecentProject[] {
     return () => {
       cancelled = true;
     };
-  }, []);
-  return projects;
+  }, [tick]);
+  return {
+    projects,
+    reload: () => setTick((t) => t + 1),
+    remove: (path: string) => setProjects((all) => all.filter((p) => p.path !== path)),
+  };
 }

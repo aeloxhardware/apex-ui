@@ -68,6 +68,7 @@ export const FileSidebar: React.FC<FileSidebarProps> = ({
               tabIndex={showPrinterButton ? 0 : -1}
             >
               <Printer size={18} />
+              <span className={styles.printerName}>{selectedPrinter}</span>
             </button>
           </CustomTooltip>
         </div>

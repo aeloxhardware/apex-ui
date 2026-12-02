@@ -1,0 +1,26 @@
+// Micro en panne : le trait rouge respire entre 70 % et 100 % d'opacité en 2,6 s (montée et descente douces, jamais de flash).
+
+.orb {
+  display: block;
+  overflow: visible;
+}
+
+.slash {
+  animation: slash-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes slash-breathe {
+  0%,
+  100% {
+    fill-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slash {
+    animation: none;
+  }
+}

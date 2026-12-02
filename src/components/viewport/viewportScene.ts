@@ -2,7 +2,6 @@
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
 import { OrbitViewGizmo } from '../orbitViewGizmo';
 import * as BABYLON from 'babylonjs';
-import { isFlatUi } from '@/utils/interfaceMode';
 import { PAN_PERSPECTIVE_EVENT, readPanPerspective } from '@/utils/panPerspectivePrefs';
 import { previewZoomStepFactor } from '@/utils/previewZoomPrefs';
 import type { ViewportState } from './viewportState';
@@ -279,14 +278,12 @@ function setupZoomTowardCursorObserver(st: ViewportState) {
   // Le MSAA du contexte WebGL (2ᵉ argument `true` de BABYLON.Engine) ne couvre que le
   // rendu direct — les contours (LinesMesh, edgesRendering des voxels) et le compositing
   // via blurRT restent crénelés sans une passe FXAA sur la sortie finale du pipeline.
-  // Interface classique : pas de pipeline (MSAA ×8 + FXAA), le MSAA du contexte suffit (cf. utils/interfaceMode.ts).
-  const flat = isFlatUi();
-  Object.assign(st, { zoomTowardCursorObserver, flat });
+  Object.assign(st, { zoomTowardCursorObserver });
 }
 
 function setupRenderPipeline(st: ViewportState) {
-  const { camera, cameraRef, engine, flat, scene } = st;
-  const renderPipeline = flat ? null : new BABYLON.DefaultRenderingPipeline("apexRenderPipeline", false, scene, [camera]);
+  const { camera, cameraRef, engine, scene } = st;
+  const renderPipeline = new BABYLON.DefaultRenderingPipeline("apexRenderPipeline", false, scene, [camera]);
   if (renderPipeline) {
     renderPipeline.fxaaEnabled = true;
     renderPipeline.samples = 8;
@@ -386,7 +383,7 @@ function setupBackdropMat(st: ViewportState) {
 }
 
 function setupBackdrop(st: ViewportState) {
-  const { backdropMat, backdropSize, camera, flat, scene } = st;
+  const { backdropMat, backdropSize, camera, scene } = st;
   // La grille s'estompe bien avant le bord réel du plan, pour qu'aucune limite ne soit visible.
   backdropMat.setFloat("uFadeStart", 600);
   backdropMat.setFloat("uFadeEnd", 3500);
@@ -399,12 +396,10 @@ function setupBackdrop(st: ViewportState) {
   backdrop.position.y = -0.05;
   backdrop.isPickable = false;
   backdrop.material = backdropMat;
-  // Interface classique : ni grille ni sol (le fond de la page est noir).
-  if (flat) backdrop.setEnabled(false);
 
   // Broadcast camera position on move
   scene.onBeforeRenderObservable.add(() => {
-    if (camera && !flat) { // interface classique : pas de ViewCube, personne n'écoute
+    if (camera) {
       emitApex('apex-camera-updated', { alpha: camera.alpha, beta: camera.beta });
     }
   });
@@ -479,7 +474,7 @@ function setupHandleSetView(st: ViewportState) {
 }
 
 function setupHandleCustomView(st: ViewportState) {
-  const { GRID_ALIGNED_VIEW, camera, flat, handleSetView, hlRef, resetLensShift, scene } = st;
+  const { GRID_ALIGNED_VIEW, camera, handleSetView, hlRef, resetLensShift, scene } = st;
   const handleCustomView = (e: Event) => {
     const customEvent = e as CustomEvent<{ alpha: number; beta: number }>;
     let { alpha, beta } = customEvent.detail;
@@ -520,8 +515,7 @@ function setupHandleCustomView(st: ViewportState) {
   window.addEventListener('apex-set-camera-custom', handleCustomView);
 
   new BABYLON.HemisphericLight("light", new BABYLON.Vector3(0, 1, 0), scene);
-  // Interface classique : sélection par contour (cf. updateFlatOutline), donc pas de HighlightLayer (cible de rendu + flou).
-  if (!flat) {
+  {
     // Lueur composée après le groupe 0 seulement : les axes du plateau (groupe 2) restent par-dessus, de leur couleur.
     const hl = new BABYLON.HighlightLayer("hl1", scene, { renderingGroupId: 0 });
     hl.blurHorizontalSize = 0.5;

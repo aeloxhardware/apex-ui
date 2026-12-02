@@ -1,7 +1,7 @@
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import { buildThreeMf } from './threeMf';
-import { parseModelXml, readThreeMf, sceneStlBytes } from './threeMfRead';
+import { parseModelXml, readThreeMf, printerStlBytes } from './threeMfRead';
 
 const TETRA = {
   positions: [0, 0, 0, 10, 0, 0, 0, 0, 10, 0, 10, 0], // repère scène : (x, y, z)
@@ -50,10 +50,17 @@ describe('readThreeMf', () => {
   });
 });
 
-describe('sceneStlBytes', () => {
+describe('printerStlBytes', () => {
   it('écrit un STL binaire : en-tête de 80 octets, compte, 50 octets par triangle', () => {
-    const bytes = sceneStlBytes({ name: 'x', positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], indices: [0, 1, 2] });
+    const bytes = printerStlBytes({ name: 'x', positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], indices: [0, 1, 2] });
     expect(bytes).toHaveLength(84 + 50);
     expect(new DataView(bytes.buffer).getUint32(80, true)).toBe(1);
+  });
+
+  it('garde les coordonnées du fichier (Z vers le haut) , sans échange vers la scène (fait par le chargeur STL)', () => {
+    const view = new DataView(printerStlBytes({ name: 'x', positions: [0, 0, 5, 1, 0, 5, 0, 1, 5], indices: [0, 1, 2] }).buffer);
+    expect(view.getFloat32(84 + 12 + 8, true)).toBe(5); // z du premier sommet
+    expect(view.getFloat32(84 + 12 + 12 + 8, true)).toBe(5); // z du deuxième sommet : pas échangé avec y
+    expect(view.getFloat32(84 + 12 + 24 + 4, true)).toBe(1); // y du troisième sommet
   });
 });

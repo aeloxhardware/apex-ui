@@ -27,6 +27,9 @@ export function spoolSlotTip(p: FilamentProfile): string {
 export const materialsTip = (count: number): string =>
   `${count} ${count > 1 ? 'matériaux' : 'matériau'}. Cliquer pour afficher les filaments sélectionnés.`;
 
+/** Zone non documentée de l'AMS (fond, espaces entre les éléments) : texte fourni par l'utilisateur, 2026-11-25. */
+export const AMS_AREA_TIP = 'Sélectionnez les filaments utilisés par votre imprimante 3D et modifiez leurs paramètres.';
+
 export const ADD_MATERIAL_TIP = 'Cliquez pour ajouter un matériau provenant de la bibliothèque.';
 
 // À valider avec l'utilisateur.
