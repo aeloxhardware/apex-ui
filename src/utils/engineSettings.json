@@ -24,5 +24,5 @@
   {"path":"reachable_tilt_from_machine","label":"Inclinaison atteignable depuis la machine","category":"Avancé","level":"developer","type":"boolean","unit":null,"default":true,"min":null,"max":null,"step":null,"scale":null,"enum":null},
   {"path":"skin.thickness","label":"Épaisseur de la couche de lissage","category":"Lissage non planaire","level":"advanced","type":"number","unit":"mm","default":0.2,"min":0.05,"max":null,"step":0.05,"scale":"linear","enum":null},
   {"path":"skin.stair_max_deg","label":"Pente maximale lissée","category":"Lissage non planaire","level":"advanced","type":"number|null","unit":"°","default":80,"min":0,"max":95,"step":5,"scale":"linear","enum":null},
-  {"path":"skin.latest_band","label":"Bande la plus tardive","category":"Lissage non planaire","level":"advanced","type":"boolean","unit":null,"default":false,"min":null,"max":null,"step":null,"scale":null,"enum":null}
+  {"path":"skin.latest_band","label":"Bande la plus tardive","category":"Lissage non planaire","level":"advanced","type":"boolean","unit":null,"default":true,"min":null,"max":null,"step":null,"scale":null,"enum":null}
 ]
