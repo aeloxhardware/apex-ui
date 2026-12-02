@@ -3,7 +3,7 @@
 // Géométrie du menu de catégorie, en px, dans le repère de la pilule (fixed, left 12 / top 212).
 // Doit rester alignée sur CategoriesSidebar.module.scss (.leftSidebarContainer,
 // .categoriesToolbar, .fusionMenuContainer).
-export const MENU_OFFSET_Y = 54; // .fusionMenuContainer : top 266 (= PILL_TOP 212 + PILL.h 42 + 12)
+export const MENU_OFFSET_Y = 21; // .fusionMenuContainer : top 233 (= PILL_TOP 212 + PILL.h 42 / 2, la pilule recouvre la moitié du haut)
 export const MENU_W = 320;
 export const MENU_R = 16;
 export const MENU_MORPH_MS = 700;

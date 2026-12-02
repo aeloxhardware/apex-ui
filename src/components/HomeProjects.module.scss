@@ -1,4 +1,12 @@
 // Bloc « Projets » de l'Accueil : même verre que les autres panneaux (HomePanel.module.scss .panel).
+// Il occupe la hauteur restante de la colonne (la promesse finit en bas de page) ; la liste y défile.
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 260px;
+}
+
 .heading {
   font-size: 18px;
   font-weight: 700;
@@ -36,14 +44,6 @@
   }
 }
 
-.sub {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #a1a1aa;
-  margin: 14px 0 8px;
-}
-
 .empty {
   font-size: 14px;
   color: #a1a1aa;
@@ -54,16 +54,85 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  max-height: 252px; // 200 px de cartes + le rembourrage ci-dessous
-  overflow-y: auto;
-  // Le halo (au survol : 0 8px 22px, soit 14 px au-dessus, 22 sur les côtés, 30 en dessous) et le soulèvement des
+  // L'ombre (au survol : jusqu'à ~44 px en dessous) et l'agrandissement des
   // cartes ne doivent pas être rognés par le défilement : le rembourrage les contient, les marges le compensent.
-  padding: 18px 24px 34px;
-  margin: -18px -24px -34px;
+  padding: 18px 24px 20px;
 }
 
-// Carte d'un projet récent : sans contour, teinte claire, ombre portée lumineuse ; au survol la teinte
-// s'accentue et la carte se soulève en 3D, en perspective (le halo s'élargit avec elle).
+// Défilement : curseur externe, comme les autres panneaux (ExternalScrollArea, posé à côté du bord du panneau).
+// La zone dépasse du panneau de la valeur du rembourrage de .grid (même compensation), hauteur utile 252 px
+// (200 px de cartes + le rembourrage) ; le bas ne dépasse pas le rembourrage du panneau (20 px), sinon les cartes sortent du verre.
+.scrollArea {
+  --scroll-thumb-gap: 8px;
+  --scroll-thumb-width: 12px;
+  --scroll-thumb-width-hover: 18px;
+  // Hauteur : tout l'espace du panneau (flex), pas de plafond.
+  flex: 1 1 0;
+  min-height: 0;
+  // Fin de liste : tant qu'il reste des cartes à faire défiler, le bas s'estompe (--scroll-more-below, posé par
+  // ExternalScrollArea) ; arrivé en bas, plus d'estompage. Le curseur est dessiné hors de cette zone (body).
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), rgba(0, 0, 0, calc(1 - var(--scroll-more-below, 0))) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), rgba(0, 0, 0, calc(1 - var(--scroll-more-below, 0))) 100%);
+  margin: -4px -24px -20px; // -18 px de compensation du rembourrage de .grid, +14 px sous les boutons
+}
+
+.selectionCount {
+  align-self: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f4f4f5;
+}
+
+.dangerAction {
+  color: #f87171;
+}
+
+// Enveloppe de la carte : la case à cocher ne peut pas être dans le <button> de la carte.
+.cardWrap {
+  position: relative;
+  min-width: 0;
+  // L'avancée au survol (échelle) est portée par l'enveloppe, pour que la case la suive avec la carte.
+  transform: scale(1);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    z-index: 1;
+    transform: scale(1.06);
+  }
+
+  &:has(.card:active) {
+    transform: scale(1.025);
+  }
+
+  // Survol de la case comprise : la carte reste « avancée ».
+  &:hover .card {
+    background: rgba(206, 226, 255, 0.38);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3), 0 14px 30px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(140, 190, 255, 0.42);
+  }
+}
+
+// Case de sélection : en bas à droite de la carte, à la hauteur de la date. C'est cette enveloppe qui est placée
+// (l'enveloppe de l'infobulle est `position: relative` et décalerait une case posée en absolu) ; la case garde le style d'ApexCheckbox, en rond.
+.select {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  width: auto;
+
+  input {
+    border-radius: 50%;
+  }
+}
+
+.cardWrap .cardSelected,
+.cardWrap:hover .cardSelected {
+  background: rgba(245, 158, 11, 0.22);
+}
+
+// Carte d'un projet récent : sans contour, teinte claire, ombre portée lumineuse ; au survol la carte s'avance vers
+// l'utilisateur, comme posée un cran au-dessus des autres : elle grossit un peu et son ombre s'allonge et s'adoucit
+// (pas d'inclinaison).
 .card {
   display: flex;
   flex-direction: column;
@@ -72,24 +141,15 @@
   padding: 6px;
   border: none;
   border-radius: 14px;
-  background: rgba(186, 214, 255, 0.14);
-  box-shadow: 0 4px 16px rgba(120, 170, 255, 0.22);
+  background: rgba(206, 226, 255, 0.26);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 4px 16px rgba(120, 170, 255, 0.3);
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transform: perspective(600px) translateZ(0) rotateX(0deg);
-  transform-origin: 50% 100%;
-  transition: background 0.25s, box-shadow 0.25s, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    background: rgba(186, 214, 255, 0.26);
-    box-shadow: 0 8px 22px rgba(140, 190, 255, 0.42);
-    // Soulèvement en perspective : la carte avance vers l'œil et se penche, bord bas en pivot.
-    transform: perspective(600px) translateZ(26px) rotateX(9deg);
-  }
+  transition: background 0.25s, box-shadow 0.3s;
 
   &:active {
-    transform: perspective(600px) translateZ(10px) rotateX(4deg);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28), 0 8px 18px rgba(140, 190, 255, 0.35);
   }
 }
 
@@ -99,8 +159,18 @@
   border-radius: 10px;
   overflow: hidden;
   background: rgba(0, 0, 0, 0.28);
+  position: relative;
+  // Le bouton gauche glissé fait tourner le modèle (useThumbnailOrbit) : pas de sélection ni de défilement tactile.
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 
-  img {
+  &:active {
+    cursor: grabbing;
+  }
+
+  img,
+  .orbit {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -126,4 +196,23 @@
 .date {
   font-size: 11px;
   color: #a1a1aa;
+}
+
+// Avancement du rendu en bas de la fenêtre : même surlignage orange que le bouton Découper (SliceSidebar,
+// `inset 0 -3px 0 #f59e0b`), une barre de 3 px qui se remplit de gauche à droite.
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  pointer-events: none;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: #f59e0b;
+  border-radius: 0 3px 3px 0;
+  transition: width 0.25s ease-out;
 }

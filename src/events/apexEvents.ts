@@ -17,9 +17,11 @@ type SketchPlaneRef =
   | { kind: 'face'; origin: Vec3; normal: Vec3 };
 
 export interface ApexEventMap {
+  // --- Boîte de tranchage : l'Assistant réduit sa hauteur pour ne pas la recouvrir (`bottom` : son bas à l'écran, px ; null : fermée ; `viewport` : hauteur de la fenêtre) ---
+  'apex-slicing-box': { bottom: number | null; viewport: number };
   // --- Espaces et rideau de transition ---
   'apex-space-changed': { space: string };
-  'apex-space-transition': { label: string; onCovered?: () => void };
+  'apex-space-transition': { label: string; onCovered?: () => void; instant?: boolean };
   'apex-entering-modeling': void;
   'apex-leaving-modeling': void;
   'apex-entering-preview': void;
@@ -33,6 +35,10 @@ export interface ApexEventMap {
   /** Demande d'ouvrir l'espace Préparation (comme un clic sur son onglet, rideau compris) : boutons de l'Accueil. */
   'apex-go-prepare': void;
   'apex-render-pause': { paused: boolean };
+  /** Avancement de l'ouverture d'un projet (0 à 1, avec son libellé) ; null = terminé. */
+  'apex-project-opening': { label: string; value: number } | null;
+  /** Fichier du projet en cours a changé (ouverture, « Enregistrer sous », nouveau projet) ; null = projet sans fichier. */
+  'apex-project-path': { path: string | null };
   'apex-gcode-loading': { active: boolean; label?: string };
   'apex-shutdown-begin': void;
   'apex-shutdown-started': void;
@@ -117,8 +123,13 @@ export interface ApexEventMap {
   'apex-slicing-started': { names: string[] };
   'apex-export-plate-stl': { resolve: (stl: Uint8Array | null) => void };
   /** Plateau en 3MF (enregistrement du projet) : le viewport répond (une promesse) s'il est monté, sinon personne. */
-  'apex-export-plate-3mf': { resolve: (threeMf: Promise<Uint8Array | null>) => void };
+  'apex-export-plate-3mf': {
+    resolve: (threeMf: Promise<Uint8Array | null>, firstModelName?: string) => void;
+  };
   'apex-open-sliced-gcode': { file: File };
+  /** Maillage tétraédrique publié par le moteur (Element Ardor, après la tétraédralisation) : n x 4 sommets x (x, y, z),
+   *  repère moteur. Le viewport l'anime à la place des modèles ; null = fin du tranchage, l'animation s'arrête. */
+  'apex-slice-tet-preview': { coords: Float32Array; total: number } | null;
   // --- Aperçu G-code ---
   'apex-gcode-loaded': { parsed: ParsedGCode; handled: boolean; onBuilt: () => void };
   'apex-gcode-time': { t: number };

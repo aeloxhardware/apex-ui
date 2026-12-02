@@ -96,6 +96,9 @@ export interface GlassParams {
   edgeShade: number;
   /** Largeur de ce relief, en px CSS. */
   edgeShadeWidthPx: number;
+  /** Soulignement du bord bas, dessiné dans le verre (suit sa déformation) : épaisseur en px CSS (0 = aucun) et couleur RGBA. */
+  underlinePx?: number;
+  underlineColor?: readonly [number, number, number, number];
 }
 
 export const DEFAULT_GLASS: GlassParams = {
@@ -203,6 +206,8 @@ uniform float u_glareOppositeFactor;
 uniform float u_glareAngle;
 uniform float u_edgeShade;
 uniform float u_edgeShadeWidth; // px physiques
+uniform float u_underline;      // px physiques, 0 : aucun
+uniform vec4 u_underlineColor;
 // Calque posé sur une autre vue (la scène 3D) : transparent hors du verre et de son ombre.
 uniform bool u_overlay;
 out vec4 fragColor;
@@ -357,6 +362,17 @@ void glassAt(vec2 p, vec4 lens, int lensIndex, out vec4 glass, out float coverag
     float l = dot(normal, normalize(vec2(-0.35, 0.94)));   // y vers le haut
     float shade = l > 0.0 ? 0.28 * l : 0.3 * l;
     glass.rgb *= 1.0 + u_edgeShade * rim * shade;
+  }
+
+  // Soulignement : croissant sur le bord bas, épais là où la normale pointe vers le bas (comme « inset 0 -3px 0 »),
+  // calculé sur la forme déformée du verre.
+  if (u_underline > 0.0) {
+    float band = u_underline * max(-normal.y, 0.0);
+    float u = 1.0 - smoothstep(band - 0.75, band + 0.75, inside);
+    // Là où le croissant finit (normale non tournée vers le bas), le lissage de ±0,75 px laissait ~1 px d'orange sur tout
+    // le contour : on éteint le soulignement avec la normale pour qu'il s'arrête net à sa fin.
+    u *= smoothstep(0.0, 0.12, -normal.y);
+    glass.rgb = mix(glass.rgb, u_underlineColor.rgb, u * u_underlineColor.a);
   }
 
   // Bord anticrénelé sur ~1 px physique.
@@ -636,6 +652,9 @@ export class LiquidGlassRenderer {
     gl.uniform1f(u('u_glareAngle'), (params.glareAngle * Math.PI) / 180);
     gl.uniform1f(u('u_edgeShade'), params.edgeShade);
     gl.uniform1f(u('u_edgeShadeWidth'), params.edgeShadeWidthPx * dpr);
+    gl.uniform1f(u('u_underline'), (params.underlinePx ?? 0) * dpr);
+    const c = params.underlineColor ?? [0, 0, 0, 0];
+    gl.uniform4f(u('u_underlineColor'), c[0], c[1], c[2], c[3]);
   }
 
   render(lenses: GlassLens[], dpr: number, params: GlassParams = DEFAULT_GLASS) {

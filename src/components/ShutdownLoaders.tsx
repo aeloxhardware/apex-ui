@@ -5,7 +5,6 @@ import styles from './ShutdownLoaders.module.scss';
  * Animation de chargement du rideau de fermeture (SpaceTransitionOverlay), au-dessus du message : cinq strates de trois
  * cellules. Elles se déposent de bas en haut, comme les couches d'une impression 3D, et dans chaque strate les cellules
  * surgissent en vague diagonale ; puis tout se retire et recommence.
- * Pas d'équivalent en interface classique (aucune animation, par décision).
  */
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 

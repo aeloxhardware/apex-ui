@@ -5,6 +5,15 @@ export interface Axis3 { x: number; y: number; z: number }
 const BETA_MIN = 0.01;
 
 /**
+ * Angle, dans le plan d'un anneau (base u, v), du point le plus proche de la caméra : `cu` et `cv` sont les composantes
+ * de la direction cible → caméra sur u et v. Quand la caméra regarde le long de l'axe (composantes quasi nulles), l'angle
+ * n'est pas défini : on garde `previous` pour que les flèches ne sautent pas.
+ */
+export function frontAngle(cu: number, cv: number, previous: number): number {
+  return Math.hypot(cu, cv) < 1e-6 ? previous : Math.atan2(cv, cu);
+}
+
+/**
  * Nouveaux angles (alpha, beta) d'une ArcRotateCamera dont la position (cible + rayon·(cosα sinβ, cosβ,
  * sinα sinβ)) tourne de `angle` radians autour de l'axe `axis` (unitaire) passant par la cible. La vue n'est
  * alignée sur rien : elle part de l'orientation courante. Bêta est borné pour ne pas franchir le pôle, la caméra

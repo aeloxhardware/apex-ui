@@ -5,17 +5,12 @@ describe('spaceTabCycle', () => {
   it('lit l’onglet courant', () => {
     expect(currentSpaceTab('3d-view', false)).toBe('box');
     expect(currentSpaceTab('3d-view', true)).toBe('layers');
-    expect(currentSpaceTab('settings', false)).toBe('settings');
+    expect(currentSpaceTab('settings', false)).toBeNull();
     expect(currentSpaceTab('home', false)).toBeNull();
   });
-  it('avance et recule en boucle', () => {
-    expect(stepSpaceTab('box', 1)).toBe('layers');
-    expect(stepSpaceTab('params', 1)).toBe('box');
-    expect(stepSpaceTab('box', -1)).toBe('params');
-    expect(stepSpaceTab('developer', -1)).toBe('settings');
-  });
-  it('depuis l’Accueil : premier (Tab) ou dernier (Maj+Tab)', () => {
-    expect(stepSpaceTab(null, 1)).toBe('box');
-    expect(stepSpaceTab(null, -1)).toBe('params');
+  it('alterne uniquement entre Préparation et Prévisualisation', () => {
+    expect(stepSpaceTab('box')).toBe('layers');
+    expect(stepSpaceTab('layers')).toBe('box');
+    expect(stepSpaceTab(null)).toBe('box');
   });
 });

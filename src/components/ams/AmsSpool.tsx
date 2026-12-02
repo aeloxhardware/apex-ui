@@ -1,14 +1,9 @@
 import React, { useId } from 'react';
 import type { FilamentFinish } from '@/utils/filamentCatalog';
 
-// Joues de la bobine : translucides ; bleues (bleu de l'interface) quand le profil a été modifié par l'utilisateur.
-const FLANGE = {
-  fill: 'rgba(255,255,255,0.14)',
-  stroke: 'rgba(255,255,255,0.4)',
-  strokeWidth: 1,
-  vectorEffect: 'non-scaling-stroke',
-} as const;
-const FLANGE_EDITED = { fill: 'rgba(245,158,11,0.3)', stroke: '#f59e0b', strokeWidth: 1.4, vectorEffect: 'non-scaling-stroke' } as const;
+// Joues de la bobine : gris 474951 en toute position (dans l'AMS, en vol, sur la fiche), quel que soit le profil (user, 2026-11-25).
+const FLANGE_COLOR = '#474951';
+const FLANGE = { fill: FLANGE_COLOR, stroke: FLANGE_COLOR, strokeWidth: 1, vectorEffect: 'non-scaling-stroke' } as const;
 
 const STRANDS = [14, 19, 24, 29, 34, 39, 44];
 
@@ -76,18 +71,14 @@ const FinishLayers: React.FC<{ finish: FinishKey; uid: string }> = ({ finish, ui
 
 /**
  * Une bobine vue de face dans l'AMS, axe à l'horizontale (viewBox 55 × 100, étirée en largeur seulement quand elle est
- * réduite : la hauteur ne change jamais) : deux joues translucides de part et d'autre, le filament enroulé entre elles
- * (spires en traits verticaux, cylindre ombré) ; joues bleues si le profil est modifié par l'utilisateur. L'éclat du filament dépend de l'aspect du profil (`finish`, cf.
+ * réduite : la hauteur ne change jamais) : deux joues gris 474951 de part et d'autre, le filament enroulé entre elles
+ * (spires en traits verticaux, cylindre ombré). L'éclat du filament dépend de l'aspect du profil (`finish`, cf.
  * FilamentFinish) : mat sans reflet, brillant à reflet net, soyeux à reflet large, métallisé rayé, pailleté ponctué.
  */
-export const AmsSpool: React.FC<{ color: string; finish: FilamentFinish | null; edited?: boolean }> = ({
-  color,
-  finish,
-  edited = false,
-}) => {
+export const AmsSpool: React.FC<{ color: string; finish: FilamentFinish | null }> = ({ color, finish }) => {
   const uid = `ams-${useId().replace(/:/g, '')}`; // les « : » de useId gênent url(#…)
   const key: FinishKey = finish ?? 'standard';
-  const flange = edited ? FLANGE_EDITED : FLANGE;
+  const flange = FLANGE;
   return (
     <svg viewBox="0 0 55 100" preserveAspectRatio="none" width="100%" height="100%" aria-hidden>
       <defs>

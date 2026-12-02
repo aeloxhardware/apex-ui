@@ -28,6 +28,12 @@ export interface ApexToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 }
 
 const GOO_MS = 700;
+// Contraste « goutte » (gain 18 sur l'alpha) ; en fin de course il retombe à l'identité, avec le flou, pour que le filtre
+// retiré ne change rien (ni saut, ni crénelage des bords).
+const GOO_MATRIX = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7';
+const MASK_MATRIX = '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 -0.35 0 1';
+const MASK_NEUTRAL = '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0 1';
+const IDENTITY_MATRIX = '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0';
 
 /** Vrai pendant l'animation « goutte » qui suit un changement d'état (pas au premier rendu). */
 function useGooAnimating(checked: boolean): boolean {
@@ -48,10 +54,11 @@ function useGooAnimating(checked: boolean): boolean {
 /** L'interrupteur d'Apex (marche / arrêt). Pour une case à cocher dans une liste, voir `ApexCheckbox`. */
 export const ApexToggle = forwardRef<HTMLButtonElement, ApexToggleProps>(({ checked, onChange, glass, vertical, className, ...rest }, ref) => {
   const animating = useGooAnimating(checked);
-  const blurAnim = useRef<SVGAnimateElement>(null);
-  // Le flou retombe à 0 en fin de course : retirer le filtre d'un coup faisait « sauter » la pastille vers sa forme carrée.
+  const defs = useRef<SVGSVGElement>(null);
+  // Flou, contraste et masque retombent à neutre en fin de course : retirer le filtre d'un coup faisait « sauter » la pastille.
   useEffect(() => {
-    if (animating) blurAnim.current?.beginElement();
+    if (!animating) return;
+    defs.current?.querySelectorAll('animate').forEach((a) => (a as SVGAnimateElement).beginElement());
   }, [animating]);
   const gooId = `apex-goo-${useId().replace(/:/g, '')}`;
   return (
@@ -64,16 +71,21 @@ export const ApexToggle = forwardRef<HTMLButtonElement, ApexToggleProps>(({ chec
     onClick={() => onChange(!checked)}
     {...rest}
   >
-    <svg className={styles.gooDefs} aria-hidden="true" focusable="false">
+    <svg ref={defs} className={styles.gooDefs} aria-hidden="true" focusable="false">
       <filter id={gooId} colorInterpolationFilters="sRGB">
         <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur">
-          <animate ref={blurAnim} attributeName="stdDeviation" values="1.5;1.5;0" keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
+          <animate attributeName="stdDeviation" values="1.5;1.5;0" keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
         </feGaussianBlur>
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+        <feColorMatrix in="blur" mode="matrix" values={GOO_MATRIX} result="goo">
+          <animate attributeName="values" values={`${GOO_MATRIX};${GOO_MATRIX};${IDENTITY_MATRIX}`} keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
+        </feColorMatrix>
         <feComposite in="SourceGraphic" in2="goo" operator="atop" result="shape" />
-        {/* Le contraste rend la pastille d'arrêt (blanc à 65 %) opaque : on lui rend sa transparence (alpha = 1 − 0,35·bleu, soit
-            0,65 pour le blanc et ≈ 1 pour l'ambre), sinon elle « saute » à l'opacité normale quand le filtre est retiré. */}
-        <feColorMatrix in="shape" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -0.35 0 1" />
+        {/* Le contraste rend la pastille d'arrêt (blanc à 65 %) opaque : on lui rend sa transparence. Le masque a pour alpha
+            1 − 0,35·bleu (0,65 pour le blanc, ≈ 1 pour l'ambre) et se multiplie à la forme, pour ne rien teinter hors d'elle. */}
+        <feColorMatrix in="shape" mode="matrix" values={MASK_MATRIX} result="mask">
+          <animate attributeName="values" values={`${MASK_MATRIX};${MASK_MATRIX};${MASK_NEUTRAL}`} keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
+        </feColorMatrix>
+        <feComposite in="shape" in2="mask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" />
       </filter>
     </svg>
     <span className={styles.goo} style={animating ? { filter: `url(#${gooId})` } : undefined}>

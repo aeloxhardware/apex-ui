@@ -20,7 +20,6 @@ import {
 } from '@/utils/cutPlane';
 import type { Vec3 } from '@/utils/meshCut';
 import { createCutGizmo, type CutGizmo } from './viewportCutGizmo';
-import { showSuccess, showWarning } from '@/utils/toast';
 import { createOrcaModelMaterial } from '../orcaModelMaterial';
 import { cutPartName } from './modelNaming';
 import { replaceModels } from './viewportHistory';
@@ -243,10 +242,10 @@ function spreadParts(st: ViewportState, target: BABYLON.AbstractMesh, meshes: BA
 
 function performCut(st: ViewportState, req: PerformRequest) {
   const target = cutTarget(st);
-  if (!target) return showWarning('Sélectionnez un seul modèle à couper.');
-  if (!req.upper.keep && !req.lower.keep) return showWarning('Gardez au moins une des deux parties.');
+  if (!target) return console.warn('Sélectionnez un seul modèle à couper.');
+  if (!req.upper.keep && !req.lower.keep) return console.warn('Gardez au moins une des deux parties.');
   const result = cutParts(st, target, req);
-  if ('error' in result) return showWarning(result.error);
+  if ('error' in result) return console.warn(result.error);
   const existing = new Set(Array.from(st.modelsRef.current).map((m) => m.name));
   const meshes = result.parts.map(({ tris, label }) => {
     const name = cutPartName(target.name, label, existing);
@@ -255,9 +254,7 @@ function performCut(st: ViewportState, req: PerformRequest) {
   });
   spreadParts(st, target, meshes);
   replaceModels(st, [target], meshes);
-  st.applyModelShading();
-  if (result.openLoops > 0) showWarning('Maillage non étanche : une partie de la section n’a pas pu être refermée.');
-  else showSuccess(`${target.name} coupé.`);
+  if (result.openLoops > 0) console.warn('Maillage non étanche : une partie de la section n’a pas pu être refermée.');
 }
 
 export function setupViewportCut(st: ViewportState) {

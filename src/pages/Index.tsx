@@ -16,7 +16,7 @@ import { ModelHoverTooltip } from '@/components/ModelHoverTooltip';
 import { TextureEditorModal } from '@/components/TextureEditorModal';
 import { SliceModal } from '@/components/SliceModal';
 import { getSlicingMode, triangleSafetyThreshold } from '@/utils/slicingMode';
-import { SlicingProgressModal } from '@/components/SlicingProgressModal';
+import { SlicingProgressPanel } from '@/components/SlicingProgressPanel';
 import { sliceController } from '@/utils/sliceController';
 import { ViewCube } from '@/components/ViewCube';
 import { Viewport3D } from '@/components/Viewport3D';
@@ -34,10 +34,8 @@ import { GCodeConversionCard } from '@/components/GCodeConversionCard';
 import { UnlayeredDetectedDialog } from '@/components/UnlayeredDetectedDialog';
 import { useGCodePreview } from '@/hooks/use-gcode-preview';
 import { useResumeCategory } from '@/hooks/use-resume-category';
-import { Box } from '@/lib/icons';
-import { showError, showSuccess, showWarning } from '@/utils/toast';
 import { AmsPanel } from '@/components/ams/AmsPanel';
-import { markProjectDirty, saveProject } from '@/utils/projectSave';
+import { markProjectDirty, saveProjectInteractive } from '@/utils/projectSave';
 import { setModelingSpace } from '@/utils/modelingSpace';
 
 import { readProfile } from '@/utils/printerProfiles';
@@ -45,11 +43,8 @@ import { setActivePrinterNozzle } from '@/utils/aeolisNozzle';
 import { DEFAULT_PRINTER_NAME, DEFAULT_PRINTER_PROFILE, profileAxes } from '@/utils/machineProfile';
 
 import { emitApex } from '@/events/apexEvents';
-interface ModelStatus {
-  name: string;
-  dimensions: { x: number; y: number; z: number } | null;
-}
-
+import { ProjectOpenProgress } from '@/components/ProjectOpenProgress';
+import { CornerGlassCircle } from '@/components/CornerGlassCircle';
 type ActiveTab = '3d-view' | 'settings' | 'developer' | 'params' | 'home';
 type ModelingMorph = { direction: 'enter' | 'exit'; fromPreview: boolean } | null;
 
@@ -79,39 +74,17 @@ function usePrinterSelection() {
   return { selectedPrinter, printerAxes, handleSelectPrinter, selectedFilament, setSelectedFilament };
 }
 
-/** Modèle sélectionné / importé (pastille de statut) et état Prévisualisation, par événements `apex-*`. */
+/** État Prévisualisation, par l'événement `apex-preview-toggled`. */
 function useSpaceEvents() {
-  const [modelStatus, setModelStatus] = useState<ModelStatus | null>(null);
   const [isPreviewActive, setIsPreviewActive] = useState(false);
   useEffect(() => {
-    const handleModelSelected = (event: CustomEvent<{
-      name: string | null;
-      dimensions?: { x: number; y: number; z: number };
-    }>) => {
-      if (!event.detail?.name) {
-        setModelStatus(null);
-        return;
-      }
-      setModelStatus({ name: event.detail.name, dimensions: event.detail.dimensions ?? null });
-    };
-    const handleModelImported = (event: CustomEvent<File>) => {
-      if (event.detail?.name) {
-        setModelStatus({ name: event.detail.name, dimensions: null });
-      }
-    };
     const handlePreviewToggled = (event: CustomEvent<{ active: boolean }>) => {
       setIsPreviewActive(!!event.detail?.active);
     };
-    window.addEventListener('apex-mesh-selected', handleModelSelected as EventListener);
-    window.addEventListener('apex-import-model', handleModelImported as EventListener);
     window.addEventListener('apex-preview-toggled', handlePreviewToggled as EventListener);
-    return () => {
-      window.removeEventListener('apex-mesh-selected', handleModelSelected as EventListener);
-      window.removeEventListener('apex-import-model', handleModelImported as EventListener);
-      window.removeEventListener('apex-preview-toggled', handlePreviewToggled as EventListener);
-    };
+    return () => window.removeEventListener('apex-preview-toggled', handlePreviewToggled as EventListener);
   }, []);
-  return { modelStatus, isPreviewActive };
+  return { isPreviewActive };
 }
 
 /**
@@ -184,16 +157,9 @@ function useSliceFlow() {
   };
 }
 
-const handleOpenModel = () => {
-  showSuccess("Select an STL or GLB file to add a model.");
-};
+const handleOpenModel = () => undefined;
 
-const handleSaveProject = () => {
-  void saveProject().then(
-    (saved) => (saved ? showSuccess(`Projet enregistré : ${saved.path}`) : showWarning('Rien à enregistrer.')),
-    () => showError("L'enregistrement du projet a échoué."),
-  );
-};
+const handleSaveProject = () => void saveProjectInteractive();
 
 type GCodePreviewState = ReturnType<typeof useGCodePreview>;
 
@@ -247,36 +213,6 @@ const exportReason = (gp: GCodePreviewState) => !gp.fileInfo
     ? 'Conversion en cours…'
     : "Convertissez d'abord le G-code 3 axes en polaire (carte Conversion, sous les panneaux).";
 
-/** Pastille de statut du plateau (modèle posé, dimensions). */
-const ModelStatusPill: React.FC<{ modelStatus: ModelStatus | null }> = ({ modelStatus }) => (
-  <div className="shrink-0">
-    <div
-      data-apex-tooltip={modelStatus
-        ? `Modèle « ${modelStatus.name} » posé sur le plateau${modelStatus.dimensions
-          ? ` : ${modelStatus.dimensions.x.toFixed(1)} × ${modelStatus.dimensions.z.toFixed(1)} × ${modelStatus.dimensions.y.toFixed(1)} mm`
-          : ''}, prêt à être découpé.`
-        : "Aucun modèle n'est posé sur le plateau : importez-en un ou déposez un fichier pour commencer."}
-      className="bg-[rgba(10,15,26,0.25)] backdrop-blur-[4px] -webkit-backdrop-blur-[4px] border-none rounded-lg px-3 py-2 text-xs text-zinc-300 flex items-center space-x-4 pointer-events-auto shadow-[0_8px_32px_0_rgba(0,0,0,0.4),0_2px_8px_0_rgba(0,0,0,0.3)]"
-    >
-      {modelStatus ? (
-        <div className="flex items-center space-x-4">
-          <span className="flex items-center"><Box className="w-3.5 h-3.5 mr-1.5 text-blue-400" /> {modelStatus.name}</span>
-          {modelStatus.dimensions && (
-            <>
-              <span className="text-zinc-600">|</span>
-              <span>Dimensions: {modelStatus.dimensions.x.toFixed(1)} x {modelStatus.dimensions.z.toFixed(1)} x {modelStatus.dimensions.y.toFixed(1)} mm</span>
-            </>
-          )}
-          <span className="text-zinc-600">|</span>
-          <span className="text-emerald-400 font-medium">Ready to slice</span>
-        </div>
-      ) : (
-        <span className="text-zinc-400">Aucun modèle sur le plateau</span>
-      )}
-    </div>
-  </div>
-);
-
 interface SpacePanelsProps {
   activeTab: ActiveTab;
   isModeling: boolean;
@@ -320,7 +256,6 @@ const SpacePanels: React.FC<SpacePanelsProps> = ({
         resumeCategory={resumeCategory}
         onSelectCategory={(cat) => {
           setActiveCategory(cat);
-          if (cat) setIsPrinterConfigOpen(false);
         }}
         // Remonté à la fin d'un morph de sortie de Modélisation : ce composant doit apparaître
         // directement dans la forme que ModelingSidebar vient de prendre (pilule ou panneaux
@@ -375,7 +310,7 @@ const PlateOverlays: React.FC<{
         onClose={() => slice.setIsSliceModalOpen(false)}
         onConfirm={slice.handleConfirmSlice}
       />
-      <SlicingProgressModal
+      <SlicingProgressPanel
         isOpen={slice.isSlicingProgressOpen}
         onClose={() => slice.setIsSlicingProgressOpen(false)}
         onFinished={slice.handleSlicingFinished}
@@ -384,23 +319,19 @@ const PlateOverlays: React.FC<{
 );
 
 /**
- * Rangée du bas : pastille de statut du plateau à droite, barre de lecture du G-code (Prévisualisation) à gauche.
+ * Rangée du bas : barre de lecture du G-code (Prévisualisation).
  * Le rideau de transition (z-index 100000) la recouvre : seules les deux barres du haut restent au-dessus.
  */
 const BottomBar: React.FC<{
-  modelStatus: ModelStatus | null;
   isPreviewActive: boolean;
   gcodePreview: GCodePreviewState;
-}> = ({ modelStatus, isPreviewActive, gcodePreview }) => (
-      <>
-        {/* Pastille de statut en bas à droite : la place qu'occupait le bouton SLICE, parti en haut à droite. */}
-        <div className="fixed bottom-3 right-3 z-[1000] flex items-center justify-end pointer-events-none">
-          <ModelStatusPill modelStatus={modelStatus} />
-        </div>
-        <div className="fixed bottom-3 left-3 right-24 z-[1000] flex items-center justify-start gap-3 pointer-events-none">
-          <GCodePreviewBar active={isPreviewActive} {...gcodePreview} />
-        </div>
-      </>
+}> = ({ isPreviewActive, gcodePreview }) => (
+  <>
+    <div className="fixed bottom-3 left-3 right-24 z-[1000] flex items-center justify-start gap-3 pointer-events-none">
+      <GCodePreviewBar active={isPreviewActive} {...gcodePreview} />
+    </div>
+    <CornerGlassCircle />
+  </>
 );
 
 /** Zone centrale : le viewport 3D et l'interface du prévisualisateur G-code polaire. */
@@ -422,7 +353,7 @@ const Index = () => {
   const [activeCategory, setActiveCategory] = useState<string | null>('quality');
   const [isPrinterConfigOpen, setIsPrinterConfigOpen] = useState(false);
   const printer = usePrinterSelection();
-  const { modelStatus, isPreviewActive } = useSpaceEvents();
+  const { isPreviewActive } = useSpaceEvents();
   const resumeCategory = useResumeCategory(activeCategory, isPreviewActive);
   // Dans Préparation, un menu de catégorie (Qualité, Solidité…) est TOUJOURS ouvert : on ne le désélectionne pas.
   // Seuls le menu Profils imprimante (qui prend sa place) et la Prévisualisation (la pilule devient panneaux) le ferment ;
@@ -512,13 +443,13 @@ const Index = () => {
       style={{ backgroundColor: '#33373f' }}
     >
       <DitherOverlay />
+      <ProjectOpenProgress />
       {!isDev && <FileSidebar
         onOpenModel={handleOpenModel}
         onSaveProject={handleSaveProject}
         onOpenSettings={() => setActiveTab('settings')}
         onOpenPrinterConfig={() => {
           setIsPrinterConfigOpen(!isPrinterConfigOpen);
-          setActiveCategory(null);
         }}
         showPrinterButton={activeTab === '3d-view'}
         selectedPrinter={printer.selectedPrinter}
@@ -556,7 +487,7 @@ const Index = () => {
 
       {isDev ? <AmsPanel /> : (
         <div className={isParams ? 'contents invisible' : 'contents'}>
-          <BottomBar modelStatus={modelStatus} isPreviewActive={isPreviewActive} gcodePreview={gcodePreview} />
+          <BottomBar isPreviewActive={isPreviewActive} gcodePreview={gcodePreview} />
         </div>
       )}
 

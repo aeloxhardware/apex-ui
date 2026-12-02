@@ -2,11 +2,79 @@
 
 @include dropdown.keyframes;
 
-// Menu contextuel du viewport (clic droit) : style commun des menus déroulants (réf. menu Fichier).
+// Menu contextuel du viewport (clic droit) : style commun des menus déroulants (réf. menu Fichier),
+// mais avec sa propre séquence d'apparition, en trois temps :
+//   1. le fond (::before) glisse et se fond de gauche à droite (`dropdownIn`, celui des autres menus) ;
+//   2. tout le texte, séparateurs compris et sans délai propre, glisse et se fond d'un coup de droite à gauche ;
+//      le groupe « Ajouter… » n'a d'abord aucune hauteur : ses deux séparateurs sont superposés (une seule barre) ;
+//   3. le menu s'étend : les deux entrées « Ajouter… » se déploient entre leurs séparateurs, qui s'écartent, et apparaissent.
+$ease: cubic-bezier(0.16, 1, 0.3, 1);
+$text-delay: 0.1s;
+$fields-delay: 0.3s;
+
+@keyframes textIn {
+  from { opacity: 0; translate: 14px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+// Seule l'image de départ est écrite : l'arrivée reprend la hauteur et le remplissage naturels de l'entrée.
+// Séparateurs du groupe : superposés au départ (une seule barre), ils s'écartent avec l'extension du menu.
+@keyframes separatorLowerCollapsed {
+  from { margin-top: -1px; }
+}
+
+@keyframes separatorUpperCollapsed {
+  from { margin-bottom: 0; }
+}
+
+@keyframes fieldExpand {
+  from { height: 0; padding-top: 0; padding-bottom: 0; opacity: 0; }
+}
+
 .menu {
+  position: relative;
+  isolation: isolate; // le fond (z-index -1) reste derrière les entrées, dans ce menu
   min-width: 220px;
-  @include dropdown.panel;
-  @include dropdown.cascade;
+  padding: 6px;
+  border-radius: 14px;
+
+  // Fond de verre seul : c'est lui qui porte le glissement de gauche à droite.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    @include dropdown.glass;
+  }
+
+  // Le texte (tout sauf le groupe « Ajouter… ») apparaît d'un coup, de droite à gauche.
+  > *:not(.group) {
+    animation: textIn 0.26s $ease $text-delay both;
+  }
+}
+
+// Groupe « Ajouter… » : séparateur, deux entrées, séparateur. Les séparateurs suivent le texte ; les entrées
+// s'étendent ensuite (le menu grandit avec elles).
+.group {
+  > .separator {
+    animation: textIn 0.26s $ease $text-delay both;
+  }
+
+  > .separator:first-child {
+    animation: textIn 0.26s $ease $text-delay both, separatorUpperCollapsed 0.3s $ease $fields-delay both;
+  }
+
+  > .separator:last-child {
+    animation: textIn 0.26s $ease $text-delay both, separatorLowerCollapsed 0.3s $ease $fields-delay both;
+  }
+
+  > .item {
+    box-sizing: border-box;
+    height: 26px;
+    overflow: hidden;
+    animation: fieldExpand 0.3s $ease $fields-delay both;
+  }
 }
 
 // Sous-menus (portés dans le body) : même panneau, sans cascade du conteneur.

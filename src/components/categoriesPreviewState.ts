@@ -3,6 +3,8 @@ import {
   previewTabLayout, TAB_CASCADE_FADE_MS, TAB_CASCADE_STAGGER_MS,
 } from '@/utils/spaceMorphGeometry';
 import { getPreviewTab, usePreviewTab } from './PreviewUpperTabs';
+import { isInstantSwitch } from '@/utils/instantSwitch';
+import { emitApex } from '@/events/apexEvents';
 
 export type MorphPhase = 'dividing' | 'merging' | null;
 type PreviewMorphPhase = 'forward' | 'reverse' | null;
@@ -107,6 +109,21 @@ export function usePreviewSpace(o: PreviewSpaceOptions) {
     const handlePreviewToggled = (e: CustomEvent<{ active: boolean }>) => {
       const active = !!e.detail?.active;
       if (!active) setEnteringPreview(false);
+      if (isInstantSwitch() && active !== previewActiveRef.current) {
+        // Bascule Préparation ↔ Prévisualisation sous le rideau : ni mitose ni fusion, les panneaux (ou la pilule)
+        // sont posés d'un coup (cf. utils/instantSwitch.ts).
+        setMorphPhase(null);
+        setTabMorph(null);
+        setEditionLayout(false);
+        setEnteringPreview(false);
+        if (active) onSelectCategoryRef.current(null);
+        previewActiveRef.current = active;
+        setPreviewMorphPhase(null);
+        setPreviewPanelsBorn(active);
+        setPreviewActive(active);
+        if (!active) emitApex('apex-preview-morph-done');
+        return;
+      }
       if (active && !previewActiveRef.current) {
         // La pilule devient le panneau du haut : un menu de catégorie encore ouvert se ferme
         // sans animation plutôt que de se superposer à la mitose.

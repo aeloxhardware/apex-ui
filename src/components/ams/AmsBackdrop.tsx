@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import clsx from 'clsx';
 import { motion } from 'framer-motion';
+import { ApexDialogBackdrop } from '@/components/apex-ui';
 import { usePortalRoot } from '@/components/GpuWarningFrame';
 import { onApex } from '@/events/apexEvents';
 import styles from './AmsOverlays.module.scss';
@@ -15,8 +15,10 @@ export const AmsBackdrop: React.FC<{
   onClose: () => void;
   active?: boolean;
   level?: 1 | 2;
+  /** Le calque s'estompe (fermeture en cours : la bobine regagne l'AMS). */
+  fading?: boolean;
   children: React.ReactNode;
-}> = ({ onClose, active = true, level = 1, children }) => {
+}> = ({ onClose, active = true, level = 1, fading = false, children }) => {
   const portalRoot = usePortalRoot();
   const [tip, setTip] = useState('');
   useEffect(() => {
@@ -34,19 +36,32 @@ export const AmsBackdrop: React.FC<{
     };
   }, [active, onClose]);
 
+  const echo = active && tip && <div className={styles.tipEcho}>{tip}</div>;
+  const dismiss = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) onClose();
+  };
+  // Fiche (niveau 2) : fond standard des boîtes de dialogue (flou global léger puis flou propre à la fenêtre, sans voile de couleur).
+  if (level === 2) {
+    return (
+      <ApexDialogBackdrop open={!fading}>
+        <div className={styles.dialogFill} onMouseDown={dismiss}>
+          {children}
+          {echo}
+        </div>
+      </ApexDialogBackdrop>
+    );
+  }
   return createPortal(
     <motion.div
-      className={clsx(styles.backdrop, level === 2 && styles.level2)}
+      className={styles.backdrop}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      onMouseDown={dismiss}
     >
       {children}
-      {active && tip && <div className={styles.tipEcho}>{tip}</div>}
+      {echo}
     </motion.div>,
     portalRoot,
   );

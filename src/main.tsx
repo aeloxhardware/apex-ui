@@ -2,11 +2,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { initUiScale } from "./utils/uiScalePrefs";
 import "./globals.css";
-import { isFlatUi } from "./utils/interfaceMode";
 import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
 import flagFontUrl from "country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url";
 
-if (isFlatUi()) void import("./styles/flat.css");
 initUiScale();
 // Windows n'affiche pas les drapeaux en émoji : police locale (pas de CDN, l'application est hors ligne).
 polyfillCountryFlagEmojis("Twemoji Country Flags", flagFontUrl);
@@ -22,13 +20,12 @@ const sendAppReady = () => {
   // Deux images : la scène rendue doit avoir été présentée avant que la fenêtre ne s'affiche.
   requestAnimationFrame(() => requestAnimationFrame(() => window.apexDesktop?.appReady()));
 };
-// Interface moderne : l'Accueil ET le viewport 3D (préchargé au lancement, cf. Index) doivent être prêts.
-// Interface classique : le premier des deux suffit (le viewport n'y est monté qu'à l'ouverture de son espace).
-const pending = new Set(isFlatUi() ? [] : ["apex-viewport-ready", "apex-home-ready"]);
+// L'Accueil ET le viewport 3D (préchargé au lancement, cf. Index) doivent être prêts.
+const pending = new Set(["apex-viewport-ready", "apex-home-ready"]);
 for (const name of ["apex-viewport-ready", "apex-home-ready"]) {
   window.addEventListener(name, () => {
     pending.delete(name);
-    if (pending.size === 0 || isFlatUi()) sendAppReady();
+    if (pending.size === 0) sendAppReady();
   }, { once: true });
 }
 window.setTimeout(sendAppReady, 15000);

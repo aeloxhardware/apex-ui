@@ -20,10 +20,8 @@ const MANUFACTURER_NOTICES: Record<string, { title: string; message: React.React
     title: "Les pousses de bambou crues, c'est pas bon à la santé",
     message: (
       <>
-        En raison de mises à jour extrêmement restrictives de l'écosystème Bambu Lab ainsi que de leurs{' '}
-        <span className={styles.noticeKitsch}>Conditions d'Utilisation</span>, nous estimons judicieux de limiter le
-        développement des modules relatifs au fonctionnement d'Apex avec les imprimantes fabriquées par la manufacture
-        Bambu Lab afin de concentrer toutes nos ressources de développement sur l'algorithme principal d'Apex Slicer.
+        L'écosystème <em>propriétaire fermé</em> Bambu Lab n'est pas encore supporté. Nous travaillons à <span className={styles.noticeStruck}>ne pas</span>{' '}
+        rendre compatible Apex avec les imprimantes de cette marque.
       </>
     ),
   },

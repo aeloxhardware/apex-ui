@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { usePortalRoot } from '@/components/GpuWarningFrame';
 import styles from './Tooltip.module.scss';
@@ -18,25 +18,30 @@ interface CustomTooltipProps {
   container?: boolean;
   /** Style de l'enveloppe, pour un conteneur qui doit remplir son parent (barre d'outils portée). */
   wrapperStyle?: React.CSSProperties;
+  /**
+   * Où se pose la bulle : sous l'élément, centrée (défaut), ou AU-DESSUS et alignée sur son bord droit (élément collé
+   * au bas / à droite de l'écran, où une bulle placée dessous sortirait de la fenêtre).
+   */
+  placement?: 'below' | 'above-end';
 }
 
 export const CustomTooltip: React.FC<CustomTooltipProps> = ({
-  content, description, children, inline = false, container = false, wrapperStyle,
+  content, description, children, inline = false, container = false, wrapperStyle, placement = 'below',
 }) => {
   const portalRoot = usePortalRoot();
   const [visible, setVisible] = useState(false);
   const [coords, setCoords] = useState<{ top: number; left: number; transform: string }>({ top: 0, left: 0, transform: '' });
   const wrapperRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hovered = useRef(false);
 
   const handleMouseEnter = () => {
+    hovered.current = true;
     if (wrapperRef.current) {
       const rect = wrapperRef.current.getBoundingClientRect();
-      setCoords({
-        top: rect.bottom + 12,
-        left: rect.left + rect.width / 2,
-        transform: 'translateX(-50%)',
-      });
+      setCoords(placement === 'above-end'
+        ? { top: rect.top - 12, left: rect.right, transform: 'translate(-100%, -100%)' }
+        : { top: rect.bottom + 12, left: rect.left + rect.width / 2, transform: 'translateX(-50%)' });
     }
 
     timeoutRef.current = setTimeout(() => {
@@ -63,6 +68,7 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
   };
 
   const handleMouseLeave = () => {
+    hovered.current = false;
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
@@ -71,17 +77,28 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
     emitApex('apex-reset-tooltip');
   };
 
-  // Un clic est une intention d'action, pas un survol prolongé : sans ce reset, la bulle reste
-  // affichée (la souris n'a pas bougé) et chevauche l'élément que le clic vient de faire
-  // apparaître juste en dessous (ex. le panneau de catégorie qui naît sous son bouton).
+  // Un clic cache la bulle de souris (elle chevaucherait l'élément que le clic vient de faire apparaître juste en dessous,
+  // ex. le panneau de catégorie qui naît sous son bouton) MAIS pas le texte du bandeau du bas : la souris est toujours sur
+  // l'élément (décision de l'utilisateur, 2026-12-02). Si le texte de l'élément change à cause du clic, le bandeau suit.
   const handleMouseDown = () => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
     setVisible(false);
-    emitApex('apex-reset-tooltip');
   };
+
+  useEffect(() => {
+    if (hovered.current) emitApex('apex-set-tooltip', { title: content, desc: description });
+  }, [content, description]);
+
+  // Un élément qui disparaît sous la souris (clic qui le retire) ne déclenche pas `mouseleave` : on efface son texte.
+  useEffect(
+    () => () => {
+      if (hovered.current) emitApex('apex-reset-tooltip');
+    },
+    [],
+  );
 
   return (
     <div

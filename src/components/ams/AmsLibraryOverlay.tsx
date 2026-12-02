@@ -20,7 +20,7 @@ const FilamentCard: React.FC<{ entry: AmsEntry; index: number; profile: Filament
   return (
     <button type="button" className={styles.card} onClick={onOpen} {...bottomTip(materialNameOf(profile), spoolTip(profile))}>
       <div className={styles.cardSpool}>
-        <AmsSpool color={entry.color} finish={profile.finish} edited={edited} />
+        <AmsSpool color={entry.color} finish={profile.finish} />
       </div>
       <div className={styles.cardBody}>
         <div className={styles.cardHead}>

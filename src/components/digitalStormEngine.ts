@@ -33,9 +33,9 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
 }
 
 /** Lance la liaison du programme (en parallèle du fil principal quand le navigateur sait le faire). */
-function beginProgram(gl: WebGLRenderingContext) {
+function beginProgram(gl: WebGLRenderingContext, fragmentSource: string) {
   const vertex = compile(gl, gl.VERTEX_SHADER, STORM_VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, STORM_FRAGMENT);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
   const program = gl.createProgram();
   if (!vertex || !fragment || !program) return null;
   gl.attachShader(program, vertex);
@@ -85,6 +85,10 @@ export interface DigitalStormOptions {
   /** Appelé après chaque image dessinée (le composant n'annonce que la première). */
   announce: () => void;
   onContextRestored: () => void;
+  /** Source du shader plein écran (uniforms uRes, uTime, uPower) ; défaut : l'orage numérique. Autre fond : grille infinie. */
+  fragment?: string;
+  /** Faux : une seule image, sans boucle (fond fixe). Défaut : animé. */
+  animated?: boolean;
 }
 
 type Rig = NonNullable<ReturnType<typeof finishProgram>>;
@@ -92,7 +96,8 @@ type Rig = NonNullable<ReturnType<typeof finishProgram>>;
 /** Boucle, observateurs : le programme est déjà lié. */
 function runDigitalStorm(o: DigitalStormOptions, rig: Rig) {
   const { gl, canvas, container } = o;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  // Image fixe quand le système réduit les animations ou quand le fond n'est pas animé (grille infinie).
+  const reduce = o.animated === false || (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
   let raf = 0;
   let last = 0;
   let time = 0;
@@ -160,7 +165,7 @@ const LINK_WAIT_MAX_MS = 600;
 /** Démarre le fond : liaison du programme sans bloquer, puis boucle. null si le programme ne peut pas même être créé. */
 export function startDigitalStorm(o: DigitalStormOptions) {
   const { gl } = o;
-  const program = beginProgram(gl);
+  const program = beginProgram(gl, o.fragment ?? STORM_FRAGMENT);
   if (!program) return null;
   let running: { dispose(): void } | null = null;
   let waiting = 0;

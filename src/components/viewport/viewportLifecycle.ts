@@ -1,7 +1,9 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
-import { FLAT_MAX_FPS } from '@/utils/interfaceMode';
+import { markViewportReady } from '@/utils/viewportReadiness';
 import { setupViewportModelStash } from './viewportModelStash';
+import { setupViewportSliceZoom } from './viewportSliceZoom';
+import { setupViewportTetPreview } from './viewportTetPreview';
 import type { ViewportState } from './viewportState';
 
 function setupOnRenderPause(st: ViewportState) {
@@ -27,21 +29,12 @@ function setupOnRenderPause(st: ViewportState) {
   resizeObserver.observe(canvas);
   if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
 
-  // Interface classique : rendu plafonné à FLAT_MAX_FPS images/s (consommation, cf. utils/interfaceMode.ts). Cadence tenue
-  // en moyenne par une échéance (pas par un écart minimal, qui tomberait à 20 images/s sur un écran 60 Hz).
-  const FLAT_FRAME_MS = 1000 / FLAT_MAX_FPS;
-  st.nextFrameAt = 0;
-  Object.assign(st, { onRenderPause, handleResize, resizeObserver, FLAT_FRAME_MS });
+  Object.assign(st, { onRenderPause, handleResize, resizeObserver });
 }
 
 function setupOnShutdown3d(st: ViewportState) {
-  const { FLAT_FRAME_MS, canvas, engine, engineRef, flat, gizmoManager, gizmoManagerRef, handleResize, hlRef, orcaRotateGizmo, orcaScaleGizmo, renderPipeline, resizeObserver, scene, sceneRef } = st;
+  const { canvas, engine, engineRef, gizmoManager, gizmoManagerRef, handleResize, hlRef, orcaRotateGizmo, orcaScaleGizmo, renderPipeline, resizeObserver, scene, sceneRef } = st;
   engine.runRenderLoop(() => {
-    if (flat) {
-      const now = performance.now();
-      if (now < st.nextFrameAt - 8) return;
-      st.nextFrameAt = Math.max(st.nextFrameAt + FLAT_FRAME_MS, now - FLAT_FRAME_MS);
-    }
     // Garde-fou : tampon de rendu différent de la taille affichée → on resynchronise.
     if (canvas.clientWidth > 0 && canvas.clientHeight > 0 &&
         (Math.abs(engine.getRenderWidth() - Math.round(canvas.clientWidth * engine.getHardwareScalingLevel() ** -1)) > 2 ||
@@ -58,7 +51,10 @@ function setupOnShutdown3d(st: ViewportState) {
   });
 
   // Premier rendu complet (shaders compilés) : l'application peut sortir de son écran de démarrage.
-  scene.executeWhenReady(() => window.dispatchEvent(new Event('apex-viewport-ready')));
+  scene.executeWhenReady(() => {
+    markViewportReady(true);
+    window.dispatchEvent(new Event('apex-viewport-ready'));
+  });
 
   // Fermeture de l'application (src/utils/shutdownSequence.ts) : « close » ferme l'accès au viewport (plus de rendu,
   // plus de gizmo, canevas masqué) ; « purge » libère la scène, le pipeline et le moteur (RAM et vRAM). Le nettoyage
@@ -72,6 +68,7 @@ function setupOnShutdown3d(st: ViewportState) {
       canvas.style.display = 'none';
     } else if (phase === 'purge' && !st.disposed) {
       st.disposed = true;
+      markViewportReady(false);
       engine.stopRenderLoop();
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
@@ -100,6 +97,8 @@ export function setupViewportLifecycle(st: ViewportState) {
   setupOnRenderPause(st);
   setupOnShutdown3d(st);
   setupLifecyclePart3(st);
+  setupViewportTetPreview(st); // animation du maillage tétraédrique pendant le tranchage
+  setupViewportSliceZoom(st); // zoom cinématique au lancement du tranchage
   // Dernier : les modèles du plateau mis en réserve par le montage précédent reviennent sur une scène complète.
   setupViewportModelStash(st);
 }

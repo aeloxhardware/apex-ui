@@ -1,7 +1,7 @@
 {
   "name": "vite_react_shadcn_ts",
   "version": "0.2.3",
-  "apexVersion": "alpha-0.2.3.1.8.8.3.221",
+  "apexVersion": "alpha-0.2.3.1.14.6.0.310",
   "packageManager": "pnpm@10.28.0",
   "apexUpdate": {
     "repo": "aeloxhardware/apex",
@@ -14,6 +14,7 @@
     "dev": "vite",
     "dev:lab-node": "vite --config vite.lab.config.ts",
     "dev:lab-assistant": "vite --config vite.lab-assistant.config.ts",
+    "dev:lab-assistant-pill": "vite --config vite.lab-assistant-pill.config.ts",
     "schema:sync": "node scripts/sync-engine-schema.cjs",
     "schema:check": "node scripts/sync-engine-schema.cjs --check",
     "schema:verify": "node scripts/sync-engine-schema.cjs --verify",
@@ -180,6 +181,10 @@
         {
           "from": "native/build/apex_backdrop.node",
           "to": "native/apex_backdrop.node"
+        },
+        {
+          "from": "native/build/apex_filedialog.node",
+          "to": "native/apex_filedialog.node"
         }
       ]
     },

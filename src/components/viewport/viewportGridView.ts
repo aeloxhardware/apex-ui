@@ -1,7 +1,6 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
 import * as BABYLON from 'babylonjs';
-import { showWarning } from '@/utils/toast';
 import type { ViewportState } from './viewportState';
 
 function setupFormatDistance(st: ViewportState) {
@@ -79,7 +78,7 @@ function setupGridZoomObserver(st: ViewportState) {
     if (camera.radius <= (camera.lowerRadiusLimit ?? 0) * 1.001) {
       if (!st.gridZoomLimitReached) {
         st.gridZoomLimitReached = true;
-        showWarning(`Zoom maximal atteint (pas de grille : ${formatGridValue(Math.pow(10, GRID_MIN_STEP_EXPONENT))} mm)`);
+        console.warn(`Zoom maximal atteint (pas de grille : ${formatGridValue(Math.pow(10, GRID_MIN_STEP_EXPONENT))} mm)`);
       }
     } else if (camera.radius > (camera.lowerRadiusLimit ?? 0) * 1.05) {
       st.gridZoomLimitReached = false;

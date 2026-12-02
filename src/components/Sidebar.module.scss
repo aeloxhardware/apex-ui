@@ -30,11 +30,35 @@
 }
 
 .topToolbar {
-  padding: 8px 16px;
+  flex-direction: column;
+  padding: 6px 16px 8px;
   border-radius: 0 0 33px 33px; // collée au bord haut : seuls les coins bas sont arrondis
   gap: 5.33px;
   position: relative;
   overflow: visible !important;
+}
+
+// Rangée des onglets (le titre du projet est au-dessus) ; l'indicateur reste enfant de la barre, mesuré par rectangles.
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: 5.33px;
+}
+
+// Chemin du projet : n'impose pas sa largeur à la barre (largeur 0 étirée), tronqué par la gauche (la fin du chemin compte).
+.projectTitle {
+  width: 0;
+  min-width: 100%;
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  user-select: none;
 }
 
 .bottomToolbar {

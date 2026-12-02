@@ -1,4 +1,3 @@
-import { showError } from '@/utils/toast';
 import { FEATURE_LABELS, nextId, type ExtrudeFeature, type Feature, type FeatureKind } from '@/modeling/types';
 import type { ExtrudeParams } from './ExtrudePanel';
 import type { ModelNode } from './modelingData';
@@ -73,7 +72,7 @@ export function makeExtrudeConfirm(c: ToolCtx) {
       sketch.setFloatingSketchName(null);
       sketch.sketchIdRef.current = null;
     } else {
-      showError('Aucune esquisse à extruder.');
+      console.error('Aucune esquisse à extruder.');
       return;
     }
     // Le corps extrudé (aperçu en temps réel) reste dans la scène : annoncé AVANT la fin de l'outil.
@@ -122,12 +121,12 @@ export function makeToolClick(c: ToolCtx) {
 
     // L'extrusion est toujours sélectionnable : son panneau indique s'il manque une esquisse.
     if (!targetModel && kind !== 'sketch' && kind !== 'extrude') {
-      showError('Sélectionnez un corps dans l\'arborescence.');
+      console.error('Sélectionnez un corps dans l\'arborescence.');
       return;
     }
     const sketchId = targetModel?.features.filter((f) => f.kind === 'sketch').slice(-1)[0]?.id ?? null;
     if (kind === 'revolve' && !sketchId) {
-      showError('Créez d\'abord une esquisse à extruder.');
+      console.error('Créez d\'abord une esquisse à extruder.');
       return;
     }
 

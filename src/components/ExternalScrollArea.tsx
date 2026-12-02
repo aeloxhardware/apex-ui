@@ -31,6 +31,9 @@ export const ExternalScrollArea: React.FC<ExternalScrollAreaProps> = ({ children
     const el = scrollRef.current;
     if (!el) return;
     const { scrollTop, scrollHeight, clientHeight } = el;
+    // Reste à défiler vers le bas, de 0 (en bas) à 1 (≥ 48 px) : le parent peut s'en servir pour estomper le bas.
+    const more = Math.min(1, Math.max(0, (scrollHeight - clientHeight - scrollTop) / 48));
+    el.parentElement?.style.setProperty('--scroll-more-below', more.toFixed(3));
     if (scrollHeight <= clientHeight) {
       setThumb(null);
       return;

@@ -3,11 +3,7 @@
 // du canal vers le noyau C++ d'édition.
 const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
-const uiArg = process.argv.find((a) => a.startsWith('--apex-ui='));
-
 contextBridge.exposeInMainWorld('apexDesktop', {
-  // Interface imposée au lancement (`--ui=` / APEX_UI), sinon null : cf. src/utils/interfaceMode.ts.
-  launchUi: uiArg ? uiArg.slice('--apex-ui='.length) : null,
   // GPU moins puissant qu'une RTX 3080 (low_gpu_pwr=1, cf. electron/gpu-tier.cjs) : effets coûteux remplacés par du statique.
   lowGpuPower: process.argv.includes('--apex-low-gpu=1'),
   // Nom de l'OS (« Windows 11 »…) pour les messages de fermeture, et fermeture en étapes (electron/shutdown.cjs).
@@ -21,7 +17,6 @@ contextBridge.exposeInMainWorld('apexDesktop', {
   shutdownFinish: () => ipcRenderer.send('apex:shutdown-finish'),
   shutdownForce: () => ipcRenderer.send('apex:shutdown-force'),
   // « Relancer l'app » : même fermeture propre (rideau), puis nouveau lancement avec son écran de démarrage.
-  relaunch: () => ipcRenderer.send('apex:relaunch'),
   // Échelle de l'interface (Paramètres) : zoom natif, le canvas et le pointeur restent justes.
   setZoomFactor: (factor) => webFrame.setZoomFactor(factor),
   // Bandeau Apex dessiné par la page (barre de titre native masquée, boutons natifs conservés) : cf. components/TitleBar.tsx.
@@ -45,7 +40,8 @@ contextBridge.exposeInMainWorld('apexDesktop', {
     ipcRenderer.on('apex:slice-progress', listener);
     return () => ipcRenderer.removeListener('apex:slice-progress', listener);
   },
-  saveGCode: (request) => ipcRenderer.invoke('apex:save-gcode', request),
+  beginGCodeExport: (request) => ipcRenderer.invoke('apex:save-gcode-begin', request),
+  commitGCodeExport: (request) => ipcRenderer.invoke('apex:save-gcode-commit', request),
   saveImage: (request) => ipcRenderer.invoke('apex:save-image', request),
   captureUi: (rect) => ipcRenderer.invoke('apex:capture-ui', rect),
   writeGCode: (request) => ipcRenderer.invoke('apex:write-gcode', request),
@@ -58,14 +54,25 @@ contextBridge.exposeInMainWorld('apexDesktop', {
     }
   },
   saveProject: (request) => ipcRenderer.invoke('apex:save-project', request),
+  saveProjectTo: (request) => ipcRenderer.invoke('apex:save-project-to', request),
+  saveProjectBegin: (request) => ipcRenderer.invoke('apex:save-project-begin', request),
+  saveProjectCommit: (request) => ipcRenderer.invoke('apex:save-project-commit', request),
   listProjects: (limit) => ipcRenderer.invoke('apex:projects-list', limit),
   readProject: (file) => ipcRenderer.invoke('apex:projects-read', String(file)),
+  revealProject: (file) => ipcRenderer.invoke('apex:project-reveal', String(file)),
+  trashProject: (file) => ipcRenderer.invoke('apex:project-trash', String(file)),
+  duplicateProject: (file) => ipcRenderer.invoke('apex:project-duplicate', String(file)),
+  renameProject: (file, name) => ipcRenderer.invoke('apex:project-rename', String(file), String(name)),
   // Réserve de fichiers temporaires pour les espaces quittés (RAM libérée, données gardées).
   stashWrite: (key, bytes) => ipcRenderer.invoke('apex:stash-write', String(key), bytes),
   stashRead: (key) => ipcRenderer.invoke('apex:stash-read', String(key)),
   stashDrop: (key) => ipcRenderer.invoke('apex:stash-drop', String(key)),
   scanProfiles: () => ipcRenderer.invoke('apex:profiles-scan'),
   readProfile: (path) => ipcRenderer.invoke('apex:profiles-read', path),
+  assistant: {
+    start: () => ipcRenderer.invoke('apex:assistant-start'),
+    stop: () => ipcRenderer.invoke('apex:assistant-stop'),
+  },
   openEditChannel: () => ipcRenderer.send('apex:edit-open'),
   // L'interface est prête (premier rendu du viewport) : le main ferme l'écran de démarrage.
   appReady: () => ipcRenderer.send('apex:app-ready'),

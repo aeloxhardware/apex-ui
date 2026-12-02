@@ -5,6 +5,9 @@ import * as BABYLON from 'babylonjs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Upload, BoxSelect, LayoutGrid, Trash2 } from '@/lib/icons';
 import type { ViewportState } from './viewportState';
+import { cameraAbovePlate, plateActionsEnabled } from './plateActionsPolicy';
+
+const PLATE_ACTION_RENDER_GROUP = 2; // boutons, contours et icônes : dessinés par-dessus la grille (cf. setupPlateActionsPart3)
 
 function setupPlateActions(st: ViewportState) {
   const { HEIGHT, RADIUS, blurRT, scene } = st;
@@ -13,14 +16,14 @@ function setupPlateActions(st: ViewportState) {
   // le plateau lui-même. Chaque bouton est un secteur d'anneau ; les extrémités de la rangée
   // sont arrondies. Survol et clic passent par le picking Babylon.
   const PLATE_ACTION_INNER_R = RADIUS + 6; // mm : léger jour entre le plateau et la rangée
-  const PLATE_ACTION_WIDTH = 20; // mm, dans le sens radial
+  const PLATE_ACTION_WIDTH = 30; // mm, dans le sens radial
   const PLATE_ACTION_SPAN_DEG = 15; // étendue angulaire d'un bouton
   const PLATE_ACTION_SPACING_DEG = 1.2;
   // Milieu de la rangée, en angle monde (atan2(z, x)) : à l'avant gauche du plateau dans la
   // vue par défaut (caméra à alpha = π/4).
   const PLATE_ACTION_CENTER_DEG = -35;
   const PLATE_ACTION_Y = 0.3;
-  const PLATE_ACTION_ICON_MM = 12;
+  const PLATE_ACTION_ICON_MM = 22;
   const plateActions = [
     { icon: Upload, title: 'Importer un modèle', description: 'Ajoutez un fichier STL, GLB ou GLTF sur le plateau.' },
     { icon: BoxSelect, title: 'Tout sélectionner', description: 'Sélectionnez tous les modèles présents sur le plateau.' },
@@ -103,6 +106,7 @@ function createButtonIcon(st: ViewportState, k: number, action: (typeof st.plate
   icon.rotation.y = Math.PI - tMid;
   icon.isPickable = false;
   icon.parent = plateActionRoot;
+  icon.renderingGroupId = PLATE_ACTION_RENDER_GROUP;
   const iconTex = new BABYLON.DynamicTexture(`plateActionIconTex${k}`, { width: 128, height: 128 }, scene, true);
   iconTex.hasAlpha = true;
   const iconMat = new BABYLON.StandardMaterial(`plateActionIconMat${k}`, scene);
@@ -181,6 +185,9 @@ function setupPlateActionsPart3(st: ViewportState) {
     mesh.parent = plateActionRoot;
 
     mesh.material = glassDiscMat;
+    // Groupe de rendu 2 (profondeur effacée avant lui) : les traits de la grille, qui portent un décalage de profondeur
+    // (zOffset -4), ne passent plus à travers le verre ni ne hachurent les contours, à plat comme en perspective rasante.
+    mesh.renderingGroupId = PLATE_ACTION_RENDER_GROUP;
 
     const outline = makeScreenLine(
       `plateActionOutline${k}`,
@@ -190,21 +197,40 @@ function setupPlateActionsPart3(st: ViewportState) {
       1.4,
     );
     outline.parent = plateActionRoot;
+    outline.renderingGroupId = PLATE_ACTION_RENDER_GROUP;
 
     const iconMat = createButtonIcon(st, k, action, center, tMid);
 
     plateActionButtons.push({ mesh, outline, iconMat });
   });
+  // Le matériau de survol est compilé dès maintenant : sinon la première fois qu'il remplace le verre d'un bouton, le
+  // shader n'est pas encore prêt et le bouton disparaît (transparent) le temps de la compilation.
+  const first = plateActionButtons[0]?.mesh;
+  if (first) {
+    st.plateActionHoverMat.forceCompilationAsync(first).catch(() => undefined); // échec : repli sur la compilation au survol
+  }
 }
 
 function setupUpdatePlateActionVisibility(st: ViewportState) {
-  const { flat, plateActionRoot } = st;
+  const { PLATE_SURFACE_Y, camera, plateActionRoot, scene } = st;
   let plateActionPreviewActive = false;
   const updatePlateActionVisibility = () => {
-    // Interface classique : ces boutons sont dans le panneau de gauche (ClassicApp), pas autour du plateau.
-    plateActionRoot.setEnabled(!flat && !st.modelingActive && !plateActionPreviewActive);
+    // Caméra sous le plateau : leurs contours blancs flottent autour du verre (cf. plateActionsPolicy.ts).
+    plateActionRoot.setEnabled(plateActionsEnabled({
+      modeling: st.modelingActive,
+      previewActive: plateActionPreviewActive,
+      aboveCamera: cameraAbovePlate(camera.globalPosition.y, PLATE_SURFACE_Y),
+    }));
   };
   updatePlateActionVisibility();
+  // Seul un changement de côté de la caméra rappelle la mise à jour (setEnabled n'est pas appelé à chaque image).
+  let wasAbove = cameraAbovePlate(camera.globalPosition.y, PLATE_SURFACE_Y);
+  scene.onBeforeRenderObservable.add(() => {
+    const above = cameraAbovePlate(camera.globalPosition.y, PLATE_SURFACE_Y);
+    if (above === wasAbove) return;
+    wasAbove = above;
+    updatePlateActionVisibility();
+  });
   const onPlateActionModeChanged = () => updatePlateActionVisibility();
   const onPlateActionPreviewToggled = (e: Event) => {
     plateActionPreviewActive = !!(e as CustomEvent<{ active: boolean }>).detail?.active;

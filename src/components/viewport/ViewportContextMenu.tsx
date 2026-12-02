@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import type * as BABYLON from 'babylonjs';
-import { showError } from '@/utils/toast';
 import { ApexSlider } from '../ApexSlider';
 import { PracticalModelsGrid, fetchPracticalModelFile, prewarmPracticalModels } from '../PracticalModelsGrid';
 import styles from './ViewportContextMenu.module.scss';
@@ -249,7 +248,7 @@ const ModelsItem: React.FC<{
                         window.addEventListener('apex-import-model-settled', () => pendingTestNames.current.delete(testName), { once: true });
                         void fetchPracticalModelFile(model, testName)
                           .then((file) => emitApex('apex-import-model', file))
-                          .catch(() => showError(`Échec du chargement du modèle : ${model.fileName}.`));
+                          .catch(() => console.error(`Échec du chargement du modèle : ${model.fileName}.`));
                         onPicked();
                         hideTooltip();
                       }}
@@ -353,7 +352,7 @@ export const ViewportContextMenu: React.FC<ViewportContextMenuProps> = ({
   if (!contextMenu) return null;
   return createPortal(
         <>
-          {/* Apparition du menu : fondu + léger glissement, puis les entrées en cascade. */}
+          {/* Apparition du menu : fond, puis texte, puis séparateurs, puis « Ajouter… » (cf. le .scss). */}
           <div
             style={{ position: 'fixed', inset: 0, zIndex: 9999 }}
             onClick={() => setContextMenu(null)}
@@ -388,10 +387,12 @@ export const ViewportContextMenu: React.FC<ViewportContextMenuProps> = ({
             <div className={styles.item} onClick={() => runAction(() => emitApex('apex-arrange-models'))} {...menuTooltip(ARRANGE_ALL_TIP)}>Disposer automatiquement</div>
             <div className={styles.item} onClick={() => runAction(() => emitApex('apex-arrange-selection'))} {...menuTooltip(ARRANGE_SELECTION_TIP)}>Disposer la sélection</div>
             <div className={styles.item} onClick={() => runAction(() => emitApex('apex-toggle-lock-models'))} {...menuTooltip(LOCK_TIP)}>Verrouiller / déverrouiller la sélection</div>
-            <div className={styles.separator} />
-            <PrimitiveItem runAction={runAction} />
-            <ModelsItem modelsRef={modelsRef} onPicked={() => setContextMenu(null)} />
-            <div className={styles.separator} />
+            <div className={styles.group}>
+              <div className={styles.separator} />
+              <PrimitiveItem runAction={runAction} />
+              <ModelsItem modelsRef={modelsRef} onPicked={() => setContextMenu(null)} />
+              <div className={styles.separator} />
+            </div>
             </>)}
             {contextSpace !== 'preparation' && (<>
               {SPACE_MENU_ITEMS[contextSpace].labels.map((label) => (

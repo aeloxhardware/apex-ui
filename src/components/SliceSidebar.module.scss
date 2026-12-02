@@ -46,8 +46,6 @@
   padding: 10px 24px;
   border-radius: 999px; // pilule : le verre (corner 999 → demi-hauteur) est entièrement arrondi
   border: none;
-  // Soulignement orange qui épouse l'arrondi de la pilule (bordure inférieure seule, comme l'onglet actif du prototype).
-  box-shadow: inset 0 -3px 0 #f59e0b;
   white-space: nowrap;
   justify-content: center;
 
@@ -89,7 +87,6 @@
 
   &.disabledButton {
     color: rgba(255, 255, 255, 0.3);
-    box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.12);
     cursor: not-allowed;
   }
 }

@@ -57,6 +57,8 @@ function applySubstep(event: Extract<ApexSliceEvent, { type: 'substep' }>) {
 
 function applyProgress(event: ApexSliceEvent) {
   if (event.type === 'substep') { applySubstep(event); return; }
+  // Maillage tétraédrique (Element Ardor) : le viewport l'anime jusqu'à la fin du tranchage.
+  if (event.type === 'tet_mesh') { emitApex('apex-slice-tet-preview', { coords: event.coords, total: event.total }); return; }
   if (event.type !== 'step') return;
   const index = state.steps.findIndex((s) => s.slug === event.slug);
   if (index < 0) return;
@@ -108,6 +110,21 @@ function applyResult(result: ApexSliceResult, gcodeText: string | null) {
   }
 }
 
+/**
+ * Algorithme du mode choisi dans « Réglages Apex » (R-026) ; null : Element Ardor, chemin par défaut du moteur (sans
+ * option, comme avant). Un algorithme que `slice` ne sait pas lancer est refusé ici (état `failed`, rend undefined),
+ * plutôt que d'afficher ses étapes puis de trancher avec Ardor (barre figée).
+ */
+function runnableAlgorithm(): string | null | undefined {
+  const mode = getSlicingMode();
+  const algorithm = ENGINE_ALGORITHM[mode] ?? null;
+  if (algorithm && !RUNNABLE_ALGORITHMS.has(algorithm)) {
+    set({ phase: 'failed', message: `${mode} ne peut pas encore être lancé depuis l'interface : le moteur ne sait pas le lancer. Choisissez un autre mode dans « Réglages Apex ».` });
+    return undefined;
+  }
+  return algorithm;
+}
+
 export const sliceController = {
   subscribe(listener: () => void) {
     listeners.add(listener);
@@ -134,15 +151,8 @@ export const sliceController = {
     }
     let unsubscribe: (() => void) | undefined;
     try {
-      // Étapes de l'algorithme choisi dans « Réglages Apex » (R-026). Element Ardor est le chemin par défaut du
-      // moteur : sans option, comme avant. Un algorithme que `slice` ne sait pas lancer est refusé ici, plutôt que
-      // d'afficher ses étapes puis de trancher avec Ardor (barre figée).
-      const mode = getSlicingMode();
-      const algorithm = ENGINE_ALGORITHM[mode] ?? null;
-      if (algorithm && !RUNNABLE_ALGORITHMS.has(algorithm)) {
-        set({ phase: 'failed', message: `${mode} ne peut pas encore être lancé depuis l'interface : le moteur ne sait pas le lancer. Choisissez un autre mode dans « Réglages Apex ».` });
-        return;
-      }
+      const algorithm = runnableAlgorithm();
+      if (algorithm === undefined) return;
       const { steps } = await bridge.sliceSteps(algorithm && algorithm !== 'element-ardor' ? algorithm : undefined);
       set({ steps: steps.map((s) => ({ ...s, label: stepLabel(s.slug, s.label) })) });
 
@@ -158,6 +168,7 @@ export const sliceController = {
       set({ phase: 'failed', message: err instanceof Error ? err.message : String(err) });
     } finally {
       unsubscribe?.();
+      emitApex('apex-slice-tet-preview', null); // fin de l'animation du maillage, modèles réaffichés
     }
   },
 };

@@ -1,0 +1,130 @@
+@use '../../styles/apex-ui' as ui;
+
+// Colonne de commandes sur le côté gauche de la pilule. Elle reste À L'INTÉRIEUR de la pilule, à `$inset` de son bord : le
+// haut et le bas de la colonne suivent l'arc de la pilule (rayon = moitié du cercle de l'Assistant, 95 px) décalé de `$inset`.
+// La largeur va jusqu'au point où cet arc devient vertical, pour que la case du haut et celle du bas ne débordent pas.
+$pill-radius: 47.5px; // = SIZE / 2 dans AssistantCorner.tsx
+$inset: 6px;
+$arc: $pill-radius - $inset; // rayon de l'arc intérieur
+$cell-width: 42px; // ≈ $arc : l'arc touche le bord droit de la colonne à la verticale
+$inner-radius: 4px; // coins entre les cases et côté fil de discussion : petits, pour que les cases paraissent liées (8 px avant)
+// Coin extérieur : ellipse qui épouse l'arc intérieur (écart < 1 px au bord, la case reste dans la pilule).
+$outer-x: $cell-width - $inner-radius;
+
+.column {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-self: stretch; // la colonne occupe toute la hauteur de la pilule
+  gap: 4px;
+  width: $cell-width;
+  margin: $inset 0 $inset $inset;
+}
+
+// Une case : la forme. Ce qu'elle porte (bouton, compteur) la remplit entièrement et est découpé par elle : une seule pièce.
+.cell {
+  position: relative;
+  display: flex;
+  flex: 1 1 0; // les cases se partagent toute la hauteur : elles remplissent toujours le panneau
+  align-items: center;
+  justify-content: center;
+  width: $cell-width;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: $inner-radius;
+  background: ui.$surface;
+  box-shadow: ui.$element-shadow; // ombre portée du standard Apex, sur chaque case (le bouton de parole seul compris)
+}
+
+// Case du haut et case du bas : leur coin extérieur suit l'arc de la pilule.
+.top {
+  border-top-left-radius: $outer-x $arc;
+}
+
+.bottom {
+  border-bottom-left-radius: $outer-x $arc;
+}
+
+// Bouton de parole seul (avant la conversation) : un croissant sur toute la hauteur, qui suit tout le côté de la pilule.
+.alone {
+  border-top-left-radius: $outer-x $arc;
+  border-bottom-left-radius: $outer-x $arc;
+}
+
+// Compteur de contexte : au milieu, plus haut que les boutons ; le remplissage monte avec l'occupation.
+.meter {
+  color: ui.$ink-strong;
+  cursor: default;
+}
+
+.fill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(255, 255, 255, 0.14);
+  transition: height 0.4s ease;
+}
+
+.value {
+  position: relative;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+
+  small {
+    margin-left: 1px;
+    color: ui.$ink-faint;
+    font-size: 9.5px;
+    font-weight: 500;
+  }
+}
+
+// Approche de la fin : orange d'Apex (mise en évidence). Pleine : rouge d'alerte d'Apex.
+.warning {
+  .fill {
+    background: ui.$amber-fill;
+  }
+
+  .value {
+    color: ui.$amber;
+  }
+}
+
+.full {
+  .fill {
+    background: rgba(255, 45, 85, 0.22);
+  }
+
+  .value {
+    color: #ff2d55;
+  }
+}
+
+// Micro barré : un trait en diagonale se dessine sur l'icône quand l'écoute est interrompue, et se retire quand elle reprend.
+.micIcon {
+  position: relative;
+  display: inline-flex;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 26px;
+    height: 2px;
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(45deg) scaleX(0);
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.micOff::after {
+  transform: translate(-50%, -50%) rotate(45deg) scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micIcon::after {
+    transition: none;
+  }
+}

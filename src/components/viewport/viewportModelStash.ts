@@ -4,10 +4,9 @@
 // matières. Seul l'historique Ctrl+Z (qui tient des maillages vivants) ne survit pas au démontage.
 import * as BABYLON from 'babylonjs';
 import { emitApex, onApex } from '@/events/apexEvents';
-import { isProjectDirty, PROJECT_3MF_KEY } from '@/utils/projectSave';
+import { isProjectDirty, PROJECT_3MF_KEY, PROJECT_NAME_KEY } from '@/utils/projectSave';
 import { stashDrop, stashPut, stashPutText, stashTake } from '@/utils/spaceStash';
 import { buildThreeMf, type ThreeMfPart } from '@/utils/threeMf';
-import { showWarning } from '@/utils/toast';
 import { createOrcaModelMaterial } from '../orcaModelMaterial';
 import { registerRestoredModels } from './viewportHistory';
 import { describeSubMeshes } from './viewportSelectionActions';
@@ -62,7 +61,10 @@ function plateParts(st: ViewportState): ThreeMfPart[] {
 function stashProjectThreeMf(st: ViewportState) {
   if (!isProjectDirty()) return;
   void buildThreeMf({ parts: plateParts(st) })
-    .then((bytes) => stashPut(PROJECT_3MF_KEY, bytes))
+    .then(async (bytes) => {
+      await stashPut(PROJECT_3MF_KEY, bytes);
+      await stashPutText(PROJECT_NAME_KEY, st.modelsRef.current.values().next().value?.name ?? '');
+    })
     .catch((err) => console.error('Mise en réserve du projet 3MF impossible :', err));
 }
 
@@ -81,11 +83,11 @@ export function stashPlateModels(st: ViewportState) {
     };
     void stashPutText(MODELS_KEY, JSON.stringify(plate)).catch((err) => {
       console.error('Écriture de la réserve des modèles impossible :', err);
-      showWarning("Les modèles du plateau n'ont pas pu être mis en réserve.");
+      console.warn("Les modèles du plateau n'ont pas pu être mis en réserve.");
     });
   } catch (err) {
     console.error('Mise en réserve des modèles impossible :', err);
-    showWarning("Les modèles du plateau n'ont pas pu être mis en réserve.");
+    console.warn("Les modèles du plateau n'ont pas pu être mis en réserve.");
   }
 }
 
@@ -114,6 +116,7 @@ async function restorePlateModels(st: ViewportState) {
   if (!bytes) return;
   // La scène vivante répond désormais pour le projet : la copie 3MF déposée au démontage est périmée.
   void stashDrop(PROJECT_3MF_KEY);
+  void stashDrop(PROJECT_NAME_KEY);
   // Viewport déjà démonté (montage double du mode développement) : la réserve est rendue intacte.
   if (st.scene.isDisposed) {
     void stashPut(MODELS_KEY, bytes);
@@ -135,12 +138,11 @@ async function restorePlateModels(st: ViewportState) {
       root.setEnabled(!st.gcodePreviewActive);
       st.modelsRef.current.add(root);
     });
-    st.applyModelShading();
     registerRestoredModels(st);
     announceModels(st);
   } catch (err) {
     console.error('Relecture des modèles du plateau impossible :', err);
-    showWarning("Les modèles du plateau n'ont pas pu être restaurés.");
+    console.warn("Les modèles du plateau n'ont pas pu être restaurés.");
   }
 }
 
@@ -150,7 +152,9 @@ export function setupViewportModelStash(st: ViewportState) {
   // Enregistrement du projet : réponse synchrone, comme l'export STL du tranchage.
   const offExport = onApex('apex-export-plate-3mf', ({ resolve }) => {
     const parts = plateParts(st);
-    resolve(parts.length === 0 ? Promise.resolve(null) : buildThreeMf({ parts }).catch(() => null));
+    // Le Set garde l'ordre d'insertion : le premier modèle est le premier importé encore présent.
+    const first = st.modelsRef.current.values().next().value;
+    resolve(parts.length === 0 ? Promise.resolve(null) : buildThreeMf({ parts }).catch(() => null), first?.name);
   });
   st.offModelStash = () => {
     offRequest();

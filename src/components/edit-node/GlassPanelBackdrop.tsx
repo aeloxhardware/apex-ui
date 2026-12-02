@@ -4,7 +4,6 @@ import { usePortalRoot } from '@/components/GpuWarningFrame';
 import { ATTRACT_THIN, DEFAULT_GLASS, LiquidGlassRenderer, type GlassLens } from './liquidGlass';
 import { glassSigma, newGlassLive, reactiveGlassParams, type GlassLive } from './glassReaction';
 
-import { isFlatUi } from '@/utils/interfaceMode';
 import { drawVeilTiles, veilNow, veilState } from '@/utils/veilTimeline';
 
 /** Couleur de fond réelle derrière le canevas 3D : premier ancêtre au fond non transparent. */
@@ -128,7 +127,10 @@ export function GlassPanelBackdrop({
   distortion = 1,
   dispersion = DEFAULT_GLASS.dispersion,
   liveRef,
+  underline,
 }: {
+  /** Soulignement du bord bas dessiné dans le verre (il épouse la forme déformée) : épaisseur px CSS + couleur RGBA 0–1. */
+  underline?: { px: number; color: readonly [number, number, number, number] };
   /** État vivant du verre (réaction au pointeur, cf. useGlassReaction), lu à chaque image ; absent : verre statique. */
   liveRef?: React.RefObject<GlassLive>;
   targetRef: React.RefObject<HTMLElement | null>;
@@ -151,8 +153,7 @@ export function GlassPanelBackdrop({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    // Interface à plat : aucun verre WebGL (les panneaux sont opaques, cf. FlatUi.tsx).
-    if (!canvas || !enabled || isFlatUi()) return;
+    if (!canvas || !enabled) return;
     let renderer: LiquidGlassRenderer;
     try {
       renderer = new LiquidGlassRenderer(canvas, true);
@@ -177,8 +178,10 @@ export function GlassPanelBackdrop({
       }
       const r = el.getBoundingClientRect();
       const s = scene.getBoundingClientRect();
-      const strength = Number(getComputedStyle(el).opacity);
-      if (r.width < 2 || r.height < 2 || !(strength > 0.001)) {
+      const cs = getComputedStyle(el);
+      const strength = Number(cs.opacity);
+      // Le calque est porté hors du panneau : `visibility: hidden` hérité (Accueil, Paramètres) ne le cache pas tout seul.
+      if (r.width < 2 || r.height < 2 || !(strength > 0.001) || cs.visibility === 'hidden') {
         if (shown) { renderer.clear(); shown = false; }
         return;
       }
@@ -205,12 +208,14 @@ export function GlassPanelBackdrop({
         box: { halfW, halfH, corner: Math.min(corner + Math.max(lv.gh, 0), halfH) },
         attract: { x: lv.mx, y: lv.my, pull: lv.pull, sigma: glassSigma(r.width / 2, r.height / 2) },
       }];
-      renderer.render(lenses, dpr, reactiveGlassParams(
-        whiteRim
-          ? { ...DEFAULT_GLASS, blurPx, dispersion }
-          : { ...DEFAULT_GLASS, blurPx, dispersion, fresnelFactor: 0, glareFactor: 0, edgeShade: 1 },
-        lv, distortion, whiteRim,
-      ));
+      const base = whiteRim
+        ? { ...DEFAULT_GLASS, blurPx, dispersion }
+        : { ...DEFAULT_GLASS, blurPx, dispersion, fresnelFactor: 0, glareFactor: 0, edgeShade: 1 };
+      renderer.render(lenses, dpr, {
+        ...reactiveGlassParams(base, lv, distortion, whiteRim),
+        underlinePx: underline?.px ?? 0,
+        underlineColor: underline?.color ?? [0, 0, 0, 0],
+      });
       shown = true;
     };
     window.addEventListener(SCENE_RENDERED_EVENT, frame);
@@ -219,7 +224,7 @@ export function GlassPanelBackdrop({
       stopWatching();
       window.removeEventListener(SCENE_RENDERED_EVENT, frame);
     };
-  }, [targetRef, corner, enabled, warp, blurPx, whiteRim, distortion, dispersion, portalRoot, liveRef]);
+  }, [targetRef, corner, enabled, warp, blurPx, whiteRim, distortion, dispersion, portalRoot, liveRef, underline?.px, underline?.color]);
 
   return createPortal(
     <canvas

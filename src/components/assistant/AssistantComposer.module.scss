@@ -1,0 +1,16 @@
+.row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+// Contexte plein : consigne à la place des petits traits.
+.full {
+  margin: 0;
+  flex: 1 1 auto;
+  color: #ff2d55; // rouge d'alerte d'Apex
+  font-size: 12.5px;
+  line-height: 1.3;
+}

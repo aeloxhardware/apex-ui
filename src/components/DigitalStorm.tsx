@@ -13,9 +13,13 @@ import { startDigitalStorm } from './digitalStormEngine';
 interface DigitalStormProps {
   /** Appelé une fois, après la première image (ou si WebGL est indisponible). */
   onReady?: () => void;
+  /** Autre shader plein écran de même interface (grille infinie) ; la boucle, le plafond de pixels et l'id du canevas restent ceux de l'orage. */
+  fragment?: string;
+  /** Faux : fond fixe (une image, sans boucle). */
+  animated?: boolean;
 }
 
-const DigitalStorm: React.FC<DigitalStormProps> = ({ onReady }) => {
+const DigitalStorm: React.FC<DigitalStormProps> = ({ onReady, fragment, animated = true }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readyRef = useRef(onReady);
@@ -43,13 +47,13 @@ const DigitalStorm: React.FC<DigitalStormProps> = ({ onReady }) => {
       readyRef.current?.();
     };
     const onContextRestored = () => setGeneration((value) => value + 1);
-    const engine = container && canvas && gl ? startDigitalStorm({ gl, canvas, container, announce, onContextRestored }) : null;
+    const engine = container && canvas && gl ? startDigitalStorm({ gl, canvas, container, announce, onContextRestored, ...(fragment ? { fragment } : {}), animated }) : null;
     if (!engine) {
       announce();
       return undefined;
     }
     return engine.dispose;
-  }, [generation]);
+  }, [generation, fragment, animated]);
 
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>

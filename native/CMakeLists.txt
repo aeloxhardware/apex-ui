@@ -92,6 +92,19 @@ if(ELECTRON_HEADERS)
     apex_edit_flags(apex_backdrop)
     target_link_libraries(apex_backdrop PRIVATE "${ELECTRON_NODE_LIB}" delayimp d3d11 dxgi dcomp comctl32 user32 gdi32)
     target_link_options(apex_backdrop PRIVATE /DELAYLOAD:node.exe)
+    # Boite « Enregistrer sous » native avec options ajoutees dans la boite (IFileDialogCustomize) :
+    # addon independant, charge dans le processus principal (electron/file-dialog.cjs).
+    add_library(apex_filedialog SHARED src/filedialog.cpp src/win_delay_load_hook.cpp)
+    set_target_properties(apex_filedialog PROPERTIES
+      PREFIX ""
+      SUFFIX ".node"
+      RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+      LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+    target_include_directories(apex_filedialog PRIVATE "${ELECTRON_HEADERS}")
+    target_compile_definitions(apex_filedialog PRIVATE NAPI_VERSION=8 BUILDING_NODE_EXTENSION)
+    apex_edit_flags(apex_filedialog)
+    target_link_libraries(apex_filedialog PRIVATE "${ELECTRON_NODE_LIB}" delayimp ole32 shell32 user32 uuid)
+    target_link_options(apex_filedialog PRIVATE /DELAYLOAD:node.exe)
   endif()
 endif()
 

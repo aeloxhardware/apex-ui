@@ -16,6 +16,19 @@
  */
 import * as BABYLON from 'babylonjs';
 import { localPointOf } from '@/utils/meshScale';
+import { hideBottomTip, showBottomTip, type BottomTip } from './edit-node/bottomTooltip';
+
+/** Textes de bas d'écran des anneaux de rotation (fournis par l'utilisateur, 2026-12-01) : ne pas reformuler. Le bandeau n'affiche que `desc` : la phrase d'ouverture y est donc incluse. */
+const ROTATE_RING_TIPS = {
+  hover: {
+    title: 'Arc de pivot de rotation',
+    desc: 'Arc de pivot de rotation. Maintenez le bouton gauche de souris enfoncé pour tourner l’objet autour de cet axe.',
+  },
+  dragging: {
+    title: 'Arc de pivot de rotation',
+    desc: 'Arc de pivot de rotation. Glisser sur les graduations pour la rotation par crans, glisser n’importe où ailleurs pour la rotation libre.',
+  },
+} satisfies Record<string, BottomTip>;
 
 const OFFSET = 5; // mm ajoutés au rayon de la sphère englobante
 const SCALE_STEPS = 72;
@@ -96,6 +109,7 @@ export class OrcaRotateGizmo {
   attach(mesh: BABYLON.AbstractMesh | null) {
     if (this.dragging >= 0) this.endDrag();
     this.mesh = mesh && !mesh.isDisposed() ? mesh : null;
+    if (this.hover >= 0) hideBottomTip();
     this.hover = -1;
     this.setVisible(!!this.mesh);
     if (this.mesh) this.fitToMesh();
@@ -105,6 +119,7 @@ export class OrcaRotateGizmo {
     this.scene.onPointerObservable.remove(this.pointerObserver);
     this.scene.onBeforeRenderObservable.remove(this.renderObserver);
     this.setCursor('');
+    if (this.hover >= 0 || this.dragging >= 0) hideBottomTip();
     this.layer.dispose();
   }
 
@@ -417,6 +432,8 @@ export class OrcaRotateGizmo {
       if (hover !== this.hover) {
         this.hover = hover;
         this.setCursor(hover >= 0 ? 'grab' : '');
+        if (hover >= 0) showBottomTip(ROTATE_RING_TIPS.hover);
+        else hideBottomTip();
       }
     } else if (type === BABYLON.PointerEventTypes.POINTERDOWN) {
       const event = info.event as PointerEvent;
@@ -441,6 +458,7 @@ export class OrcaRotateGizmo {
     this.applied = 0;
     this.lastLabel = '';
     this.setCursor('grabbing');
+    showBottomTip(ROTATE_RING_TIPS.dragging);
     this.updateArc(this.rings[index]);
   }
 
@@ -491,6 +509,8 @@ export class OrcaRotateGizmo {
     this.applied = 0;
     this.label?.setEnabled(false);
     this.setCursor(this.hover >= 0 ? 'grab' : '');
+    if (this.hover >= 0) showBottomTip(ROTATE_RING_TIPS.hover);
+    else hideBottomTip();
     this.options.onDragEnd?.();
     this.fitToMesh();
   }

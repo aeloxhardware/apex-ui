@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { orbitAngles } from './orbitMath';
+import { frontAngle, orbitAngles } from './orbitMath';
 
 describe('orbitAngles', () => {
   it("autour de l'axe vertical, seul alpha change", () => {
@@ -20,5 +20,15 @@ describe('orbitAngles', () => {
     expect(r.beta).toBeGreaterThan(0);
     expect(r.beta).toBeLessThan(Math.PI);
     expect(r.clamped).toBe(true);
+  });
+});
+
+describe('frontAngle', () => {
+  it("donne l'angle du point de l'anneau tourné vers la caméra", () => {
+    expect(frontAngle(1, 0, 2)).toBeCloseTo(0);
+    expect(frontAngle(0, 3, 2)).toBeCloseTo(Math.PI / 2);
+  });
+  it("garde l'angle précédent quand la caméra regarde le long de l'axe", () => {
+    expect(frontAngle(0, 0, 1.2)).toBe(1.2);
   });
 });

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import clsx from 'clsx';
 import { User } from '@/lib/icons';
@@ -38,7 +38,7 @@ interface AmsSlotProps {
   prev: GhostSpool | undefined;
   index: number;
   layout: AmsLayout;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, from: DOMRect) => void;
   /** Insère un matériau à la position `at` (0 = avant la première bobine). */
   onAdd: (at: number, anchor: HTMLElement) => void;
   /** Poubelle (le « + » de fin) : sa position, si la bobine glissée en est proche, et le retrait au relâchement. */
@@ -46,6 +46,8 @@ interface AmsSlotProps {
   near: boolean;
   onDragState: (dragging: boolean, near: boolean) => void;
   onRemove: (id: string) => void;
+  /** Fiche ouverte depuis cette bobine : l'emplacement reste vide le temps qu'elle est partie. */
+  hidden: boolean;
 }
 
 /** Le pointeur (en `x`,`y` dans la page) est-il DANS la poubelle ? */
@@ -58,16 +60,15 @@ function nearTrash(trash: HTMLElement | null, x: number, y: number): boolean {
 }
 
 /**
- * Une bobine de l'AMS : se glisse pour changer de place (donc de numéro), un clic ouvre la fiche de son profil ; les
- * joues sont bleues et une icône « personne » apparaît au survol quand le profil a été modifié par l'utilisateur ; un
+ * Une bobine de l'AMS : se glisse pour changer de place (donc de numéro), un double-clic ouvre la fiche de son profil ; les
+ * joues sont toujours gris 474951 et une icône « personne » apparaît au survol quand le profil a été modifié par l'utilisateur ; un
  * « + » apparaît entre elle et la précédente quand on passe entre les deux.
  */
-export const AmsSlot: React.FC<AmsSlotProps> = ({ self, prev, index, layout, onOpen, onAdd, trashRef, near, onDragState, onRemove }) => {
+export const AmsSlot: React.FC<AmsSlotProps> = ({ self, prev, index, layout, onOpen, onAdd, trashRef, near, onDragState, onRemove, hidden }) => {
   const { entry, profile } = self;
   const controls = useDragControls();
   const dragged = useRef(false);
   const nearRef = useRef(false);
-  const [held, setHeld] = useState(false);
   const tip = profile ? bottomTip(materialNameOf(profile), spoolSlotTip(profile)) : {};
   return (
     <Reorder.Item
@@ -84,7 +85,6 @@ export const AmsSlot: React.FC<AmsSlotProps> = ({ self, prev, index, layout, onO
       onDragStart={() => {
         dragged.current = true;
         nearRef.current = false;
-        setHeld(true);
         onDragState(true, false);
       }}
       onDrag={(_, info) => {
@@ -97,7 +97,6 @@ export const AmsSlot: React.FC<AmsSlotProps> = ({ self, prev, index, layout, onO
         const drop = nearRef.current;
         nearRef.current = false;
         onDragState(false, false);
-        setHeld(false);
         if (drop) onRemove(entry.id);
         setTimeout(() => {
           dragged.current = false;
@@ -105,10 +104,12 @@ export const AmsSlot: React.FC<AmsSlotProps> = ({ self, prev, index, layout, onO
       }}
     >
       <div
-        className={clsx(styles.spoolBody, held && styles.held)}
+        className={styles.spoolBody}
+        data-ams-spool={entry.id}
+        style={hidden ? { visibility: 'hidden' } : undefined}
         onPointerDown={(e) => controls.start(e)}
-        onClick={() => {
-          if (!dragged.current) onOpen(entry.id);
+        onDoubleClick={(e) => {
+          if (!dragged.current) onOpen(entry.id, e.currentTarget.getBoundingClientRect());
         }}
         {...tip}
       >

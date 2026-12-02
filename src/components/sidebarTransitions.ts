@@ -1,5 +1,6 @@
 import type React from 'react';
 import { playUiSound } from '@/utils/uiSound';
+import { isPrepPreviewSwitch } from '@/utils/instantSwitch';
 import { CONTAINER_RESHAPE_DURATION, SPACE_LABELS, SPACE_SOUNDS } from './sidebarData';
 import type { SidebarTool, TabName } from './sidebarHooks';
 
@@ -52,6 +53,8 @@ export function makePlaySpaceTransition(c: TransitionCtx): PlaySpaceTransition {
     emitApex('apex-space-transition', {
         label,
         onCovered,
+        // Préparation ↔ Prévisualisation : l'interface se pose d'un coup sous le rideau (cf. utils/instantSwitch.ts).
+        instant: isPrepPreviewSwitch(document.documentElement.dataset.apexSpace, space),
       });
   };
 }
@@ -111,7 +114,8 @@ export function makeEnterPreview(c: TransitionCtx, playSpaceTransition: PlaySpac
     if (isModeling) emitApex('apex-leaving-modeling');
     // Depuis Préparation : la boîte des modèles et les icônes de la pilule disparaissent dès le
     // clic, avant que la pilule ne commence à se déformer (sous le rideau, à `onCovered`).
-    else emitApex('apex-entering-preview');
+    // (Sans animation : depuis Préparation, tout bascule d'un coup sous le rideau.)
+    else if (!isPrepPreviewSwitch(document.documentElement.dataset.apexSpace, 'layers')) emitApex('apex-entering-preview');
     // L'ancien fondu séquencé des panneaux (avant le rideau plein écran) n'a plus de raison
     // d'être : le rideau masque déjà tout pendant que ce switch se produit, donc tout bascule
     // d'un coup sous le voile plutôt qu'en deux temps visibles.

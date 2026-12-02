@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { glassContentShift, glassSigma, glassTarget } from './glassReaction';
+import { glassContentShift, glassSigma, glassTarget, isOverOtherControl } from './glassReaction';
+
+describe('isOverOtherControl', () => {
+  const button = {};
+  const glass = { contains: (n: unknown) => n === button };
+  it("n'attire pas par-dessus un contrôle voisin (interrupteur de perspective)", () => {
+    expect(isOverOtherControl({ closest: () => ({}) }, glass)).toBe(true);
+  });
+  it('attire sur le bouton lui-même et sur le vide', () => {
+    expect(isOverOtherControl({ closest: () => button }, glass)).toBe(false);
+    expect(isOverOtherControl({ closest: () => null }, glass)).toBe(false);
+    expect(isOverOtherControl(null, glass)).toBe(false);
+  });
+});
 
 const BUTTON = { left: 100, top: 100, width: 170, height: 44 };
 const CENTER = { x: 185, y: 122 };
