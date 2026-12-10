@@ -56,6 +56,11 @@ if(ELECTRON_HEADERS)
     # node.lib importe "node.exe" : le crochet de src/win_delay_load_hook.cpp le redirige vers
     # l'executable hote (electron.exe).
     target_link_options(apex_edit PRIVATE /DELAYLOAD:node.exe)
+  elseif(APPLE)
+    # Pas de bibliotheque d'import sous macOS : les symboles N-API sont fournis par l'executable
+    # d'Electron qui charge l'addon, et resolus a ce moment-la (comme node-gyp). Sous Linux, c'est
+    # deja le comportement par defaut d'une bibliotheque partagee.
+    target_link_options(apex_edit PRIVATE -undefined dynamic_lookup)
   endif()
   # Capture du bureau derriere une fenetre (verre liquide qui refracte Windows) : addon independant,
   # charge dans le processus principal (electron/backdrop.cjs). Windows seulement.

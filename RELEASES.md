@@ -2,9 +2,27 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.3.1.14.18.1.378`**
+**Version actuelle : `alpha-0.2.3.1.15.0.0.381`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.3.1.15.0.0.381 — 2026-12-10
+
+- **Mineur** : Apex peut être produit pour **macOS** (Mac à puce Apple), moteur compris, sans Mac : workflow GitHub Actions
+  « macOS (testeurs) » (`.github/workflows/mac.yml`), qui sort un `.dmg` signé en ad hoc dans les artefacts. Le moteur, qui
+  n'était empaqueté pour aucun système, l'est pour macOS par `scripts/package-engine-mac.sh` (Python autonome figé par SHA-256,
+  dépendances de `requirements.lock` vérifiées, noyau `apex_core` compilé, lanceur `apex-engine` à l'emplacement que l'interface
+  attend déjà). `scripts/assemble-mac-app.sh` ajoute modules natifs et moteur à l'app, la signe et fait l'image disque.
+  `native/build.cjs` et `native/CMakeLists.txt` construisent aussi sous macOS et Linux (chemin Windows inchangé, vérifié).
+  Côté moteur (branche `mac-build` d'`apex-engine`) : `scripts/build_cpp.py` hors Windows et job CI macOS ARM. Mode d'emploi :
+  `docs/MAC_BUILD.md` ; décision : ADR 0008. Non vérifié sur un vrai Mac à l'écran (le workflow essaie le moteur et le démarrage
+  de l'app).
+
+**Justification** : niveau **Mineur** relevé (14 → 15 ; Add-ins et Correctif repartent à 0), car c'est une fonction notable
+(une nouvelle plateforme livrable), sans nouvel espace ni nouveau moteur : Moyen, Majeur et Global non relevés. Builds 380 → 381
+(numéro commun : le moteur était à `…14.18.1.380`). Demande de l'utilisateur : « Carte blanche temporaire donnée », pour compiler
+Apex, moteur compris, à destination d'un testeur sous macOS alors que seuls des appareils Windows sont disponibles. Les trois
+réponses précédentes (questions sur la compilation, le Mac, le verre natif) n'avaient pas été versionnées.
 
 ## alpha-0.2.3.1.14.18.1.378 — 2026-12-10
 

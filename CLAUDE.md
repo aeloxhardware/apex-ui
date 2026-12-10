@@ -149,5 +149,8 @@ Adding/removing points on a segment with resampling (23 is rejected, 24 redraw/r
 ### Roadmap
 Détail : [`docs/ROADMAP_UI.md`](docs/ROADMAP_UI.md) — Feuille de route de l'interface (arrangement Orca, crédits à compléter…).
 
+### macOS app for testers (2026-12-10)
+Built on GitHub Actions (`.github/workflows/mac.yml`, no Mac needed), engine packaged with a standalone Python: [`docs/MAC_BUILD.md`](docs/MAC_BUILD.md), ADR 0008.
+
 ### Automatic update (user, 2026-10-31)
 Au lancement de l'app installée (Windows, build de production), `electron/update-flow.cjs` installe sans demander une release plus récente de `aeloxhardware/apex` (manifeste SHA-256 signé Ed25519). Tout : `docs/UPDATES.md` ; règles partagées : `apex/integration/RULES.md` §4.4.

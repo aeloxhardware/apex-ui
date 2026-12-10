@@ -1,0 +1,105 @@
+name: macOS (testeurs)
+# App macOS pour Mac à puce Apple, moteur compris, construite sur une machine macOS de GitHub (aucun Mac
+# nécessaire). Résultat : « Apex-Slicer-macOS-arm64 » dans les artefacts de l'exécution (.dmg, signature ad
+# hoc, non notarisé). Détail, limites et mode d'emploi du testeur : docs/MAC_BUILD.md.
+on:
+  workflow_dispatch:
+    inputs:
+      engine_ref:
+        description: "Branche, étiquette ou commit du dépôt apex-engine"
+        default: mac-build
+  push:
+    branches: [mac-build]
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      # Plus ancien macOS accepté par les binaires compilés ici (std::to_chars sur les décimaux : 13.3).
+      MACOSX_DEPLOYMENT_TARGET: "13.3"
+      APEX_ENGINE_DIR: ${{ github.workspace }}/slicer_engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: aeloxhardware/apex-engine
+          ref: ${{ inputs.engine_ref || 'mac-build' }}
+          path: slicer_engine
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Contrat moteur (schéma et vecteurs identiques des deux côtés)
+        run: node scripts/sync-engine-schema.cjs --check && pnpm vectors:check
+
+      - name: En-têtes d'Electron
+        run: |
+          version=$(node -p "require('electron/package.json').version")
+          mkdir -p "$RUNNER_TEMP/electron-headers"
+          curl -fsSL --retry 3 "https://artifacts.electronjs.org/headers/dist/v$version/node-v$version-headers.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/electron-headers"
+          headers=$(dirname "$(find "$RUNNER_TEMP/electron-headers" -name node_api.h -path '*include/node/*' | head -n1)")
+          echo "ELECTRON_HEADERS=$headers" >> "$GITHUB_ENV"
+
+      - name: Noyau natif de l'interface (édition, convertisseur polaire) et ses tests
+        run: node native/build.cjs --test
+
+      - name: Moteur empaqueté (Python autonome, dépendances figées, noyau natif)
+        run: bash scripts/package-engine-mac.sh slicer_engine build/engine-mac
+
+      - name: Moteur empaqueté, essai (noyau natif chargé, tranchage d'un modèle de test)
+        run: |
+          engine=build/engine-mac
+          APEX_CPP_LIB_DIR="$PWD/$engine/cpp/lib" "$engine/python/bin/python3" -E -s -B -c \
+            "import sys; sys.path.insert(0, '$engine'); from core import _cpp; ok = _cpp.available(); print('noyau natif :', ok, _cpp.load_error()); sys.exit(0 if ok else 1)"
+          "$engine/apex-engine" steps > steps.json
+          contract=$(python3 -c "import json; print(json.load(open('steps.json'))['contract'])")
+          out="$RUNNER_TEMP/slice-out"; mkdir -p "$out"
+          printf '{"contract": %s, "mesh": "%s", "output_dir": "%s"}' "$contract" \
+            "$APEX_ENGINE_DIR/res/test_models/l_shape_overhang.stl" "$out" > "$RUNNER_TEMP/request.json"
+          "$engine/apex-engine" slice --request "$RUNNER_TEMP/request.json" | tail -n 1
+          ls -la "$out"
+          ls "$out"/*.gcode
+
+      - name: Interface (vite)
+        run: pnpm build
+
+      - name: App (electron-builder, sans signature)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          # Icône macOS : 512 px au minimum ; la plus grande du dépôt fait 256 px (agrandie en attendant mieux).
+          sips -z 512 512 electron/icon-256.png --out "$RUNNER_TEMP/icon-mac.png"
+          pnpm exec electron-builder --mac dir --arm64 -c.mac.icon="$RUNNER_TEMP/icon-mac.png"
+
+      - name: Assemblage, signature ad hoc, image disque
+        run: |
+          version=$(node -p "require('./package.json').apexVersion")
+          echo "DMG=Apex-Slicer-$version-macOS-arm64.dmg" >> "$GITHUB_ENV"
+          bash scripts/assemble-mac-app.sh "release/mac-arm64/Apex Slicer.app" build/engine-mac "Apex-Slicer-$version-macOS-arm64.dmg"
+
+      - name: App installée, essai du moteur depuis l'app signée
+        run: |
+          engine="release/mac-arm64/Apex Slicer.app/Contents/Resources/engine"
+          "$engine/apex-engine" steps | head -c 300; echo
+
+      - name: App, essai de démarrage (30 s, informatif)
+        continue-on-error: true
+        run: |
+          "release/mac-arm64/Apex Slicer.app/Contents/MacOS/Apex Slicer" > app.log 2>&1 &
+          pid=$!
+          sleep 30
+          if kill -0 "$pid" 2>/dev/null; then echo "l'app tourne toujours après 30 s"; kill "$pid"; status=0; else wait "$pid"; status=$?; echo "l'app s'est arrêtée (code $status)"; fi
+          tail -n 80 app.log
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Apex-Slicer-macOS-arm64
+          path: ${{ env.DMG }}
+          if-no-files-found: error
+          retention-days: 30
