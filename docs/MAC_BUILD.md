@@ -2,6 +2,9 @@
 
 Décision et raisons : [ADR 0008](adr/0008-app-macos-testeurs.md).
 
+**Version de test, jamais une release** : le moteur y est empaqueté avec un Python embarqué, que la décision R-011 / R-014 du
+dépôt `apex` exclut de toute release (moteur livré entièrement en C++).
+
 ## Produire l'app (depuis Windows)
 
 1. GitHub, dépôt `aeloxhardware/apex-ui`, onglet **Actions**, workflow **« macOS (testeurs) »**, bouton **Run workflow**.
