@@ -12,8 +12,10 @@ de l'interface (`native/`) et celui du moteur (`cpp/`) sont portables. Seuls leu
    (`workflow_dispatch`, avec le choix de la branche du moteur) ou par un push sur `mac-build`. Gratuit : les dépôts sont publics.
 2. Moteur empaqueté par `scripts/package-engine-mac.sh` : Python autonome (python-build-standalone, version et SHA-256 figées),
    dépendances de `requirements.lock` avec empreintes vérifiées, noyau `apex_core` compilé par le `build_cpp.py` du moteur, et un
-   lanceur `apex-engine` (même interface en ligne de commande que `python main.py`). C'est un empaquetage de transition : le
-   moteur natif sans Python (RULES §5.1) le remplacera sans toucher l'interface.
+   lanceur `apex-engine` (même interface en ligne de commande que `python main.py`). C'est un empaquetage **pour les testeurs
+   seulement** : la décision de l'utilisateur du 2026-10-26 (R-011, R-014 du dépôt `apex`) exclut tout Python embarqué d'une
+   release, le moteur livré devant être entièrement en C++. Ce `.dmg` n'est donc jamais publié en release ; le moteur natif sans
+   Python (RULES §5.1) remplacera cet empaquetage sans toucher l'interface.
 3. `native/build.cjs` et `native/CMakeLists.txt` construisent aussi sous macOS et Linux (clang ou g++, `-undefined dynamic_lookup`
    pour l'addon N-API sous macOS). Le chemin Windows est inchangé.
 4. `package.json` n'est pas modifié : l'app sort d'`electron-builder --mac dir`, puis `scripts/assemble-mac-app.sh` y ajoute les
