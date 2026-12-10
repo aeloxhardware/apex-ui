@@ -1,9 +1,8 @@
+import { NewProjectButton } from './NewProjectButton';
 import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FolderOpen, Plus } from '@/lib/icons';
-import { emitApex } from '@/events/apexEvents';
+import { FolderOpen } from '@/lib/icons';
 import { openProjectOnPlate, PROJECT_FILE_EXT } from '@/utils/projectOpen';
-import { setCurrentProjectPath } from '@/utils/projectSave';
 import { singleFlight } from '@/utils/singleFlight';
 import { CustomTooltip } from './CustomTooltip';
 import { ExternalScrollArea } from './ExternalScrollArea';
@@ -65,9 +64,7 @@ export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClass
     e.target.value = '';
     if (!file) return;
     if (!PROJECT_FILE_EXT.test(file.name)) return console.warn('Choisissez un fichier .3mf.');
-    await guard(async () =>
-      open(new Uint8Array(await file.arrayBuffer()), file.name, window.apexDesktop?.pathForFile?.(file) ?? null),
-    );
+    await guard(async () => open(new Uint8Array(await file.arrayBuffer()), file.name, window.apexDesktop?.pathForFile?.(file) ?? null));
   };
 
   return (
@@ -89,30 +86,19 @@ export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClass
           onRemoved={(paths) => paths.forEach(remove)}
         />
       ) : (
-      <div className={styles.actions}>
-        <CustomTooltip
-          inline
-          content="Nouveau projet"
-          description="Ouvre l'espace Préparation sur un plateau vide, prêt à recevoir un modèle."
-        >
-          <button type="button" className={styles.action} onClick={() => {
-              setCurrentProjectPath(null);
-              emitApex('apex-go-prepare');
-            }}>
-            <Plus size={16} /> Nouveau projet
-          </button>
-        </CustomTooltip>
-        <CustomTooltip
-          inline
-          content="Importer un projet"
-          description="Charge un projet au format 3MF : ses modèles sont posés sur le plateau."
-        >
-          <button type="button" className={styles.action} onClick={() => input.current?.click()}>
-            <FolderOpen size={16} /> Importer un projet
-          </button>
-        </CustomTooltip>
-        <input ref={input} type="file" accept=".3mf" hidden onChange={(e) => void onPicked(e)} />
-      </div>
+        <div className={styles.actions}>
+          <NewProjectButton className={styles.action} />
+          <CustomTooltip
+            inline
+            content="Importer un projet"
+            description="Charge un projet au format 3MF : ses modèles sont posés sur le plateau et son G-code est relu en Prévisualisation."
+          >
+            <button type="button" className={styles.action} onClick={() => input.current?.click()}>
+              <FolderOpen size={16} /> Importer un projet
+            </button>
+          </CustomTooltip>
+          <input ref={input} type="file" accept=".3mf" hidden onChange={(e) => void onPicked(e)} />
+        </div>
       )}
       {projects.length === 0 ? (
         <p className={styles.empty}>Aucun projet récent.</p>

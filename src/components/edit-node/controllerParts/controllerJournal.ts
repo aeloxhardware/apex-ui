@@ -53,7 +53,9 @@ function setupRestoreJournal(st: EditControllerState) {
     const from = step === 'undo' ? journal.undo : journal.redo;
     const to = step === 'undo' ? journal.redo : journal.undo;
     const entry = from.pop();
-    if (entry) to.push(entry);
+    if (!entry) return;
+    to.push(entry);
+    markProjectDirty();
   };
   Object.assign(st, { journalCommit, journalStep });
 }

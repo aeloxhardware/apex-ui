@@ -23,6 +23,7 @@
 }
 
 .categoriesToolbar {
+  position: relative;
   display: flex;
   flex-direction: row;
   width: 293px;
@@ -72,6 +73,12 @@
     &::-webkit-scrollbar {
       display: none;
     }
+  }
+
+  // Tranchage en cours : les pilules sont floutées comme le menu (cf. SlicingLockOverlay).
+  &:has(> [data-slicing-lock]) > :not([data-slicing-lock]) {
+    filter: blur(4px);
+    pointer-events: none;
   }
 
   // Pendant un morphing (cf. LiquidGlassMorph), le verre animé tient lieu de fond : la pilule

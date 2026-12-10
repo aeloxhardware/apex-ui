@@ -9,6 +9,11 @@
   pointer-events: none;
 }
 
+// La rangée laisse passer la souris vers la scène : chacun de ses contrôles doit la reprendre.
+.perspectiveSwitch {
+  pointer-events: auto;
+}
+
 // Emplacement du bouton de découpe : ses enfants deviennent des éléments de la rangée (gap et centrage communs).
 .slot {
   display: contents;

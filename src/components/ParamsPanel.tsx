@@ -6,6 +6,7 @@ import { HomeBackground } from './HomeBackground';
 import { ApexSelect } from './apex-ui';
 import { BACKGROUNDS, setBackground, useBackground } from '@/utils/backgroundPrefs';
 import { ProjectSettingsPanel } from './ProjectSettingsPanel';
+import { ProjectSaveSettings } from './ProjectSaveSettings';
 import {
   isColorByDeferred,
   setColorByDeferred,
@@ -227,6 +228,7 @@ export const ParamsPanel: React.FC = () => (
         <DisplaySection />
         <StartPageSection />
         <PreviewSection />
+        <ProjectSaveSettings />
         <AssistantSettings />
 
         <section className={styles.section}>

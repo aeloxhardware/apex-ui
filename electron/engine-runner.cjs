@@ -117,15 +117,39 @@ function cancelSlice() {
  * dossier du tranchage ; il est lu ici et transmis tel quel (n tétraèdres x 4 sommets x 3, repère moteur Z vers le
  * haut). Un fichier hors du dossier, absent ou mal dimensionné est ignoré : ce n'est qu'une animation.
  */
+/** Fichier d'aperçu écrit par le moteur : lu seulement s'il est dans le dossier du tranchage, sinon null. */
+function readPreviewFile(event, dir) {
+  const file = path.resolve(String(event.path ?? ''));
+  const same = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+  return same(path.dirname(file), path.resolve(dir)) ? fs.readFileSync(file) : null;
+}
+
 function forwardTetMesh(event, dir, onEvent) {
   try {
-    const file = path.resolve(String(event.path ?? ''));
-    const same = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
-    if (!same(path.dirname(file), path.resolve(dir))) return;
-    const bytes = fs.readFileSync(file);
+    const bytes = readPreviewFile(event, dir);
+    if (!bytes) return;
     if (bytes.byteLength === 0 || bytes.byteLength % 48 !== 0) return;
     const coords = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-    onEvent?.({ type: 'tet_mesh', coords, total: Number(event.total) || coords.length / 12 });
+    const seconds = Number(event.seconds);
+    onEvent?.({
+      type: 'tet_mesh', coords, total: Number(event.total) || coords.length / 12,
+      seconds: Number.isFinite(seconds) && seconds >= 0 ? seconds : null,
+      mesher: typeof event.mesher === 'string' ? event.mesher : null,
+    });
+  } catch { /* aperçu seulement */ }
+}
+
+/**
+ * Aperçu du champ de chaleur (Element Ardor, `core/preview.py`) : n x 7 float32 (centre, valeur, gradient) ; le point de
+ * départ de la chaleur vient dans la ligne elle-même.
+ */
+function forwardField(event, dir, onEvent) {
+  try {
+    const bytes = readPreviewFile(event, dir);
+    const start = Array.isArray(event.start) ? event.start.map(Number) : [];
+    if (!bytes || bytes.byteLength === 0 || bytes.byteLength % 28 !== 0 || start.length !== 3 || !start.every(Number.isFinite)) return;
+    const samples = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    onEvent?.({ type: 'field', samples, start });
   } catch { /* aperçu seulement */ }
 }
 
@@ -181,6 +205,7 @@ async function runSlice(request, { packagedExe, onEvent }) {
           if (line.startsWith('{')) { try { event = JSON.parse(line); } catch { /* journal libre */ } }
           if (event && (event.type === 'step' || event.type === 'substep' || event.type === 'log')) onEvent?.(event);
           else if (event && event.type === 'tet_mesh') forwardTetMesh(event, dir, onEvent);
+          else if (event && event.type === 'field') forwardField(event, dir, onEvent);
           else { tailLines.push(line); if (tailLines.length > 20) tailLines.shift(); }
         }
       });

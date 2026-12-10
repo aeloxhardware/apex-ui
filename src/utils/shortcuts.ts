@@ -24,6 +24,7 @@ const none = [] as const;
 
 /** Tous les raccourcis branchés. Les écouteurs : sidebarHooks, ModelingSidebar, FileMenu, viewport/*, edit-node/*. */
 export const SHORTCUTS: readonly ShortcutDef[] = [
+  { mods: none, key: 'A', label: 'Disposer automatiquement', desc: 'Dispose tous les modèles sur le plateau (Préparation).' },
   { mods: none, key: 'M', label: 'Déplacer', desc: 'Active ou quitte l’outil Déplacer (Préparation).' },
   { mods: none, key: 'R', label: 'Pivoter', desc: 'Active ou quitte l’outil Pivoter (Préparation).' },
   { mods: none, key: 'S', label: 'Échelle', desc: 'Active ou quitte l’outil Échelle (Préparation).' },

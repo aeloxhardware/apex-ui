@@ -2,13 +2,13 @@
 // ou la sélection seule ; les modèles verrouillés et, pour « la sélection seule », les non-sélectionnés restent en place et
 // servent d'obstacles. La disposition rend la main entre deux pièces : progression affichée au-delà de 400 ms, Échap annule,
 // et rien ne bouge avant la fin (annuler ne laisse donc jamais le plateau à moitié rangé).
+import { isArrangeShortcut } from '@/utils/arrangeShortcut';
 import * as BABYLON from 'babylonjs';
 import { emitApex, onApex } from '@/events/apexEvents';
 import { getArrangePrefs } from '@/utils/arrangePrefs';
 import { ArrangeCancelled, arrangeAsync, type ArrangeInput, type ArrangeResult } from '@/utils/orcaArrange';
 import { fixedFlags, lockToggleTarget, nothingToMove } from './arrangePlan';
 import type { ViewportState } from './viewportState';
-
 
 const isLocked = (mesh: BABYLON.AbstractMesh): boolean => mesh.metadata?.apexLocked === true;
 
@@ -118,11 +118,25 @@ function setupToggleLock(st: ViewportState) {
   });
 }
 
+/** Touche A : dispose tous les modèles, en Préparation seulement et hors boîte de dialogue. */
+function setupArrangeKey(st: ViewportState) {
+  const onKey = (e: KeyboardEvent) => {
+    if (!isArrangeShortcut(e) || st.modelsRef.current.size === 0) return;
+    if (document.documentElement.dataset.apexSpace !== 'preparation' || document.querySelector('[aria-modal="true"]')) return;
+    e.preventDefault();
+    emitApex('apex-arrange-models');
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}
+
 export function setupViewportArrange(st: ViewportState) {
+  const offKey = setupArrangeKey(st);
   const offArrange = setupArrangeRunner(st);
   const offLock = setupToggleLock(st);
   Object.assign(st, {
     offArrange: () => {
+      offKey();
       offArrange();
       offLock();
     },

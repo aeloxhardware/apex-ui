@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { stateAt, type GCodeMove, type ParsedGCode } from '@/components/gcodeParse';
+import { onApex } from '@/events/apexEvents';
 import { bottomTip } from './bottomTooltip';
 import styles from './EditionPanel.module.scss';
 
@@ -14,6 +15,10 @@ import styles from './EditionPanel.module.scss';
 const HEAD_CACHE_EVENT = 'apex-edit-head-cache';
 const lastHead: { source: { moves: GCodeMove[]; polar: boolean } | null; t: number } = { source: null, t: 0 };
 if (typeof window !== 'undefined') {
+  onApex('apex-new-project', () => {
+    lastHead.source = null;
+    window.dispatchEvent(new Event(HEAD_CACHE_EVENT));
+  });
   window.addEventListener('apex-gcode-loaded', (e) => {
     const parsed = (e as CustomEvent<{ parsed?: ParsedGCode }>).detail?.parsed;
     lastHead.source = parsed && parsed.moves.length > 0 ? { moves: parsed.moves, polar: parsed.kind === 'polar' } : null;

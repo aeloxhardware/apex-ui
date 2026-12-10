@@ -8,7 +8,7 @@ import { isProjectDirty, PROJECT_3MF_KEY, PROJECT_NAME_KEY } from '@/utils/proje
 import { stashDrop, stashPut, stashPutText, stashTake } from '@/utils/spaceStash';
 import { buildThreeMf, type ThreeMfPart } from '@/utils/threeMf';
 import { createOrcaModelMaterial } from '../orcaModelMaterial';
-import { registerRestoredModels } from './viewportHistory';
+import { commitTransforms, registerRestoredModels } from './viewportHistory';
 import { describeSubMeshes } from './viewportSelectionActions';
 import type { ViewportState } from './viewportState';
 
@@ -151,6 +151,7 @@ export function setupViewportModelStash(st: ViewportState) {
   const offRequest = onApex('apex-request-mesh-list', () => announceModels(st));
   // Enregistrement du projet : réponse synchrone, comme l'export STL du tranchage.
   const offExport = onApex('apex-export-plate-3mf', ({ resolve }) => {
+    commitTransforms(st); // consigné maintenant, il ne remettra pas l'astérisque après l'enregistrement
     const parts = plateParts(st);
     // Le Set garde l'ordre d'insertion : le premier modèle est le premier importé encore présent.
     const first = st.modelsRef.current.values().next().value;

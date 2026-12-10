@@ -70,8 +70,12 @@ declare global {
     | { type: 'substep'; slug: string; sub: string; fraction: number }
     | { type: 'log'; level: string; code?: string; message: string }
     /** Aperçu du maillage tétraédrique (Element Ardor, après « tetrahedralization ») : n x 4 sommets x (x, y, z),
-     *  repère moteur (Z vers le haut, mm), au plus 60 000 tétraèdres ; `total` : nombre réel. */
-    | { type: 'tet_mesh'; coords: Float32Array; total: number };
+     *  repère moteur (Z vers le haut, mm), au plus 60 000 tétraèdres ; `total` : nombre réel ; `seconds` : durée mesurée
+     *  de la tétraédralisation ; `mesher` : « tetgen » ou « tetranet » (null : moteur plus ancien). */
+    | { type: 'tet_mesh'; coords: Float32Array; total: number; seconds: number | null; mesher: string | null }
+    /** Aperçu du champ de chaleur (Element Ardor, après « field ») : n x 7 float32 = centre d'un tétraèdre (x, y, z),
+     *  valeur du champ, gradient (gx, gy, gz), repère moteur ; `start` : point de départ de la chaleur (contact plateau). */
+    | { type: 'field'; samples: Float32Array; start: [number, number, number] };
 
   interface ApexSliceResult {
     /** 'ok' | 'invalid_request' | 'model_refused' | 'surface_inconsistent' | 'export_refused' | 'error' | 'cancelled' */

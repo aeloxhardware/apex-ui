@@ -27,7 +27,10 @@ export function stepTitle(label: string): string {
 }
 
 /** Texte et pourcentage du panneau : message d'échec, ou nom de l'étape en cours et son avancement. */
-export function panelText(slice: Pick<SliceState, 'phase' | 'steps' | 'stepIndex' | 'fraction' | 'message'>): { label: string; percent: number } {
+export function panelText(slice: Pick<SliceState, 'phase' | 'steps' | 'stepIndex' | 'fraction' | 'message'>): {
+  label: string;
+  percent: number;
+} {
   if (slice.phase === 'failed' || slice.phase === 'cancelled') return { label: slice.message ?? '', percent: 0 };
   const current = slice.steps[Math.min(slice.stepIndex, slice.steps.length - 1)];
   return {
@@ -40,4 +43,14 @@ export function panelText(slice: Pick<SliceState, 'phase' | 'steps' | 'stepIndex
 export function substepSum(slice: Pick<SliceState, 'steps' | 'stepIndex' | 'substeps'>): number {
   const slug = slice.steps[slice.stepIndex]?.slug ?? '';
   return Object.values(slice.substeps[slug] ?? {}).reduce((a, b) => a + b, 0);
+}
+
+const MARK_STATE: Record<StepStatus, string> = { done: 'Complétée', running: 'En cours', pending: 'À venir', error: 'En erreur' };
+
+/** Texte de la barre du bas au survol d'une marque : nom de l'étape et son état. La première étape à venir après
+ *  celle en cours est « Prochaine dans la liste ». */
+export function stepMarkTooltip(label: string, statuses: StepStatus[], index: number): string {
+  const status = statuses[index] ?? 'pending';
+  const next = status === 'pending' && statuses[index - 1] === 'running';
+  return `${label.trimEnd()} : ${next ? 'Prochaine dans la liste' : MARK_STATE[status]}.`;
 }

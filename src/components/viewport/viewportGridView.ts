@@ -1,5 +1,6 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { followOrbit } from './orbitMath';
 import * as BABYLON from 'babylonjs';
 import type { ViewportState } from './viewportState';
 
@@ -45,12 +46,28 @@ function setupFormatDistance(st: ViewportState) {
   st.modelingActive = false;
   st.lastScaleBarLabel = '';
   st.lastScaleBarPx = 0;
-  Object.assign(st, { DEFAULT_CAMERA_MIN_Z, DEFAULT_CAMERA_MAX_Z, SCALE_BAR_TARGET_PX, formatDistance,
-    niceLength });
+  Object.assign(st, { DEFAULT_CAMERA_MIN_Z, DEFAULT_CAMERA_MAX_Z, SCALE_BAR_TARGET_PX, formatDistance, niceLength });
 }
 
 function setupGridZoomObserver(st: ViewportState) {
-  const { DEFAULT_CAMERA_MAX_Z, GRID_MIN_STEP_EXPONENT, SCALE_BAR_TARGET_PX, camera, engine, formatDistance, formatGridValue, gridFrameInverse, gridFrameMatrix, gridTmpLocal, layoutGridLabels, niceLength, recenterGridGround, scene, setScaleBar, updateGrid } = st;
+  const {
+    DEFAULT_CAMERA_MAX_Z,
+    GRID_MIN_STEP_EXPONENT,
+    SCALE_BAR_TARGET_PX,
+    camera,
+    engine,
+    formatDistance,
+    formatGridValue,
+    gridFrameInverse,
+    gridFrameMatrix,
+    gridTmpLocal,
+    layoutGridLabels,
+    niceLength,
+    recenterGridGround,
+    scene,
+    setScaleBar,
+    updateGrid,
+  } = st;
   const gridZoomObserver = scene.onBeforeRenderObservable.add(() => {
     if (!st.modelingActive) return;
 
@@ -107,7 +124,23 @@ function setupGridZoomObserver(st: ViewportState) {
 }
 
 function setupOnModeChanged(st: ViewportState) {
-  const { DEFAULT_CAMERA_MAX_Z, DEFAULT_CAMERA_MIN_Z, GRID_DEFAULT_HALF_EXTENT_MM, backdrop, camera, engine, gizmoManager, modelingGrid, recenterGridGround, resetLensShift, scene, setGridStandardPlane, setScaleBar, updateGrid, volumeRoot } = st;
+  const {
+    DEFAULT_CAMERA_MAX_Z,
+    DEFAULT_CAMERA_MIN_Z,
+    GRID_DEFAULT_HALF_EXTENT_MM,
+    backdrop,
+    camera,
+    engine,
+    gizmoManager,
+    modelingGrid,
+    recenterGridGround,
+    resetLensShift,
+    scene,
+    setGridStandardPlane,
+    setScaleBar,
+    updateGrid,
+    volumeRoot,
+  } = st;
   // Bascule slicer ↔ modélisation : on échange le volume d'impression contre la grille
   // d'esquisse et on relâche toute sélection/gizmo hérité de l'autre mode.
   const onModeChanged = (e: Event) => {
@@ -180,24 +213,13 @@ function setupOrbitBasis(st: ViewportState) {
   // entrées (souris, clavier, inertie) sont concernés : les vues programmées (ViewCube,
   // recadrage) posent leur propre cible.
   const SLICER_ORBIT_PIVOT = BABYLON.Vector3.Zero();
-  const orbitBasis = (alpha: number, beta: number) => {
-    const d = new BABYLON.Vector3(Math.cos(alpha) * Math.sin(beta), Math.cos(beta), Math.sin(alpha) * Math.sin(beta));
-    const e = new BABYLON.Vector3(-Math.sin(alpha), 0, Math.cos(alpha));
-    return [d, e, BABYLON.Vector3.Cross(d, e)] as const;
-  };
   const originalCheckInputs = camera._checkInputs.bind(camera);
   camera._checkInputs = () => {
-    const alpha0 = camera.alpha;
-    const beta0 = camera.beta;
+    const from = { alpha: camera.alpha, beta: camera.beta };
     originalCheckInputs();
-    if (st.modelingActive || (camera.alpha === alpha0 && camera.beta === beta0)) return;
-    const [d0, e0, u0] = orbitBasis(alpha0, beta0);
-    const [d1, e1, u1] = orbitBasis(camera.alpha, camera.beta);
-    const v = camera.target.subtract(SLICER_ORBIT_PIVOT);
-    const rotated = d1.scale(BABYLON.Vector3.Dot(v, d0))
-      .addInPlace(e1.scale(BABYLON.Vector3.Dot(v, e0)))
-      .addInPlace(u1.scale(BABYLON.Vector3.Dot(v, u0)));
-    camera.target.copyFrom(rotated.addInPlace(SLICER_ORBIT_PIVOT));
+    if (st.modelingActive || (camera.alpha === from.alpha && camera.beta === from.beta)) return;
+    const target = followOrbit(camera.target, SLICER_ORBIT_PIVOT, from, camera);
+    camera.target.set(target.x, target.y, target.z);
   };
 }
 

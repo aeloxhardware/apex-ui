@@ -1,6 +1,6 @@
 /**
- * Gizmo de vue orbitale : trois anneaux nus (sans graduation, sans lettre, sans poignée) autour de la cible de
- * la caméra. Cliquer un anneau choisit l'axe : deux flèches de rotation apparaissent alors sur l'anneau, côté caméra,
+ * Gizmo de vue orbitale : trois anneaux nus (sans graduation, sans lettre, sans poignée) autour du croisement
+ * des trois axes, centre de l'orbite. Cliquer un anneau choisit l'axe : deux flèches de rotation apparaissent alors sur l'anneau, côté caméra,
  * pour choisir le sens (les deux autres anneaux disparaissent). Cliquer une flèche lance l'orbite AUTOMATIQUE autour de l'axe, dans ce sens, à vitesse
  * constante, à partir de l'orientation courante (rien n'est aligné), jusqu'à la prochaine interaction (clic dans la
  * vue, molette, touche, ou changement de vue par le ViewCube). La vue n'est jamais verrouillée. Le bouton « Vue orbitale » du
@@ -10,9 +10,10 @@
  */
 import * as BABYLON from 'babylonjs';
 import { onApex } from '@/events/apexEvents';
-import { frontAngle, orbitAngles } from './viewport/orbitMath';
+import { followOrbit, frontAngle, orbitAngles } from './viewport/orbitMath';
+import { screenSize } from '@/utils/screenSize';
 
-const RING_SIZE = 0.3; // rayon des anneaux, en part de la distance caméra-cible
+const RING_SIZE = 0.3; // rayon des anneaux, en part de la distance caméra-pivot
 const PICK_TOLERANCE_PX = 12;
 /** Vitesse de l'orbite automatique : un tour en ~12 s. */
 const ORBIT_SPEED = 0.5; // rad/s
@@ -57,7 +58,12 @@ export class OrbitViewGizmo {
   private frontTheta = 0;
   private readonly arrows: { mesh: BABYLON.Mesh; material: BABYLON.StandardMaterial }[];
 
-  constructor(private readonly scene: BABYLON.Scene, private readonly camera: BABYLON.ArcRotateCamera) {
+  constructor(
+    private readonly scene: BABYLON.Scene,
+    private readonly camera: BABYLON.ArcRotateCamera,
+    /** Croisement des trois axes de la vue courante : centre des anneaux et de l'orbite. */
+    private readonly pivot: () => BABYLON.Vector3,
+  ) {
     this.layer = new BABYLON.UtilityLayerRenderer(scene);
     this.rings = AXES.map(({ axis, color }, i) => this.buildRing(axis, color, i));
     this.arrows = ARROW_DIRS.map((_, i) => this.buildArrow(i));
@@ -95,7 +101,10 @@ export class OrbitViewGizmo {
     const root = new BABYLON.TransformNode(`orbitViewRing${index}`, uscene);
     root.rotationQuaternion = BABYLON.Quaternion.FromRotationMatrix(rotation);
 
-    const path = Array.from({ length: STEPS + 1 }, (_, i) => new BABYLON.Vector3(Math.cos((i * TAU) / STEPS), Math.sin((i * TAU) / STEPS), 0));
+    const path = Array.from(
+      { length: STEPS + 1 },
+      (_, i) => new BABYLON.Vector3(Math.cos((i * TAU) / STEPS), Math.sin((i * TAU) / STEPS), 0),
+    );
     const tube = BABYLON.MeshBuilder.CreateTube(`orbitViewTube${index}`, { path, radius: 0.018, tessellation: 8 }, uscene);
     const material = new BABYLON.StandardMaterial(`orbitViewMat${index}`, uscene);
     material.disableLighting = true;
@@ -108,7 +117,11 @@ export class OrbitViewGizmo {
 
   private buildArrow(index: number) {
     const uscene = this.layer.utilityLayerScene;
-    const mesh = BABYLON.MeshBuilder.CreateCylinder(`orbitViewArrow${index}`, { height: 0.22, diameterTop: 0, diameterBottom: 0.16, tessellation: 16 }, uscene);
+    const mesh = BABYLON.MeshBuilder.CreateCylinder(
+      `orbitViewArrow${index}`,
+      { height: 0.22, diameterTop: 0, diameterBottom: 0.16, tessellation: 16 },
+      uscene,
+    );
     mesh.bakeTransformIntoVertices(BABYLON.Matrix.RotationX(Math.PI / 2)); // pointe le long de +Z (setDirection)
     const material = new BABYLON.StandardMaterial(`orbitViewArrowMat${index}`, uscene);
     material.disableLighting = true;
@@ -128,15 +141,18 @@ export class OrbitViewGizmo {
     const ring = this.rings[this.selected];
     for (const arrow of this.arrows) arrow.mesh.setEnabled(!!ring && !this.orbiting);
     if (!ring || this.orbiting) return;
-    const toCamera = this.camera.position.subtract(this.camera.target);
+    const toCamera = this.camera.position.subtract(this.pivot());
     this.frontTheta = frontAngle(BABYLON.Vector3.Dot(toCamera, ring.u), BABYLON.Vector3.Dot(toCamera, ring.v), this.frontTheta);
     ARROW_DIRS.forEach((dir, k) => {
       const arrow = this.arrows[k];
       if (!arrow) return;
       const a = this.frontTheta + dir * ARROW_GAP;
       const radial = ring.u.scale(Math.cos(a)).add(ring.v.scale(Math.sin(a)));
-      const tangent = ring.u.scale(-Math.sin(a)).add(ring.v.scale(Math.cos(a))).scale(dir);
-      arrow.mesh.position.copyFrom(this.camera.target).addInPlace(radial.scale(scale));
+      const tangent = ring.u
+        .scale(-Math.sin(a))
+        .add(ring.v.scale(Math.cos(a)))
+        .scale(dir);
+      arrow.mesh.position.copyFrom(this.pivot()).addInPlace(radial.scale(scale));
       arrow.mesh.scaling.setAll(scale);
       arrow.mesh.setDirection(tangent);
       const lit = dir === this.hoverArrow || (this.orbiting && dir === this.direction);
@@ -144,11 +160,16 @@ export class OrbitViewGizmo {
     });
   }
 
+  /** Distance de la caméra au pivot : les anneaux gardent la même taille apparente. */
+  private pivotDistance() {
+    return BABYLON.Vector3.Distance(this.camera.position, this.pivot());
+  }
+
   /** Flèche de sens sous le pointeur (−1 / +1), ou 0. */
   private pickArrow(): number {
     if (this.selected < 0 || this.orbiting) return 0;
-    const engine = this.scene.getEngine();
-    const viewport = this.camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight());
+    const { width, height } = screenSize(this.scene.getEngine());
+    const viewport = this.camera.viewport.toGlobal(width, height);
     let best = 0;
     let bestGap = ARROW_PICK_PX;
     ARROW_DIRS.forEach((dir, k) => {
@@ -156,7 +177,10 @@ export class OrbitViewGizmo {
       if (!arrow) return;
       const p = BABYLON.Vector3.Project(arrow.mesh.position, BABYLON.Matrix.Identity(), this.scene.getTransformMatrix(), viewport);
       const gap = Math.hypot(p.x - this.scene.pointerX, p.y - this.scene.pointerY);
-      if (gap < bestGap) { best = dir; bestGap = gap; }
+      if (gap < bestGap) {
+        best = dir;
+        bestGap = gap;
+      }
     });
     return best;
   }
@@ -182,9 +206,9 @@ export class OrbitViewGizmo {
   private onFrame() {
     if (!this.active) return;
     this.advance();
-    const scale = this.camera.radius * RING_SIZE;
+    const scale = this.pivotDistance() * RING_SIZE;
     this.rings.forEach((ring, i) => {
-      ring.root.position.copyFrom(this.camera.target);
+      ring.root.position.copyFrom(this.pivot());
       ring.root.scaling.setAll(scale);
       // Axe choisi : les deux autres anneaux disparaissent ; sens choisi : tout le gizmo disparaît.
       ring.root.setEnabled(!this.orbiting && (this.selected < 0 || i === this.selected));
@@ -203,20 +227,24 @@ export class OrbitViewGizmo {
   private pickRing(): number {
     if (this.orbiting) return -1; // gizmo masqué pendant l'orbite
     const ray = this.scene.createPickingRay(this.scene.pointerX, this.scene.pointerY, BABYLON.Matrix.Identity(), this.camera);
-    const center = this.camera.target;
-    const radius = this.camera.radius * RING_SIZE;
-    const height = this.scene.getEngine().getRenderHeight() || 1;
-    const tolerance = PICK_TOLERANCE_PX * ((2 * this.camera.radius * Math.tan(this.camera.fov / 2)) / height);
+    const distance = this.pivotDistance();
+    const radius = distance * RING_SIZE;
+    const height = screenSize(this.scene.getEngine()).height || 1;
+    const tolerance = PICK_TOLERANCE_PX * ((2 * distance * Math.tan(this.camera.fov / 2)) / height);
     let best = -1;
     let bestGap = Infinity;
     this.rings.forEach((ring, i) => {
+      if (this.selected >= 0 && i !== this.selected) return; // anneau masqué : il ne capte plus rien
       const denom = BABYLON.Vector3.Dot(ray.direction, ring.axis);
       if (Math.abs(denom) < 1e-6) return;
-      const t = BABYLON.Vector3.Dot(center.subtract(ray.origin), ring.axis) / denom;
+      const t = BABYLON.Vector3.Dot(this.pivot().subtract(ray.origin), ring.axis) / denom;
       if (t < 0) return;
-      const local = ray.origin.add(ray.direction.scale(t)).subtract(center);
+      const local = ray.origin.add(ray.direction.scale(t)).subtract(this.pivot());
       const gap = Math.abs(Math.hypot(BABYLON.Vector3.Dot(local, ring.u), BABYLON.Vector3.Dot(local, ring.v)) - radius);
-      if (gap <= tolerance && gap < bestGap) { best = i; bestGap = gap; }
+      if (gap <= tolerance && gap < bestGap) {
+        best = i;
+        bestGap = gap;
+      }
     });
     return best;
   }
@@ -228,6 +256,8 @@ export class OrbitViewGizmo {
     const dt = Math.min(this.scene.getEngine().getDeltaTime(), 100) / 1000;
     const next = orbitAngles(this.camera.alpha, this.camera.beta, ring.axis, this.direction * ORBIT_SPEED * dt);
     if (next.clamped) this.direction = -this.direction;
+    const target = followOrbit(this.camera.target, this.pivot(), this.camera, next);
+    this.camera.target.set(target.x, target.y, target.z);
     this.camera.alpha = next.alpha;
     this.camera.beta = next.beta;
   }
@@ -236,26 +266,40 @@ export class OrbitViewGizmo {
     if (!this.active) return;
     const type = info.type;
     if (type === BABYLON.PointerEventTypes.POINTERMOVE) {
-      this.hoverArrow = this.pickArrow();
-      this.hover = this.hoverArrow !== 0 ? -1 : this.pickRing();
-      this.setCursor(this.hover >= 0 || this.hoverArrow !== 0 ? 'pointer' : '');
+      this.onHover();
     } else if (type === BABYLON.PointerEventTypes.POINTERDOWN && (info.event as PointerEvent).button === 0) {
-      const arrow = this.pickArrow();
-      if (arrow !== 0) { // flèche de sens : l'orbite démarre dans ce sens
-        this.direction = arrow;
-        this.orbiting = true;
-        state.skipNextObservers = true;
-        return;
-      }
-      const ring = this.pickRing();
-      if (ring < 0) { this.stop(); return; } // clic dans la vue : interaction ordinaire, la caméra suit la souris
-      if (ring !== this.selected) { // nouvel axe : on attend le choix du sens
-        this.selected = ring;
-        this.orbiting = false;
-      }
-      state.skipNextObservers = true; // un clic sur un anneau ne désélectionne pas le modèle
+      // Un clic sur le gizmo ne désélectionne pas le modèle.
+      if (this.onLeftClick()) state.skipNextObservers = true;
     } else if (type === BABYLON.PointerEventTypes.POINTERWHEEL) {
       this.stop();
     }
+  }
+
+  private onHover() {
+    this.hoverArrow = this.pickArrow();
+    this.hover = this.hoverArrow !== 0 ? -1 : this.pickRing();
+    this.setCursor(this.hover >= 0 || this.hoverArrow !== 0 ? 'pointer' : '');
+  }
+
+  /** Vrai si le clic a porté sur le gizmo (flèche de sens ou anneau). */
+  private onLeftClick(): boolean {
+    const arrow = this.pickArrow();
+    if (arrow !== 0) {
+      // flèche de sens : l'orbite démarre dans ce sens
+      this.direction = arrow;
+      this.orbiting = true;
+      return true;
+    }
+    const ring = this.pickRing();
+    if (ring < 0) {
+      this.stop(); // clic dans la vue : interaction ordinaire, la caméra suit la souris
+      return false;
+    }
+    if (ring !== this.selected) {
+      // nouvel axe : on attend le choix du sens
+      this.selected = ring;
+      this.orbiting = false;
+    }
+    return true;
   }
 }

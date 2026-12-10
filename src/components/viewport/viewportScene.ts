@@ -537,5 +537,7 @@ export function setupViewportScene(st: ViewportState) {
   setupBackdrop(st);
   setupHandleSetView(st);
   setupHandleCustomView(st);
-  st.orbitViewGizmo = new OrbitViewGizmo(st.scene, st.camera);
+  // Croisement des axes : sur le plateau, surélevé à mi-volume ; en Modélisation, sur la grille au sol.
+  st.orbitViewGizmo = new OrbitViewGizmo(st.scene, st.camera, () =>
+    new BABYLON.Vector3(0, st.modelingActive ? 0 : st.PLATE_SURFACE_Y, 0));
 }

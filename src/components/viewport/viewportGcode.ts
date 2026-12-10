@@ -8,6 +8,7 @@ import { type ColorByScope } from '../gcodeColormap';
 import { type LineTypeVisibility } from '../gcodeLineTypes';
 import { isPreviewSpace } from '@/utils/previewSpace';
 import type { ViewportState } from './viewportState';
+import { setupViewportNewProject } from './viewportNewProject';
 
 import { emitApex } from '@/events/apexEvents';
 /**
@@ -173,4 +174,5 @@ export function setupViewportGCode(st: ViewportState) {
   setupOnGCodeLoaded(st);
   setupPickGCodePoint(st);
   setupGCodePart4(st);
+  setupViewportNewProject(st);
 }

@@ -7,6 +7,9 @@ import { attachGizmoForTool, clearSelection } from './viewportSelectionActions';
 import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
+import { TET_PREVIEW_TITLE, tetPreviewBottomText, type TetPreviewInfo } from '@/utils/tetPreviewHover';
+import { hideBottomTip, showBottomTip } from '../edit-node/bottomTooltip';
+import { TET_PREVIEW_MESH } from './viewportTetPreview';
 function setupCanvasRectForSelection(st: ViewportState) {
   const { canvas, setSelectionBox } = st;
   // ---------------------------------------------------------------------------------
@@ -67,7 +70,7 @@ function setupPointerPart2(st: ViewportState) {
  * du calque de prévisualisation G-code (tête, buse, trajets) : jamais sélectionnables ni ce qui alimente
  * l'infobulle au survol. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre par nom.
  */
-const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', GCODE_MESH_PREFIX];
+const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'apexHeat', GCODE_MESH_PREFIX];
 
 function isSceneMarkerName(name: string): boolean {
   return name.includes('Gizmo') || NON_PICKABLE_PREFIXES.some((prefix) => name.startsWith(prefix));
@@ -171,31 +174,51 @@ function showGCodeHover(st: ViewportState, evt: PointerEvent) {
 }
 
 /** Infobulle du modèle survolé (nom, texture, nombre de triangles) ; masquée hors de tout modèle. */
+/** Bandeau du bas : texte du maillage tétraédrique tant que le pointeur est dessus, puis le texte ambiant. */
+function setTetBottomText(st: ViewportState, info: TetPreviewInfo | null) {
+  if (info) showBottomTip({ title: TET_PREVIEW_TITLE, desc: tetPreviewBottomText(info) });
+  else if (st.tetPreviewHovered) hideBottomTip();
+  st.tetPreviewHovered = info !== null;
+}
+
+/** Survol du maillage tétraédrique animé : son infobulle et son texte de bandeau ; false hors de lui. */
+function showTetHover(st: ViewportState, evt: PointerEvent, picked: BABYLON.Nullable<BABYLON.AbstractMesh> | undefined): boolean {
+  const info = picked?.name === TET_PREVIEW_MESH ? st.tetPreviewInfo : null;
+  setTetBottomText(st, info);
+  if (!info) return false;
+  emitApex('apex-model-hover', {
+    visible: true, x: evt.clientX, y: evt.clientY, modelName: TET_PREVIEW_TITLE, hasTexture: false, tetrahedra: info.total,
+  });
+  return true;
+}
+
+/** Triangles du modèle survolé, parties comprises (le total de l'indexation, pas ceux du seul morceau pointé). */
+function modelTriangles(mesh: BABYLON.AbstractMesh): number {
+  let triangles = 0;
+  for (const part of [mesh, ...mesh.getChildMeshes(false)]) {
+    if (part.getTotalVertices() > 0) triangles += Math.floor(part.getTotalIndices() / 3);
+  }
+  return triangles;
+}
+
 function showModelHover(st: ViewportState, evt: PointerEvent, isPickable: (mesh: BABYLON.AbstractMesh) => boolean) {
   const { currentToolRef, getRootModel, scene } = st;
   const pick = scene.pick(scene.pointerX, scene.pointerY, isPickable);
+  if (showTetHover(st, evt, pick?.pickedMesh)) return;
   if (!pick?.hit || !pick.pickedMesh) {
     emitApex('apex-model-hover', { visible: false, x: 0, y: 0, modelName: '', hasTexture: false });
     return;
   }
-  let hoveredMesh = pick.pickedMesh;
-  if (currentToolRef.current !== 'texture') {
-    hoveredMesh = getRootModel(hoveredMesh);
-  }
-  const hasTexture = hoveredMesh.material && hoveredMesh.material.name !== "boundaryMat";
-  // Triangles du modèle survolé, parties comprises (le total de l'indexation, pas ceux du seul morceau pointé).
-  let triangles = 0;
-  for (const part of [hoveredMesh, ...hoveredMesh.getChildMeshes(false)]) {
-    if (part.getTotalVertices() > 0) triangles += Math.floor(part.getTotalIndices() / 3);
-  }
+  const hoveredMesh = currentToolRef.current === 'texture' ? pick.pickedMesh : getRootModel(pick.pickedMesh);
+  const hasTexture = !!hoveredMesh.material && hoveredMesh.material.name !== 'boundaryMat';
   emitApex('apex-model-hover', {
-        visible: true,
-        x: evt.clientX,
-        y: evt.clientY,
-        modelName: hoveredMesh.name || "Modèle 3D",
-        hasTexture: !!hasTexture,
-        triangles,
-      });
+    visible: true,
+    x: evt.clientX,
+    y: evt.clientY,
+    modelName: hoveredMesh.name || 'Modèle 3D',
+    hasTexture,
+    triangles: modelTriangles(hoveredMesh),
+  });
 }
 
 function onPointerMove(st: ViewportState, evt: PointerEvent, isPickable: (mesh: BABYLON.AbstractMesh) => boolean) {

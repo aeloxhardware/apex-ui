@@ -30,6 +30,8 @@ interface HoverDetail {
   hasTexture: boolean;
   /** Triangles du modèle survolé (Préparation). */
   triangles?: number;
+  /** Tétraèdres du maillage animé pendant le tranchage (Element Ardor) : remplace Type/Texture/Triangles. */
+  tetrahedra?: number;
   gcode?: GCodeHover;
 }
 
@@ -54,6 +56,16 @@ function gcodeRows(g: GCodeHover): [string, string][] {
     ? ['Position', `R ${fr(g.x, 2)} · C ${fr(g.y, 1)}° · Z ${fr(g.z, 2)}`]
     : ['Position', `X ${fr(g.x, 2)} · Y ${fr(g.y, 2)} · Z ${fr(g.z, 2)}`]);
   if (g.kind === 'polar' || g.b !== 0 || g.c !== 0) rows.push(['Inclinaison B', `${fr(g.b, 1)}°`]);
+  return rows;
+}
+
+/** Lignes du survol d'un modèle du plateau, ou du maillage tétraédrique animé pendant le tranchage. */
+function modelRows(info: HoverInfo): [string, string][] {
+  if (typeof info.tetrahedra === 'number') {
+    return [['Type', 'Maillage tétraédrique'], ['Tétraèdres', info.tetrahedra.toLocaleString('fr-FR')]];
+  }
+  const rows: [string, string][] = [['Type', 'Modèle 3D'], ['Texture', info.hasTexture ? 'Oui' : 'Aucune']];
+  if (typeof info.triangles === 'number') rows.push(['Triangles', info.triangles.toLocaleString('fr-FR')]);
   return rows;
 }
 
@@ -103,20 +115,12 @@ export const ModelHoverTooltip: React.FC<{ gcodeName?: string | null | undefined
             <span className={styles.title}>{info.modelName}</span>
           </div>
           <dl className={styles.body}>
-            <div className={styles.row}>
-              <dt className={styles.label}>Type :</dt>
-              <dd className={styles.value}>Modèle 3D</dd>
-            </div>
-            <div className={styles.row}>
-              <dt className={styles.label}>Texture :</dt>
-              <dd className={styles.value}>{info.hasTexture ? 'Oui' : 'Aucune'}</dd>
-            </div>
-            {typeof info.triangles === 'number' && (
-              <div className={styles.row}>
-                <dt className={styles.label}>Triangles :</dt>
-                <dd className={styles.value}>{info.triangles.toLocaleString('fr-FR')}</dd>
+            {modelRows(info).map(([label, value]) => (
+              <div key={label} className={styles.row}>
+                <dt className={styles.label}>{label}{' '}:</dt>
+                <dd className={styles.value}>{value}</dd>
               </div>
-            )}
+            ))}
           </dl>
         </>
       )}

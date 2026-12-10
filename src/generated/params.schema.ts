@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 17.
+// Contrat C1, version 20.
 
-export const SCHEMA_CONTRACT_VERSION = 17;
+export const SCHEMA_CONTRACT_VERSION = 20;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -201,6 +201,7 @@ export interface PipelineParams {
   place_on_platform?: boolean;
   planar_sections?: PlanarSectionParams | null;
   reachable_tilt_from_machine?: boolean;
+  relief?: ReliefParams | null;
   resolution?: number;
   runtime?: RuntimeOptions;
   scheduling?: Step7Params;
@@ -248,6 +249,15 @@ export interface PlanarSectionParams {
 export interface PurgeCostModel {
   time_per_purge?: number;
   volume_per_purge?: number;
+}
+
+/** Relief facon Aeolis (limite #103). `PipelineParams.relief = None` : couches = isosurfaces de la chaleur. */
+export interface ReliefParams {
+  angle_deg?: number;
+  cell?: number;
+  min_thickness?: number;
+  reach?: number | null;
+  vertical_tilt_deg?: number;
 }
 
 /** Un DOF de rotation : axe + plage angulaire, exprimé dans le repère du DOF parent (le repère déjà tourné par tous les axes précédents de la liste — même convention que l'ordre d'application matricielle). `angle_range_deg` peut être `(0, 360)` pour un tour complet, une plage restreinte (ex: `(0, 180)` pour la tête de la machine actuelle), ou `(v, v)` pour un DOF figé à une seule valeur — dégénérescence utile qui permet de décrire un axe verrouillé sans le retirer de la liste. */
@@ -335,6 +345,7 @@ export interface Step6Params {
   native_fill?: boolean;
   native_layer?: boolean;
   nozzle_width?: number;
+  on_layer?: boolean;
   out_of_plane_interpolation_power?: number | null;
   run_split_min_amplitude?: number;
   run_split_min_slope_deg?: number;
@@ -386,6 +397,7 @@ export interface SupportCheckParams {
   locate_supporting_point?: boolean;
   path_sampling_step?: number;
   platform_contact_tolerance_factor?: number;
+  previous_layers_only?: boolean;
   tool_axis_check?: boolean;
   vertical_search_height_factor?: number;
 }

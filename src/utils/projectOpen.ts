@@ -5,7 +5,8 @@
  */
 import { emitApex, onApex } from '@/events/apexEvents';
 import { importModelsOneByOne } from '@/utils/importModels';
-import { setCurrentProjectPath } from '@/utils/projectSave';
+import { readProjectGCode, showProjectGCode } from '@/utils/projectGCode';
+import { markProjectClean, setCurrentProjectPath } from '@/utils/projectSave';
 import { isViewportReady } from '@/utils/viewportReadiness';
 import { readThreeMf, printerStlBytes } from '@/utils/threeMfRead';
 
@@ -33,25 +34,52 @@ async function step(label: string, value: number) {
   await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 }
 
-/** Ouvre Préparation et y pose les objets du projet, avec une barre « Lecture du projet… ». Renvoie leur nombre (0 : fichier sans modèle). */
+/** Nombre de modèles sur le plateau (réponse synchrone du viewport). */
+function plateModelCount(): number {
+  let count = 0;
+  const off = onApex('apex-slice-models', ({ names }) => (count = names.length));
+  emitApex('apex-request-slice-models');
+  off();
+  return count;
+}
+
+/** Ouvre Préparation (viewport prêt) puis y pose les modèles, l'un après l'autre. */
+async function placeOnPlate(files: File[]) {
+  const viewport = viewportReady();
+  await step('Ouverture de la Préparation…', 0.55);
+  emitApex('apex-go-prepare');
+  await viewport.ready;
+  viewport.cancel();
+  await step('Mise en place sur le plateau…', 0.7);
+  await importModelsOneByOne(files);
+}
+
+/** Le fichier ouvert devient le projet en cours : Ctrl+S le réécrit. */
+function adoptProject(filePath: string | null, modelCount: number, gcodeRead: boolean) {
+  // G-code illisible : le fichier d'origine ne doit pas être réécrit sans lui, Ctrl+S demandera donc où enregistrer.
+  setCurrentProjectPath(gcodeRead ? filePath : null);
+  // Plateau réduit aux objets du fichier : rien à enregistrer. S'il portait déjà des modèles, le projet reste « modifié ».
+  if (gcodeRead && plateModelCount() === modelCount) markProjectClean();
+}
+
+/**
+ * Ouvre Préparation, y pose les objets du projet et charge son G-code dans la Prévisualisation, avec une barre
+ * « Lecture du projet… ». Renvoie le nombre d'éléments lus (0 : fichier sans modèle ni G-code).
+ */
 export async function openProjectOnPlate(bytes: Uint8Array, fileName: string, filePath: string | null = null): Promise<number> {
   try {
-    const base = fileName.replace(/.3mf$/i, '');
+    const base = fileName.replace(/\.3mf$/i, '');
     await step('Lecture du projet…', 0.1);
     const meshes = await readThreeMf(bytes, base);
-    if (meshes.length === 0) return 0;
+    const gcode = await readProjectGCode(bytes, base);
+    const found = meshes.length + (gcode ? 1 : 0);
+    if (found === 0) return 0;
     await step('Préparation des modèles…', 0.4);
     const files = meshes.map((mesh) => new File([printerStlBytes(mesh)], `${safeName(mesh.name)}.stl`, { type: 'model/stl' }));
-    const viewport = viewportReady();
-    await step('Ouverture de la Préparation…', 0.55);
-    emitApex('apex-go-prepare');
-    await viewport.ready;
-    viewport.cancel();
-    await step('Mise en place sur le plateau…', 0.7);
-    await importModelsOneByOne(files);
-    // Le fichier ouvert devient le projet en cours : Ctrl+S le réécrit.
-    setCurrentProjectPath(filePath);
-    return files.length;
+    await placeOnPlate(files);
+    await step('Lecture du G-code…', 0.85);
+    adoptProject(filePath, files.length, await showProjectGCode(gcode));
+    return found;
   } finally {
     emitApex('apex-project-opening', null);
   }

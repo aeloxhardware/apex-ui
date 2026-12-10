@@ -2,6 +2,7 @@
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
 import { markViewportReady } from '@/utils/viewportReadiness';
 import { setupViewportModelStash } from './viewportModelStash';
+import { setupViewportHeatField } from './viewportHeatField';
 import { setupViewportSliceZoom } from './viewportSliceZoom';
 import { setupViewportTetPreview } from './viewportTetPreview';
 import type { ViewportState } from './viewportState';
@@ -99,6 +100,7 @@ export function setupViewportLifecycle(st: ViewportState) {
   setupLifecyclePart3(st);
   setupViewportTetPreview(st); // animation du maillage tétraédrique pendant le tranchage
   setupViewportSliceZoom(st); // zoom cinématique au lancement du tranchage
+  setupViewportHeatField(st); // diffusion de la chaleur sur la surface des modèles (étape « field »)
   // Dernier : les modèles du plateau mis en réserve par le montage précédent reviennent sur une scène complète.
   setupViewportModelStash(st);
 }

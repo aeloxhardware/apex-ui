@@ -1,10 +1,419 @@
-﻿# RELEASES
+# RELEASES
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.3.1.14.6.0.310`**
+**Version actuelle : `alpha-0.2.3.1.14.18.1.378`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.3.1.14.18.1.378 — 2026-12-10
+
+- **Correctif** : l'interrupteur « Surface-conformal » (Préparation, Element Ardor) envoie désormais le relief façon Element Aeolis (`relief: {}`, limite #103 du moteur) en plus du lissage (`skin: {}`), que le moteur ne garde alors qu'en dernier recours sur les dessus que le relief n'épouse pas (`src/utils/ardorSkin.ts`, test mis à jour). Jusqu'ici il n'envoyait que `skin` : la peau par zones seule, en morceaux sur le bastingage arrière du Benchy, alors que l'utilisateur attendait le relief. Éteint, ni `skin` ni `relief` ne part. Schéma resynchronisé avec le moteur (`relief.angle_deg` 45 → 70 par défaut, moteur 7937d7b0) ; contrat inchangé (20). Import inutilisé retiré de `ardorSkin.test.ts`.
+
+**Justification** : niveau Correctif relevé (377 → Correctif 1, Builds 378), car c'est un défaut corrigé (l'option n'activait pas le mécanisme attendu), sans élément d'interface ajouté ; Add-ins et au-dessus non relevés : aucun bouton ni réglage nouveau. Demande de l'utilisateur : « Autorisation temporaire d'accès en lecture-écriture au programme de l'interface OUVERTE. Corriger le problème, puis lancer Apex sur le port 8800 ». Numéro commun repris de l'interface (en avance sur le moteur, `alpha-0.2.3.1.14.13.8.375`) ; `config/APEX_VERSION` du moteur aligné. `apex/VERSION` et `VERSIONS.md` à aligner (dépôt `apex` absent). Restent hors de cette correction : 1 test du gizmo de rotation en échec et 10 erreurs de typage, déjà présents.
+
+## alpha-0.2.3.1.14.18.0.377 — 2026-12-09
+
+**Niveau relevé : Builds (376 → 377).** Demande de l'utilisateur : « encore » (relancer Apex ; fenêtre précédente fermée normalement, code 0). Aucun changement de code : Builds est le niveau par défaut. Correctif non relevé (aucun bug corrigé), Add-ins non relevé (rien ajouté), niveaux supérieurs non relevés (aucune évolution). `apex/VERSION` rattrapé (il était resté à `…14.16.0.375`, la 376 n'avait pas été poussée).
+
+## alpha-0.2.3.1.14.18.0.376 — 2026-12-09
+
+- **Add-ins** : l'interface passe au **contrat 20** du moteur (moteur local `0ba8149d`, 40 commits d'avance sur `apex-engine` distant) : `APEX_CONTRACT_VERSION = 20`, `pnpm schema:sync` et `pnpm vectors:sync`. Contrat 19 : le relief (`relief`) redevient une option, `null` par défaut. Contrat 20 : trous plus fins que la maille plus remplis, peau sans cordon le long des coutures. Aucun champ ajouté depuis le contrat 18. En conséquence, l'interrupteur « Surface-conformal » (`skin`) est remis **actif par défaut** (`ardorSkin.ts` et ses tests) : éteint, plus aucun lissage des dessus ne s'appliquait depuis le contrat 19. Niveau : Add-ins (comme les contrats 17 et 18) ; Correctif et niveaux supérieurs non montés. Numéro : le plus haut des deux lignées parallèles (`…14.17.0.373` et `…14.16.0.375`) → Add-ins 18, Builds 376. Demande : « Mettre ça au contrat 20 ». `apex/VERSION` non poussé.
+
+## alpha-0.2.3.1.14.16.0.375 — 2026-12-09
+
+**Niveau relevé : Builds (374 → 375).** Demande de l'utilisateur : « encore » (relancer Apex, fenêtre fermée normalement, code 0). Aucun changement de code : Builds est le niveau par défaut. Correctif non relevé (aucun bug corrigé), Add-ins non relevé (rien ajouté), niveaux supérieurs non relevés (aucune évolution).
+
+## alpha-0.2.3.1.14.16.0.374 — 2026-12-08
+
+**Niveau relevé : Builds (373 → 374).** Demande de l'utilisateur : « encore » (relancer Apex, fenêtre fermée normalement, code 0). Aucun changement de code : Builds est le niveau par défaut. Correctif non relevé (aucun bug corrigé), Add-ins non relevé (rien ajouté), niveaux supérieurs non relevés (aucune évolution).
+
+## alpha-0.2.3.1.14.16.0.373 — 2026-12-08
+
+**Niveau relevé : Builds (372 → 373).** Demande de l'utilisateur : « encore » (relancer Apex). Le numéro de départ est 372 (Add-ins 16, déjà relevé dans package.json par un autre travail, absent d'apex/VERSION qui était à 371) : le plus haut s'applique (§9.1), apex/VERSION est rattrapé. Aucun changement de code ici : Builds est le niveau par défaut. Correctif, Add-ins et niveaux supérieurs non relevés (rien corrigé, rien ajouté).
+
+## alpha-0.2.3.1.14.17.0.373 — 2026-12-09
+
+- **Add-ins** : l'interrupteur « Surface-conformal » (lissage `skin`) est ÉTEINT par défaut : l'interface n'envoie plus `skin` au moteur, qui applique le relief (contrat 18). Un choix « actif » déjà mémorisé est respecté ; `ardorSkin.ts` et ses tests adaptés. Conséquence connue : sans `skin`, les dessus que le relief n'épouse pas (`relief.fallback`) ne reçoivent plus le lissage de dernier recours. Niveau : Add-ins (changement d'un réglage par défaut, rien n'était cassé) ; Correctif et niveaux supérieurs non montés. Demande : « Cesser de l'envoyer » (skin). `apex/VERSION` non poussé.
+
+## alpha-0.2.3.1.14.16.0.372 — 2026-12-08
+
+- **Add-ins** : l'interface passe au **contrat 18** du moteur (relief façon Element Aeolis, limite #103, actif par défaut côté moteur) : `APEX_CONTRACT_VERSION = 18` (`src/utils/engineContract.ts`), `pnpm schema:sync` et `pnpm vectors:sync` (nouveau type `ReliefParams`, champs `relief`, `toolpath2d.on_layer`, `support_check.previous_layers_only`). Copie faite depuis le moteur local `fb9a31ae` (29 commits d'avance sur `apex-engine` distant, contrat 18 pas encore publié là). Le lissage `skin` reste envoyé tel quel (le moteur l'ignore quand le relief est construit) ; aucun réglage `relief` n'est encore exposé. Niveau : Add-ins, comme pour le contrat 17 (…329) ; Correctif non monté (aucun bug corrigé), niveaux supérieurs non montés (aucune fonction nouvelle côté interface). Demande : « Analyser le repo distant et passer l'interface au contrat 18 ». `schema:check`, `vectors:check` passent ; `typecheck` (11 erreurs) et 1 test (`orcaRotateGizmo`, `window` absent) échouent dans des fichiers non touchés. `apex/VERSION` non poussé.
+
+## alpha-0.2.3.1.14.15.0.371 — 2026-12-07
+
+**Niveau relevé : Builds (370 → 371).** Demande de l'utilisateur : « encore » (relancer Apex, fenêtre fermée normalement, code 0). Aucun changement de code : Builds est le niveau par défaut. Correctif non relevé (aucun bug corrigé), Add-ins non relevé (rien d'ajouté), niveaux supérieurs non relevés (aucune évolution).
+
+## alpha-0.2.3.1.14.15.0.370 — 2026-12-07
+
+- **Builds** : relance d'Apex en mode développement (`low_gpu_pwr=0`), aucun code modifié. Niveau : Builds seul (niveau par défaut) ; Correctif et au-dessus non montés, rien de corrigé ni ajouté. Demande : « encor » (encore), relancer Apex. Numéro : `package.json` et `apex/VERSION` à `…369`.
+
+## alpha-0.2.3.1.14.15.0.369 — 2026-12-07
+
+- **Builds** : relance d'Apex en mode développement (`low_gpu_pwr=0`) pour voir le splash modifié (tonnerre seul, sphère en haut à droite), aucun code modifié. Niveau : Builds seul (niveau par défaut) ; Correctif et au-dessus non montés, rien de corrigé ni ajouté. Demande : « Relancer Apex ». Numéro : `package.json` et `apex/VERSION` à `…368`.
+
+## alpha-0.2.3.1.14.15.0.368 — 2026-12-07
+
+- **Add-ins** : écran de démarrage — (1) la nappe grave `splash-sound-grave.mp3` est retirée (seul le coup de tonnerre reste ; fichier supprimé, `SPLASH_SOUNDS` réduit à un son dans `electron/splash-process.cjs`) ; (2) la sphère passe en haut à droite de la carte (`CENTER` de `electron/splash-sphere.cjs` : y 200 → 105, ~9 px de marge en haut et à droite). Niveau : Add-ins, petit changement de l'existant sans bug corrigé ; Correctif non monté (rien n'était cassé), niveaux au-dessus non montés (pas de fonction nouvelle). Demande : « Supprimer le son en plus du tonnerre et aligner la sphère en haut à droite ». Non vérifié à l'écran ni à l'oreille. Numéro : `package.json` et `apex/VERSION` étaient tous deux à `…14.14.4.367`.
+
+## alpha-0.2.3.1.14.14.4.367 — 2026-12-07
+
+- **Builds** : relance d'Apex en mode développement (`low_gpu_pwr=0`), aucun code modifié. Niveau : Builds seul (niveau par défaut, rien d'autre à monter) ; Correctif et au-dessus non montés, aucun défaut corrigé ni ajout. Demande : « encore », relancer Apex. Numéro repris du plus élevé (`package.json` `…366` > `apex/VERSION` `…363`), §9.1.
+
+## alpha-0.2.3.1.14.14.4.366
+
+Splash : la nappe grave `synthwave_grave.mp3` (copiée en `electron/splash-sound-grave.mp3`) est jouée en même temps que le coup de tonnerre, à l'apparition de la sphère (`electron/splash-process.cjs` : les deux sons sont décodés puis lancés au même instant du contexte audio).
+
+**Justification** : Builds seul (niveau par défaut) : ajout d'un son à une séquence existante, sans fonction nouvelle pour l'utilisateur ; niveaux supérieurs non montés. Demande : « synthwave_grave.mp3 : lire en même temps que l'éclair ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent). Licence du mp3 non vérifiée.
+
+## alpha-0.2.3.1.14.14.4.365
+
+Fin du démarrage : la fenêtre principale est mise au premier plan de force (`app.focus({ steal: true })`, passage bref en « toujours au-dessus », `moveTop`) une fois le splash fermé (`electron/main.cjs`).
+
+**Justification** : Builds seul (niveau par défaut) : ajustement du démarrage, sans nouvelle fonction ; niveaux supérieurs non montés. Demande : « Une fois qu'Apex a fini de démarrer, mettre sa fenêtre principale au premier plan ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.364
+
+Icône de la barre des tâches (`electron/icon-256.png`, `installer/electron/icon-256.png`) : plus de pastille sombre, le logo seul (blanc, fond transparent) occupe presque toute l'icône, donc nettement plus grand et plus léger.
+
+**Justification** : Builds seul (niveau par défaut) : remplacement d'un visuel, sans bug ni fonction ; niveaux supérieurs non montés. Demande : « Agrandir l'icône dans la barre des tâches et lightweight l'icône ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.363 — 2026-12-07
+
+- **Builds** : relance d'Apex en mode développement (`low_gpu_pwr=0`), aucun code modifié. Niveau : Builds seul (niveau par défaut, rien d'autre à monter) ; Correctif et au-dessus non montés, aucun défaut corrigé ni ajout. Demande : « encore », relancer Apex. Numéro repris du plus élevé (`package.json` `…362` > `apex/VERSION` `…357`), §9.1.
+
+## alpha-0.2.3.1.14.14.4.363 — 2026-12-07
+
+L'intro d'Accueil ne démarre que lorsque le splash est fini et que la fenêtre est au premier plan. Le processus principal donne le focus à la fenêtre et signale la fin du splash (`apex-splash-done`, `window.__apexSplashDone`) ; l'interface attend ce signal, le focus et la visibilité de la page (`useIntroReady`, `canPlayIntro`, testé). Hors Electron (navigateur de développement), pas de splash à attendre.
+
+**Justification** : Builds seul (niveau par défaut) : condition de départ de l'intro de la version précédente, sans fonction nouvelle ni bug corrigé ; niveaux supérieurs non montés. Demande : « ne lancer l'animation que lorsque la fenêtre est au premier plan et que le splash est fini de charger ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.362 — 2026-12-07
+
+Intro d'Accueil : pendant le gros logo, le panneau des remerciements (la grosse carte) et les barres d'outils (onglets en haut, fichiers à gauche) ne sont plus affichés ; ils apparaissent quand le logo a rejoint sa place. Barres masquées par l'attribut `data-apex-intro-hide` et la règle `html[data-home-intro]` (`index.css`).
+
+**Justification** : Builds seul (niveau par défaut) : ajustement de la séquence d'intro de la version précédente, sans nouvelle fonction ; niveaux supérieurs non montés. Demande : « ne pas afficher la grosse carte, ni les barres d'outil pour l'instant ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.361 — 2026-12-07
+
+L'intro « gros logo » est déplacée de l'écran de démarrage vers l'écran d'accueil. Splash : retour à l'état de la version 359 (logo animé à gauche de « APEX », joué à l'ouverture, sphère inchangée ; la version 360 est annulée). Accueil : au premier affichage de chaque lancement, seul le gros logo joue son animation au centre, se réduit à sa place dans le panneau « Apex Studio », puis le reste de la page apparaît en fondu. Animation extraite dans `utils/apexLogoAnimation.ts` (testée), composant `ApexLogo`, intro `HomeLogoIntro`, panneau `HomeIdentity`.
+
+**Justification** : Builds seul (niveau par défaut) : correction de l'endroit d'une séquence visuelle demandée à la version précédente, aucun défaut ni fonction ajoutée au sens de Correctif/Add-ins ; niveaux supérieurs non montés. Demande : « pas l'écran de démarrage, l'écran d'accueil ; le splash comme avant mon dernier message ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.360 — 2026-12-07
+
+Écran de démarrage : à l'ouverture, seul le gros logo (centré) joue son animation ; il se réduit ensuite à sa place et le reste (nom, version, état) apparaît en fondu. L'animation démarre à l'apparition de la carte (signal du main, `window.apexStart`), et la sphère n'est préparée qu'après l'intro.
+
+**Justification** : Builds seul (niveau par défaut) : séquence d'affichage du splash, ni défaut corrigé ni fonction utilisateur nouvelle ; Add-ins et au-dessus non montés. Demande : « au démarrage, afficher juste le gros logo avec son animation, puis le réduire et afficher les autres éléments ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.359 — 2026-12-07
+
+Le logo Apex animé (tracé du triangle, emboîtement de la flèche, déploiement) est joué une fois à l'ouverture de l'écran de démarrage (`electron/splash.html`), à gauche du mot « APEX » ; image fixe si l'animation est réduite par le système.
+
+**Justification** : Builds seul (niveau par défaut) : ajout visuel sur l'écran de démarrage, ni défaut corrigé ni fonction utilisateur nouvelle ; Add-ins et au-dessus non montés. Demande : « Mets l'animation sur le splash ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent).
+
+## alpha-0.2.3.1.14.14.4.358 — 2026-12-07
+
+Nouveau logo Apex (triangle + flèche, image finale de l'animation d'intro fournie) à la place de l'ancien : `public/logo.svg` (barre d'onglets, Accueil), `installer/res/logo.svg` et `installer/src/res/logo.svg`, `public/mini-logo.png` (barre de titre), `electron/icon-256.png` (icône de l'app et de l'installateur).
+
+**Justification** : Builds seul, niveau par défaut : remplacement d'un visuel, aucun défaut corrigé ni fonction ajoutée ; Correctif et au-dessus non montés. Demande : « Remplacer toutes les occurrences du logo Apex par celui-ci ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de cette machine).
+
+## alpha-0.2.3.1.14.14.4.357 — 2026-12-07
+
+- **Builds** : relance d'Apex en mode développement (`low_gpu_pwr=0`), aucun code modifié. Niveau : Builds seul, c'est le niveau par défaut quand il n'y a rien d'autre à monter ; Correctif et au-dessus non montés, aucun défaut corrigé ni ajout. Demande de l'utilisateur : « encpr » (encore), relancer Apex. Numéro repris du plus élevé entre `package.json` (`…14.14.4.356`) et `apex/VERSION` (`…14.11.0.332`), règle §9.1.
+
+## alpha-0.2.3.1.14.14.4.356 — 2026-12-04
+
+Correctif : la vue orbitale tourne autour du croisement des trois axes du plateau (à mi-hauteur du volume ; au sol en Modélisation) et non plus autour de la cible de la caméra, que le pan, le zoom et l'orbite à la souris déplacent. Les anneaux sont centrés sur ce point, qui reste à la même place à l'écran pendant l'orbite. Calcul commun avec l'orbite à la souris (`followOrbit`, `orbitMath.ts`), dont le centre est inchangé. Vérifié dans Electron en Prévisualisation sur les trois axes ; tests ajoutés.
+
+**Justification** : Correctif : corrige un défaut, sans fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de tâche). Demande : « la vue orbitale semble ne pas tourner autour du point de croisement des 3 axes ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.14.3.355 — 2026-12-04
+
+Correctif : les poignées de mise à l'échelle se saisissent là où elles sont affichées quand l'échelle de rendu n'est pas 1 (mise à l'échelle de l'écran différente de 100 %). Utilitaire commun `utils/screenSize.ts`, partagé avec la vue orbitale ; gestion des clics du gizmo découpée. Test ajouté (sans Electron : échelle simulée).
+
+**Justification** : Correctif : corrige un défaut, sans fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté. Demande : « corrige aussi les poignées de mise à l'échelle dans orcaScaleGizmo.ts ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.14.2.354 — 2026-12-03
+
+Correctif : la vue orbitale ne démarrait pas en Prévisualisation. Le clic sur les flèches de sens comparait des pixels de rendu à la position de la souris à l'écran ; la Prévisualisation étant rendue à ×1,25, la zone cliquable était décalée des flèches (même défaut ailleurs avec une mise à l'échelle Windows différente de 100 %). Les anneaux masqués ne captent plus les clics. Test `orbitViewGizmo.test.ts` ajouté (échoue sans la correction) ; vérifié dans Electron par un clic sur une flèche affichée.
+
+**Justification** : Correctif : corrige un défaut, sans fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de tâche). Demande : « la vue orbitale ne démarre pas dans l'espace Prévisualisation ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.14.1.353 — 2026-12-03
+
+Correctif : à l'ouverture d'un projet, son G-code (`Metadata/plate_1.gcode`) est toujours relu en Prévisualisation et remplace celui qui était affiché ; auparavant il était ignoré et un réenregistrement le perdait. Un projet ne contenant qu'un G-code s'ouvre aussi ; si le G-code est illisible, Ctrl+S ne réécrit pas le fichier d'origine. Add-ins : réglage Paramètres › Projet « Enregistrer le G-code dans le projet » (activé par défaut). Tests ajoutés ; pas encore validé dans Electron.
+
+**Justification** : Add-ins : nouveau réglage (Correctif repart à 0) ; puis Correctif : le G-code enregistré n'était pas relu ; rien ne justifie Mineur ou au-dessus ; Builds incrémenté. Demande : « Toujours les relire à l'ouverture. Proposer l'enregistrement comme option dans les paramètres. » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.4.352 — 2026-12-03
+
+Builds : vérification de l'enregistrement des G-codes dans le projet : le G-code affiché est écrit dans le 3MF (`Metadata/plate_1.gcode`) mais n'est pas relu à l'ouverture. Aucun code modifié.
+
+**Justification** : Builds seul : lecture et explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Les Gcodes générés sont-ils enregistrés dans le projet ? ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.4.351 — 2026-12-03
+
+Assistant vocal : retrait de la ligne d'identité ajoutée à la consigne du modèle de texte. Elle faisait dire « Je suis Assistant » hors sujet (comparaison sur 96 questions, modèle de 1,7 milliard : 7 réponses avec la ligne, 0 sans ; note 70/96 contre 74/96). La réponse fixe aux questions d'identité (`fixed_replies.py`) reste. Test ajouté ; tests Python réussis.
+
+**Justification** : Correctif : corrige une régression introduite en `…14.11.2.334` ; aucune fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de tâche). Demande : suite de la comparaison des modèles, retrait annoncé si la vérification confirmait le défaut. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.3.350 — 2026-12-03
+
+Builds : résultats de la comparaison des modèles de texte (batterie de 96 questions, `experiments/bench_models.json`) : 1,7 milliard 69/96, 4 milliards 79/96, 9 milliards (Qwen3.5) 69/96. Régression repérée : la ligne d'identité ajoutée à la consigne fait dire « Je suis Assistant » hors sujet au 1,7 milliard (vérification avec et sans la ligne en cours). Aucun code modifié.
+
+**Justification** : Builds seul : mesure et compte rendu, rien de corrigé ni ajouté dans ce message, donc ni Correctif ni au-dessus. Demande : comparaison des modèles 1,7, 4 et 9 milliards. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.3.349 — 2026-12-03
+
+Correctif : dans la fenêtre de tranchage, l’étape « Trajectoire machine » s’appelle désormais « Génération des données de parcours d’outil ». Libellé de l’interface seulement ; celui du journal du moteur est inchangé.
+
+**Justification** : Correctif : retouche d’un libellé existant, rien d’ajouté, donc ni Add-ins ni au-dessus ; Builds incrémenté. Demande : « renommer l’étape en "Génération des données de parcours d’outil." ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.2.348 — 2026-12-03
+
+Correctif : Ctrl+S enregistre le projet et retire l’astérisque. Dans l’application livrée, la touche était bloquée avec les raccourcis du navigateur et n’arrivait pas à l’interface (liste déplacée dans `electron/browser-shortcuts.cjs`). Un déplacement enregistré juste après le geste ne remet plus l’astérisque. Tests ajoutés ; pas encore validé dans Electron.
+
+**Justification** : Correctif : deux bogues corrigés, aucun élément nouveau, donc ni Add-ins ni au-dessus ; Builds incrémenté. Demande : « Ctrl-S doit désactiver l’astérisque et enregistrer les changements du projet ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.13.1.347 — 2026-12-03
+
+Add-ins : la touche A, en Préparation, dispose automatiquement tous les modèles du plateau (inactive pendant la saisie de texte ou une boîte de dialogue ; Ctrl+A reste « Tout sélectionner » ; ajoutée à la page Raccourcis). Correctif : le bouton « Nouveau projet » de l'Accueil repart réellement à vide (modèles et historique Ctrl+Z, G-code affiché, paramètres du projet, chemin du fichier). Si le projet a des modifications non enregistrées, une fenêtre propose Annuler, Ne pas enregistrer ou Enregistrer ; un enregistrement annulé ou en échec n'efface rien. Tests ajoutés ; pas encore validé dans Electron.
+
+**Justification** : Add-ins : nouveau raccourci clavier (Correctif repart à 0) ; puis Correctif : bouton qui ne faisait pas ce qu'il annonçait ; pas de fonction justifiant Mineur ou au-dessus ; Builds incrémenté. Demandes : « corrige le bouton « Nouveau projet » » et « La touche A cause dans l'espace préparation l'organisation de tous les modèles sur le plateau ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.12.0.346 — 2026-12-03
+
+Builds : explication de ce que fait Ardor à l’étape « Trajectoire machine » (étape 8 du moteur). Aucun code modifié.
+
+**Justification** : Builds seul : lecture et explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Que fait Ardor à l’étape "trajectoire machine" ? ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.12.0.345 — 2026-12-03
+
+Add-ins : une astérisque suit le nom du projet (au-dessus des onglets) tant qu'il a des modifications non enregistrées. Elle disparaît après un enregistrement ou à l'ouverture d'un projet sur un plateau vide. Annuler et rétablir (modèles et édition du G-code) marquent aussi le projet modifié ; une modification faite pendant l'écriture du fichier le laisse « modifié ». Tests ajoutés ; pas encore validé dans Electron.
+
+**Justification** : Add-ins : petit élément nouveau dans l'interface, donc plus que Correctif (remis à 0), et pas une fonction justifiant Mineur ou au-dessus ; Builds incrémenté. Demande : « Mettre une astérisque lorsque le projet a été modifié depuis le dernier enregistrement ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.344 — 2026-12-03
+
+Builds : lancement de la comparaison des modèles de texte de 1,7, 4 et 9 milliards (banc `research/assistant/experiments/bench_models.py`, même batterie que le cache). Résultats à venir ; aucun code de l'application modifié.
+
+**Justification** : Builds seul : mesure et outil d'essai hors de l'application, donc ni Correctif ni au-dessus. Demande : « oui, lance la comparaison des modèles 1,7, 4 et 9 milliards ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.343 — 2026-12-03
+
+Builds : échange sur un gros modèle réservé aux machines capables (conditions d'accès, téléchargement facultatif). Aucun code modifié.
+
+**Justification** : Builds seul : avis et proposition, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « sinon, je pourrais mettre un gros modèle et ne le rendre accessible qu'aux personnes qui peuvent ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.342 — 2026-12-03
+
+Builds : recherche sur la répartition de la mémoire vidéo (enquête Steam de novembre 2026) et sur la part des utilisateurs capables d'exécuter les modèles de 4 et 9 milliards. Aucun code modifié.
+
+**Justification** : Builds seul : recherche et explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « mon public cible va-t-il avoir tendance à avoir des cartes plus puissantes ? Quelle proportion aura une carte capable d'exécuter le 4B ? Et le 9B ? » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.341 — 2026-12-03
+
+Builds : échange sur la configuration minimale de l'Assistant (GTX 1050 Ti) et sur les cartes puissantes (socle identique, enrichissements par paliers). Aucun code modifié.
+
+**Justification** : Builds seul : avis et proposition, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « ça doit tourner sur gtx1050 ti (pas en dessous) et avoir les mêmes performances partout […]. Mais dois-je pénaliser les propriétaires de super-GPUs ? » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.340 — 2026-12-03
+
+Builds : explication des règles et expressions régulières, du fonctionnement d'un assistant vocal à intentions (avant les modèles de langage) et d'un couplage avec le modèle de texte. Aucun code modifié.
+
+**Justification** : Builds seul : explication et proposition, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « les règles et expressions régulières ça marche comment ? […] comment fonctionne-t-il ? Si on couple ça et un modèle de langage… » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.339 — 2026-12-03
+
+Builds : réponse à une question sur les méthodes plus simples et plus sûres qu'un modèle de langage pour l'Assistant. Aucun code modifié.
+
+**Justification** : Builds seul : explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Y'a d'autres trucs que XGBoost, qui soient plus cons mais infiniment plus précis qu'un modèle de langage? » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.338 — 2026-12-03
+
+Builds : proposition d'architecture pour l'Assistant (règles, classement des demandes, réponses écrites, modèle de texte sollicité sous contrôle). Aucun code modifié.
+
+**Justification** : Builds seul : conception et avis, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Que peut-on faire? On pourrait contraindre l'Assistant avec des XGBoost, des règles algorithmiques…, et ne solliciter le LLM que sous règles strictes. » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.337 — 2026-12-03
+
+Builds : échange sur l'objectif « un assistant qui marche partout, portables et cartes d'il y a dix ans compris » (conception par paliers). Aucun code modifié.
+
+**Justification** : Builds seul : avis et proposition, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « ce serait bien de pouvoir dire "j'ai un logiciel qui marche partout…" ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.336 — 2026-12-03
+
+Builds : réponse à une question sur la pertinence d'un assistant sur une carte de 4 Go et sur les cartes capables de faire tourner un modèle de 8 à 10 milliards de paramètres. Aucun code modifié.
+
+**Justification** : Builds seul : avis et explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Est-ce vraiment une bonne idée sur une si petite carte ? Sur quelles cartes pourrait-on faire tourner le 8/9/10B ? » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.335 — 2026-12-03
+
+Builds : réponse à une question sur le respect des consignes par le modèle de l'Assistant (causes, moyens de le garantir, intérêt d'un réglage fin). Aucun code modifié.
+
+**Justification** : Builds seul : explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Pourquoi le modèle ne suit pas toujours ses consignes? Que faire pour que ce soit toujours le cas? Le finetuner? » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.2.334 — 2026-12-03
+
+Assistant vocal : aux questions sur son identité (« Qui êtes-vous ? », « Comment tu t'appelles ? », « Présente-toi », « À qui est-ce que je parle ? »…), il répond « Je suis Assistant. » au lieu d'improviser une présentation avec des fonctions inventées. Réponse fixe sans passer par le modèle (`research/assistant/fixed_replies.py`) ; la consigne du modèle porte aussi le nom, pour les tournures non reconnues (suivie imparfaitement). Tests `tests/test_fixed_replies.py` ; 51 tests Python réussis.
+
+**Justification** : Correctif : corrige une réponse fausse ; aucune fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : « Pourquoi répond-il ceci? Il devrait simplement répondre "Je suis Assistant." » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.1.333 — 2026-12-03
+
+Assistant vocal : « design » et « designs » sont lus « dizaïne » (`research/assistant/pronunciations.json`, groupe `vocabulaire_trancheur`). Le texte affiché ne change pas.
+
+**Justification** : Correctif : corrige la prononciation d'un mot par la voix ; aucune fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : « Ajouter "design(s) - dizaïne" au dictionnaire de prononciations. » `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.11.0.332 — 2026-12-03
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`) et réparation d'un recul du numéro : `…14.10.4.331`, calculé d'après le seul `package.json`, avait été écrit dans `apex/VERSION` par-dessus `…14.11.0.329` (lissage non planaire, Add-ins). Reprise du plus élevé (`apex/integration/RULES.md` §9.1). Aucun code modifié.
+
+**Justification** : Builds seul : relance et correction d'écriture du numéro, aucun défaut du logiciel corrigé ni rien d'ajouté ; Add-ins 11 n'est pas une montée, c'est le niveau déjà atteint. Demande : « encore » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
+
+## alpha-0.2.3.1.14.10.4.331 — 2026-12-03
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`). Aucun code modifié.
+
+**Justification** : Builds seul : ce message ne demande qu'un lancement ; Correctif et au-dessus non levés (rien de corrigé ni ajouté). Demande : « encore » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
+
+## alpha-0.2.3.1.14.10.4.330 — 2026-12-03
+
+Assistant vocal : correction de la latence et cache du modèle de texte en 8 bits.
+- Boucle d'écoute (`research/assistant/stt_engine.py`) : une transcription provisoire plus longue que la cadence de 0,6 s en relançait une à chaque bloc de 30 ms (texte final en retard de plus d'une minute, carte chargée). La cadence se compte désormais depuis la fin de la transcription, et aucun provisoire n'est lancé tant que l'audio est en retard. Test `tests/test_stt_engine.py`, en échec avant la correction.
+- Cache K/V de llama-server en 8 bits (`llm.KV_ARGS`) : 896 -> 476 Mio à 8 192 jetons. Le choix de la fenêtre compte toujours le cache en 16 bits : l'économie reste libre pour Apex.
+- Vérifié : 48 tests Python, essai de bout en bout 18/18 ; en temps réel sur la GTX 1050 Ti, texte final 1,2 à 1,7 s après la fin de la parole au calme, 1,7 à 2,4 s pendant que le modèle rédige ; démarrage sur le processeur correct. Pas encore essayé au micro avec Apex ouvert.
+
+**Justification** : Correctif : un défaut corrigé (latence) et un réglage interne de mémoire, aucune fonction ni commande nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : « faire ça » (appliquer la correction de la boucle d'écoute et le passage en 8 bits). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.3.329 — 2026-12-02
+
+Pendant le tranchage, la barre de pilules des catégories (Qualité, Solidité, Vitesse…) est maintenant floutée et non cliquable, comme le menu de réglages : `SlicingLockOverlay` (variante `silent`, sans message) posé sur `.categoriesToolbar`.
+
+**Justification** : Correctif : le verrouillage pendant le tranchage oubliait la barre de pilules ; aucune nouvelle fonction, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : la pilule devrait être floutée pendant le tranchage. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.2.328 — 2026-12-02
+
+Builds : réponse à une question sur la pilule de catégorie (« Qualité ») restée surlignée en orange pendant le tranchage. Constat : le voile `SlicingLockOverlay` ne couvre que le menu détaillé (`CategoriesSidebar.module.scss`, règle `:has([data-slicing-lock])`) ; la barre de pilules reste nette, surlignée et cliquable. Aucun code modifié.
+
+**Justification** : Builds seul : lecture et explication, rien de corrigé ni ajouté, donc ni Correctif ni au-dessus. Demande : « Pendant le tranchage la pilule devrait être surlignée ? ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.2.327 — 2026-12-02
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`). Aucun code modifié.
+
+**Justification** : Builds seul : ce message ne demande qu'un lancement ; Correctif et au-dessus non levés (rien de corrigé ni ajouté). Demande : « encore » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
+
+## alpha-0.2.3.1.14.10.2.326 — 2026-12-02
+
+Comparaison du cache du modèle de texte (16 bits / 8 bits à 8 192 jetons, 16 bits à 4 096) et batterie de questions ; banc `research/assistant/experiments/bench_kv.py` (+ `bench_kv_audio.py`, résultats `bench_kv_gpu.json`). Aucun code de l'application modifié.
+- Même note aux questions en 16 et 8 bits (70/96 ; 61/84 à 4 096, même taux sur les questions communes) ; cache 896 → 476 Mio ; vitesses et transcription équivalentes.
+- Défaut trouvé et reproduit dans la boucle d'écoute (`stt_engine.Engine._feed`), non corrigé : dès qu'une transcription provisoire dure plus de 0,6 s, chaque bloc de 30 ms en relance une ; 3 s de parole avec des transcriptions de 0,65 s donnent le texte final après 69,8 s (1,0 s à 0,47 s).
+
+**Justification** : Builds seul : mesures et outil de banc d'essai hors application ; aucun changement de comportement. Demande : comparer les réglages du cache et passer une batterie de tests. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.2.325 — 2026-12-02
+
+Animation de l'étape 5 (« Calcul du champ de couches ») refaite : l'arbre de rubans (géométrie ajoutée, flèches orientées à l'envers : pointe vers le parent) est remplacé par un shader de surface, sans aucun objet 3D pour les flèches.
+- **Interface** : `viewport/viewportHeatField.ts` remplace, le temps de l'aperçu, les modèles par une copie de leur surface (positions en scène) portant `heatFieldShaders.ts` : flèches dessinées dans le fragment shader, qui coulent sur la surface dans le sens de la diffusion de la chaleur (gradient du champ projeté sur la surface) ; couleur = ordre d'impression avec la rampe de la coloration « Ordonnancement » du G-code (bleu foncé → cyan → jaune → rouge) ; la chaleur gagne le modèle dans cet ordre en 7 s (liseré clair au front, gris avant) ; point de départ = tache et ondes sur la surface. Les modèles ne s'effacent qu'une fois le shader compilé.
+- `utils/heatFieldSurface.ts` (testé) : ordre et gradient interpolés à chaque sommet depuis l'échantillon du moteur, grille dense en tableaux typés (Benchy de l'utilisateur, 677 118 sommets : 1,4 s ; première version 77 s). Rendu vérifié hors application sur ce Benchy et son champ réel (WebGL, shader réel). Supprimés : `viewportHeatTree.ts`, `heatTreeShaders.ts`, `heatTreeGeometry(.test).ts`. Moteur inchangé.
+
+**Justification** : Correctif : l'animation demandée au message précédent ne respectait pas la demande (flèches en géométrie, orientées à l'envers) ; corrigée, avec la couleur par ordre d'impression demandée en plus, sans nouvelle fonction, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : flèches dans le mauvais sens, couleur par ordre d'impression comme « Ordonnancement », flèches en shader et non en objets 3D.
+
+## alpha-0.2.3.1.14.10.1.324 — 2026-12-02
+
+Question sur la compression du cache du modèle de texte (effets sur la vitesse et la qualité) : explication, aucun code modifié.
+
+**Justification** : Builds seul : question, aucun changement. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.1.323 — 2026-12-02
+
+Diagnostic de la latence de l'Assistant (aucun code modifié) : mémoire vidéo de la GTX 1050 Ti saturée (3 761 Mio sur 4 096), le cache du modèle de texte ayant doublé avec la fenêtre de 8 192 jetons (448 → 896 Mio).
+
+**Justification** : Builds seul : question et mesures, aucun changement. Demande : pourquoi l'Assistant a une grande latence, notamment à la reconnaissance vocale. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.10.1.322 — 2026-12-02
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`). Aucun code modifié.
+
+**Justification** : Builds seul : ce message ne demande qu'un lancement ; Correctif et au-dessus non levés (rien de corrigé ni ajouté). Demande : « encore » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
+
+## alpha-0.2.3.1.14.10.1.321 — 2026-12-02
+
+Interrupteur de perspective en haut à droite de nouveau cliquable : sa rangée (`AxisSidebar`) laisse passer la souris (`pointer-events: none`) et lui ne la reprenait pas (classe `perspectiveSwitch`). Le changement de `useGlassReaction` fait en alpha-0.2.3.1.12.2.11.276, qui visait une mauvaise cause, est retiré.
+
+**Justification** : Correctif : corrige un défaut signalé, pas de fonction nouvelle ; Builds incrémenté. Demande : l'interrupteur n'était toujours pas cliquable et le curseur ne passait pas en main. Non vérifié à l'écran.
+
+## alpha-0.2.3.1.14.10.0.320 — 2026-12-02
+
+L'animation de la partition (régions colorées et flèches en volume) est remplacée par celle de l'étape 5, « Calcul du champ de couches » : le point de départ de la chaleur et l'arbre de sa diffusion dans le modèle.
+- **Moteur** (modification mineure) : `core/preview.py` publie, une fois le champ résolu, un échantillon par tétraèdre (centre, valeur, gradient ; 20 000 au plus) et le point de départ (centre des nœuds à champ minimal, le contact avec le plateau) ; ligne `field` de `slice_cli.py`, fichier supprimé en fin de tranchage. `publish_regions` et la ligne `regions` retirés. Tests : `test_preview.py`, `test_slice_cli.py`.
+- **Electron** : `forwardField` (fichier lu dans le dossier du tranchage seulement, taille multiple de 28 octets).
+- **Interface** : `utils/heatTreeGeometry.ts` (testé) réduit l'échantillon à environ 2 500 nœuds sur une grille, puis rattache chaque nœud, par potentiel croissant, au voisin le plus en amont du gradient : un arbre unique enraciné au départ. `viewport/viewportHeatTree.ts` + `heatTreeShaders.ts` : branches en rubans plats de largeur constante à l'écran, chevrons qui défilent du parent vers l'enfant, pousse de l'arbre en 7 s depuis le départ, couleur chaude qui fonce avec la distance ; départ = disque lumineux avec ondes. Dessiné par-dessus les modèles (on voit l'intérieur), après le premier cycle des tétraèdres. Shaders compilés sous WebGL1 et WebGL2 ; arbre vérifié sur le champ réel du modèle de l'utilisateur (2 423 nœuds, 63 ms). Supprimés : `viewportRegionPreview.ts`, `regionPreviewShaders.ts`, `regionPreviewGeometry(.test).ts`.
+
+**Justification** : Add-ins : une animation remplace une autre sur le mécanisme d'aperçu existant, pas de nouvelle fonction du tranchage, donc ni Mineur ni au-dessus ; Correctif remis à 0 ; Builds incrémenté (fin de message). Demande : démarrer l'animation après l'étape 5, afficher un point de départ et faire sillonner des flèches en arborescence selon la diffusion de chaleur, flèches en shader plutôt qu'en volume.
+
+## alpha-0.2.3.1.14.9.2.319 — 2026-12-02
+
+Builds : réponse à une question, sans changement de code. La couleur d'accent de l'interface est l'orange ambre `#f59e0b` (`$amber` dans `src/styles/_apex-ui.scss`, `--apex-highlight` en CSS, ADR 0006).
+
+**Justification** : Builds seul, car il s'agit d'une question et rien n'a été corrigé ni ajouté. Correctif et les niveaux au-dessus ne sont donc pas levés. Demande : « couleur d'accent de l'interface ? ». `apex/VERSION` et `VERSIONS.md` ne sont pas mis à jour, car le dépôt `apex` est absent de cet espace de travail.
+
+## alpha-0.2.3.1.14.9.2.318 — 2026-12-02
+
+Panneau d'informations du G-code : le format d'un fichier cartésien à orientation d'outil (mots B/C) s'affiche « 5 axes » au lieu de « 3 axes + orientation d'outil (B/C) » (`GCodeInfoPanel.tsx`).
+
+**Justification** : Correctif : retouche d'un libellé existant, aucune fonction nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : « Le format devrait juste être nommé "5 axes" tout simplement ». `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.9.1.317 — 2026-12-02
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`). Aucun code modifié.
+
+**Justification** : Builds seul : ce message ne demande qu'un lancement ; Correctif et au-dessus non levés (rien de corrigé ni ajouté). Demande : « encore » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
+
+## alpha-0.2.3.1.14.9.1.316 — 2026-12-02
+
+- **Partition qui ne remplaçait pas les tétraèdres** : pas de défaut du code. L'Electron de test tournait depuis 18 h 02, avant l'ajout (18 h 20) de la transmission de la partition dans le processus principal (`engine-runner.cjs`), qui ne se recharge pas à chaud : la ligne `regions` du moteur n'atteignait pas l'interface. Vérifié : le moteur l'émet (requête réelle de l'utilisateur, 225 143 faces, 155 régions, 6 s) et `buildRegionPreview` la traite sans valeur invalide. Il faut relancer Electron.
+- **Tétraèdres sans fondu** : pendant la coupe (X) et le retour (Z), chaque tétraèdre disparaît ou réapparaît d'un coup, un par un, au milieu de son ancien créneau (mêmes durées). Tramage supprimé (`tetPreviewShaders.ts`, compilé sous WebGL1 et WebGL2).
+
+**Justification** : Correctif : retouche d'une animation existante à la demande de l'utilisateur (fondu retiré), sans fonction nouvelle, donc ni Add-ins ni au-dessus ; Builds incrémenté (fin de message). Demande : « à la fin de la première séquence le modèle reste tétraédrique » et « les tétraèdres n'apparaissent ou disparaissent pas en fondu mais d'un coup, par tétraèdre ».
+
+## alpha-0.2.3.1.14.9.0.315 — 2026-12-02
+
+Survol du maillage tétraédrique animé pendant le tranchage (Element Ardor) : l'infobulle s'appelait « apexTetPreview » (nom interne du maillage) avec les lignes d'un modèle (Type, Texture, Triangles).
+- **Infobulle** : titre « Maillage tétraédrique », lignes Type « Maillage tétraédrique » et Tétraèdres (nombre réel, pas l'échantillon animé) (`ModelHoverTooltip.tsx`, `viewport/viewportPointer.ts`).
+- **Bandeau du bas** : « Toile de tétraèdre générée en N s par le mailleur-tétraédraliseur Aelox Hardware TetraNet. » (`utils/tetPreviewHover.ts`, testé). Le mailleur est celui qui a réellement servi : « TetGen » quand le moteur a employé TetGen (son défaut), jamais TetraNet à tort ; sans durée connue, la durée est omise. Le texte s'efface si le maillage disparaît sous un pointeur immobile.
+- **Moteur** (modification mineure) : la ligne `tet_mesh` porte `seconds` (durée mesurée de la tétraédralisation, depuis le début de l'étape ; depuis le début de l'import quand le moteur n'a pas basculé d'étape) et `mesher` ; les fichiers d'aperçu sont supprimés en fin de tranchage (`test_slice_end_to_end` échouait depuis leur ajout : ils restaient à côté du G-code), test étendu.
+
+**Justification** : Add-ins : petit ajout d'interface (textes de survol) avec une petite correction moteur, pas de fonction nouvelle du tranchage, donc ni Mineur ni au-dessus ; Correctif remis à 0 (niveau à droite d'Add-ins) ; Builds incrémenté (fin de message). Demande : l'infobulle du maillage tétraédrique doit être « Maillage tétraédrique » et le bandeau du bas « Toile de tétraèdre générée en [temps en s] par le mailleur-tétraédraliseur Aelox Hardware TetraNet. ».
+
+## alpha-0.2.3.1.14.8.0.314 — 2026-12-02
+
+Animation de l'étape « segmentation » (Element Ardor) : partition du modèle en régions colorées et une flèche par région dans sa direction d'impression souhaitée.
+- **Moteur** (modification mineure) : `core/preview.py` publie, après la segmentation, la surface, la région de chaque face et, par région, la direction d'impression (`target_direction`), le centre (barycentre des faces pondéré par l'aire), la taille et la profondeur d'impression depuis le plateau ; `slice_cli.py` écrit `apercu_regions.bin` (float32 puis int32) et émet `{type: 'regions', path, faces, regions}`. Une ligne ajoutée dans `main._analysis_stages`. Calcul et G-code inchangés ; 2 tests de plus dans `tests/test_preview.py` (6). Vérifié par un vrai `main.py slice` (l_shape_overhang : 24 faces, 1 région).
+- **Electron** : `engine-runner.cjs` lit le fichier (dans le dossier du tranchage, taille = faces x 40 octets) et le transmet.
+- **Interface** : `apex-slice-regions-preview` ; `viewport/viewportRegionPreview.ts` prend la suite de l'animation des tétraèdres une fois son premier cycle joué (32 s ; tout de suite s'il n'y en a pas) : surface grise dont les régions prennent leur couleur une à une, dans l'ordre de leur profondeur depuis le plateau (sur 4 s, 0,6 s chacune), et la flèche de chaque région pousse en même temps (dessinée par-dessus la surface). Fin du tranchage : tout disparaît, modèles réaffichés. Géométrie pure `utils/regionPreviewGeometry.ts` (couleurs, rangs, flèches, repère), shaders `viewport/regionPreviewShaders.ts`, testés ; shaders compilés en WebGL1 et WebGL2 (Electron).
+
+**Justification** : Add-ins : une animation de plus sur le mécanisme d'aperçu déjà en place (version Mineur de l'animation des tétraèdres), pas un nouvel ensemble de fonctions ; Correctif remis à 0 ; Builds incrémenté. Demande : pour l'étape 4, un partitionnement du modèle et des flèches indiquant la direction d'impression souhaitée de chaque partition. Vérifié : type-check, qualité, 401 tests de l'interface, 6 tests moteur, émission réelle. Non vérifié : le rendu dans l'application, un modèle à plusieurs régions. Limite : si le tranchage finit avant la fin du premier cycle des tétraèdres (32 s), la partition n'est pas montrée.
+
+## alpha-0.2.3.1.14.7.0.313 — 2026-12-02
+
+Add-ins : chaque rond d'étape de la fenêtre de tranchage affiche, au survol, le nom de l'étape et son état dans la barre du bas (« Parois et remplissage : En cours. »). États : « Complétée », « En cours », « Prochaine dans la liste » (la première étape à venir juste après celle en cours), « À venir », et « En erreur » pour l'étape où le tranchage a échoué (libellé non fourni par l'utilisateur, à confirmer). Logique pure `stepMarkTooltip` dans `utils/sliceProgressView.ts` (2 tests), `data-apex-tooltip` sur chaque rond (barre du bas seule, pas de bulle). `SlicingProgressPanel.tsx`, `sliceProgressView.ts` et son test passés à Prettier.
+
+**Justification** : Add-ins : petit ajout d'interface (texte de survol), pas de correction ; Mineur et au-dessus non levés (aucune fonction nouvelle du tranchage) ; Correctif remis à 0 ; Builds incrémenté. Demande : nom de l'étape et « En cours / Complétée / À venir / Prochaine dans la liste » dans l'infobulle du bas pour chaque petit rond. Vérifié : vitest (7 tests du fichier), tsc, eslint, check-limits et check-quality sans violation sur les fichiers touchés (les régressions restantes du gate, `useThumbnailOrbit`, `Index.tsx`, formatage de `projectSave`…, viennent d'autres travaux). Non vérifié : survol en direct dans Electron. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.3.1.14.6.0.312 — 2026-12-02
+
+Aucun changement du code : description du rôle de chacune des 12 étapes d'Element Ardor (d'après `main.py steps` et les en-têtes des fichiers `element_ardor/step*.py`) et des familles de graphiques que leurs données permettent, en préparation d'animations pour les autres étapes.
+
+**Justification** : Builds seul : lecture et explication, aucune modification ; niveaux supérieurs non levés. Demande : décrire chaque étape (coche verte) et les types de graphes qu'on peut en tirer, sans idée d'animation.
+
+## alpha-0.2.3.1.14.6.0.311 — 2026-12-02
+
+Builds : relance d'Apex en mode développement (`low_gpu_pwr=0`). Aucun code modifié.
+
+**Justification** : Builds seul : ce message ne demande qu'un lancement ; Correctif et au-dessus non levés (rien de corrigé ni ajouté). Demande : « encor » (relancer Apex). Vérifié : le serveur Vite répond (200) et les processus Electron tournent.
 
 ## alpha-0.2.3.1.14.6.0.310 — 2026-12-02
 

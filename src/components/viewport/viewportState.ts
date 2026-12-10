@@ -13,6 +13,7 @@ import type { ApexIconComponent } from '@/lib/icons';
 import type { GCodeLayer } from '../gcodeLayer';
 import type { BoxDrawPhase, EdgeCandidate, ExtrudeFace, GridLabel, GridStandardPlane, PyramidPhase, SketchDimField, SketchFaceGroup, SketchViewSnapshot } from './viewportTypes';
 import type { ModelHistory } from './viewportHistory';
+import type { TetPreviewInfo } from '@/utils/tetPreviewHover';
 
 export interface ViewportState {
   engine: BABYLON.Engine;
@@ -444,8 +445,18 @@ export interface ViewportState {
   onExportPlateStl: (e: Event) => void;
   onDeleteAll: () => void;
   offArrange: () => void;
+  offNewProject: () => void;
   offCut: () => void;
   offTetPreview: () => void;
+  /** Début (performance.now) de l'animation des tétraèdres en cours, null sans animation. */
+  tetPreviewStart: number | null;
+  /** Arrête l'animation des tétraèdres (et réaffiche les modèles qu'elle avait masqués). */
+  stopTetPreview: () => void;
+  /** Ce que le moteur a dit du maillage animé (survol : utils/tetPreviewHover.ts), null sans animation. */
+  tetPreviewInfo: TetPreviewInfo | null;
+  /** Le pointeur est sur le maillage animé (le bandeau du bas porte son texte). */
+  tetPreviewHovered: boolean;
+  offHeatField: () => void;
   offSliceZoom: () => void;
   offModelStash: () => void;
   renderPaused: boolean;
