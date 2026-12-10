@@ -50,7 +50,7 @@ export const GCodeInfoPanel = React.memo<GCodeInfoPanelProps>(({ fileInfo }) => 
     [generator.label, generator.value],
     ...apexMetaRows(fileInfo.generator?.apex?.meta),
     ['Format', fileInfo.kind === 'cartesian'
-      ? fileInfo.toolOriented ? "3 axes + orientation d'outil (B/C)" : '3 axes (cartésien)'
+      ? fileInfo.toolOriented ? '5 axes' : '3 axes (cartésien)'
       : fileInfo.conversion
         ? `4 axes (polaire Apex, converti${fileInfo.conversion === 'dynamic' ? ' — angle dynamique' : ''})`
         : '4 axes (polaire Apex)'],

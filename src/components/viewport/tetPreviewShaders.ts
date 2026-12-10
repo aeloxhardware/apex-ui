@@ -5,10 +5,10 @@
 // Chorégraphie (demande de l'utilisateur, 2026-12-01), en secondes depuis l'apparition du maillage :
 //   0 → 6   assemblage : les tétraèdres partent de l'éclaté (couleurs variées) et rejoignent leur place, un à un ;
 //   6 → 8   unification : tous prennent la même couleur, leurs arêtes se tracent ;
-//   8 → 20  coupe le long de X : un à un, des X croissants vers les X décroissants, chacun s'efface sur place (fondu) ;
-//   20 → 32 retour le long de Z (hauteur, Y de la scène) : un à un, de bas en haut, chacun réapparaît sur place (fondu) ;
+//   8 → 20  coupe le long de X : un à un, des X croissants vers les X décroissants, chacun disparaît d'un coup ;
+//   20 → 32 retour le long de Z (hauteur, Y de la scène) : un à un, de bas en haut, chacun réapparaît d'un coup ;
 //   ensuite la coupe et le retour (8 → 32) recommencent jusqu'à la fin du tranchage.
-// L'effacement est un tramage fixe à l'écran (pas de transparence triée, pas de scintillement).
+// Pas de fondu (demande de l'utilisateur, 2026-12-02) : chaque tétraèdre est entièrement visible ou absent.
 
 export const TET_PREVIEW_VERTEX = `
 precision highp float;
@@ -38,8 +38,8 @@ void main(void) {
   vec3 rel = clamp((tetCenter - boxMin) / max(boxSize, vec3(0.001)), 0.0, 1.0);
   float orderX = (1.0 - rel.x) * 0.9 + tetSeed * 0.1;
   float orderZ = rel.y * 0.9 + tetSeed * 0.1;
-  float gone = ease01((t - 8.0 - orderX * 10.8) / 1.2);
-  float back = ease01((t - 20.0 - orderZ * 10.8) / 1.2);
+  float gone = step(8.6 + orderX * 10.8, t);
+  float back = step(20.6 + orderZ * 10.8, t);
   bool cutting = t < 20.0;
   vec3 outward = tetCenter - center;
   vec3 moved = tetCenter + outward * 0.6 * exploded + (position - tetCenter) * (1.0 - 0.5 * exploded);
@@ -61,10 +61,8 @@ varying vec3 vColor;
 varying float vEdge;
 varying float vShown;
 
-float screenHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-
 void main(void) {
-  if (vShown <= 0.001 || screenHash(floor(gl_FragCoord.xy)) > vShown) discard;
+  if (vShown < 0.5) discard;
   vec3 light = normalize(vec3(0.45, 1.0, 0.3));
   float diffuse = 0.35 + 0.65 * abs(dot(normalize(vNormal), light));
   vec3 width = fwidth(vBary) * 1.2;

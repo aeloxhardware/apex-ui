@@ -4,12 +4,15 @@
 // le long de Z (chorégraphie détaillée dans tetPreviewShaders.ts). Fin du tranchage (`null`) : le maillage disparaît, les
 // modèles reviennent.
 import * as BABYLON from 'babylonjs';
-import { onApex } from '@/events/apexEvents';
+import { emitApex, onApex } from '@/events/apexEvents';
+import { hideBottomTip } from '../edit-node/bottomTooltip';
 import { buildTetPreviewBuffers, engineMinZ } from '@/utils/tetPreviewGeometry';
 import { TET_PREVIEW_ATTRIBUTES, TET_PREVIEW_FRAGMENT, TET_PREVIEW_UNIFORMS, TET_PREVIEW_VERTEX } from './tetPreviewShaders';
 import type { ViewportState } from './viewportState';
 
-const NAME = 'apexTetPreview';
+/** Nom du maillage animé (le survol le reconnaît : viewportPointer.ts). */
+export const TET_PREVIEW_MESH = 'apexTetPreview';
+const NAME = TET_PREVIEW_MESH;
 BABYLON.Effect.ShadersStore[`${NAME}VertexShader`] = TET_PREVIEW_VERTEX;
 BABYLON.Effect.ShadersStore[`${NAME}FragmentShader`] = TET_PREVIEW_FRAGMENT;
 
@@ -21,7 +24,7 @@ interface TetPreviewRun {
 }
 
 /** Bas des modèles du plateau (repère scène), sans descendre sous le plateau (le moteur reçoit le modèle coupé). */
-function plateBottom(st: ViewportState): number {
+export function plateBottom(st: ViewportState): number {
   let min = Infinity;
   st.modelsRef.current.forEach((root) => {
     if (!root.isDisposed()) min = Math.min(min, root.getHierarchyBoundingVectors(true).min.y);
@@ -91,21 +94,38 @@ function disposeRun(st: ViewportState, run: TetPreviewRun | null): void {
 
 export function setupViewportTetPreview(st: ViewportState) {
   let run: TetPreviewRun | null = null;
-  const off = onApex('apex-slice-tet-preview', (detail) => {
+  const stop = () => {
     disposeRun(st, run);
     run = null;
+    st.tetPreviewStart = null;
+    st.tetPreviewInfo = null;
+    if (st.tetPreviewHovered) {
+      // Le maillage disparaît sous un pointeur immobile : ses infobulles aussi.
+      st.tetPreviewHovered = false;
+      hideBottomTip();
+      emitApex('apex-model-hover', { visible: false, x: 0, y: 0, modelName: '', hasTexture: false });
+    }
+  };
+  const off = onApex('apex-slice-tet-preview', (detail) => {
+    stop();
     if (!detail || detail.coords.length < 12 || st.scene.isDisposed) return;
     try {
       run = buildMesh(st, detail.coords);
+      st.tetPreviewStart = performance.now();
+      st.tetPreviewInfo = { total: detail.total, seconds: detail.seconds, mesher: detail.mesher };
     } catch (err) {
       console.error('Aperçu du maillage tétraédrique impossible :', err);
     }
   });
+  // L'étape suivante (viewportHeatField.ts) prend la suite : elle lit le début de l'animation et l'arrête.
   Object.assign(st, {
+    tetPreviewStart: null,
+    tetPreviewInfo: null,
+    tetPreviewHovered: false,
+    stopTetPreview: stop,
     offTetPreview: () => {
       off();
-      disposeRun(st, run);
-      run = null;
+      stop();
     },
   });
 }

@@ -96,7 +96,8 @@ function changedPoses(st: ViewportState): { before: Pose[]; after: Pose[] } {
   return { before, after };
 }
 
-function commitTransforms(st: ViewportState) {
+/** Consigne sans attendre un déplacement terminé (historique, projet « modifié »). */
+export function commitTransforms(st: ViewportState) {
   const h = st.modelHistory;
   if (h.settleTimer) clearTimeout(h.settleTimer);
   h.settleTimer = null;
@@ -232,6 +233,20 @@ export function nextPrimitiveName(st: ViewportState, label: string): string {
   return `${label} ${next}`;
 }
 
+/** Nouveau projet : plateau vidé et historique oublié, sans retour possible par Ctrl+Z. */
+export function clearPlate(st: ViewportState) {
+  const h = st.modelHistory;
+  if (h.settleTimer) clearTimeout(h.settleTimer);
+  h.settleTimer = null;
+  const present = Array.from(st.modelsRef.current);
+  if (present.length > 0) hide(st, present);
+  [...h.undo.splice(0), ...h.redo.splice(0)].forEach((entry) => discardEntry(st, entry));
+  present.forEach((mesh) => {
+    if (!mesh.isDisposed()) mesh.dispose();
+  });
+  st.primitiveCounters = {};
+}
+
 // --- Ctrl+Z / Ctrl+Y ---------------------------------------------------------------------------
 
 function applyEntry(st: ViewportState, entry: HistoryEntry, direction: 'undo' | 'redo') {
@@ -263,6 +278,7 @@ function step(st: ViewportState, direction: 'undo' | 'redo') {
     if (isGone(entry)) continue;
     applyEntry(st, entry, direction);
     to.push(entry);
+    markProjectDirty();
     return;
   }
 }

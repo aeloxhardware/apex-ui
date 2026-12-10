@@ -9,9 +9,10 @@ import { HomeBackground } from './HomeBackground';
 import { GlassPanelBackdrop } from './edit-node/GlassPanelBackdrop';
 import { HomeProjects } from './HomeProjects';
 import { ShortcutsPage } from './ShortcutsPage';
-import { CustomTooltip } from './CustomTooltip';
-import { ApexButton } from './apex-ui';
-import { APP_TAGLINE } from '@/utils/devModePrefs';
+import { HomeIdentity } from './HomeIdentity';
+import { HomeLogoIntro } from './HomeLogoIntro';
+import { homeIntroSkipped } from '@/utils/homeIntro';
+import clsx from 'clsx';
 import { emitApex } from '@/events/apexEvents';
 import styles from './HomePanel.module.scss';
 
@@ -32,6 +33,8 @@ export const HomePanel: React.FC = () => {
   const identityRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLDivElement>(null);
   const promiseRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const [introDone, setIntroDone] = useState(homeIntroSkipped);
 
   useEffect(() => {
     if (!licenseOpen || licenseText !== null) return;
@@ -61,27 +64,17 @@ export const HomePanel: React.FC = () => {
         </div>
       ) : (
       <>
-      <GlassPanelBackdrop targetRef={identityRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-      <GlassPanelBackdrop targetRef={projectsRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-      <GlassPanelBackdrop targetRef={promiseRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-    <div className={styles.container}>
+      {introDone && (
+        <>
+          <GlassPanelBackdrop targetRef={identityRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+          <GlassPanelBackdrop targetRef={projectsRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+          <GlassPanelBackdrop targetRef={promiseRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+        </>
+      )}
+      {!introDone && <HomeLogoIntro slotRef={logoRef} onDone={() => setIntroDone(true)} />}
+    <div className={clsx(styles.container, !introDone && styles.introHidden)}>
       <div className={styles.column}>
-        <motion.div
-          ref={identityRef}
-          className={styles.panel}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className={styles.logo} />
-          <h2 className={styles.title}>Apex Studio</h2>
-          <p className={styles.tagline}>{APP_TAGLINE}</p>
-          <p className={styles.by}>Aelox Hardware</p>
-          <CustomTooltip inline content="Raccourcis" description="Ouvre la liste de tous les raccourcis clavier d'Apex.">
-            <ApexButton size="sm" onClick={() => setShortcutsOpen(true)}>Raccourcis</ApexButton>
-          </CustomTooltip>
-        </motion.div>
+        <HomeIdentity panelRef={identityRef} logoRef={logoRef} logoHidden={!introDone} onShortcuts={() => setShortcutsOpen(true)} />
         <HomeProjects panelRef={projectsRef} panelClassName={styles.panel} />
         <motion.div
           ref={promiseRef}
@@ -109,7 +102,7 @@ export const HomePanel: React.FC = () => {
           </p>
         </motion.div>
       </div>
-      <CreditsPanel />
+      {introDone && <CreditsPanel />}
       {licenseOpen &&
         createPortal(
           <div className={styles.backdrop} onClick={() => setLicenseOpen(false)} />,

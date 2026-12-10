@@ -22,7 +22,7 @@ function disposeEngine(st: ViewportState) {
 }
 
 function removeExtrudeAndCameraListeners(st: ViewportState) {
-  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offCut, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
+  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offCut, offHeatField, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
   canvas.removeEventListener('pointerdown', onExtrudeDown);
   canvas.removeEventListener('pointermove', onExtrudeMove);
   canvas.removeEventListener('pointerup', onExtrudeUp);
@@ -48,9 +48,11 @@ function removeExtrudeAndCameraListeners(st: ViewportState) {
   scene.onBeforeRenderObservable.remove(gridZoomObserver);
   scene.onBeforeRenderObservable.remove(zoomTowardCursorObserver);
   offArrange();
+  st.offNewProject();
   offCut();
   offTetPreview();
   offSliceZoom();
+  offHeatField();
   disposePlateActions();
   canvas.removeEventListener("wheel", onCanvasWheel);
   window.removeEventListener(PAN_PERSPECTIVE_EVENT, onPanPerspective);

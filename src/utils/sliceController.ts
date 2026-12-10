@@ -58,7 +58,8 @@ function applySubstep(event: Extract<ApexSliceEvent, { type: 'substep' }>) {
 function applyProgress(event: ApexSliceEvent) {
   if (event.type === 'substep') { applySubstep(event); return; }
   // Maillage tétraédrique (Element Ardor) : le viewport l'anime jusqu'à la fin du tranchage.
-  if (event.type === 'tet_mesh') { emitApex('apex-slice-tet-preview', { coords: event.coords, total: event.total }); return; }
+  if (event.type === 'tet_mesh') { emitApex('apex-slice-tet-preview', { coords: event.coords, total: event.total, seconds: event.seconds, mesher: event.mesher }); return; }
+  if (event.type === 'field') { emitApex('apex-slice-field-preview', { samples: event.samples, start: event.start }); return; }
   if (event.type !== 'step') return;
   const index = state.steps.findIndex((s) => s.slug === event.slug);
   if (index < 0) return;

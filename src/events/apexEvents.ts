@@ -31,6 +31,8 @@ export interface ApexEventMap {
   'apex-preview-tab-changed': { tab: string };
   'apex-mode-changed': { mode: 'modeling' | 'slicer' };
   'apex-home-ready': void;
+  /** Le splash est fini et la fenêtre est révélée (émis par le processus principal, electron/main.cjs). */
+  'apex-splash-done': void;
   'apex-viewport-ready': void;
   /** Demande d'ouvrir l'espace Préparation (comme un clic sur son onglet, rideau compris) : boutons de l'Accueil. */
   'apex-go-prepare': void;
@@ -39,6 +41,12 @@ export interface ApexEventMap {
   'apex-project-opening': { label: string; value: number } | null;
   /** Fichier du projet en cours a changé (ouverture, « Enregistrer sous », nouveau projet) ; null = projet sans fichier. */
   'apex-project-path': { path: string | null };
+  /** Le projet a des modifications non enregistrées (true), ou vient d'être enregistré ou ouvert (false). */
+  'apex-project-dirty': { dirty: boolean };
+  /** Nouveau projet : le plateau, le G-code affiché et leurs historiques sont vidés. */
+  'apex-new-project': void;
+  /** Ouverture d'un projet : son G-code remplace celui affiché (null : le projet n'en contient pas). `done(false)` : illisible. */
+  'apex-project-gcode': { file: File | null; handled: boolean; done: (loaded: boolean) => void };
   'apex-gcode-loading': { active: boolean; label?: string };
   'apex-shutdown-begin': void;
   'apex-shutdown-started': void;
@@ -75,7 +83,7 @@ export interface ApexEventMap {
   'apex-select-model': { name: string; additive?: boolean };
   'apex-mesh-selected': { name: string | null; names?: string[]; subMeshes?: SubMesh[]; dimensions?: Vec3 | undefined };
   'apex-mesh-deleted': { name?: string };
-  'apex-model-hover': { visible: boolean; x: number; y: number; modelName: string; hasTexture: boolean; triangles?: number; gcode?: Record<string, unknown> };
+  'apex-model-hover': { visible: boolean; x: number; y: number; modelName: string; hasTexture: boolean; triangles?: number; tetrahedra?: number; gcode?: Record<string, unknown> };
   'apex-model-positioned': Vec3;
   'apex-model-rotated': Vec3;
   'apex-set-model-unit': { name: string; unit: 'mm' | 'in' };
@@ -129,7 +137,10 @@ export interface ApexEventMap {
   'apex-open-sliced-gcode': { file: File };
   /** Maillage tétraédrique publié par le moteur (Element Ardor, après la tétraédralisation) : n x 4 sommets x (x, y, z),
    *  repère moteur. Le viewport l'anime à la place des modèles ; null = fin du tranchage, l'animation s'arrête. */
-  'apex-slice-tet-preview': { coords: Float32Array; total: number } | null;
+  'apex-slice-tet-preview': { coords: Float32Array; total: number; seconds: number | null; mesher: string | null } | null;
+  /** Champ de chaleur publié par le moteur (Element Ardor, après l'étape « field ») : échantillon n x 7 et point de départ,
+   *  repère moteur. Le viewport en tire l'arbre de diffusion, à la suite des tétraèdres ; fin : `apex-slice-tet-preview` null. */
+  'apex-slice-field-preview': { samples: Float32Array; start: [number, number, number] };
   // --- Aperçu G-code ---
   'apex-gcode-loaded': { parsed: ParsedGCode; handled: boolean; onBuilt: () => void };
   'apex-gcode-time': { t: number };

@@ -12,6 +12,7 @@
   // Au-dessus du calque de verre (z-index 999).
   z-index: 1000;
   pointer-events: none;
+  transition: opacity 0.5s ease-out;
 }
 
 .panel {
@@ -28,10 +29,19 @@
 
 .logo {
   width: 44px;
-  height: 44px;
   margin-bottom: 10px;
-  // Le logo est sombre : même traitement que dans la barre d'onglets.
-  filter: brightness(0) invert(1);
+}
+
+.logoSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1252 / 1062;
+}
+
+// Intro du logo : le reste de la page apparaît une fois le logo réduit à sa place.
+.introHidden {
+  opacity: 0;
 }
 
 .title {

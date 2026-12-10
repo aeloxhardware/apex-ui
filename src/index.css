@@ -62,3 +62,8 @@
     font-family: 'Ethnocentric', 'Orbitron', sans-serif;
   }
 }
+/* Intro d'Accueil (HomeLogoIntro) : seul le logo est à l'écran, les barres d'outils attendent la fin. */
+html[data-home-intro] [data-apex-intro-hide] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

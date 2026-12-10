@@ -93,6 +93,7 @@ const shutdown = require('./shutdown.cjs');
 const stash = require('./stash.cjs');
 const { scanProfiles, readProfile } = require('./profiles.cjs');
 const { askSavePath, warmUpSaveDialog } = require('./file-dialog.cjs');
+const { isBrowserShortcut } = require('./browser-shortcuts.cjs');
 const { createAssistantProcess } = require('./assistant-process.cjs');
 const assistantProcess = createAssistantProcess({ resourcesPath: process.resourcesPath, appRoot: path.join(__dirname, '..') });
 
@@ -102,16 +103,6 @@ const APP_ICON = nativeImage.createFromPath(path.join(__dirname, 'icon-256.png')
 // Raccourcis du navigateur (rechargement, outils de développement, zoom, impression…) : sans effet dans
 // l'application livrée, actifs en développement. Indépendant de la variable « dev » de l'interface.
 const devMode = isDev;
-const BROWSER_KEYS_CTRL = new Set(['r', 'u', 'p', 's', 'f', 'g', 'o', 'w', 'n', 't', 'h', 'j', '+', '-', '=', '0']);
-function isBrowserShortcut(input) {
-  const key = String(input.key || '').toLowerCase();
-  if (key === 'f5' || key === 'f12' || key === 'f3' || key === 'f7' || key === 'f11') return true;
-  if ((input.control || input.meta) && BROWSER_KEYS_CTRL.has(key)) return true;
-  // Ctrl+Maj+I / J / C / R (outils de développement, rechargement forcé).
-  if ((input.control || input.meta) && input.shift && ['i', 'j', 'c', 'r'].includes(key)) return true;
-  if (input.alt && (key === 'arrowleft' || key === 'arrowright')) return true; // précédent / suivant
-  return false;
-}
 // Desinstallation depuis Paramètres : uninstall.ps1 est posé a cote de l'exe par l'installateur ; absent (développement,
 // copie portable) le bouton n'est pas propose. Le script demande confirmation puis l'UAC, et ferme l'application.
 function uninstallScriptPath() {
@@ -186,6 +177,19 @@ function wireSplash(win, splash, splashShownAt) {
     const present = () => {
       if (!win.isDestroyed()) win.setOpacity(1);
       splash.close();
+      // L'interface sait que le splash est fini et que la fenêtre est devant : l'intro d'Accueil peut se jouer (HomeLogoIntro).
+      if (!win.isDestroyed()) {
+        // Windows refuse souvent de donner le premier plan à une fenêtre qui n'a pas le focus : on l'arrache (steal), puis on
+        // la monte au-dessus des autres le temps d'un instant (alwaysOnTop) sans la laisser épinglée.
+        if (win.isMinimized()) win.restore();
+        app.focus({ steal: true });
+        win.setAlwaysOnTop(true);
+        win.show();
+        win.focus();
+        win.moveTop();
+        win.setAlwaysOnTop(false);
+        win.webContents.executeJavaScript("window.__apexSplashDone = true; window.dispatchEvent(new CustomEvent('apex-splash-done'))").catch(() => undefined);
+      }
     };
     win.webContents
       .executeJavaScript('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 250))))')

@@ -16,7 +16,7 @@ const STEP_LABELS: Record<string, string> = {
   layer_surfaces: 'Surfaces des couches',
   toolpath2d: 'Parois et remplissage',
   scheduling: 'Ordonnancement',
-  machine_toolpath: 'Trajectoire machine',
+  machine_toolpath: 'Génération des données de parcours d’outil',
   collision: 'Simulation de collision',
   adjustment: 'Ajustement des collisions',
   export: 'Écriture du G-code',

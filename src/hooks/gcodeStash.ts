@@ -7,8 +7,8 @@
 import type { ParsedGCode } from '@/components/gcodeLayer';
 import { emitApex } from '@/events/apexEvents';
 import { parseGCodeAsync } from '@/utils/gcodeParseAsync';
-import { stashPeekText, stashPutText, stashTakeText } from '@/utils/spaceStash';
-import { currentGCodeText, loadGCodeText, publishEditFileInfo, type GCodeSession } from './gcodePreviewSession';
+import { stashDrop, stashPeekText, stashPutText, stashTakeText } from '@/utils/spaceStash';
+import { currentGCodeText, IDLE_CONVERSION, loadGCodeText, publishEditFileInfo, type GCodeSession } from './gcodePreviewSession';
 
 const CURRENT_KEY = 'gcode-current';
 const SOURCE_KEY = 'gcode-source';
@@ -94,4 +94,21 @@ export async function gcodeForProject(s: GCodeSession, meta: GCodeStashMeta | nu
   const current = s.currentRef.current;
   const text = current ? await currentGCodeText(s) : null;
   return current && text !== null ? { name: current.name, text } : null;
+}
+
+/** Nouveau projet : plus de G-code, ni affiché ni en réserve ; un chargement en cours est supplanté. */
+export async function unloadGCode(s: GCodeSession) {
+  s.loadSeqRef.current++;
+  s.parsedRef.current = null;
+  s.currentRef.current = null;
+  s.sourceRef.current = null;
+  s.tRef.current = 0;
+  s.setIsPlaying(false);
+  s.setT(0);
+  s.resetColor();
+  s.setFileInfo(null);
+  s.setIsLoading(false);
+  s.setConversion(IDLE_CONVERSION);
+  publishEditFileInfo(s);
+  await Promise.all([stashDrop(CURRENT_KEY), stashDrop(SOURCE_KEY)]);
 }

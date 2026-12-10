@@ -11,6 +11,23 @@ import type { GCodeLayerState } from './gcodeLayerState';
 type ApiPart<K extends keyof GCodeLayer> = Pick<GCodeLayer, K>;
 
 /** Chargement du tracé et position de lecture. */
+function unloadingApi(st: GCodeLayerState): ApiPart<'unload'> {
+  return {
+    unload() {
+      st.buildSeq++;
+      st.pickBuildSeq++;
+      st.disposeAll();
+      st.parsed = null;
+      st.sampler = null;
+      st.pickGrid = null;
+      st.pickHighlight?.setEnabled(false);
+      st.flagSets.clear();
+      st.lastWeights = null;
+      st.headNode.setEnabled(false);
+    },
+  };
+}
+
 function loadingApi(st: GCodeLayerState): ApiPart<'replaceMoves' | 'load' | 'setRenderPrecision' | 'setTime'> {
   const { apply, buildAll, flagSets, travelPreviewKeys } = st;
   return {
@@ -197,6 +214,7 @@ function editApi(st: GCodeLayerState): ApiPart<'setEditWeights' | 'setEditTransf
 function composeApi(st: GCodeLayerState): GCodeLayer {
   return {
     ...loadingApi(st),
+    ...unloadingApi(st),
     ...displayApi(st),
     ...blinkingApi(st),
     ...pickingApi(st),

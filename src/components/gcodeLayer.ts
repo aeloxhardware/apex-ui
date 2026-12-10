@@ -21,6 +21,8 @@ export { GCODE_MESH_PREFIX } from './gcodeLayerParts/gcodeLayerShared';
 export interface GCodeLayer {
   /** Construit le maillage par tranches (l'interface ne gèle pas) ; résolu une fois affiché. */
   load(parsed: ParsedGCode): Promise<void>;
+  /** Retire le tracé affiché (nouveau projet) ; une construction en cours est abandonnée. */
+  unload(): void;
   /** Position de lecture, en index de mouvement fractionnaire. */
   setTime(t: number): void;
   /** Types de ligne affichés (cf. `apex-gcode-line-visibility`). */

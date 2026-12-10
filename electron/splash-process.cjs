@@ -68,26 +68,36 @@ function createSplashWindow() {
 let soundDone = Promise.resolve();
 const SOUND_MAX_MS = 30000;  // garde-fou : un son qui ne se termine jamais ne retient pas le processus
 
-/** Effet sonore à l'affichage (une fois). Le mp3 est donné à la page en data: (file:// est refusé en média, CSP de splash.html). */
+// Son joué à l'apparition de la sphère : le coup de tonnerre seul (la nappe grave a été retirée, demande de l'utilisateur 2026-12-07).
+const SPLASH_SOUNDS = ['splash-sound.mp3'];
+
+/** Effets sonores à l'affichage (une fois). Les mp3 sont donnés à la page en data: (file:// est refusé en média, CSP de splash.html). */
 function soundPlayer(splash) {
   let played = false;
   return () => {
     if (played || splash.isDestroyed()) return;
     played = true;
-    let src;
-    try { src = `data:audio/mpeg;base64,${fs.readFileSync(path.join(__dirname, 'splash-sound.mp3')).toString('base64')}`; }
+    let sources;
+    try { sources = SPLASH_SOUNDS.map((f) => fs.readFileSync(path.join(__dirname, f)).toString('base64')); }
     catch { return; }
     // Web Audio et non <audio> : un élément média s'inscrit dans le panneau de lecture de Windows (barre des tâches,
     // « Apex » en lecture) ; un AudioBufferSourceNode non. Décodage du base64 à la main (pas de fetch : CSP du splash).
+    // Tous les sons sont décodés AVANT le premier départ, puis lancés au même instant du contexte audio.
     const js = `(async () => {
-      const bin = atob(${JSON.stringify(src.slice(src.indexOf(',') + 1))});
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
       const ctx = new AudioContext();
       await ctx.resume();
-      const node = ctx.createBufferSource();
-      node.buffer = await ctx.decodeAudioData(bytes.buffer);
-      node.connect(ctx.destination);
-      return new Promise((r) => { node.onended = r; node.start(); });
+      const buffers = await Promise.all(${JSON.stringify(sources)}.map((b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        return ctx.decodeAudioData(bytes.buffer);
+      }));
+      const at = ctx.currentTime + 0.05;
+      return Promise.all(buffers.map((buffer) => new Promise((r) => {
+        const node = ctx.createBufferSource();
+        node.buffer = buffer;
+        node.connect(ctx.destination);
+        node.onended = r;
+        node.start(at);
+      })));
     })()`;
     soundDone = Promise.race([
       splash.webContents.executeJavaScript(js).catch(() => undefined),

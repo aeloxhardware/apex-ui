@@ -6,7 +6,7 @@ const path = require('path');
 const { BrowserWindow } = require('electron');
 
 const SIZE = 500;                 // côté du carré de la sphère (px) : le rayon vaut SIZE / 5,2
-const CENTER = { x: 415, y: 200 }; // centre de la sphère, dans le repère de la carte (520 x 300)
+const CENTER = { x: 415, y: 105 }; // centre de la sphère, dans le repère de la carte (520 x 300) : en haut à droite, ~9 px de marge
 
 /** Crée la fenêtre de la sphère pour `splash` ; renvoie `{ show }` (à appeler quand le splash devient visible). */
 function createSphere(splash, { protect = true } = {}) {

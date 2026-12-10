@@ -34,6 +34,7 @@ export const FileSidebar: React.FC<FileSidebarProps> = ({
       <div
         className={styles.toolbar}
         data-apex-toolbar-bar
+        data-apex-intro-hide
         data-apex-tooltip="Barre de fichiers : ouvrir ou enregistrer un projet, et régler le son de l'interface."
       >
         <FileMenu onOpenProject={onOpenModel} onSaveProject={onSaveProject} />

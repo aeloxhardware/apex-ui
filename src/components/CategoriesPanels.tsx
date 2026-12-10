@@ -155,6 +155,7 @@ export const CategoryPill: React.FC<CategoryPillProps> = ({
                   d'apparition au retour d'un morph de sortie (wasArrivingFromModeling), une fois la
                   déformation terminée. Hors de ces cas, `animate="visible"` sans délai, comme un
                   menu statique normal. */}
+              <SlicingLockOverlay silent />
               <FadeScroller ref={toolbarRef} className={styles.categoriesScroll}>
               <motion.div
                 variants={pillIconsContainerVariants}

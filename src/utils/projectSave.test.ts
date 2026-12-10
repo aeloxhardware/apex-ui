@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { onApex } from '@/events/apexEvents';
-import { getCurrentProjectPath, isProjectDirty, markProjectDirty, saveProjectAs, saveProject, saveProjectInteractive, setCurrentProjectPath } from './projectSave';
+import {
+  getCurrentProjectPath,
+  isProjectDirty,
+  markProjectClean,
+  markProjectDirty,
+  saveProjectAs,
+  saveProject,
+  saveProjectInteractive,
+  setCurrentProjectPath,
+} from './projectSave';
 
 vi.mock('@/utils/spaceStash', () => ({ stashPeekBytes: async () => null, stashPeekText: async () => null }));
 
@@ -117,11 +126,59 @@ describe('saveProjectInteractive : projet existant', () => {
       throw new Error('absent');
     });
     const saveProjectAsBox = vi.fn(async () => ({ canceled: false, path: 'C:/nouveau.3mf' }));
-    const off = setup({ saveProjectTo, saveProjectBegin: saveProjectAsBox, saveProjectCommit: vi.fn(async () => ({ saved: true, path: 'C:/nouveau.3mf' })) });
+    const off = setup({
+      saveProjectTo,
+      saveProjectBegin: saveProjectAsBox,
+      saveProjectCommit: vi.fn(async () => ({ saved: true, path: 'C:/nouveau.3mf' })),
+    });
     setCurrentProjectPath('C:/p/a.3mf');
     await saveProjectInteractive();
     off();
     expect(saveProjectAsBox).toHaveBeenCalled();
     expect(getCurrentProjectPath()).toBe('C:/nouveau.3mf');
+  });
+});
+
+describe('état « modifié » (astérisque du titre)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("annonce chaque changement d'état, une seule fois", () => {
+    vi.stubGlobal('window', new EventTarget());
+    markProjectClean();
+    const seen: boolean[] = [];
+    const off = onApex('apex-project-dirty', ({ dirty }) => seen.push(dirty));
+    markProjectDirty();
+    markProjectDirty();
+    markProjectClean();
+    off();
+    expect(seen).toEqual([true, false]);
+  });
+
+  it('un déplacement consigné au moment de la demande est enregistré : le projet redevient propre', async () => {
+    const saveProjectTo = vi.fn(async () => ({ path: 'C:/p/a.3mf' }));
+    vi.stubGlobal('window', Object.assign(new EventTarget(), { apexDesktop: { saveProjectTo } }));
+    const off = onApex('apex-export-plate-3mf', ({ resolve }) => {
+      markProjectDirty(); // le viewport consigne le geste en attente avant de répondre
+      resolve(Promise.resolve(new Uint8Array([1])), 'a.stl');
+    });
+    setCurrentProjectPath('C:/p/a.3mf');
+    markProjectDirty();
+    await saveProjectInteractive();
+    off();
+    setCurrentProjectPath(null);
+    expect(saveProjectTo).toHaveBeenCalledTimes(1);
+    expect(isProjectDirty()).toBe(false);
+  });
+
+  it("reste « modifié » si le projet a changé pendant l'écriture", async () => {
+    const write = vi.fn(async () => {
+      markProjectDirty();
+      return { path: 'x' };
+    });
+    vi.stubGlobal('window', Object.assign(new EventTarget(), { apexDesktop: { saveProject: write } }));
+    const off = onApex('apex-export-plate-3mf', ({ resolve }) => resolve(Promise.resolve(new Uint8Array([1])), 'a.stl'));
+    await saveProject();
+    off();
+    expect(isProjectDirty()).toBe(true);
   });
 });

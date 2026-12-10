@@ -3,7 +3,7 @@ import { emitApex } from '@/events/apexEvents';
 import clsx from 'clsx';
 import { Check, X } from '@/lib/icons';
 import { sliceController } from '@/utils/sliceController';
-import { panelText, sliceStepStatuses, substepSum, type StepStatus } from '@/utils/sliceProgressView';
+import { panelText, sliceStepStatuses, stepMarkTooltip, substepSum, type StepStatus } from '@/utils/sliceProgressView';
 import type { SlowStepLevel } from '@/utils/slowStep';
 import { slowStepMessage } from '@/utils/slowStep';
 import { ApexButton } from './apex-ui';
@@ -24,10 +24,20 @@ const MARK_CLASS: Record<StepStatus, string> = {
 };
 
 /** Une marque d'étape, précédée du trait qui la relie à la précédente. */
-const StepMark: React.FC<{ status: StepStatus; first: boolean; prevDone: boolean; stalled: boolean }> = ({ status, first, prevDone, stalled }) => (
+const StepMark: React.FC<{ status: StepStatus; first: boolean; prevDone: boolean; stalled: boolean; tooltip: string }> = ({
+  status,
+  first,
+  prevDone,
+  stalled,
+  tooltip,
+}) => (
   <>
     <span className={clsx(styles.link, first && styles.linkFirst, prevDone && styles.linkDone)} aria-hidden />
-    <span className={clsx(styles.mark, MARK_CLASS[status], stalled && status === 'running' && styles.markStalled)} aria-hidden>
+    <span
+      className={clsx(styles.mark, MARK_CLASS[status], stalled && status === 'running' && styles.markStalled)}
+      aria-hidden
+      data-apex-tooltip={tooltip}
+    >
       {status === 'done' && <Check size={13} strokeWidth={3.5} />}
       {status === 'error' && <X size={13} strokeWidth={3.5} />}
     </span>
@@ -37,17 +47,30 @@ const StepMark: React.FC<{ status: StepStatus; first: boolean; prevDone: boolean
 /** Messages sous la barre : attente longue de l'étape, avertissements du moteur à la fin. */
 const PanelNotices: React.FC<{ slowLevel: SlowStepLevel | null; warnings: string[] }> = ({ slowLevel, warnings }) => (
   <>
-    {slowLevel !== null && <p className={clsx(styles.notice, slowLevel === 'stalled' && styles.noticeStalled)}>{slowStepMessage(slowLevel)}</p>}
+    {slowLevel !== null && (
+      <p className={clsx(styles.notice, slowLevel === 'stalled' && styles.noticeStalled)}>{slowStepMessage(slowLevel)}</p>
+    )}
     {warnings.length > 0 && <p className={styles.notice}>{warnings.join(' · ')}</p>}
   </>
 );
 
 /** Rangée des marques d'étapes. */
 /** `stalled` : moteur sans réponse (useSlowStepLevel) : l'étape en cours change de tourniquet. */
-const StepMarks: React.FC<{ statuses: StepStatus[]; slugs: string[]; stalled: boolean }> = ({ statuses, slugs, stalled }) => (
+const StepMarks: React.FC<{ statuses: StepStatus[]; steps: { slug: string; label: string }[]; stalled: boolean }> = ({
+  statuses,
+  steps,
+  stalled,
+}) => (
   <div className={styles.marks}>
     {statuses.map((status, index) => (
-      <StepMark key={slugs[index] ?? index} status={status} first={index === 0} prevDone={index === 0 || statuses[index - 1] === 'done'} stalled={stalled} />
+      <StepMark
+        key={steps[index]?.slug ?? index}
+        status={status}
+        first={index === 0}
+        prevDone={index === 0 || statuses[index - 1] === 'done'}
+        stalled={stalled}
+        tooltip={stepMarkTooltip(steps[index]?.label ?? '', statuses, index)}
+      />
     ))}
   </div>
 );
@@ -97,17 +120,25 @@ export const SlicingProgressPanel: React.FC<SlicingProgressPanelProps> = ({ isOp
 
   const { label, percent } = panelText(slice);
   return (
-    <aside ref={panelRef} className={styles.panel} role="status" aria-live="polite" data-apex-tooltip="Progression du tranchage : étapes du moteur et avancement de l'étape en cours.">
+    <aside
+      ref={panelRef}
+      className={styles.panel}
+      role="status"
+      aria-live="polite"
+      data-apex-tooltip="Progression du tranchage : étapes du moteur et avancement de l'étape en cours."
+    >
       {isFailed && (
         <ApexButton icon size="sm" className={styles.close} aria-label="Fermer" onClick={close}>
           <X size={14} />
         </ApexButton>
       )}
-      <StepMarks statuses={sliceStepStatuses(slice)} slugs={slice.steps.map((s) => s.slug)} stalled={slowLevel === 'stalled'} />
+      <StepMarks statuses={sliceStepStatuses(slice)} steps={slice.steps} stalled={slowLevel === 'stalled'} />
       <p className={styles.label}>{label}</p>
       {!isFailed && (
         <>
-          <div className={clsx(styles.track, slowLevel !== null && styles.trackSlow, slowLevel === 'stalled' && styles.trackStalled)}><div className={styles.fill} style={{ width: `${percent}%` }} /></div>
+          <div className={clsx(styles.track, slowLevel !== null && styles.trackSlow, slowLevel === 'stalled' && styles.trackStalled)}>
+            <div className={styles.fill} style={{ width: `${percent}%` }} />
+          </div>
           <p className={styles.caption}>{percent} % effectués</p>
         </>
       )}

@@ -18,6 +18,7 @@
  */
 import * as BABYLON from 'babylonjs';
 import { localPointOf, scaleKeepingPoint } from '@/utils/meshScale';
+import { screenSize } from '@/utils/screenSize';
 
 /** Taille des poignées (`GLGizmoBase::Grabber`) : 5 % de la taille moyenne, 4 mm au moins. */
 const GRABBER_SIZE_FACTOR = 0.05;
@@ -47,14 +48,24 @@ const OPPOSITE = [1, 0, 3, 2, 5, 4, 8, 9, 6, 7];
  * par la demi-taille de la boîte selon chaque axe (`GLGizmoScale3D::update_grabbers_data`).
  */
 const SIGNS: number[][] = [
-  [-1, -1, 0], [1, -1, 0], // X : faces gauche et droite, au niveau de la base
-  [0, -1, -1], [0, -1, 1], // profondeur : faces arrière et avant, au niveau de la base
+  [-1, -1, 0],
+  [1, -1, 0], // X : faces gauche et droite, au niveau de la base
+  [0, -1, -1],
+  [0, -1, 1], // profondeur : faces arrière et avant, au niveau de la base
   [0, -1, 0], // centre de la base
   [0, 1, 0], // dessus
-  [-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1], // angles de la base
+  [-1, -1, -1],
+  [1, -1, -1],
+  [1, -1, 1],
+  [-1, -1, 1], // angles de la base
 ];
 /** Arêtes du carré du bas, avec la poignée dont la couleur les teinte (`render_grabbers_connection`). */
-const CONNECTIONS: [number, number, number][] = [[6, 7, 2], [7, 8, 2], [8, 9, 0], [9, 6, 0]];
+const CONNECTIONS: [number, number, number][] = [
+  [6, 7, 2],
+  [7, 8, 2],
+  [8, 9, 0],
+  [9, 6, 0],
+];
 
 export interface OrcaScaleGizmoOptions {
   /** Appelé après chaque pas de mise à l'échelle, le changement étant déjà appliqué au maillage. */
@@ -98,7 +109,8 @@ function measure(mesh: BABYLON.AbstractMesh, fresh = false): Frame | null {
   const rotationMatrix = new BABYLON.Matrix();
   rotation.toRotationMatrix(rotationMatrix);
   const axes = [BABYLON.Axis.X, BABYLON.Axis.Y, BABYLON.Axis.Z].map((axis) =>
-    BABYLON.Vector3.TransformNormal(axis, rotationMatrix).normalize());
+    BABYLON.Vector3.TransformNormal(axis, rotationMatrix).normalize(),
+  );
 
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
@@ -146,7 +158,10 @@ export class OrcaScaleGizmo {
   private ctrlDown = false;
   private start: DragStart | null = null;
 
-  constructor(private readonly scene: BABYLON.Scene, private readonly options: OrcaScaleGizmoOptions) {
+  constructor(
+    private readonly scene: BABYLON.Scene,
+    private readonly options: OrcaScaleGizmoOptions,
+  ) {
     this.layer = new BABYLON.UtilityLayerRenderer(scene);
     const uscene = this.layer.utilityLayerScene;
 
@@ -161,10 +176,14 @@ export class OrcaScaleGizmo {
       this.materials.push(material);
     }
     for (const [a, b] of CONNECTIONS) {
-      const line = BABYLON.MeshBuilder.CreateLines(`orcaScaleConnection${a}-${b}`, {
-        points: [BABYLON.Vector3.Zero(), BABYLON.Vector3.Zero()],
-        updatable: true,
-      }, uscene);
+      const line = BABYLON.MeshBuilder.CreateLines(
+        `orcaScaleConnection${a}-${b}`,
+        {
+          points: [BABYLON.Vector3.Zero(), BABYLON.Vector3.Zero()],
+          updatable: true,
+        },
+        uscene,
+      );
       line.isPickable = false;
       this.connections.push(line);
     }
@@ -209,7 +228,10 @@ export class OrcaScaleGizmo {
 
   private onFrame() {
     if (!this.mesh) return;
-    if (this.mesh.isDisposed()) { this.attach(null); return; }
+    if (this.mesh.isDisposed()) {
+      this.attach(null);
+      return;
+    }
     // Les poignées suivent le modèle, y compris pendant la mise à l'échelle.
     this.updateFrame();
   }
@@ -255,8 +277,8 @@ export class OrcaScaleGizmo {
     const frame = this.frame;
     const camera = this.scene.activeCamera;
     if (!frame || !camera) return -1;
-    const engine = this.scene.getEngine();
-    const viewport = camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight());
+    const { width, height } = screenSize(this.scene.getEngine());
+    const viewport = camera.viewport.toGlobal(width, height);
     let best = -1;
     let bestDistance = PICK_TOLERANCE_PX;
     for (let i = 0; i < SIGNS.length; i++) {
@@ -264,7 +286,10 @@ export class OrcaScaleGizmo {
       const screen = BABYLON.Vector3.Project(worldOf(frame, i), BABYLON.Matrix.Identity(), this.scene.getTransformMatrix(), viewport);
       if (screen.z < 0 || screen.z > 1) continue;
       const distance = Math.hypot(screen.x - this.scene.pointerX, screen.y - this.scene.pointerY);
-      if (distance < bestDistance) { best = i; bestDistance = distance; }
+      if (distance < bestDistance) {
+        best = i;
+        bestDistance = distance;
+      }
     }
     return best;
   }
@@ -274,23 +299,33 @@ export class OrcaScaleGizmo {
     const type = info.type;
     const event = info.event as PointerEvent;
     if (type === BABYLON.PointerEventTypes.POINTERMOVE) {
-      this.ctrlDown = event.ctrlKey;
-      if (this.dragging >= 0) { this.drag(event.shiftKey); return; }
-      const hover = this.pickGrabber();
-      if (hover !== this.hover) {
-        this.hover = hover;
-        this.setCursor(hover >= 0 ? 'grab' : '');
-      }
-    } else if (type === BABYLON.PointerEventTypes.POINTERDOWN) {
-      if (event.button !== 0) return;
-      const index = this.pickGrabber();
-      if (index < 0) return;
-      this.beginDrag(index, event.ctrlKey);
-      state.skipNextObservers = true;
+      this.onMove(event);
+    } else if (type === BABYLON.PointerEventTypes.POINTERDOWN && event.button === 0) {
+      if (this.onLeftDown(event.ctrlKey)) state.skipNextObservers = true;
     } else if (type === BABYLON.PointerEventTypes.POINTERUP && this.dragging >= 0) {
       this.endDrag();
       state.skipNextObservers = true;
     }
+  }
+
+  private onMove(event: PointerEvent) {
+    this.ctrlDown = event.ctrlKey;
+    if (this.dragging >= 0) {
+      this.drag(event.shiftKey);
+      return;
+    }
+    const hover = this.pickGrabber();
+    if (hover === this.hover) return;
+    this.hover = hover;
+    this.setCursor(hover >= 0 ? 'grab' : '');
+  }
+
+  /** Vrai si le clic a saisi une poignée. */
+  private onLeftDown(ctrl: boolean): boolean {
+    const index = this.pickGrabber();
+    if (index < 0) return false;
+    this.beginDrag(index, ctrl);
+    return true;
   }
 
   private beginDrag(index: number, ctrl: boolean) {

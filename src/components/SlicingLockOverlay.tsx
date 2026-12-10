@@ -8,12 +8,14 @@ import styles from './SlicingLockOverlay.module.scss';
  * enfants par `&:has(> [data-slicing-lock]) > :not([data-slicing-lock]) { filter: blur(4px); pointer-events: none; }` : un
  * `backdrop-filter` imbriqué dans un panneau lui-même en verre flouté ne rend pas, d'où ce flou direct du contenu.
  */
-export const SlicingLockOverlay: React.FC = () => {
+export const SlicingLockOverlay: React.FC<{ silent?: boolean }> = ({ silent = false }) => {
   const running = useSyncExternalStore(sliceController.subscribe, () => sliceController.getState().phase === 'running');
   if (!running) return null;
   return (
     <div className={styles.overlay} data-slicing-lock role="status" data-apex-tooltip="Les réglages sont verrouillés pendant le tranchage.">
-      <p className={styles.message}>Le traitement est en cours. Vous ne pouvez pas modifier les paramètres pendant l&apos;opération.</p>
+      {!silent && (
+        <p className={styles.message}>Le traitement est en cours. Vous ne pouvez pas modifier les paramètres pendant l&apos;opération.</p>
+      )}
     </div>
   );
 };

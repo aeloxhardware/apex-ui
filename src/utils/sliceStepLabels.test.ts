@@ -10,6 +10,7 @@ describe('libellés des étapes (R-026)', () => {
   it('garde les libellés communs et retombe sur celui du moteur pour un identifiant inconnu', () => {
     expect(stepLabel('toolpath2d', 'x')).toBe('Parois et remplissage');
     expect(stepLabel('collision', 'x')).toBe('Simulation de collision');
+    expect(stepLabel('machine_toolpath', 'x')).toBe('Génération des données de parcours d’outil');
     expect(stepLabel('nouvelle_etape', 'Libellé du moteur')).toBe('Libellé du moteur');
   });
 });

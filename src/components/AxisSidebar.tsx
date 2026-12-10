@@ -127,6 +127,7 @@ export const AxisSidebar: React.FC = () => {
       <ApexToggle
         glass
         vertical
+        className={styles.perspectiveSwitch}
         checked={panPerspective}
         onChange={togglePanPerspective}
         aria-label="Perspective en translation"

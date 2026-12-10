@@ -1,6 +1,14 @@
 // Orbite de caméra autour d'un axe du monde (logique pure, sans Babylon).
 
-export interface Axis3 { x: number; y: number; z: number }
+export interface Axis3 {
+  x: number;
+  y: number;
+  z: number;
+}
+export interface Angles {
+  alpha: number;
+  beta: number;
+}
 
 const BETA_MIN = 0.01;
 
@@ -34,4 +42,31 @@ export function orbitAngles(alpha: number, beta: number, axis: Axis3, angle: num
   // Près du pôle l'azimut n'est plus défini : on garde l'ancien.
   const newAlpha = Math.hypot(x, z) < 1e-6 ? alpha : Math.atan2(z, x);
   return { alpha: newAlpha, beta: newBeta, clamped: newBeta !== rawBeta };
+}
+
+/** Repère de la caméra : direction cible → caméra, horizontale de l'écran, et leur produit vectoriel. */
+function cameraBasis({ alpha, beta }: Angles): [Axis3, Axis3, Axis3] {
+  const d = { x: Math.cos(alpha) * Math.sin(beta), y: Math.cos(beta), z: Math.sin(alpha) * Math.sin(beta) };
+  const e = { x: -Math.sin(alpha), y: 0, z: Math.cos(alpha) };
+  const u = { x: d.y * e.z - d.z * e.y, y: d.z * e.x - d.x * e.z, z: d.x * e.y - d.y * e.x };
+  return [d, e, u];
+}
+
+const dot = (a: Axis3, b: Axis3) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+/**
+ * Faire orbiter autour de `pivot` et non de la cible : l'ArcRotateCamera tourne autour de sa cible, on déplace donc
+ * celle-ci (`point`) quand les angles passent de `from` à `to`, de sorte que le pivot garde la même place à l'écran
+ * et la même profondeur. Rien n'est recadré : la vue part de ce qu'elle est.
+ */
+export function followOrbit(point: Axis3, pivot: Axis3, from: Angles, to: Angles): Axis3 {
+  const v = { x: point.x - pivot.x, y: point.y - pivot.y, z: point.z - pivot.z };
+  const [d0, e0, u0] = cameraBasis(from);
+  const [d1, e1, u1] = cameraBasis(to);
+  const [a, b, c] = [dot(v, d0), dot(v, e0), dot(v, u0)];
+  return {
+    x: pivot.x + d1.x * a + e1.x * b + u1.x * c,
+    y: pivot.y + d1.y * a + e1.y * b + u1.y * c,
+    z: pivot.z + d1.z * a + e1.z * b + u1.z * c,
+  };
 }

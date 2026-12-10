@@ -103,18 +103,6 @@ function mix(a: GlassTarget, b: GlassTarget, t: number): GlassTarget {
   return out;
 }
 
-/**
- * Vrai quand le pointeur est sur un autre contrôle que le verre (ex. l'interrupteur de perspective, voisin du bouton
- * « Découper le plateau ») : l'attraction ne doit pas s'y exercer, sinon la matière gonfle par-dessus ce contrôle.
- */
-export function isOverOtherControl(
-  target: { closest?: (selector: string) => unknown } | null,
-  glass: { contains: (node: never) => boolean },
-): boolean {
-  const control = target?.closest?.('button, [role="switch"], a, input, select, textarea');
-  return Boolean(control) && !glass.contains(control as never);
-}
-
 /** Un pas des ressorts ; renvoie vrai tant que la matière bouge. */
 function stepSpring(live: GlassLive, vel: GlassTarget, target: GlassTarget): boolean {
   let moving = false;
@@ -191,10 +179,8 @@ export function useGlassReaction(ref: React.RefObject<HTMLElement | null>, enabl
       if (!raf) raf = requestAnimationFrame(step);
     };
     const onMove = (e: PointerEvent) => {
-      // Sur un autre contrôle : on se comporte comme si le pointeur était loin (pas d'attraction par-dessus lui).
-      const away = isOverOtherControl(e.target as Element | null, el);
-      px = away ? -1e6 : e.clientX;
-      py = away ? -1e6 : e.clientY;
+      px = e.clientX;
+      py = e.clientY;
       refresh();
     };
     const onDown = (e: PointerEvent) => {

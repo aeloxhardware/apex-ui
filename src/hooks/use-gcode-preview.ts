@@ -26,9 +26,9 @@ import {
   GCODE_ACCEPT, GCODE_FILE_EXT, IDLE_CONVERSION, convertSource, currentGCodeText, exportCurrentGCode, loadGCodeFile,
   publishEditFileInfo, removeAirContoursFromCurrent, saveEditedGCode, setOffPlateHighlight, type GCodeSession,
 } from './gcodePreviewSession';
-import { gcodeForProject, reshowGCode, restoreGCode, suspendGCode, type GCodeStashMeta } from './gcodeStash';
+import { gcodeForProject, reshowGCode, restoreGCode, suspendGCode, unloadGCode, type GCodeStashMeta } from './gcodeStash';
 
-import { emitApex } from '@/events/apexEvents';
+import { emitApex, onApex } from '@/events/apexEvents';
 import { setProjectGCodeProvider } from '@/utils/projectSave';
 /** Fichier écrit par Aeolis (signature Apex) : son mode 3 axes est un choix du tranchage, pas un
  * fichier étranger à convertir — pas de carte de conversion, export direct. */
@@ -367,6 +367,35 @@ function conversionView(fileInfo: GCodeFileInfo | null, source: GCodeSession['so
   };
 }
 
+/** Nouveau projet : le G-code est retiré. Projet ouvert : le sien le remplace. Dans la file des mises en réserve. */
+function useProjectReplacement(
+  sessionRef: React.MutableRefObject<GCodeSession>,
+  metaRef: React.MutableRefObject<GCodeStashMeta | null>,
+  chainRef: React.MutableRefObject<Promise<void>>,
+) {
+  useEffect(() => {
+    const replace = (file: File | null) => {
+      const next = chainRef.current.then(async () => {
+        metaRef.current = null;
+        await unloadGCode(sessionRef.current);
+        if (file) await loadGCodeFile(sessionRef.current, file);
+        return !file || !!sessionRef.current.currentRef.current;
+      });
+      chainRef.current = next.then(() => undefined).catch(() => undefined);
+      return next.catch(() => false);
+    };
+    const offNew = onApex('apex-new-project', () => void replace(null));
+    const offOpen = onApex('apex-project-gcode', (detail) => {
+      detail.handled = true;
+      void replace(detail.file).then(detail.done);
+    });
+    return () => {
+      offNew();
+      offOpen();
+    };
+  }, [sessionRef, metaRef, chainRef]);
+}
+
 /**
  * Espace sans 3D (Accueil, Paramètres) : le G-code part dans un fichier temporaire (RAM libérée) et revient,
  * tracé reconstruit, à la sortie. Les opérations s'enchaînent : un retour rapide attend la fin du dépôt.
@@ -382,6 +411,7 @@ function useGCodeSuspension(suspended: boolean, session: GCodeSession, display: 
     setProjectGCodeProvider(() => chainRef.current.then(() => gcodeForProject(sessionRef.current, metaRef.current)));
     return () => setProjectGCodeProvider(null);
   }, []);
+  useProjectReplacement(sessionRef, metaRef, chainRef);
   useEffect(() => {
     chainRef.current = chainRef.current.then(async () => {
       const s = sessionRef.current;

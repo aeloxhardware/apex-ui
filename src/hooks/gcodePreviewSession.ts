@@ -36,7 +36,7 @@ export interface GCodeSession {
   setIsPlaying: (playing: boolean) => void;
   setT: (t: number) => void;
   resetColor: () => void;
-  setFileInfo: (info: GCodeFileInfo) => void;
+  setFileInfo: (info: GCodeFileInfo | null) => void;
   setIsLoading: (loading: boolean) => void;
   setConversion: (next: ConversionState | ((prev: ConversionState) => ConversionState)) => void;
 }

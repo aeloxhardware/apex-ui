@@ -12,7 +12,7 @@ import { APP_TAGLINE } from '@/utils/devModePrefs';
 import { iconVariants } from './sidebarData';
 import { CUT_TOOL_TIP } from '@/utils/cutTooltips';
 import type { SidebarTool, TabName } from './sidebarHooks';
-import { useProjectPath } from './useProjectPath';
+import { ProjectTitle } from './ProjectTitle';
 
 import { emitApex } from '@/events/apexEvents';
 interface TopTabsProps {
@@ -30,23 +30,18 @@ interface TopTabsProps {
 export const TopTabs: React.FC<TopTabsProps> = ({
   topToolbarRef, buttonRefs, indicatorStyle, indicatorOnLogo, activeTab, isPreviewActive, onTabClick, onLayerClick,
 }) => {
-  const projectPath = useProjectPath();
   return (
       <div
         ref={topToolbarRef}
         data-apex-tooltip="Barre d'onglets des espaces de travail d'Apex : cliquez un onglet pour changer d'espace."
         className={clsx(styles.toolbar, styles.topToolbar)}
+        data-apex-intro-hide
       >
         <div className={styles.activeIndicator} style={indicatorStyle}>
           <div className={styles.activeIndicatorShape} style={{ clipPath: indicatorOnLogo ? TRIANGLE_CLIP : PILL_CLIP }} />
         </div>
 
-        <div
-          className={styles.projectTitle}
-          data-apex-tooltip={projectPath ? 'Fichier du projet en cours : Ctrl+S l’enregistre à cet emplacement.' : 'Projet sans fichier : Ctrl+S demande où l’enregistrer.'}
-        >
-          <bdi>{projectPath ?? 'Sans titre'}</bdi>
-        </div>
+        <ProjectTitle />
         <div className={styles.topRow}>
         <CustomTooltip content="Apex Studio" description={APP_TAGLINE}>
           <button
