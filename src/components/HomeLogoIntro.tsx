@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import clsx from 'clsx';
 import { LOGO_ASPECT } from '@/utils/apexLogoAnimation';
 import { AnimatedApexLogo } from './ApexLogo';
 import { useIntroReady } from '@/hooks/useIntroReady';
@@ -13,11 +14,13 @@ const SHRINK_S = 0.7;
 interface HomeLogoIntroProps {
   /** Emplacement final du logo (dans le panneau d'identité). */
   slotRef: React.RefObject<HTMLElement | null>;
+  /** Appelé au début du vol vers l'emplacement : les panneaux apparaissent pendant que le logo se déplace. */
+  onFlightStart: () => void;
   onDone: () => void;
 }
 
 /** Gros logo seul au centre de l'écran, qui joue son animation puis se réduit jusqu'à son emplacement. */
-export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onDone }) => {
+export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onFlightStart, onDone }) => {
   // Pendant l'intro, les barres d'outils sont masquées (règle `html[data-home-intro]` dans index.css).
   useEffect(() => {
     document.documentElement.dataset.homeIntro = '';
@@ -28,8 +31,11 @@ export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onDone })
   const ready = useIntroReady();
   const [target, setTarget] = useState<DOMRect | null>(null);
   const onEnd = useCallback(() => {
-    window.setTimeout(() => setTarget(slotRef.current?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0)), PAUSE_MS);
-  }, [slotRef]);
+    window.setTimeout(() => {
+      setTarget(slotRef.current?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0));
+      onFlightStart();
+    }, PAUSE_MS);
+  }, [slotRef, onFlightStart]);
   const big = {
     left: window.innerWidth / 2 - BIG_WIDTH / 2,
     top: window.innerHeight / 2 - BIG_WIDTH / LOGO_ASPECT / 2,
@@ -49,7 +55,7 @@ export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onDone })
         onDone();
       }}
     >
-      {ready && <AnimatedApexLogo className={styles.svg} onEnd={onEnd} />}
+      {ready && <AnimatedApexLogo className={clsx(styles.svg, target && styles.landing)} onEnd={onEnd} />}
     </motion.div>
   );
 };

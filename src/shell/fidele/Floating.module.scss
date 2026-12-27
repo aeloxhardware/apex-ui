@@ -1,0 +1,168 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+$top: m.$menu-row + m.$tabs-row + 8px;
+
+@mixin floating {
+  background: rgba(10, 15, 26, 0.25);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$element-shadow;
+  pointer-events: auto;
+}
+
+// Rangée centrée sur la vue 3D, pas sur la fenêtre.
+.stripRow {
+  position: fixed;
+  top: $top;
+  left: var(--dock-width);
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.strip {
+  @include floating;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 4px;
+
+  &[hidden] {
+    display: none;
+  }
+
+}
+
+// Bouton « Disposer » : celui de l'interface commune (il porte son menu), réduit à son icône.
+.arrange {
+  display: contents;
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  button {
+    width: 29px;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
+    border-radius: ui.$radius-field;
+
+    @media (max-width: m.$narrow) {
+      width: 26px;
+    }
+  }
+
+  span {
+    display: none;
+  }
+}
+
+// Outils CAD : leurs dessins sont moins parlants seuls, le nom reste à côté.
+.modelingSlot {
+  display: flex;
+  align-items: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  button {
+    flex-direction: row;
+    gap: 6px;
+    width: auto;
+    padding: 0 9px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    > span {
+      display: inline;
+    }
+  }
+}
+
+.viewBox {
+  @include floating;
+  position: fixed;
+  top: calc(#{m.$menu-row} + #{m.$tabs-row} + 10px);
+  left: calc(var(--dock-width) + 12px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px;
+}
+
+.viewBoxBelow {
+  top: 134px;
+}
+
+.viewButtons {
+  display: grid;
+  grid-template-columns: repeat(2, 30px);
+}
+
+// Teintes des axes du plateau, plus douces que celles du gizmo d'origine.
+.viewBox {
+  [fill='#ff3b3b'] {
+    fill: #ff6b6b;
+  }
+
+  [stroke='#ff3b3b'] {
+    stroke: #ff6b6b;
+  }
+
+  [fill='#3bff5c'] {
+    fill: #4dd964;
+  }
+
+  [stroke='#3bff5c'] {
+    stroke: #4dd964;
+  }
+
+  [fill='#3b7bff'] {
+    fill: #6b98ff;
+  }
+
+  [stroke='#3b7bff'] {
+    stroke: #6b98ff;
+  }
+}
+
+.help {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  height: m.$help-row;
+  gap: 10px;
+  padding: 0 60px 0 14px;
+  font-weight: 500;
+  background: m.$help;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  pointer-events: auto;
+
+  > b {
+    flex: none;
+    color: ui.$ink-strong;
+    font-weight: 600;
+  }
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

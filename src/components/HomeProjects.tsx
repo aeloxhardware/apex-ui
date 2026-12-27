@@ -1,12 +1,12 @@
 import { NewProjectButton } from './NewProjectButton';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FolderOpen } from '@/lib/icons';
-import { openProjectOnPlate, PROJECT_FILE_EXT } from '@/utils/projectOpen';
-import { singleFlight } from '@/utils/singleFlight';
+import { openProjectBytes, pickAndOpenProject, projectGuard as guard } from '@/utils/openProjectFile';
 import { CustomTooltip } from './CustomTooltip';
 import { ExternalScrollArea } from './ExternalScrollArea';
 import { ProjectCard } from './ProjectCard';
+import { homePanelMotion } from './homePanelMotion';
 import { ProjectBulkActions } from './ProjectBulkActions';
 import { ProjectContextMenu } from './ProjectContextMenu';
 import { useRecentProjects, type RecentProject } from './useRecentProjects';
@@ -16,22 +16,11 @@ interface HomeProjectsProps {
   /** Le panneau (verre dessiné dessous par GlassPanelBackdrop) et sa classe, communs aux panneaux de l'Accueil. */
   panelRef: React.RefObject<HTMLDivElement | null>;
   panelClassName: string;
+  /** Faux pendant l'intro : monté, mais invisible. */
+  shown: boolean;
 }
 
-async function open(bytes: Uint8Array, fileName: string, filePath: string | null) {
-  try {
-    const count = await openProjectOnPlate(bytes, fileName, filePath);
-    if (count === 0) console.warn(`Aucun modèle dans « ${fileName} ».`);
-  } catch (error) {
-    console.error('Ouverture du projet impossible :', error);
-    console.error(`Le projet « ${fileName} » n'a pas pu être ouvert.`);
-  }
-}
-
-/** Verrou unique : dès qu'un projet est en cours d'ouverture, tous les autres clics (carte, menu, import) sont ignorés. */
-const guard = singleFlight((job: () => Promise<void>) => job());
-
-const openRecent = (project: RecentProject) =>
+export const openRecent = (project: RecentProject) =>
   void guard(async () => {
     let bytes: Uint8Array | undefined;
     try {
@@ -40,12 +29,11 @@ const openRecent = (project: RecentProject) =>
       console.error('Projet introuvable.');
       return;
     }
-    if (bytes) await open(bytes, project.name, project.path);
+    if (bytes) await openProjectBytes(bytes, project.name, project.path);
   });
 
 /** Boutons « Nouveau projet » / « Importer un projet » et miniatures des projets récents de l'Accueil. */
-export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClassName }) => {
-  const input = useRef<HTMLInputElement>(null);
+export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClassName, shown }) => {
   const { projects, reload, remove } = useRecentProjects();
   const [menu, setMenu] = useState<{ project: RecentProject; x: number; y: number } | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -59,22 +47,12 @@ export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClass
       return next;
     });
 
-  const onPicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    if (!PROJECT_FILE_EXT.test(file.name)) return console.warn('Choisissez un fichier .3mf.');
-    await guard(async () => open(new Uint8Array(await file.arrayBuffer()), file.name, window.apexDesktop?.pathForFile?.(file) ?? null));
-  };
-
   return (
     <motion.div
       ref={panelRef}
       className={`${panelClassName} ${styles.panel}`}
       data-scroll-edge
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 16 }}
+      {...homePanelMotion(shown)}
       transition={{ duration: 0.45, delay: 0.03, ease: [0.16, 1, 0.3, 1] }}
     >
       <h3 className={styles.heading}>Projets récents</h3>
@@ -93,11 +71,10 @@ export const HomeProjects: React.FC<HomeProjectsProps> = ({ panelRef, panelClass
             content="Importer un projet"
             description="Charge un projet au format 3MF : ses modèles sont posés sur le plateau et son G-code est relu en Prévisualisation."
           >
-            <button type="button" className={styles.action} onClick={() => input.current?.click()}>
+            <button type="button" className={styles.action} onClick={pickAndOpenProject}>
               <FolderOpen size={16} /> Importer un projet
             </button>
           </CustomTooltip>
-          <input ref={input} type="file" accept=".3mf" hidden onChange={(e) => void onPicked(e)} />
         </div>
       )}
       {projects.length === 0 ? (

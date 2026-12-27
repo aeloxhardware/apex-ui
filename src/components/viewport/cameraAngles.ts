@@ -16,3 +16,12 @@ export function cameraAnglesFacing(n: Direction): { alpha: number; beta: number;
   const alpha = horizontal ? -Math.PI / 2 : Math.atan2(n.z, n.x);
   return { alpha, beta, horizontal };
 }
+
+/** Forme de vue (largeur / hauteur) à partir de laquelle la distance par défaut montre tout le plateau et ses touches. */
+const FULL_FRAMING_ASPECT = 1.75;
+
+/** Distance de la vue par défaut : la vue recule quand elle est plus étroite que large, sinon ses côtés coupent le plateau. */
+export function framingRadius(base: number, aspect: number): number {
+  if (!Number.isFinite(aspect) || aspect <= 0) return base;
+  return base * Math.max(1, FULL_FRAMING_ASPECT / aspect);
+}

@@ -1,5 +1,7 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { framingRadius } from './cameraAngles';
+import { HOME_VIEW } from './plateGeometry';
 import { OrbitViewGizmo } from '../orbitViewGizmo';
 import * as BABYLON from 'babylonjs';
 import { PAN_PERSPECTIVE_EVENT, readPanPerspective } from '@/utils/panPerspectivePrefs';
@@ -16,7 +18,7 @@ function setupEngine(st: ViewportState) {
   sceneRef.current = scene;
   scene.clearColor = new BABYLON.Color4(0, 0, 0, 0);
 
-  const camera = new BABYLON.ArcRotateCamera("camera", Math.PI / 4, Math.PI / 3, VIEW_RADIUS, new BABYLON.Vector3(0, HEIGHT / 2, 0), scene);
+  const camera = new BABYLON.ArcRotateCamera("camera", Math.PI / 4, Math.PI / 3, framingRadius(VIEW_RADIUS, engine.getScreenAspectRatio()), new BABYLON.Vector3(0, HEIGHT / 2, 0), scene);
   camera.attachControl(canvas, true);
 
   // Le clic gauche est réservé à la sélection rectangulaire (fenêtre de sélection, cf. plus
@@ -191,6 +193,9 @@ function setupPendingZoomLog(st: ViewportState) {
     gridFrameQuat, gridFrameMatrix, gridFrameInverse, gridNormal });
 }
 
+/** Plateau Fidèle : caméra plus loin, champ plus étroit ; le pas grandit d'autant pour le même effet à l'écran. */
+const FLAT_ZOOM = 1.6;
+
 function setupOnCanvasWheel(st: ViewportState) {
   const { ZOOM_LOG_PER_WHEEL_UNIT, ZOOM_MAX_ANCHOR_DISTANCE_RADII, ZOOM_MM_PER_WHEEL_UNIT, camera, canvas, scene } = st;
   st.gridStandardPlane = 'XZ';
@@ -219,7 +224,7 @@ function setupOnCanvasWheel(st: ViewportState) {
         const t = (camera.target.y - ray.origin.y) / ray.direction.y;
         if (t > 0 && t <= camera.radius * ZOOM_MAX_ANCHOR_DISTANCE_RADII) distance = t;
       }
-      st.pendingZoomMm += event.deltaY * unit * ZOOM_MM_PER_WHEEL_UNIT * previewZoomStepFactor(distance);
+      st.pendingZoomMm += event.deltaY * unit * (st.flatPlate ? FLAT_ZOOM : 1) * ZOOM_MM_PER_WHEEL_UNIT * previewZoomStepFactor(distance);
     }
   };
   canvas.addEventListener("wheel", onCanvasWheel, { passive: false });
@@ -413,7 +418,7 @@ function setupHandleSetView(st: ViewportState) {
     const view = customEvent.detail?.view;
     if (!camera) return;
 
-    const targetRadius = VIEW_RADIUS;
+    const targetRadius = st.flatPlate ? HOME_VIEW.distance : framingRadius(VIEW_RADIUS, st.engine.getScreenAspectRatio());
     const targetLookAt = new BABYLON.Vector3(0, HEIGHT / 2, 0);
     resetLensShift();
     camera.target = targetLookAt;

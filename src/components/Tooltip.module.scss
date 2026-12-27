@@ -6,11 +6,12 @@
 
 .tooltipBubble {
   position: fixed;
-  background: rgba(10, 15, 26, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  // Couleurs inversées pour bien se détacher de l'interface sombre : verre clair, texte sombre.
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(8px) brightness(1.4);
+  -webkit-backdrop-filter: blur(8px) brightness(1.4);
   border: none;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(10, 15, 26, 0.95);
   font-size: 11px;
   font-weight: 600;
   padding: 5px 12px;

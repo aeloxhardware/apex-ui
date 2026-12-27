@@ -17,6 +17,9 @@ import styles from './AmsBox.module.scss';
 const SPOOL_HEIGHT = 94;
 // caseW = largeur de l'arborescence des modèles (ModelStatusBox) et de l'emplacement (AmsCard).
 const METRICS: AmsMetrics = { caseW: 293, pad: 8, maxSize: 52, gapRatio: 0.1 };
+// Version réduite, pour un panneau fixe.
+const COMPACT_HEIGHT = 78;
+const COMPACT_METRICS: AmsMetrics = { caseW: 286, pad: 8, maxSize: 43, gapRatio: 0.116 };
 
 export interface AmsBoxProps {
   entries: AmsEntry[];
@@ -33,6 +36,8 @@ export interface AmsBoxProps {
   onRemove: (id: string) => void;
   /** Bobine dont la fiche est ouverte : son emplacement est vide. */
   hiddenId?: string | null;
+  /** Bobines plus petites, dans un boîtier de 109 px de haut. */
+  compact?: boolean;
 }
 
 /** Rangée des numéros, sous les bobines : même largeur, mêmes écarts et mêmes animations que les bobines. */
@@ -60,23 +65,28 @@ const NumberRow: React.FC<{ count: number; size: number; gap: number }> = ({ cou
  * elle ouvre tous les filaments). Il montre 4 bobines ; au-delà, le bout s'estompe (masque animé par --apex-fade) et le
  * survol allonge le boîtier, jusqu'à 12 bobines. Au-delà de 12 le bout reste estompé même au survol.
  */
-export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, onOpenSheet, onOpenAll, onAdd, onRemove, hiddenId = null }) => {
+/** Cotes des bobines : pleines, ou réduites (panneau du thème Fidèle). */
+const sizeOf = (compact: boolean | undefined) =>
+  compact ? { metrics: COMPACT_METRICS, height: COMPACT_HEIGHT } : { metrics: METRICS, height: SPOOL_HEIGHT };
+
+export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, onOpenSheet, onOpenAll, onAdd, onRemove, hiddenId = null, compact }) => {
   const count = entries.length;
+  const metrics = sizeOf(compact).metrics;
   const trashRef = useRef<HTMLButtonElement>(null);
   const [drag, setDrag] = useState({ dragging: false, near: false });
   // Le « + » de fin est un emplacement de bobine vide : il compte comme une bobine dans la mise en page.
   const hasAddSlot = count < AMS_MAX_SPOOLS;
-  const layout = amsLayout(count + (hasAddSlot ? 1 : 0), METRICS);
+  const layout = amsLayout(count + (hasAddSlot ? 1 : 0), metrics);
   const ghosts: GhostSpool[] = entries.map((entry) => ({ entry, profile: profiles.get(entry.key) }));
   const vars = {
     '--w-collapsed': `${layout.collapsedW}px`,
     '--w-expanded': `${layout.expandedW}px`,
-    '--pad': `${METRICS.pad}px`,
-    '--h': `${SPOOL_HEIGHT}px`,
+    '--pad': `${metrics.pad}px`,
+    '--h': `${sizeOf(compact).height}px`,
   } as React.CSSProperties;
 
   return (
-    <div className={clsx(styles.ams, layout.overflowing && styles.overflowing, layout.truncated && styles.truncated, drag.dragging && styles.dragging)} style={vars} data-apex-tooltip={AMS_AREA_TIP}>
+    <div className={clsx(styles.ams, layout.overflowing && styles.overflowing, layout.truncated && styles.truncated, compact && styles.compact, drag.dragging && styles.dragging)} style={vars} data-apex-tooltip={AMS_AREA_TIP}>
       <div className={styles.top}>
         <Reorder.Group as="div" axis="x" values={entries.map((e) => e.id)} onReorder={onReorder} className={styles.track}>
           <AnimatePresence initial={false}>

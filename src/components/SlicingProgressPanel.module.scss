@@ -16,6 +16,14 @@
   -webkit-backdrop-filter: blur(4px);
   box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.35), 0 4px 16px 0 rgba(0, 0, 0, 0.25);
   color: rgba(255, 255, 255, 0.85);
+
+  // Thème à panneaux fixes : dans le coin bas droit de la vue 3D, au-dessus des bandes du bas.
+  :global([data-shell-docked]) & {
+    top: auto;
+    right: calc(var(--shell-right) + 12px);
+    bottom: calc(var(--shell-bottom) + 12px);
+    border-radius: 8px;
+  }
 }
 
 .close {

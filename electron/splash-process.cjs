@@ -2,13 +2,13 @@
 // Écran de démarrage, dans un PROCESSUS ELECTRON À PART (lancé par main.cjs avec `--apex-splash`).
 //
 // Le splash ne doit jamais figer. Dans le processus principal d'Apex, il partageait le processus principal et le processus
-// GPU de l'interface : tout travail lourd de celle-ci (chargement, compilation des shaders du viewport) gelait la carte,
-// le verre et la sphère. Ici il a son propre processus principal et son propre processus GPU ; rien de ce que fait
+// GPU de l'interface : tout travail lourd de celle-ci (chargement, compilation des shaders du viewport) gelait la carte
+// et le verre. Ici il a son propre processus principal et son propre processus GPU ; rien de ce que fait
 // l'interface ne peut plus l'atteindre.
 //
 // Protocole avec main.cjs (une ligne JSON par message) :
 //   entrée (tube nommé `--apex-splash-pipe=`) : { t: 'status', text } texte de l'étape affichée ; { t: 'close' } fermeture.
-//   sortie (stdout) : « shown » quand la carte (et sa sphère) est à l'écran ; « closed » à la fermeture.
+//   sortie (stdout) : « shown » quand la carte est à l'écran ; « closed » à la fermeture.
 // Si main.cjs disparaît (tube fermé), le splash se ferme tout seul.
 // Pourquoi un tube nommé et pas stdin : sous Windows, Electron voit stdin fermé (fin de fichier) dès son démarrage quand il
 // est lancé avec un tube — le splash se fermait aussitôt, sans jamais s'afficher.
@@ -68,7 +68,7 @@ function createSplashWindow() {
 let soundDone = Promise.resolve();
 const SOUND_MAX_MS = 30000;  // garde-fou : un son qui ne se termine jamais ne retient pas le processus
 
-// Son joué à l'apparition de la sphère : le coup de tonnerre seul (la nappe grave a été retirée, demande de l'utilisateur 2026-12-07).
+// Son joué à l'apparition de la carte : le coup de tonnerre seul (la nappe grave a été retirée, demande de l'utilisateur 2026-12-07).
 const SPLASH_SOUNDS = ['splash-sound.mp3'];
 
 /** Effets sonores à l'affichage (une fois). Les mp3 sont donnés à la page en data: (file:// est refusé en média, CSP de splash.html). */
@@ -111,7 +111,7 @@ let finishing = false;
 function finish(splash) {
   if (finishing) return;
   finishing = true;
-  if (!splash.isDestroyed()) splash.hide();  // les fenêtres filles (sphère) se cachent avec elle
+  if (!splash.isDestroyed()) splash.hide();
   void soundDone.then(() => { if (!splash.isDestroyed()) splash.close(); else app.quit(); });
 }
 
@@ -126,9 +126,7 @@ const PAINT = 'document.fonts.ready.then(() => new Promise((r) => requestAnimati
 
 /**
  * LiquidGlass : carte invisible (opacité 0) jusqu'à ce que page (texte compris) et verre soient prêts, puis elle apparaît
- * d'un coup, tout de suite. La sphère n'est lancée qu'APRÈS : sa page compile un gros shader (plus de 3 s sur un GPU modeste)
- * qui occupe le processus GPU ; lancée en même temps, elle retardait la carte et son texte (le verre seul s'affichait).
- * Elle apparaît ensuite en fondu, dès qu'elle est prête.
+ * d'un coup, tout de suite, et le son part avec elle.
  */
 function startGlass(splash, playSound) {
   splash.setOpacity(0);
@@ -143,9 +141,10 @@ function startGlass(splash, playSound) {
     const reveal = () => {
       if (splash.isDestroyed()) return;
       splash.setOpacity(1); send('shown');
-      // Le son (un coup de tonnerre) ne part qu'à l'apparition de la sphère, jamais avant ; sans sphère, jamais.
+      // Le son (un coup de tonnerre) part à l'apparition de la carte, jamais avant.
+      playSound();
       const sphere = createSphere(splash);
-      void sphere.ready.then((drawn) => { if (drawn && sphere.show()) playSound(); });
+      void sphere.ready.then((drawn) => { if (drawn) sphere.show(); });
     };
     void pageReady.then(() => {
       if (!glass) { reveal(); return; }

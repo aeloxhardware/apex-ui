@@ -14,7 +14,11 @@ const toScene = (x: number, y: number, z: number, dy: number): Vec3 => [x, z + d
 export const heatStartScene = (start: Vec3, dy: number): Vec3 => toScene(start[0], start[1], start[2], dy);
 
 /** Échantillons valides en scène : positions (3 par point), valeurs, gradients (3 par point). */
-function readField(samples: Float32Array, dy: number): { pos: Float32Array; value: Float32Array; grad: Float32Array } {
+function readField(
+  samples: Float32Array,
+  dy: number,
+  shift: { x: number; z: number },
+): { pos: Float32Array; value: Float32Array; grad: Float32Array } {
   const keep: number[] = [];
   for (let i = 0; i + FIELD_STRIDE <= samples.length; i += FIELD_STRIDE) {
     if (samples.subarray(i, i + FIELD_STRIDE).every(Number.isFinite)) keep.push(i);
@@ -24,7 +28,8 @@ function readField(samples: Float32Array, dy: number): { pos: Float32Array; valu
   const grad = new Float32Array(keep.length * 3);
   keep.forEach((i, k) => {
     const read = (o: number) => samples[i + o] ?? 0;
-    pos.set(toScene(read(0), read(1), read(2), dy), k * 3);
+    const [x, y, z] = toScene(read(0), read(1), read(2), dy);
+    pos.set([x + shift.x, y, z + shift.z], k * 3);
     value[k] = read(3);
     grad.set(toScene(read(4), read(5), read(6), 0), k * 3);
   });
@@ -100,8 +105,8 @@ export class HeatFieldIndex {
   private readonly low: number;
   private readonly span: number;
 
-  constructor(samples: Float32Array, dy: number) {
-    ({ pos: this.pos, value: this.value, grad: this.grad } = readField(samples, dy));
+  constructor(samples: Float32Array, dy: number, shift = { x: 0, z: 0 }) {
+    ({ pos: this.pos, value: this.value, grad: this.grad } = readField(samples, dy, shift));
     this.grid = gridShape(this.pos);
     ({ offsets: this.offsets, members: this.members } = bucket(this.pos, this.grid));
     let low = Infinity;

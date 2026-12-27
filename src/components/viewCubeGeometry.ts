@@ -25,10 +25,11 @@ const REACH = 34;
 // `depth` > 0 : l'extrémité est du côté de la caméra.
 function projectAxis(dir: Vec3, alpha: number, beta: number) {
   const [x, y, z] = dir;
-  const rx = x * Math.cos(alpha) + z * Math.sin(alpha);
-  const rz = -x * Math.sin(alpha) + z * Math.cos(alpha);
-  const ry = y * Math.sin(beta) + rz * Math.cos(beta);
-  const rz2 = y * Math.cos(beta) - rz * Math.sin(beta);
+  // Caméra Babylon (main gauche) en (cos α · sin β, cos β, sin α · sin β) autour de sa cible.
+  const rx = -x * Math.sin(alpha) + z * Math.cos(alpha);
+  const toCamera = x * Math.cos(alpha) + z * Math.sin(alpha);
+  const ry = y * Math.sin(beta) - toCamera * Math.cos(beta);
+  const rz2 = y * Math.cos(beta) + toCamera * Math.sin(beta);
   return { sx: GIZMO_CENTER + rx * REACH, sy: GIZMO_CENTER - ry * REACH, depth: rz2 };
 }
 

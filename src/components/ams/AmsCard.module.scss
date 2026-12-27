@@ -1,6 +1,9 @@
 // Emplacement fixe de l'AMS dans la colonne (largeur de la carte Filament d'avant, hauteur de l'AMS) : l'AMS replié
 // le remplit, et quand il s'allonge au survol il déborde vers la droite par-dessus l'interface au lieu d'élargir la colonne.
+// Échelle réduite (×0,8, comme les panneaux latéraux) : `zoom` et non `transform`, pour que la colonne (ResizeObserver de
+// ModelStatusBox) mesure la taille réduite et remonte les catégories d'autant.
 .card {
+  zoom: 0.8;
   position: relative;
   width: 293px;
   height: 192px;

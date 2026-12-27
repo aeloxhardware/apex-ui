@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { CustomTooltip } from './CustomTooltip';
 import { ApexButton } from './apex-ui';
 import { ApexLogo } from './ApexLogo';
+import { homePanelMotion } from './homePanelMotion';
 import { APP_TAGLINE } from '@/utils/devModePrefs';
 import styles from './HomePanel.module.scss';
 
@@ -11,17 +12,17 @@ interface HomeIdentityProps {
   /** Emplacement du logo : l'intro d'Accueil s'y réduit. Caché tant que l'intro n'est pas finie. */
   logoRef: React.RefObject<HTMLDivElement | null>;
   logoHidden: boolean;
+  /** Faux pendant l'intro : monté, mais invisible. */
+  shown: boolean;
   onShortcuts: () => void;
 }
 
 /** Panneau d'identité de la page d'accueil : logo, nom, slogan, raccourcis. */
-export const HomeIdentity: React.FC<HomeIdentityProps> = ({ panelRef, logoRef, logoHidden, onShortcuts }) => (
+export const HomeIdentity: React.FC<HomeIdentityProps> = ({ panelRef, logoRef, logoHidden, shown, onShortcuts }) => (
   <motion.div
     ref={panelRef}
     className={styles.panel}
-    initial={{ opacity: 0, y: 16 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: 16 }}
+    {...homePanelMotion(shown)}
     transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
   >
     <div ref={logoRef} className={styles.logo} style={{ visibility: logoHidden ? 'hidden' : 'visible' }}>

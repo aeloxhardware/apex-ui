@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { GCODE_SPEED_OPTIONS } from '@/hooks/use-gcode-preview';
 import { ApexSlider } from './ApexSlider';
 import { ApexCheckbox } from './ApexCheckbox';
+import { ApexButton } from './apex-ui/ApexButton';
 import styles from './GCodeSpeedSelector.module.scss';
 
 import { emitApex } from '@/events/apexEvents';
@@ -16,6 +17,10 @@ interface GCodeSpeedSelectorProps {
   setShowNozzle: (show: boolean) => void;
   showHeadBody: boolean;
   setShowHeadBody: (show: boolean) => void;
+  /** Mode « sélectionner un point de trajectoire » actif, sa bascule, et sa disponibilité (G-code chargé). */
+  pickingPoint: boolean;
+  onTogglePickPoint: () => void;
+  canPick: boolean;
 }
 
 const TOOLTIP = {
@@ -36,6 +41,11 @@ const NOZZLE_TOOLTIP = {
 const HEAD_BODY_TOOLTIP = {
   title: "Tête d'outil",
   desc: "Affiche ou masque le corps de la tête d'outil (tout sauf la buse) pendant la prévisualisation.",
+};
+
+const PICK_TOOLTIP = {
+  title: 'Sélectionner un point de trajectoire à inspecter',
+  desc: "Cliquez sur un point de la trajectoire, sur le modèle : la lecture saute à l'instant où la tête l'imprime. Échap pour annuler.",
 };
 
 // Curseur en échelle logarithmique entre le plus petit et le plus grand préréglage : chaque
@@ -87,8 +97,8 @@ const CheckboxRow: React.FC<{
 
 /**
  * Sélecteur de vitesse de lecture de l'espace Prévisualisation, posé au bas du panneau du bas de
- * CategoriesSidebar (cf. `previewLowerContent`) : curseur continu (ApexSlider), puis contrôle
- * segmenté sur GCODE_SPEED_OPTIONS juste en dessous.
+ * CategoriesSidebar (cf. `previewLowerContent`) : curseur continu (ApexSlider), contrôle segmenté
+ * sur GCODE_SPEED_OPTIONS juste en dessous, puis le bouton « Sélectionner un point de trajectoire à inspecter ».
  */
 export const GCodeSpeedSelector: React.FC<GCodeSpeedSelectorProps> = ({
   speed,
@@ -97,6 +107,9 @@ export const GCodeSpeedSelector: React.FC<GCodeSpeedSelectorProps> = ({
   setShowNozzle,
   showHeadBody,
   setShowHeadBody,
+  pickingPoint,
+  onTogglePickPoint,
+  canPick,
 }) => (
   <motion.div className={styles.root} variants={revealContainerVariants} initial="hidden" animate="visible">
     <motion.div className={styles.checkboxes} variants={revealItemVariants}>
@@ -136,6 +149,20 @@ export const GCodeSpeedSelector: React.FC<GCodeSpeedSelectorProps> = ({
           </button>
         ))}
       </div>
+    </motion.div>
+
+    <motion.div className={styles.pickRow} variants={revealItemVariants}>
+      <ApexButton
+        variant="field"
+        size="sm"
+        active={pickingPoint}
+        disabled={!canPick}
+        onClick={onTogglePickPoint}
+        onMouseEnter={() => emitApex('apex-set-tooltip', PICK_TOOLTIP)}
+        onMouseLeave={() => emitApex('apex-reset-tooltip')}
+      >
+        {pickingPoint ? 'Cliquez un point sur le modèle…' : PICK_TOOLTIP.title}
+      </ApexButton>
     </motion.div>
   </motion.div>
 );

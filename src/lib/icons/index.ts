@@ -24,7 +24,6 @@ export const CircleSolid = createApexIcon('circle-solid');
 export const PanelLeft = createApexIcon('panel-left');
 export const Search = createApexIcon('search');
 export const ScanSearch = createApexIcon('scan-search');
-export const Maximize2 = createApexIcon('maximize');
 
 // États et lecture
 export const CircleCheck = createApexIcon('circle-check');
@@ -34,8 +33,6 @@ export const Info = createApexIcon('info');
 export const Loader2 = createApexIcon('loader');
 export const Play = createApexIcon('play');
 export const Pause = createApexIcon('pause');
-export const Volume2 = createApexIcon('volume-on');
-export const VolumeX = createApexIcon('volume-off');
 export const Microphone = createApexIcon('microphone');
 export const AssistantMark = createApexIcon('assistant');
 export const Eye = createApexIcon('eye');
@@ -83,11 +80,8 @@ export const Printer = createApexIcon('printer');
 
 // Modèles, plateau et sélection
 export const Box = createApexIcon('box');
-export const CubePlus = createApexIcon('cube-plus');
 export const BoxSelect = createApexIcon('select-all');
 export const LayoutGrid = createApexIcon('layout-grid');
-export const Arrange = createApexIcon('arrange');
-export const Cut = createApexIcon('cut');
 export const MousePointer2 = createApexIcon('pointer');
 export const MousePointerSquareDashed = createApexIcon('pointer-select');
 export const AxesAbsolute = createApexIcon('axes-absolute');
@@ -95,7 +89,6 @@ export const AxesRelative = createApexIcon('axes-relative');
 export const FilterPlus = createApexIcon('filter-plus');
 export const FilterCheck = createApexIcon('filter-check');
 export const FilterX = createApexIcon('filter-x');
-export const Bricks = createApexIcon('bricks');
 
 // Esquisse et modélisation
 export const Circle = createApexIcon('circle');
@@ -105,3 +98,31 @@ export const Waves = createApexIcon('waves');
 export const FlipHorizontal2 = createApexIcon('mirror');
 export const OrbitView = createApexIcon('orbit-view');
 export const Home = createApexIcon('home');
+
+// Outils du plateau
+export const PlaquePlus = createApexIcon('plaque-plus');
+export const PlaqueAvant = createApexIcon('plaque-avant');
+export const InstancePlus = createApexIcon('instance-plus');
+export const InstanceMoins = createApexIcon('instance-moins');
+export const Orienter = createApexIcon('orienter');
+export const PoserFace = createApexIcon('poser-face');
+export const Booleen = createApexIcon('booleen');
+export const DiviserObjets = createApexIcon('diviser-objets');
+export const DiviserPieces = createApexIcon('diviser-pieces');
+export const Assembler = createApexIcon('assembler');
+export const VueAssemblage = createApexIcon('vue-assemblage');
+export const Simplifier = createApexIcon('simplifier');
+export const Mesurer = createApexIcon('mesurer');
+export const PeindreCouleur = createApexIcon('peindre-couleur');
+export const PeindreSupports = createApexIcon('peindre-supports');
+export const PeindreCouture = createApexIcon('peindre-couture');
+export const SurfaceIrreguliere = createApexIcon('surface-irreguliere');
+export const ReliefTexture = createApexIcon('relief-texture');
+export const TexteRelief = createApexIcon('texte-relief');
+export const DessinSvg = createApexIcon('dessin-svg');
+export const Oreilles = createApexIcon('oreilles');
+export const CoucheVariable = createApexIcon('couche-variable');
+export const Connexion = createApexIcon('connexion');
+export const FilamentMixte = createApexIcon('filament-mixte');
+export const Tableau = createApexIcon('tableau');
+export const Comparer = createApexIcon('comparer');

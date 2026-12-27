@@ -1,18 +1,11 @@
-import type React from 'react';
 import { playUiSound } from '@/utils/uiSound';
 import { isPrepPreviewSwitch } from '@/utils/instantSwitch';
-import { CONTAINER_RESHAPE_DURATION, SPACE_LABELS, SPACE_SOUNDS } from './sidebarData';
+import { SPACE_LABELS, SPACE_SOUNDS } from './sidebarData';
 import type { SidebarTool, TabName } from './sidebarHooks';
 
 import { emitApex } from '@/events/apexEvents';
-type Geometry = { x: number; y: number; width: number; height: number; borderRadius: number };
-
-/** Ce dont les transitions d'espace ont besoin : forme du conteneur d'outils et mutations d'état de la barre. */
+/** Ce dont les transitions d'espace ont besoin : mutations d'état du ruban et changement d'onglet. */
 export interface TransitionCtx {
-  bottomToolbarRef: React.RefObject<HTMLDivElement | null>;
-  targetGeometry: Geometry;
-  setFromGeometry: (geometry: Geometry) => void;
-  setSketchReshape: (reshape: null) => void;
   isModeling: boolean;
   onTabChange: (tab: TabName, toPreview?: boolean) => void;
   setActiveTool: (tool: SidebarTool) => void;
@@ -21,41 +14,21 @@ export interface TransitionCtx {
 
 export type PlaySpaceTransition = (space: keyof typeof SPACE_LABELS, onCovered: () => void) => void;
 
-  /**
-   * Joue le rideau "APEX / <espace>" (voir SpaceTransitionOverlay) puis exécute `onCovered`
-   * une fois l'écran masqué — c'est là, et pas avant, que le vrai changement d'onglet doit
-   * avoir lieu pour ne jamais être visible pendant la transition. Mesure aussi la forme
-   * actuelle du conteneur d'outils juste avant : quel que soit le mode de départ (slicer,
-   * prévisualisation ou modélisation), c'est de là que doit partir l'animation de
-   * déformation vers le mode suivant — jamais une valeur figée valable pour un seul sens.
-   */
-export function makePlaySpaceTransition(c: TransitionCtx): PlaySpaceTransition {
-  const { bottomToolbarRef, targetGeometry, setFromGeometry, setSketchReshape } = c;
+/**
+ * Joue le rideau "APEX / <espace>" (voir SpaceTransitionOverlay) puis exécute `onCovered` une fois l'écran masqué :
+ * c'est là, et pas avant, que le vrai changement d'onglet doit avoir lieu pour ne jamais être visible pendant la
+ * transition.
+ */
+export function makePlaySpaceTransition(): PlaySpaceTransition {
   return (space: keyof typeof SPACE_LABELS, onCovered: () => void) => {
-    const label = SPACE_LABELS[space];
     const sound = SPACE_SOUNDS[space];
     if (sound) playUiSound(sound);
-    if (bottomToolbarRef.current) {
-      const rect = bottomToolbarRef.current.getBoundingClientRect();
-      const computedRadius = parseFloat(getComputedStyle(bottomToolbarRef.current).borderTopLeftRadius) || 22;
-      // `x`/`y` ne sont pas lisibles depuis le DOM (ce sont des translate posés par
-      // framer-motion, pas une position absolue) : on reprend ceux du mode qu'on est en
-      // train de quitter, calculés par la même table que `targetGeometry` ci-dessous.
-      setFromGeometry({
-        x: targetGeometry.x,
-        y: targetGeometry.y,
-        width: rect.width,
-        height: rect.height,
-        borderRadius: computedRadius,
-      });
-      setSketchReshape(null); // transition d'espace : séquencement normal de la barre
-    }
     emitApex('apex-space-transition', {
-        label,
-        onCovered,
-        // Préparation ↔ Prévisualisation : l'interface se pose d'un coup sous le rideau (cf. utils/instantSwitch.ts).
-        instant: isPrepPreviewSwitch(document.documentElement.dataset.apexSpace, space),
-      });
+      label: SPACE_LABELS[space],
+      onCovered,
+      // Préparation ↔ Prévisualisation : l'interface se pose d'un coup sous le rideau (cf. utils/instantSwitch.ts).
+      instant: isPrepPreviewSwitch(document.documentElement.dataset.apexSpace, space),
+    });
   };
 }
 
@@ -89,24 +62,21 @@ export function makeTopTabClick(c: TransitionCtx, playSpaceTransition: PlaySpace
     // à 8 s si le signal n'arrive jamais.
     if (loadingModeling) {
       emitApex('apex-gcode-loading', { active: true, label: 'Modélisation' });
-      window.setTimeout(
-        () => emitApex('apex-gcode-loading', { active: false }),
-        8000,
-      );
+      window.setTimeout(() => emitApex('apex-gcode-loading', { active: false }), 8000);
     }
   };
 }
 
-  /**
-   * Bascule animée vers l'espace Prévisualisation (rideau + déformation de la pilule), factorisée
-   * hors de `handleLayerClick` pour être aussi déclenchée par le dépôt d'un fichier G-code en
-   * Préparation (cf. l'écouteur `drop` plus bas) — même geste que le clic sur l'icône Prévisualisation,
-   * simplement déclenché autrement. `pendingFile`, s'il est fourni, est réémis (`apex-gcode-loaded`
-   * en pointillé via `apex-entering-preview-with-file`) une fois l'écran couvert, PAS avant : au
-   * moment du dépôt, l'espace Prévisualisation n'a pas encore son hook de lecture actif
-   * (`useGCodePreview(isPreviewActive)` dans Index.tsx), lequel n'écoute le dépôt/chargement que
-   * lorsque `active` — le charger avant ce basculement n'aurait donc aucun effet.
-   */
+/**
+ * Bascule animée vers l'espace Prévisualisation (rideau + déformation de la pilule), factorisée
+ * hors de `handleLayerClick` pour être aussi déclenchée par le dépôt d'un fichier G-code en
+ * Préparation (cf. l'écouteur `drop` plus bas) — même geste que le clic sur l'icône Prévisualisation,
+ * simplement déclenché autrement. `pendingFile`, s'il est fourni, est réémis (`apex-gcode-loaded`
+ * en pointillé via `apex-entering-preview-with-file`) une fois l'écran couvert, PAS avant : au
+ * moment du dépôt, l'espace Prévisualisation n'a pas encore son hook de lecture actif
+ * (`useGCodePreview(isPreviewActive)` dans Index.tsx), lequel n'écoute le dépôt/chargement que
+ * lorsque `active` — le charger avant ce basculement n'aurait donc aucun effet.
+ */
 export function makeEnterPreview(c: TransitionCtx, playSpaceTransition: PlaySpaceTransition) {
   const { isModeling, onTabChange, setActiveTool, setIsPreviewActive } = c;
   return (pendingFile?: File) => {
@@ -140,43 +110,4 @@ export function makeEnterPreview(c: TransitionCtx, playSpaceTransition: PlaySpac
       }
     });
   };
-}
-
-/** Animation du conteneur d'outils : de la forme mesurée juste avant la transition vers le gabarit du mode cible. */
-export function toolbarMotion(
-  fromGeometry: Geometry | null,
-  targetGeometry: Geometry,
-  sketchReshape: 'in' | 'out' | null,
-  restWidth: number | string,
-) {
-  const ease = [0.25, 1, 0.5, 1] as [number, number, number, number];
-  const animate = fromGeometry ? {
-    // Toute transition part TOUJOURS de la forme réellement mesurée juste avant (`fromGeometry`) pour rejoindre
-    // le gabarit du mode cible — un seul et même conteneur qui se vide de ses icônes, se déplace et se déforme.
-    x: [fromGeometry.x, fromGeometry.x, targetGeometry.x],
-    y: [fromGeometry.y, fromGeometry.y, targetGeometry.y],
-    width: [fromGeometry.width, fromGeometry.width, targetGeometry.width],
-    height: [fromGeometry.height, fromGeometry.height, targetGeometry.height],
-    borderRadius: [fromGeometry.borderRadius, fromGeometry.borderRadius, targetGeometry.borderRadius],
-    opacity: 1,
-    marginTop: 0,
-  } : {
-    // État initial : forme de repos du mode courant, sans animation ("auto" tant que la largeur naturelle
-    // n'a pas été mesurée, un nombre dès qu'elle l'est — évite un saut une fois `boxWidth` connu).
-    x: targetGeometry.x,
-    y: targetGeometry.y,
-    width: restWidth,
-    height: targetGeometry.height,
-    borderRadius: targetGeometry.borderRadius,
-    opacity: 1,
-    marginTop: 0,
-  };
-  // Esquisse actif : les icônes se replient d'abord (~0,3 s), puis la barre se raccourcit ; à la fin de
-  // l'esquisse, la barre s'élargit tout de suite et les icônes reviennent.
-  const transition = sketchReshape === 'in'
-    ? { duration: 0.8, times: [0, 0.35, 1], ease }
-    : sketchReshape === 'out'
-      ? { duration: 0.5, times: [0, 0.02, 1], ease }
-      : { duration: CONTAINER_RESHAPE_DURATION, times: [0, 0.45, 1], ease };
-  return { animate, transition };
 }

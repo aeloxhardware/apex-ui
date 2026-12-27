@@ -1,7 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  previewTabLayout, TAB_CASCADE_FADE_MS, TAB_CASCADE_STAGGER_MS,
-} from '@/utils/spaceMorphGeometry';
+import { useEffect, useRef, useState } from 'react';
+import { TAB_CASCADE_FADE_MS, TAB_CASCADE_STAGGER_MS } from '@/utils/spaceMorphGeometry';
 import { getPreviewTab, usePreviewTab } from './PreviewUpperTabs';
 import { isInstantSwitch } from '@/utils/instantSwitch';
 import { emitApex } from '@/events/apexEvents';
@@ -17,7 +15,7 @@ interface PreviewSpaceOptions {
   setMorphPhase: (phase: MorphPhase) => void;
 }
 
-/** Cascade : chaque élément du panneau du bas s'efface à son tour (du haut vers le bas), puis le verre fusionne. */
+/** Cascade : chaque élément de la partie basse s'efface à son tour (du haut vers le bas), puis le verre marque une pause. */
 function useCascadeEffect(tabMorph: TabMorph, lowerRef: React.RefObject<HTMLDivElement | null>, setTabMorph: (m: TabMorph) => void) {
   useEffect(() => {
     if (tabMorph !== 'cascade') return;
@@ -48,11 +46,10 @@ function useCascadeEffect(tabMorph: TabMorph, lowerRef: React.RefObject<HTMLDivE
 }
 
 /**
- * Onglet Édition : le panneau du bas disparaît (ses éléments s'effacent en cascade) en se fondant dans
- * celui du haut par mitose inversée, puis le panneau du haut s'agrandit à leur surface commune ;
- * Coloration fait l'inverse. `editionLayout` : disposition AFFICHÉE (fusionnée), qui suit l'onglet une fois
- * l'animation terminée. 'cascade' : éléments du bas qui s'effacent ; 'absorb' : le verre fusionne puis
- * s'agrandit ; 'release' : le verre se réduit puis enfante le panneau du bas.
+ * Onglet Édition : la partie basse du panneau disparaît (ses éléments s'effacent en cascade) et la partie
+ * haute prend toute la hauteur du panneau, dont la forme ne change pas ; Coloration fait l'inverse.
+ * `editionLayout` : disposition AFFICHÉE, qui suit l'onglet une fois l'animation terminée. 'cascade' :
+ * éléments du bas qui s'effacent ; 'absorb' / 'release' : courte pause du verre avant le nouveau contenu.
  */
 function useTabMorph(initialPreviewActive: boolean, gate: { previewActive: boolean; previewPanelsBorn: boolean; busy: boolean }) {
   const tab = usePreviewTab();
@@ -60,12 +57,6 @@ function useTabMorph(initialPreviewActive: boolean, gate: { previewActive: boole
   const [tabMorph, setTabMorph] = useState<TabMorph>(null);
   const [lowerKey, setLowerKey] = useState(0);
   const lowerRef = useRef<HTMLDivElement>(null);
-
-  // Les morphs de Modélisation partent de la forme réelle du panneau du haut.
-  useLayoutEffect(() => {
-    previewTabLayout.edition = editionLayout && gate.previewActive;
-    return () => { previewTabLayout.edition = false; };
-  }, [editionLayout, gate.previewActive]);
 
   // Changement d'onglet : lance l'animation quand le panneau est au repos et que l'onglet voulu
   // n'est pas la disposition affichée (aussi au retour d'un onglet choisi pendant une autre animation).
@@ -81,9 +72,9 @@ function useTabMorph(initialPreviewActive: boolean, gate: { previewActive: boole
 }
 
 /**
- * Espace Prévisualisation : à l'entrée, la pilule s'étire en panneau du haut, PUIS ce panneau enfante celui du
- * bas (deux temps d'une même timeline) ; à la sortie, la même timeline est rejouée à l'envers. 'forward' :
- * pilule → panneaux ; 'reverse' : panneaux → pilule. `enteringPreview` est vrai dès le CLIC vers
+ * Espace Prévisualisation : à l'entrée, la pilule s'étire jusqu'au bord de la fenêtre en partie haute du panneau,
+ * PUIS celui-ci s'allonge jusqu'à sa taille entière (deux temps d'une même timeline) ; à la sortie, la même timeline
+ * est rejouée à l'envers. 'forward' : pilule → panneau ; 'reverse' : panneau → pilule. `enteringPreview` est vrai dès le CLIC vers
  * Prévisualisation (apex-entering-preview), ~900 ms avant que la pilule ne s'étire : ses icônes disparaissent
  * en cascade pendant ce temps.
  */
@@ -106,33 +97,36 @@ export function usePreviewSpace(o: PreviewSpaceOptions) {
   }, []);
 
   useEffect(() => {
+    // Bascule Préparation ↔ Prévisualisation sous le rideau : aucun morph, le panneau (ou la pilule)
+    // est posé d'un coup (cf. utils/instantSwitch.ts).
+    const switchInstantly = (active: boolean) => {
+      setMorphPhase(null);
+      setTabMorph(null);
+      setEditionLayout(false);
+      setEnteringPreview(false);
+      if (active) onSelectCategoryRef.current(null);
+      previewActiveRef.current = active;
+      setPreviewMorphPhase(null);
+      setPreviewPanelsBorn(active);
+      setPreviewActive(active);
+      if (!active) emitApex('apex-preview-morph-done');
+    };
     const handlePreviewToggled = (e: CustomEvent<{ active: boolean }>) => {
       const active = !!e.detail?.active;
       if (!active) setEnteringPreview(false);
       if (isInstantSwitch() && active !== previewActiveRef.current) {
-        // Bascule Préparation ↔ Prévisualisation sous le rideau : ni mitose ni fusion, les panneaux (ou la pilule)
-        // sont posés d'un coup (cf. utils/instantSwitch.ts).
-        setMorphPhase(null);
-        setTabMorph(null);
-        setEditionLayout(false);
-        setEnteringPreview(false);
-        if (active) onSelectCategoryRef.current(null);
-        previewActiveRef.current = active;
-        setPreviewMorphPhase(null);
-        setPreviewPanelsBorn(active);
-        setPreviewActive(active);
-        if (!active) emitApex('apex-preview-morph-done');
+        switchInstantly(active);
         return;
       }
       if (active && !previewActiveRef.current) {
-        // La pilule devient le panneau du haut : un menu de catégorie encore ouvert se ferme
-        // sans animation plutôt que de se superposer à la mitose.
+        // La pilule devient le panneau : un menu de catégorie encore ouvert se ferme
+        // sans animation plutôt que de se superposer au morph.
         setMorphPhase(null);
         onSelectCategoryRef.current(null);
         setPreviewPanelsBorn(false);
         setPreviewMorphPhase('forward');
       } else if (!active && previewActiveRef.current) {
-        // Sortie de l'espace : les deux panneaux se refondent en pilule (même timeline, à l'envers)
+        // Sortie de l'espace : le panneau se refond en pilule (même timeline, à l'envers)
         // avant de démonter. `previewActive` ne repasse à false qu'à la fin de cette animation (cf.
         // onDone du morph), pour que les panneaux réels restent montés tout du long.
         setTabMorph(null);

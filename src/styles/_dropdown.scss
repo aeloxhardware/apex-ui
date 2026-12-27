@@ -37,8 +37,10 @@ $glass-bg-home: rgba(214, 226, 255, 0.3); // filtre clair dans l'Accueil (data-a
 
 /// Entrées du menu : chacune apparaît un peu après la précédente.
 @mixin cascade($children: '> *') {
+  // `backwards` (et non `both`) : une fois l'entrée apparue, l'animation lâche `translate`, que le
+  // survol des entrées (mixin `item`) peut alors animer.
   #{$children} {
-    animation: dropdownIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dropdownIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   @for $i from 1 through 14 {
     #{$children}:nth-child(#{$i}) {
@@ -75,11 +77,28 @@ $glass-bg-home: rgba(214, 226, 255, 0.3); // filtre clair dans l'Accueil (data-a
   cursor: pointer;
   user-select: none;
   box-shadow: none;
-  transition: background 0.15s, color 0.15s;
+  // Retour au repos lent et amorti : balayer le menu à la souris laisse une traîne fluide.
+  transition:
+    background 0.15s,
+    color 0.15s,
+    translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover:not(:disabled) {
     color: #fff;
     background: rgba(255, 255, 255, 0.1);
+    // Décalage du survol : départ plus vif que le retour (la transition ci-dessus).
+    translate: 4px 0;
+    transition:
+      background 0.15s,
+      color 0.15s,
+      translate 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &:hover:not(:disabled) {
+      translate: none;
+    }
   }
 
   &:disabled {

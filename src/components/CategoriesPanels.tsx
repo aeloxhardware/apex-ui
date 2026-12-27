@@ -1,18 +1,15 @@
 import React from 'react';
 import clsx from 'clsx';
-import { motion, AnimatePresence, type MotionStyle } from 'framer-motion';
-import { Check } from '@/lib/icons';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CustomTooltip } from './CustomTooltip';
-import { EngineItemRow } from './EngineItemRow';
+import { CategorySections, SettingsScope } from './CategorySections';
 import { FadeScroller } from './FadeScroller';
 import { menuEnterVariants, menuItemEnterVariants } from './categoryMenuMotion';
-import { InfillPatternIcon } from './InfillPatternIcon';
-import { ENGINE_PATTERN_ICON, ORCA_ONLY_PATTERNS } from '@/utils/orcaInfillPatterns';
-import { ENUM_DESCRIPTIONS, ENUM_LABELS, getEngineSetting, getEngineSettingValue, setEngineSettingValue } from '@/utils/engineSettings';
+import { InfillPatternList } from './InfillPatternList';
 import styles from './CategoriesSidebar.module.scss';
 import { PILL_TOP, ELEMENTS_FADE_MS } from '@/utils/spaceMorphGeometry';
 import { CATEGORIES, type CategoryItem } from './categoriesData';
-import { pillIconsContainerVariants, pillIconVariants } from './categoriesMotion';
+import { pillIconsContainerVariants, pillIconVariants, MENU_OFFSET_Y } from './categoriesMotion';
 import type { useExternalScrollThumb } from '@/hooks/use-external-scroll-thumb';
 import type { MorphPhase, PreviewSpace } from './categoriesPreviewState';
 import { SlicingLockOverlay } from './SlicingLockOverlay';
@@ -21,7 +18,6 @@ type ScrollThumb = ReturnType<typeof useExternalScrollThumb>;
 
 /** Fenêtre des motifs de remplissage, à côté du menu. */
 const PatternPopup: React.FC<{ contentRef: React.RefObject<HTMLDivElement | null>; thumb: ScrollThumb; onClose: () => void }> = ({ contentRef, thumb, onClose }) => {
-  const patternSetting = getEngineSetting('toolpath2d.infill_pattern');
   return (
                 <motion.div
                   className={styles.patternPopup}
@@ -47,42 +43,7 @@ const PatternPopup: React.FC<{ contentRef: React.RefObject<HTMLDivElement | null
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.2 }}
                   >
-                    <div className={styles.sectionGroup}>
-                      <h4 className={styles.sectionTitle}>Motifs de remplissage</h4>
-                      <ul className={styles.itemsList}>
-                        {patternSetting?.enum?.map((option) => {
-                          const isSelected = getEngineSettingValue(patternSetting) === option;
-                          return (
-                            <CustomTooltip key={option} content={ENUM_LABELS[option] ?? option} description={ENUM_DESCRIPTIONS[option] ?? ''}>
-                              <li
-                                className={clsx(styles.patternItem, { [styles.activePattern]: isSelected })}
-                                onClick={() => {
-                                  setEngineSettingValue(patternSetting, option);
-                                  onClose();
-                                }}
-                              >
-                                <span className={styles.patternName}>
-                                  <InfillPatternIcon pattern={ENGINE_PATTERN_ICON[option] ?? option} />
-                                  <span className={styles.itemName}>{ENUM_LABELS[option] ?? option}</span>
-                                </span>
-                                {isSelected && <Check size={14} className="text-[#f59e0b] shrink-0" />}
-                              </li>
-                            </CustomTooltip>
-                          );
-                        })}
-                        {/* Motifs d'OrcaSlicer que le moteur ne réalise pas encore : proposés, grisés. */}
-                        {ORCA_ONLY_PATTERNS.map((pattern) => (
-                          <CustomTooltip key={pattern.key} content="Arrive bientôt" description={`${pattern.label} : motif d’OrcaSlicer pas encore pris en charge par le moteur d’Apex.`}>
-                            <li className={clsx(styles.patternItem, styles.patternItemDisabled)} aria-disabled>
-                              <span className={styles.patternName}>
-                                <InfillPatternIcon pattern={pattern.key} />
-                                <span className={styles.itemName}>{pattern.label}</span>
-                              </span>
-                            </li>
-                          </CustomTooltip>
-                        ))}
-                      </ul>
-                    </div>
+                    <InfillPatternList onChosen={onClose} />
                   </motion.div>
 
                   {thumb.hasScroll && (
@@ -118,6 +79,7 @@ export const CategoryPill: React.FC<CategoryPillProps> = ({
   iconRefs, toolbarRef, onWheel,
 }) => {
   const { previewActive, previewPanelsBorn, previewMorphPhase, enteringPreview } = space;
+  const menuOpen = !previewActive && CATEGORIES.some((c) => c.id === activeCategory && !c.disabled);
   return (
       <div
         className={styles.leftSidebarContainer}
@@ -133,6 +95,8 @@ export const CategoryPill: React.FC<CategoryPillProps> = ({
               data-apex-tooltip="Catégories de réglages de découpe (qualité, solidité, vitesse…) : cliquez une icône pour ouvrir ses paramètres."
               className={clsx(styles.categoriesToolbar, {
                 [styles.morphing]: morphPhase !== null || previewMorphPhase !== null,
+                // Menu ouvert : la barre est le haut du panneau de réglages (cf. .attached).
+                [styles.attached]: menuOpen,
               })}
               onWheel={onWheel}
               // La pilule elle-même (sa forme de verre) ne s'estompe JAMAIS autour d'un morph de
@@ -205,7 +169,11 @@ interface PreviewPanelsProps {
   previewBelowContent?: React.ReactNode;
 }
 
-/** Panneaux de Prévisualisation, nés de la mitose : haut (légende / édition), bas (infos G-code) et carte sous les panneaux. */
+/**
+ * Panneau de Prévisualisation, collé au bord gauche de la fenêtre : un seul verre (`previewPanelUpper`) dont la
+ * partie haute porte les onglets (légende / édition) et la partie basse, calque sans fond (`previewPanelLower`),
+ * les infos G-code et la vitesse ; puis la carte de conversion, sous le panneau.
+ */
 export const PreviewPanels: React.FC<PreviewPanelsProps> = ({
   space, leavingToModeling, wasInitialPreviewActive, previewUpperContent, previewLowerHeader, previewLowerContent, previewBelowContent,
 }) => {
@@ -237,8 +205,8 @@ export const PreviewPanels: React.FC<PreviewPanelsProps> = ({
               </motion.div>
             )}
           </div>
-          {/* Fusionné dans le panneau du haut en mode Édition : démonté, puis remonté (ses éléments
-              réapparaissent en cascade) au retour à Coloration. */}
+          {/* Partie basse : démontée à l'onglet Édition (la partie haute prend toute la hauteur), puis
+              remontée (ses éléments réapparaissent en cascade) au retour à Coloration. */}
           {(!editionLayout || tabMorph === 'cascade' || tabMorph === 'absorb') && (
             <motion.div
               key={`lower-${lowerKey}`}
@@ -247,10 +215,9 @@ export const PreviewPanels: React.FC<PreviewPanelsProps> = ({
               className={clsx(styles.previewPanelLower, {
                 [styles.morphing]: previewMorphPhase === 'reverse' || tabMorph === 'absorb',
               })}
-              initial={wasInitialPreviewActive && lowerKey === 0 ? { opacity: 0, x: -20 } : false}
+              initial={wasInitialPreviewActive && lowerKey === 0 ? { opacity: 0 } : false}
               animate={{
                 opacity: leavingToModeling ? 0 : 1,
-                x: leavingToModeling ? -20 : 0,
                 transition: { duration: ELEMENTS_FADE_MS / 1000, ease: 'easeInOut' },
               }}
             >
@@ -307,10 +274,7 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
                 [styles.morphing]: morphPhase !== null,
               })}
               // Le menu suit la pilule quand l'arborescence des modèles / la carte Filament la repoussent.
-              style={{
-                '--menu-top': `${233 + modelTreeOverflow}px`,
-                ...(modelTreeOverflow > 0 ? { top: 233 + modelTreeOverflow } : {}),
-              } as MotionStyle}
+              style={modelTreeOverflow > 0 ? { top: PILL_TOP + modelTreeOverflow + MENU_OFFSET_Y } : undefined}
               variants={menuEnterVariants}
               initial={animateIn && morphPhase === null ? 'hidden' : false}
               animate="shown"
@@ -322,33 +286,7 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
                 className={styles.fusionMenuContent}
                 onScroll={thumb.handleScroll}
               >
-                {activeCatData.sections.map((section, idx) => (
-                  <div key={idx} className={styles.sectionGroup}>
-                    <motion.h4 variants={menuItemEnterVariants} className={styles.sectionTitle}>{section.title}</motion.h4>
-                    <ul className={styles.itemsList}>
-                      {section.items.map((item, iIdx) => item.engine ? (
-                        <EngineItemRow
-                          key={item.engine}
-                          path={item.engine}
-                          onOpenChoices={getEngineSetting(item.engine)?.enum ? () => setIsPatternPopupOpen((open) => !open) : undefined}
-                        />
-                      ) : (
-                        <CustomTooltip key={iIdx} content="Arrive bientôt" description={item.description}>
-                          <motion.li variants={menuItemEnterVariants} className={clsx(styles.itemRow, styles.itemRowInert)}>
-                            <span className={styles.itemName}>{item.label}</span>
-                            <input
-                              type="text"
-                              defaultValue={item.defaultValue}
-                              className={styles.itemInput}
-                              readOnly
-                              tabIndex={-1}
-                            />
-                          </motion.li>
-                        </CustomTooltip>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                <CategorySections sections={activeCatData.sections} onOpenPatterns={() => setIsPatternPopupOpen((open) => !open)} />
               </div>
 
               {thumb.hasScroll && (
@@ -366,12 +304,7 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
                   panneau. Les réglages par objet n'existent pas encore côté moteur : « Par objet » est visible
                   mais inactif. */}
               <motion.div variants={menuItemEnterVariants} className={styles.scopeSwitch}>
-                <CustomTooltip content="Global" description="Les réglages s'appliquent à tout le plateau.">
-                  <button type="button" className={clsx(styles.scopeButton, styles.scopeActive)}>Global</button>
-                </CustomTooltip>
-                <CustomTooltip content="Arrive bientôt" description="Réglages propres à chaque objet du plateau, qui remplacent les réglages globaux pour cet objet.">
-                  <button type="button" className={clsx(styles.scopeButton, styles.scopeInert)} aria-disabled="true" tabIndex={-1}>Par objet</button>
-                </CustomTooltip>
+                <SettingsScope />
               </motion.div>
             </motion.div>
 

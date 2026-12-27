@@ -5,7 +5,8 @@
 // Chorégraphie (demande de l'utilisateur, 2026-12-01), en secondes depuis l'apparition du maillage :
 //   0 → 6   assemblage : les tétraèdres partent de l'éclaté (couleurs variées) et rejoignent leur place, un à un ;
 //   6 → 8   unification : tous prennent la même couleur, leurs arêtes se tracent ;
-//   8 → 20  coupe le long de X : un à un, des X croissants vers les X décroissants, chacun disparaît d'un coup ;
+//   8 → 20  disparition : un à un, dans un ordre aléatoire (tirage propre à chaque tétraèdre, indépendant de l'ordre
+//           d'assemblage ; demande de l'utilisateur, 2026-12-11), chacun disparaît d'un coup ;
 //   20 → 32 retour le long de Z (hauteur, Y de la scène) : un à un, de bas en haut, chacun réapparaît d'un coup ;
 //   ensuite la coupe et le retour (8 → 32) recommencent jusqu'à la fin du tranchage.
 // Pas de fondu (demande de l'utilisateur, 2026-12-02) : chaque tétraèdre est entièrement visible ou absent.
@@ -36,9 +37,9 @@ void main(void) {
   float exploded = 1.0 - ease01((t - tetSeed * 3.5) / 2.5);
   float unified = ease01((t - 6.0) / 2.0);
   vec3 rel = clamp((tetCenter - boxMin) / max(boxSize, vec3(0.001)), 0.0, 1.0);
-  float orderX = (1.0 - rel.x) * 0.9 + tetSeed * 0.1;
+  float orderGone = fract(sin(tetSeed * 91.7 + 12.3) * 43758.5453);
   float orderZ = rel.y * 0.9 + tetSeed * 0.1;
-  float gone = step(8.6 + orderX * 10.8, t);
+  float gone = step(8.6 + orderGone * 10.8, t);
   float back = step(20.6 + orderZ * 10.8, t);
   bool cutting = t < 20.0;
   vec3 outward = tetCenter - center;

@@ -37,6 +37,13 @@ describe('uiPickPredicate', () => {
     engine.dispose();
   });
 
+  it('ne prend pas le plateau du thème Fidèle pour un modèle', () => {
+    const { engine, model, pickCenter } = setup();
+    model.name = 'flatPlate';
+    expect(pickCenter()?.hit).toBe(false);
+    engine.dispose();
+  });
+
   it('ignore aussi les parties d’un modèle dont le parent est supprimé', () => {
     const { engine, model, pickCenter } = setup();
     const root = new BABYLON.Mesh('assemblage.3mf');

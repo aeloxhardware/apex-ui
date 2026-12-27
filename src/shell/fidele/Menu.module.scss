@@ -1,0 +1,85 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+.host {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: 100002; // au-dessus des rangées du haut, elles-mêmes au-dessus du rideau
+}
+
+.menu {
+  position: fixed;
+  min-width: 220px;
+  max-width: 360px;
+  max-height: calc(100vh - 16px);
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  background: m.$menu;
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$glass-shadow;
+  pointer-events: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  outline: 0;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: ui.$surface;
+  }
+
+  &[aria-disabled='true'] {
+    color: rgba(255, 255, 255, 0.66);
+    cursor: default;
+  }
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 16px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut,
+.on {
+  color: ui.$ink;
+  font-size: 11px;
+}
+
+.rule {
+  height: 1px;
+  margin: 5px 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0;
+}
+
+.empty {
+  padding: 5px 8px;
+  color: ui.$ink;
+}

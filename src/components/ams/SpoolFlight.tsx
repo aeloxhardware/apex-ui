@@ -81,7 +81,7 @@ export const SpoolFlight: React.FC<SpoolFlightProps> = ({ from, to, color, finis
   }, [origin]);
   return createPortal(
     // Calque propre (au-dessus du calque flouté, qui s'estompe sans emporter la bobine) ; son coin haut gauche est l'origine.
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100000, pointerEvents: 'none' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100003, pointerEvents: 'none' }}>
       <span ref={probe} style={{ position: 'absolute', width: 0, height: 0 }} />
       {origin && (
         <div ref={box} style={{ position: 'absolute' }}>

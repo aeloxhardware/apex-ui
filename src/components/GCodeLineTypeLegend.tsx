@@ -26,9 +26,8 @@ interface GCodeLineTypeLegendProps {
   renderPrecisionBounds: { min: number; max: number } | null;
   activeRenderPrecisionMm: number | null;
   setRenderPrecision: (mode: ContinuousColorByMode, mm: number | null) => void;
-  /** Mode « sélectionner un point de trajectoire » actif, et sa bascule. */
-  pickingPoint: boolean;
-  onTogglePickPoint: () => void;
+  /** Type de ligne du mouvement en cours à la position de lecture, mis en surbrillance (null : aucun). */
+  currentType: LineTypeId | null;
 }
 
 const DASH = '—';
@@ -427,7 +426,8 @@ const LineTypeRows: React.FC<{
   fileInfo: GCodeFileInfo;
   visibility: LineTypeVisibility;
   onToggle: (id: LineTypeId, visible: boolean) => void;
-}> = ({ fileInfo, visibility, onToggle }) => {
+  currentType: LineTypeId | null;
+}> = ({ fileInfo, visibility, onToggle, currentType }) => {
   const totalTime = fileInfo.totalTime ?? 0;
   return (
     <ExternalScrollArea className={styles.rowsArea} contentClassName={styles.rows}>
@@ -439,7 +439,7 @@ const LineTypeRows: React.FC<{
         return (
           <motion.label
             key={type.id}
-            className={clsx(styles.grid, styles.row, { [styles.off]: !visible })}
+            className={clsx(styles.grid, styles.row, { [styles.off]: !visible, [styles.current]: type.id === currentType })}
             variants={itemVariants}
             onMouseEnter={() => emitApex('apex-set-tooltip', { title: type.label, desc: type.description })}
             onMouseLeave={() => emitApex('apex-reset-tooltip')}
@@ -482,7 +482,7 @@ const LineTypeRows: React.FC<{
  */
 export const GCodeLineTypeLegend = React.memo<GCodeLineTypeLegendProps>(({
   fileInfo, visibility, onToggle, colorBy, setColorBy, activeColorByScope, setColorByScope,
-  renderPrecisionBounds, activeRenderPrecisionMm, setRenderPrecision, pickingPoint, onTogglePickPoint,
+  renderPrecisionBounds, activeRenderPrecisionMm, setRenderPrecision, currentType,
 }) => {
   const continuousMode = colorBy !== 'lineType' ? colorBy : null;
   const fileRange = continuousMode && fileInfo ? fileInfo.colorByRanges[continuousMode] : null;
@@ -501,7 +501,7 @@ export const GCodeLineTypeLegend = React.memo<GCodeLineTypeLegendProps>(({
           </motion.div>
 
           {fileInfo ? (
-            <LineTypeRows fileInfo={fileInfo} visibility={visibility} onToggle={onToggle} />
+            <LineTypeRows fileInfo={fileInfo} visibility={visibility} onToggle={onToggle} currentType={currentType} />
           ) : (
             <motion.p className={styles.gradientEmpty} variants={itemVariants}>
               Aucun G-code chargé.
@@ -528,22 +528,6 @@ export const GCodeLineTypeLegend = React.memo<GCodeLineTypeLegendProps>(({
           )}
         </motion.div>
       )}
-
-      <motion.button
-        type="button"
-        className={clsx(styles.pickButton, { [styles.pickButtonActive]: pickingPoint })}
-        variants={itemVariants}
-        disabled={!fileInfo}
-        aria-pressed={pickingPoint}
-        onClick={onTogglePickPoint}
-        onMouseEnter={() => emitApex('apex-set-tooltip', {
-            title: 'Sélectionner un point de trajectoire à visualiser',
-            desc: "Cliquez sur un point de la trajectoire, sur le modèle : la lecture saute à l'instant où la tête l'imprime. Échap pour annuler.",
-          })}
-        onMouseLeave={() => emitApex('apex-reset-tooltip')}
-      >
-        {pickingPoint ? 'Cliquez un point sur le modèle…' : 'Sélectionner un point de trajectoire à visualiser'}
-      </motion.button>
     </motion.div>
   );
 });

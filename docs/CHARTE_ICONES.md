@@ -121,3 +121,15 @@ servent pas non plus de modèle aux icônes.
 - Décision d'origine : `docs/adr/0005-icones-maison.md`.
 - Le site aeloxhardware.com part de ce jeu et y ajoute ses propres glyphes : un glyphe commun se corrige ici d'abord, puis
   se reporte là-bas.
+
+## 7. Exception : les icônes du ruban (2026-12-18)
+
+Sur décision de l'utilisateur, les boutons du ruban du haut (Fichier, Enregistrer, Sons, imprimante, Importer, Déplacement,
+Rotation, Échelle, Texture, Couper, Disposer, Caméra) ont des icônes **en couleur, grandes et détaillées** (jeu « Couleur
+libre », proposition H). Elles dérogent aux règles 1 à 8 ci-dessus : grille de 48, traits fins permis, plusieurs couleurs,
+rendu mat (ni dégradé ni reflet).
+
+- Code : `src/lib/icons/ribbonArt.tsx` (dessins), `ribbonArtTexture.tsx`, `ribbonIcons.tsx` (`<RibbonIcon name="move" />`). Elles ne
+  passent pas par `index.ts` : le jeu à une couleur reste intact.
+- Couleurs constantes : axe X rouge, Y vert, Z bleu (rotations A, B, C aux mêmes couleurs) ; pièce imprimée en orange `#f97316`.
+- Réservé au ruban : partout ailleurs, la charte des sections 2 à 4 s'applique.

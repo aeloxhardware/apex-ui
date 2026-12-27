@@ -39,9 +39,12 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
     hovered.current = true;
     if (wrapperRef.current) {
       const rect = wrapperRef.current.getBoundingClientRect();
+      // `position: fixed` se repère sur la zone de l'interface quand le bandeau d'avertissement la décale (cf.
+      // GpuWarningFrame) : on retranche son origine, sinon l'infobulle apparaît trop bas de la hauteur du bandeau.
+      const origin = portalRoot === document.body ? { left: 0, top: 0 } : portalRoot.getBoundingClientRect();
       setCoords(placement === 'above-end'
-        ? { top: rect.top - 12, left: rect.right, transform: 'translate(-100%, -100%)' }
-        : { top: rect.bottom + 12, left: rect.left + rect.width / 2, transform: 'translateX(-50%)' });
+        ? { top: rect.top - 4 - origin.top, left: rect.right - origin.left, transform: 'translate(-100%, -100%)' }
+        : { top: rect.bottom + 4 - origin.top, left: rect.left + rect.width / 2 - origin.left, transform: 'translateX(-50%)' });
     }
 
     timeoutRef.current = setTimeout(() => {

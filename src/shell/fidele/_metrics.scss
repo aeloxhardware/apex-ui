@@ -1,0 +1,23 @@
+// Cotes et matières du thème Fidèle. Les hauteurs et largeurs sont aussi lues par `metrics.ts` (place laissée à la vue 3D) :
+// `metrics.test.ts` vérifie que les deux fichiers disent la même chose.
+$menu-row: 34px;
+$tabs-row: 44px;
+$dock-width: 336px;
+$dock-width-narrow: 310px;
+$help-row: 28px;
+$band-height: 184px;
+$band-folded: 44px;
+$sheet-width: 268px;
+$sheet-width-wide: 340px;
+$sheet-gap: 10px;
+
+$narrow: 1300px; // fenêtre étroite
+
+// Structure fixe : opaque. Posé sur la vue 3D : verre presque plein, pour que les valeurs restent lisibles.
+$bar-deep: #20242c;
+$bar: #2a2e36;
+$dock: #262a32;
+$help: rgba(20, 24, 32, 0.92);
+$sheet: rgba(30, 34, 43, 0.92);
+$menu: rgba(24, 28, 37, 0.98);
+$line: rgba(255, 255, 255, 0.1);

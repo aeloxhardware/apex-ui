@@ -23,3 +23,15 @@ export async function importModelsOneByOne(files: File[]) {
     });
   }
 }
+
+/** Ouvre le sélecteur de fichiers et importe les modèles choisis. L'élément est neuf à chaque fois : le même fichier peut être repris. */
+export function pickAndImportModels() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.stl,.glb,.gltf';
+  input.multiple = true;
+  input.onchange = () => {
+    if (input.files?.length) void importModelsOneByOne(Array.from(input.files));
+  };
+  input.click();
+}

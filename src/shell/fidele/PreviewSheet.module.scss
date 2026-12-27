@@ -1,0 +1,139 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+.sheet {
+  position: fixed;
+  top: calc(#{m.$menu-row} + #{m.$tabs-row} + 10px);
+  right: m.$sheet-gap;
+  z-index: 1000;
+  width: m.$sheet-width;
+  max-height: calc(100vh - #{m.$menu-row} - #{m.$tabs-row} - var(--view-bottom) - 76px); // l'Assistant garde le coin du bas
+  padding: 10px 12px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  background: m.$sheet;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$element-shadow;
+  pointer-events: auto;
+}
+
+// L'Édition a des rangées de quatre champs : elle ne tient pas dans la largeur de la légende.
+.wide {
+  width: m.$sheet-width-wide;
+}
+
+// Contenus communs écrits en `absolute` pour remplir leur parent : ici, ils suivent leur hauteur.
+.body,
+.edition {
+  position: relative;
+  margin-top: 8px;
+
+  > * {
+    position: static;
+    inset: auto;
+    height: auto;
+    padding: 0;
+  }
+}
+
+.edition > * {
+  overflow: visible;
+}
+
+// Valeurs des axes de la tête (bande repliée) : cinq ne tiennent pas sur une ligne ici, elles passent à trois par ligne.
+.body > * > :first-child:not(:only-child) > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.mode .modeSelect {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  background: ui.$surface;
+  border-radius: ui.$radius-field;
+  box-shadow: none;
+}
+
+.type {
+  display: grid;
+  grid-template-columns: 11px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  height: 22px;
+  cursor: pointer;
+}
+
+.typeName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 27px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.note {
+  margin: 0;
+  color: ui.$ink;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.sheet .open {
+  margin: 6px 0;
+  color: ui.$ink-strong;
+  font-size: 12px;
+}
+
+.conversion > [data-apex-chrome-panel] {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto !important; // largeur posée en ligne par la carte, mesurée pour son ancienne place
+  margin-top: 8px;
+  box-shadow: none;
+}

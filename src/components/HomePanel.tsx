@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePortalRoot } from './GpuWarningFrame';
 import { motion } from 'framer-motion';
@@ -11,8 +11,8 @@ import { HomeProjects } from './HomeProjects';
 import { ShortcutsPage } from './ShortcutsPage';
 import { HomeIdentity } from './HomeIdentity';
 import { HomeLogoIntro } from './HomeLogoIntro';
+import { homePanelMotion } from './homePanelMotion';
 import { homeIntroSkipped } from '@/utils/homeIntro';
-import clsx from 'clsx';
 import { emitApex } from '@/events/apexEvents';
 import styles from './HomePanel.module.scss';
 
@@ -35,6 +35,9 @@ export const HomePanel: React.FC = () => {
   const promiseRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const [introDone, setIntroDone] = useState(homeIntroSkipped);
+  // Les panneaux apparaissent dès que le logo part vers son emplacement, sans attendre qu'il y soit.
+  const [panelsIn, setPanelsIn] = useState(homeIntroSkipped);
+  const startPanels = useCallback(() => setPanelsIn(true), []);
 
   useEffect(() => {
     if (!licenseOpen || licenseText !== null) return;
@@ -64,24 +67,18 @@ export const HomePanel: React.FC = () => {
         </div>
       ) : (
       <>
-      {introDone && (
-        <>
-          <GlassPanelBackdrop targetRef={identityRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-          <GlassPanelBackdrop targetRef={projectsRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-          <GlassPanelBackdrop targetRef={promiseRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-        </>
-      )}
-      {!introDone && <HomeLogoIntro slotRef={logoRef} onDone={() => setIntroDone(true)} />}
-    <div className={clsx(styles.container, !introDone && styles.introHidden)}>
+      <GlassPanelBackdrop targetRef={identityRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+      <GlassPanelBackdrop targetRef={projectsRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+      <GlassPanelBackdrop targetRef={promiseRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
+      {!introDone && <HomeLogoIntro slotRef={logoRef} onFlightStart={startPanels} onDone={() => setIntroDone(true)} />}
+    <div className={styles.container}>
       <div className={styles.column}>
-        <HomeIdentity panelRef={identityRef} logoRef={logoRef} logoHidden={!introDone} onShortcuts={() => setShortcutsOpen(true)} />
-        <HomeProjects panelRef={projectsRef} panelClassName={styles.panel} />
+        <HomeIdentity panelRef={identityRef} logoRef={logoRef} logoHidden={!introDone} shown={panelsIn} onShortcuts={() => setShortcutsOpen(true)} />
+        <HomeProjects panelRef={projectsRef} panelClassName={styles.panel} shown={panelsIn} />
         <motion.div
           ref={promiseRef}
           className={styles.panel}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
+          {...homePanelMotion(panelsIn)}
           transition={{ duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
         >
           <p className={styles.promise}>
@@ -102,7 +99,7 @@ export const HomePanel: React.FC = () => {
           </p>
         </motion.div>
       </div>
-      {introDone && <CreditsPanel />}
+      <CreditsPanel shown={panelsIn} />
       {licenseOpen &&
         createPortal(
           <div className={styles.backdrop} onClick={() => setLicenseOpen(false)} />,

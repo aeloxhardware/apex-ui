@@ -1,0 +1,225 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+// Boutons du thème Fidèle : ceux de l'aperçu A validé (hauteur 30, rayon 8, texte 12), posés sur ApexButton.
+.fn.fn {
+  position: relative;
+  gap: 7px;
+  height: 30px;
+  padding: 0 9px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  border-radius: ui.$radius-field;
+
+  svg,
+  img {
+    flex: none;
+  }
+
+  img {
+    filter: brightness(0) invert(1); // logo : blanc sur la rangée des menus
+  }
+
+  &:hover:not([aria-disabled='true']) {
+    background: ui.$surface;
+  }
+
+  &[aria-pressed='true'],
+  &[aria-expanded='true'] {
+    background: ui.$surface-hover;
+  }
+
+  &[aria-disabled='true'] {
+    color: rgba(255, 255, 255, 0.6);
+    cursor: default;
+
+    &:hover {
+      background: ui.$surface;
+    }
+  }
+}
+
+.fn.soon {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fn.square {
+  width: 30px;
+  padding: 0;
+
+  > .mark {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 5px;
+    height: 5px;
+  }
+
+  > .markQuestion {
+    right: 2px;
+    bottom: 0;
+    width: auto;
+    height: auto;
+  }
+}
+
+.mark {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: 1.3px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+}
+
+.mark.markNone {
+  height: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.mark.markQuestion {
+  width: auto;
+  height: auto;
+  border: 0;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.grow.grow {
+  width: 100%;
+  min-width: 0;
+}
+
+// Outils de la barre posée sur la vue 3D.
+.fn.tool {
+  width: 29px;
+
+  @media (max-width: m.$narrow) {
+    width: 26px;
+  }
+}
+
+.fn.tool.tool[aria-pressed='true'],
+.fn.tool.tool[aria-pressed='true']:hover {
+  color: ui.$amber;
+  background: ui.$amber-fill;
+}
+
+.fn.field {
+  justify-content: flex-start;
+  background: ui.$surface;
+
+  &:hover {
+    background: ui.$surface-hover;
+  }
+
+  > .text {
+    flex: 1;
+    text-align: left;
+  }
+}
+
+.fn.tab {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+
+  @media (max-width: m.$narrow) {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+}
+
+.fn.menu {
+  height: 26px;
+}
+
+.fn.segment {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+
+  > .text {
+    overflow: visible;
+  }
+
+  @media (max-width: m.$narrow) {
+    padding: 0 5px;
+  }
+}
+
+.fn.category {
+  height: 26px;
+  padding: 0 8px;
+}
+
+// Boutons doubles du haut à droite : l'action, puis son choix.
+.fn.main.soon {
+  color: rgba(245, 158, 11, 0.75);
+}
+
+.fn.main,
+.fn.second {
+  height: 34px;
+  font-size: 13px;
+  border-radius: 0;
+}
+
+.fn.main {
+  padding: 0 14px;
+  font-weight: 600;
+  color: ui.$amber;
+  background: linear-gradient(ui.$amber-fill, ui.$amber-fill), rgba(20, 24, 32, 0.85);
+
+  &:hover:not([aria-disabled='true']) {
+    color: ui.$amber;
+    background: linear-gradient(rgba(245, 158, 11, 0.28), rgba(245, 158, 11, 0.28)), rgba(20, 24, 32, 0.85);
+  }
+
+  &[aria-disabled='true'] {
+    color: rgba(245, 158, 11, 0.75);
+  }
+}
+
+.fn.second {
+  padding: 0 12px;
+  background: linear-gradient(ui.$surface, ui.$surface), rgba(20, 24, 32, 0.85);
+}
+
+.duo {
+  display: inline-flex;
+  gap: 1px;
+
+  > :first-child button {
+    border-radius: 10px 0 0 10px;
+  }
+
+  > :last-child button {
+    padding: 0 7px;
+    border-radius: 0 10px 10px 0;
+  }
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(10, 15, 26, 0.42);
+  border-radius: ui.$radius-field;
+}
+
+.separator {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.14);
+}

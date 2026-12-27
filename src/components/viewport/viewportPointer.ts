@@ -66,11 +66,11 @@ function setupPointerPart2(st: ViewportState) {
 }
 
 /**
- * Préfixes des repères de mise en scène (outils de tracé, plan d'esquisse, axes d'origine, actions du plateau) et
+ * Préfixes des repères de mise en scène (outils de tracé, plan d'esquisse, axes d'origine, plateau et ses actions) et
  * du calque de prévisualisation G-code (tête, buse, trajets) : jamais sélectionnables ni ce qui alimente
  * l'infobulle au survol. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre par nom.
  */
-const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'apexHeat', GCODE_MESH_PREFIX];
+const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'flatPlate', 'apexHeat', GCODE_MESH_PREFIX];
 
 function isSceneMarkerName(name: string): boolean {
   return name.includes('Gizmo') || NON_PICKABLE_PREFIXES.some((prefix) => name.startsWith(prefix));

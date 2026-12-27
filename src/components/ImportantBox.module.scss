@@ -3,7 +3,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 99999;
+  z-index: 100002; // au-dessus du ruban (100001, Sidebar.module.scss), sinon il recouvre la fenêtre
   display: flex;
   flex-direction: column;
   align-items: center;

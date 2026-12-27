@@ -137,7 +137,8 @@ export const ViewportOverlays: React.FC<ViewportOverlaysProps> = ({
         <div
           data-apex-tooltip="Échelle de la vue : la barre représente la longueur indiquée à la distance de la cible de la caméra, et s'ajuste au zoom."
           style={{
-            position: 'absolute', right: 24, bottom: 24, zIndex: 20,
+            position: 'absolute', right: 124, bottom: 24, // à gauche de l'Assistant, qui la cachait
+            zIndex: 20,
             pointerEvents: 'auto', display: 'flex', flexDirection: 'column',
             alignItems: 'center', gap: 4,
           }}

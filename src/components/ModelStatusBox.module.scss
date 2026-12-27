@@ -1,6 +1,6 @@
 .container {
   position: fixed;
-  top: 76px; // 8 px sous la barre de fichiers (top 20 + 48 de haut) : même espacement partout (MODEL_TREE_TOP)
+  top: 8px; // colonne de gauche collée en haut, à côté du ruban centré (MODEL_TREE_TOP)
   left: 12px;
   display: flex;
   flex-direction: column;

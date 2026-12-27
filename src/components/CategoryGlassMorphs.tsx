@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { LiquidGlassMorph, GLASS_BLUR_PX, PREVIEW_GLASS_BLUR_PX } from './LiquidGlassMorph';
 import { mitosisPath, rectPath, stretchPath } from '@/utils/liquidGlass';
 import {
-  PANEL_LEFT, PILL_TOP, PILL, PREVIEW_W, previewGeometry, tabMorphPathAt, TAB_MORPH_MS,
+  PANEL_LEFT, PILL_TOP, PILL, previewGeometry, previewMorphStage, tabMorphPathAt, TAB_MORPH_MS,
 } from '@/utils/spaceMorphGeometry';
 import {
   MENU_OFFSET_Y, MENU_W, MENU_R, MENU_MORPH_MS, PREVIEW_STRETCH_MS, PREVIEW_HOLD_MS, PREVIEW_DIVIDE_MS, PREVIEW_MORPH_MS,
@@ -29,36 +29,39 @@ export const CategoryGlassMorphs: React.FC<CategoryGlassMorphsProps> = ({
   } = space;
   const menuPathAt = useCallback((t: number, dx: number, dy: number) => {
     // Hauteur réelle du panneau (plafonnée par son max-height), lue sur l'élément monté invisible.
-    const menuH = menuContainerRef.current?.offsetHeight ?? 0;
+    const menuH = menuContainerRef.current?.getBoundingClientRect().height ?? 0;
     return mitosisPath(PILL, { x: 0, y: MENU_OFFSET_Y, w: MENU_W, h: menuH, r: MENU_R }, t, dx, dy);
   }, []);
 
   const previewPathAt = useCallback((t: number, dx: number, dy: number) => {
-    const { upper, lower } = previewGeometry(window.innerHeight);
-    dy -= upper.y; // la scène du morph démarre à `upper.y` (panneaux remontés), pas à PILL_TOP
+    const { upper, panel } = previewGeometry(window.innerHeight);
+    // La scène part du bord de la fenêtre et du haut du panneau (remonté), pas de la pilule.
+    const stage = previewMorphStage(window.innerHeight);
+    dx += stage.dx;
+    dy += stage.dy;
     const ms = t * PREVIEW_MORPH_MS;
     if (ms < PREVIEW_STRETCH_MS) return stretchPath(PILL, upper, ms / PREVIEW_STRETCH_MS, dx, dy);
     if (ms < PREVIEW_STRETCH_MS + PREVIEW_HOLD_MS) return rectPath(upper, dx, dy);
-    return mitosisPath(upper, lower, (ms - PREVIEW_STRETCH_MS - PREVIEW_HOLD_MS) / PREVIEW_DIVIDE_MS, dx, dy);
+    return stretchPath(upper, panel, (ms - PREVIEW_STRETCH_MS - PREVIEW_HOLD_MS) / PREVIEW_DIVIDE_MS, dx, dy);
   }, []);
 
-  const tabPathAt = useCallback((t: number, dx: number, dy: number) => tabMorphPathAt(window.innerHeight, t, dx, dy), []);
-  const previewGeo = previewGeometry(window.innerHeight);
+  const tabPathAt = useCallback((_t: number, dx: number, dy: number) => tabMorphPathAt(window.innerHeight, dx, dy), []);
+  const previewStage = previewMorphStage(window.innerHeight);
 
   return (
     <>
 
-      {/* Prévisualisation : la pilule s'étire en panneau du haut puis celui-ci enfante le panneau
-          du bas ('forward'), ou l'inverse à la sortie ('reverse', même timeline jouée à l'envers).
-          Le verre animé part/finit exactement sur la géométrie de la pilule et des deux panneaux
-          ci-dessous, qui le remplacent une fois l'animation terminée. */}
+      {/* Prévisualisation : la pilule s'étire jusqu'au bord de la fenêtre en partie haute du panneau,
+          puis celui-ci s'allonge vers le bas jusqu'à sa taille entière ('forward'), ou l'inverse à la
+          sortie ('reverse', même timeline jouée à l'envers). Le verre animé part/finit exactement sur la
+          géométrie de la pilule et du panneau ci-dessous, qui le remplace une fois l'animation terminée. */}
       {previewMorphPhase && (
         <LiquidGlassMorph
           key={previewMorphPhase}
-          left={PANEL_LEFT}
-          top={PILL_TOP + previewGeo.upper.y}
-          width={PREVIEW_W}
-          height={previewGeo.stageH - previewGeo.upper.y}
+          left={previewStage.left}
+          top={previewStage.top}
+          width={previewStage.width}
+          height={previewStage.height}
           duration={PREVIEW_MORPH_MS}
           pathAt={previewPathAt}
           reverse={previewMorphPhase === 'reverse'}
@@ -79,15 +82,16 @@ export const CategoryGlassMorphs: React.FC<CategoryGlassMorphsProps> = ({
         />
       )}
 
-      {/* Changement d'onglet (Coloration ↔ Édition) : le verre fusionne le panneau du bas dans celui du haut
-          puis l'agrandit ('absorb'), ou l'inverse ('release', même timeline à l'envers). */}
+      {/* Changement d'onglet (Coloration ↔ Édition) : le panneau garde sa forme ; le verre tient le fond
+          le temps d'une courte pause entre la disparition des éléments de la partie basse et l'apparition
+          du nouveau contenu ('absorb'), ou l'inverse ('release'). */}
       {(tabMorph === 'absorb' || tabMorph === 'release') && (
         <LiquidGlassMorph
           key={`tab-${tabMorph}`}
-          left={PANEL_LEFT}
-          top={PILL_TOP + previewGeo.upper.y}
-          width={PREVIEW_W}
-          height={previewGeo.stageH - previewGeo.upper.y}
+          left={previewStage.left}
+          top={previewStage.top}
+          width={previewStage.width}
+          height={previewStage.height}
           duration={TAB_MORPH_MS}
           pathAt={tabPathAt}
           reverse={tabMorph === 'release'}
@@ -113,7 +117,7 @@ export const CategoryGlassMorphs: React.FC<CategoryGlassMorphsProps> = ({
           top={PILL_TOP + modelTreeOverflow}
           width={MENU_W}
           // Panneau (de hauteur variable, cf. .fusionMenuContainer) + la marge que prend le col en s'étirant avant de se rompre.
-          height={MENU_OFFSET_Y + (menuContainerRef.current?.offsetHeight ?? 400) + 40}
+          height={MENU_OFFSET_Y + (menuContainerRef.current?.getBoundingClientRect().height ?? 400) + 40}
           duration={MENU_MORPH_MS}
           pathAt={menuPathAt}
           reverse={morphPhase === 'merging'}

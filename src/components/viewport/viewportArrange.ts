@@ -8,6 +8,7 @@ import { emitApex, onApex } from '@/events/apexEvents';
 import { getArrangePrefs } from '@/utils/arrangePrefs';
 import { ArrangeCancelled, arrangeAsync, type ArrangeInput, type ArrangeResult } from '@/utils/orcaArrange';
 import { fixedFlags, lockToggleTarget, nothingToMove } from './arrangePlan';
+import { activeOrigin, activePlateModels } from './plateModels';
 import type { ViewportState } from './viewportState';
 
 const isLocked = (mesh: BABYLON.AbstractMesh): boolean => mesh.metadata?.apexLocked === true;
@@ -16,6 +17,7 @@ const isLocked = (mesh: BABYLON.AbstractMesh): boolean => mesh.metadata?.apexLoc
 function worldOutline(mesh: BABYLON.AbstractMesh): { x: number; z: number }[] {
   mesh.computeWorldMatrix(true);
   const outline: { x: number; z: number }[] = [];
+  const origin = activeOrigin();
   const v = new BABYLON.Vector3();
   for (const m of [mesh, ...mesh.getChildMeshes()]) {
     const pos = m.getVerticesData(BABYLON.VertexBuffer.PositionKind);
@@ -23,7 +25,7 @@ function worldOutline(mesh: BABYLON.AbstractMesh): { x: number; z: number }[] {
     const world = m.getWorldMatrix();
     for (let i = 0; i < pos.length; i += 3) {
       BABYLON.Vector3.TransformCoordinatesFromFloatsToRef(pos[i] ?? 0, pos[i + 1] ?? 0, pos[i + 2] ?? 0, world, v);
-      outline.push({ x: v.x, z: v.z });
+      outline.push({ x: v.x - origin.x, z: v.z - origin.z });
     }
   }
   return outline;
@@ -37,14 +39,15 @@ function applyResult(mesh: BABYLON.AbstractMesh, r: ArrangeResult): boolean {
   if (Math.abs(r.angle) > 1e-9) mesh.rotate(BABYLON.Axis.Y, -r.angle, BABYLON.Space.WORLD);
   mesh.computeWorldMatrix(true);
   const b = mesh.getHierarchyBoundingVectors(true);
-  mesh.position.x += r.center.x - (b.min.x + b.max.x) / 2;
-  mesh.position.z += r.center.z - (b.min.z + b.max.z) / 2;
+  const origin = activeOrigin();
+  mesh.position.x += origin.x + r.center.x - (b.min.x + b.max.x) / 2;
+  mesh.position.z += origin.z + r.center.z - (b.min.z + b.max.z) / 2;
   mesh.computeWorldMatrix(true);
   return true;
 }
 
 async function arrangeModels(st: ViewportState, selectedOnly: boolean, signal: AbortSignal) {
-  const meshes = Array.from(st.modelsRef.current).filter((m) => !m.isDisposed());
+  const meshes = activePlateModels(st);
   const fixed = fixedFlags(
     meshes.map((m) => ({ locked: isLocked(m), selected: st.selectedMeshesRef.current.has(m) })),
     selectedOnly,

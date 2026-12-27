@@ -22,9 +22,16 @@ const AXES: GizmoAxis[] = [
 describe('gizmoDrawOrder', () => {
   it("dessine le point opposé à la caméra en premier et l'axe visé en dernier", () => {
     // Caméra alignée sur X+ (mêmes angles que le clic sur le point X du ViewCube).
-    const order = gizmoDrawOrder(AXES, Math.PI / 2, Math.PI / 2).map((p) => p.key);
+    const order = gizmoDrawOrder(AXES, 0, Math.PI / 2).map((p) => p.key);
     expect(order[0]).toBe('x-');
     expect(order[order.length - 1]).toBe('x+');
+  });
+
+  it('plateau vu de face : X part à droite, Z monte, Y s’enfonce', () => {
+    const at = new Map(gizmoDrawOrder(AXES, -Math.PI / 2, Math.PI / 2).map((p) => [p.key, p]));
+    expect(at.get('x+')?.sx).toBeGreaterThan(80);
+    expect(at.get('z+')?.sy).toBeLessThan(20);
+    expect(at.get('y+')?.depth).toBeLessThan(0);
   });
 
   it('dessine tout ce qui est derrière avant tout ce qui est devant', () => {

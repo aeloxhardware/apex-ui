@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FunctionF, NodeEdit, Palette } from '@/lib/icons';
 import styles from './PreviewUpperTabs.module.scss';
+import { ApexCheckbox } from './ApexCheckbox';
 import { ApexSlider } from './ApexSlider';
 import { EditionPanel } from './edit-node/EditionPanel';
 import { HeadAxisValues } from './edit-node/HeadAxisValues';
@@ -58,7 +59,7 @@ const ZoomPanel: React.FC = () => {
     >
       <div className={styles.zoomTitle}>Zoom de la molette</div>
       <label className={styles.zoomRow}>
-        <input type="checkbox" checked={prefs.auto} onChange={(e) => setPreviewZoomPrefs({ auto: e.target.checked })} />
+        <ApexCheckbox checked={prefs.auto} onChange={(e) => setPreviewZoomPrefs({ auto: e.target.checked })} />
         <span>Ajustement automatique au curseur</span>
       </label>
       <ApexSlider
@@ -79,13 +80,13 @@ const ZoomPanel: React.FC = () => {
  * Contenu du panneau du haut de Prévisualisation, selon l'icône choisie dans la colonne de droite
  * (Sidebar). « Coloration » est la légende actuelle ; les deux autres sont provisoires.
  */
-export const PreviewUpperTabs: React.FC<{ coloration: React.ReactNode }> = ({ coloration }) => {
+export const PreviewUpperTabs: React.FC<{ coloration: React.ReactNode; showAxes?: boolean }> = ({ coloration, showAxes = true }) => {
   const tab = usePreviewTab();
   if (tab === 'edition') return <EditionPanel />;
   if (tab === 'fonction') return <ZoomPanel />;
   return (
     <div className={styles.colorationRoot}>
-      <div className={styles.headBand}><HeadAxisValues /></div>
+      {showAxes && <div className={styles.headBand}><HeadAxisValues /></div>}
       <div className={styles.legendSlot}>{coloration}</div>
     </div>
   );

@@ -1,0 +1,191 @@
+@use '../../styles/apex-ui' as ui;
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  section:first-child > & {
+    margin-top: 4px;
+  }
+}
+
+// Titre cliquable d'une catégorie : un bouton sans habillage, flèche puis texte.
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: ui.$radius-small;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+
+  &:hover {
+    color: #fff;
+  }
+
+  &:focus-visible {
+    box-shadow: ui.$focus-ring;
+  }
+}
+
+// Survol : la ligne s'éclaire et s'avance (effet des réglages de l'interface précédente, gardé à la demande de l'utilisateur).
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 27px;
+  padding: 1px 0 1px 2px;
+  border-radius: 8px;
+  transform: perspective(400px) translateZ(0);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: perspective(400px) translateZ(4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0;
+  line-height: 1.2;
+}
+
+.waiting .label,
+.value {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.row .number {
+  flex: none;
+  width: 84px;
+  min-height: 23px;
+  height: 23px;
+  border-radius: ui.$radius-small;
+
+  input {
+    padding: 0 5px;
+  }
+
+  // Flèches ramenées à la hauteur du champ (23 px).
+  > :last-child {
+    gap: 1px;
+    margin: 1px 2px 1px 0;
+  }
+
+  button {
+    min-height: 0;
+  }
+
+  svg {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+.value {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 84px;
+  min-height: 23px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  &.wide {
+    justify-content: space-between;
+    width: 128px;
+    padding: 3px 8px;
+    line-height: 1.2;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
+
+.row .choice {
+  flex: none;
+  justify-content: space-between;
+  width: 128px;
+  height: 23px;
+  padding: 0 8px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 600;
+  background: ui.$surface;
+  border-radius: ui.$radius-small;
+  box-shadow: none;
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.box {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 84px;
+  height: 23px;
+  padding: 0 8px;
+
+  input:disabled {
+    opacity: 0.6;
+  }
+}
+
+.unit {
+  flex: none;
+  width: 46px;
+  overflow: hidden;
+  color: ui.$ink;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.block {
+  display: block;
+
+  .value {
+    width: calc(100% - 4px);
+    height: 42px;
+    margin: 3px 0 6px;
+    border-radius: ui.$radius-small;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.13);
+  }
+}
+
+.note {
+  margin: 12px 0 0;
+  color: ui.$ink;
+  font-size: 11px;
+  line-height: 1.4;
+}

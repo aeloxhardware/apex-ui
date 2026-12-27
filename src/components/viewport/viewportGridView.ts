@@ -123,6 +123,14 @@ function setupGridZoomObserver(st: ViewportState) {
   Object.assign(st, { gridZoomObserver });
 }
 
+/** Aucune poignée active ni modèle accroché. */
+function releaseGizmos(gizmoManager: ViewportState['gizmoManager']) {
+  gizmoManager.positionGizmoEnabled = false;
+  gizmoManager.rotationGizmoEnabled = false;
+  gizmoManager.scaleGizmoEnabled = false;
+  gizmoManager.attachToMesh(null);
+}
+
 function setupOnModeChanged(st: ViewportState) {
   const {
     DEFAULT_CAMERA_MAX_Z,
@@ -149,6 +157,8 @@ function setupOnModeChanged(st: ViewportState) {
 
     const modeling = mode === 'modeling';
     st.modelingActive = modeling;
+    // Avant tout calcul de cadrage : le champ de la caméra dépend du plateau affiché.
+    if (modeling) st.onPlateModeChanged(true);
     volumeRoot.setEnabled(!modeling);
     // Sans ça, le quadrillage de fond (backdrop) restait visible sous la grille graduée
     // d'esquisse et les deux se superposaient (lignes doubles) en mode Modélisation.
@@ -192,12 +202,8 @@ function setupOnModeChanged(st: ViewportState) {
       camera.maxZ = DEFAULT_CAMERA_MAX_Z;
     }
 
-    if (modeling) {
-      gizmoManager.positionGizmoEnabled = false;
-      gizmoManager.rotationGizmoEnabled = false;
-      gizmoManager.scaleGizmoEnabled = false;
-      gizmoManager.attachToMesh(null);
-    }
+    if (!modeling) st.onPlateModeChanged(false);
+    if (modeling) releaseGizmos(gizmoManager);
   };
   Object.assign(st, { onModeChanged });
 }
@@ -213,12 +219,13 @@ function setupOrbitBasis(st: ViewportState) {
   // entrées (souris, clavier, inertie) sont concernés : les vues programmées (ViewCube,
   // recadrage) posent leur propre cible.
   const SLICER_ORBIT_PIVOT = BABYLON.Vector3.Zero();
+  const PLATE_PIVOT = new BABYLON.Vector3(0, st.PLATE_SURFACE_Y, 0);
   const originalCheckInputs = camera._checkInputs.bind(camera);
   camera._checkInputs = () => {
     const from = { alpha: camera.alpha, beta: camera.beta };
     originalCheckInputs();
     if (st.modelingActive || (camera.alpha === from.alpha && camera.beta === from.beta)) return;
-    const target = followOrbit(camera.target, SLICER_ORBIT_PIVOT, from, camera);
+    const target = followOrbit(camera.target, st.flatPlate ? PLATE_PIVOT : SLICER_ORBIT_PIVOT, from, camera);
     camera.target.set(target.x, target.y, target.z);
   };
 }

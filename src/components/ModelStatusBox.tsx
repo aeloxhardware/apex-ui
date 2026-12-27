@@ -259,6 +259,9 @@ const ModelTree: React.FC<{
   );
 };
 
+/** Arborescence des modèles masquée à la demande de l'utilisateur (2026-12-17) : seul l'AMS reste dans la colonne. */
+const MODEL_TREE_VISIBLE = false;
+
 export const ModelStatusBox: React.FC<ModelStatusBoxProps> = ({ startsInPreview = false }) => {
   const { models, setSelectedModelName, selectedModelNames } = useModelList();
   const { previewActive, modelingActive, enteringPreview } = usePanelVisibility(startsInPreview);
@@ -296,7 +299,7 @@ export const ModelStatusBox: React.FC<ModelStatusBoxProps> = ({ startsInPreview 
   return (
     <div ref={containerRef} className={styles.container} data-apex-chrome-panel>
       <AnimatePresence custom={modelingActive || enteringPreview}>
-        {!previewActive && !modelingActive && (
+        {MODEL_TREE_VISIBLE && !previewActive && !modelingActive && (
           <motion.div
             ref={toolbarRef}
             data-scroll-edge

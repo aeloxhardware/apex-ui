@@ -1,0 +1,188 @@
+// Thème « Apex Printbed ». Les cotes (--pb-*) viennent de `metrics.ts`. Cibles de 44 px au moins, pour le doigt.
+@use '../../styles/apex-ui' as ui;
+@use '../fidele/metrics' as m;
+
+.shell {
+  display: contents;
+
+  // Pièces communes, écrites pour les deux rangées du thème « Apex x Orca ».
+  aside[data-apex-chrome-panel]:not(.drawer) {
+    top: calc(var(--pb-top) + 10px);
+  }
+
+  main[data-apex-chrome-panel] {
+    top: var(--pb-top);
+  }
+}
+
+.topBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--pb-top);
+  padding: 0 8px;
+  color: ui.$ink-strong;
+  background: m.$bar-deep;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+.topBar button {
+  min-height: 40px;
+}
+
+.topBar .icon,
+.drawerHead .icon {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: ui.$ink-strong;
+}
+
+// Bouton « Disposer » de l'interface commune (il porte son menu), réduit à son icône.
+.arrange {
+  display: contents;
+
+  button {
+    width: 40px;
+    min-width: 0;
+    padding: 0;
+  }
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  span {
+    display: none;
+  }
+}
+
+.push {
+  flex: 1;
+}
+
+.menus {
+  position: fixed;
+  top: calc(var(--pb-top) + 4px);
+  left: 8px;
+  z-index: 100002;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  color: ui.$ink-strong;
+  background: m.$menu;
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$element-shadow;
+  pointer-events: auto;
+}
+
+.menus .sound[aria-pressed='true'] {
+  background: transparent;
+}
+
+.projectTitle {
+  max-width: 320px;
+  padding: 0 12px;
+  overflow: hidden;
+  color: ui.$ink;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rail {
+  position: fixed;
+  top: var(--pb-top);
+  left: 0;
+  bottom: var(--view-bottom);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: var(--pb-rail);
+  padding: 8px 0;
+  overflow: hidden auto;
+  color: ui.$ink-strong;
+  background: m.$dock;
+  pointer-events: auto;
+
+  button {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.rail .railButton {
+  flex-direction: column;
+  gap: 4px;
+  width: calc(var(--pb-rail) - 10px);
+  height: 58px;
+  padding: 0;
+  color: ui.$ink-strong;
+  font-size: 11px;
+  font-weight: 500;
+
+  &[aria-pressed='true'] {
+    background: ui.$surface-hover;
+  }
+}
+
+.drawer {
+  position: fixed;
+  top: var(--pb-top);
+  left: var(--pb-rail);
+  bottom: var(--view-bottom);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  width: var(--pb-drawer);
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  background: m.$dock;
+  box-shadow: ui.$element-shadow;
+  pointer-events: auto;
+}
+
+.drawerHead {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 6px 0;
+}
+
+// Boîte de l'outil actif : elle s'accroche sous ce repère sans taille, au milieu de la vue 3D.
+.toolAnchor {
+  position: fixed;
+  top: calc(var(--pb-top) + 8px);
+  left: calc(50vw + var(--dock-width) / 2);
+  width: 0;
+  height: 0;
+}
+
+// Repère de vue en haut à droite ; en Prévisualisation, à gauche : le panneau d'analyse tient la droite.
+.cube > div {
+  top: calc(var(--pb-top) + 10px);
+  right: 12px;
+  left: auto;
+}
+
+.shell[data-space='layers'] .cube > div {
+  right: auto;
+  left: calc(var(--dock-width) + 12px);
+}
+
+.modeling.modeling > [data-apex-chrome-panel]:first-of-type {
+  top: var(--pb-top);
+  width: var(--pb-drawer);
+}

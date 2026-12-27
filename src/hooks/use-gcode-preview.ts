@@ -48,7 +48,7 @@ const isApexGenerated = (text: string) => hasApexSignature(text);
 
 // Multiplicateurs du temps machine réel (1 = vitesse d'impression réelle, avances F du fichier).
 export const GCODE_SPEED_OPTIONS = [0.01, 1, 4, 16, 64, 256];
-export { GCODE_ACCEPT, GCODE_FILE_EXT };
+export { GCODE_FILE_EXT };
 
 export interface GCodeFileInfo {
   name: string;

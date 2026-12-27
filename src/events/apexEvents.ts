@@ -64,6 +64,8 @@ export interface ApexEventMap {
   'apex-arrange-finished': void;
   /** Verrouille la sélection (la disposition automatique la laisse en place) ou la déverrouille si elle l'est déjà. */
   'apex-toggle-lock-models': void;
+  /** Ouvre la liste de tous les filaments du projet (AmsWithDialogs). */
+  'apex-ams-library': void;
   /** Outil Couper : le panneau demande le modèle visé (réponse : `apex-cut-target`). */
   'apex-cut-target-request': void;
   /** Outil Couper : modèle visé (null : aucun), sa base et son sommet en mm au-dessus du plateau. */
@@ -78,8 +80,11 @@ export interface ApexEventMap {
     upper: { keep: boolean; placement: PartPlacement };
     lower: { keep: boolean; placement: PartPlacement };
   };
-  'apex-select-all-models': void;
-  'apex-delete-all-models': void;
+  /** `plateOnly` : les modèles du plateau actif seulement. */
+  'apex-select-all-models': { plateOnly?: boolean } | void;
+  'apex-delete-all-models': { plateOnly?: boolean } | void;
+  /** Retire le plateau actif et ses modèles (après confirmation). */
+  'apex-remove-plate': void;
   'apex-select-model': { name: string; additive?: boolean };
   'apex-mesh-selected': { name: string | null; names?: string[]; subMeshes?: SubMesh[]; dimensions?: Vec3 | undefined };
   'apex-mesh-deleted': { name?: string };
@@ -98,7 +103,6 @@ export interface ApexEventMap {
   'apex-set-camera-custom': { alpha: number; beta: number };
   'apex-orbit-view-mode': { enabled: boolean };
   'apex-reset-camera': void;
-  'apex-fit-screen': void;
   'apex-axis-changed': { mode: string };
   'apex-set-blur-level': { level: number };
   'apex-set-tooltip': Tooltip;

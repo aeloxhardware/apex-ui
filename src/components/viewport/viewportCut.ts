@@ -20,7 +20,7 @@ import {
 } from '@/utils/cutPlane';
 import type { Vec3 } from '@/utils/meshCut';
 import { createCutGizmo, type CutGizmo } from './viewportCutGizmo';
-import { createOrcaModelMaterial } from '../orcaModelMaterial';
+import { createOrcaModelMaterial, defaultModelColor } from '../orcaModelMaterial';
 import { cutPartName } from './modelNaming';
 import { replaceModels } from './viewportHistory';
 import type { ViewportState } from './viewportState';
@@ -29,7 +29,6 @@ const PLANE_COLOR = new BABYLON.Color3(0.82, 0.88, 1);
 const PLANE_ALPHA = 0.3;
 /** Le plan déborde du modèle de ce facteur (diagonale de sa boîte englobante). */
 const PLANE_MARGIN = 1.25;
-const DEFAULT_MODEL_COLOR = new BABYLON.Color3(0.6, 0.65, 0.7);
 /** Normale locale du plan créé par `CreatePlane`. */
 const PLANE_LOCAL_NORMAL = new BABYLON.Vector3(0, 0, -1);
 
@@ -189,7 +188,7 @@ function meshNormalSign(mesh: BABYLON.AbstractMesh): 1 | -1 | 0 {
 /** Matière du morceau : celle du modèle s'il la porte lui-même (STL), sinon la teinte par défaut (les textures d'un glTF ne suivent pas la coupe). */
 function partMaterial(st: ViewportState, source: BABYLON.AbstractMesh): BABYLON.Material {
   const own = source.getVerticesData(BABYLON.VertexBuffer.PositionKind) ? source.material : null;
-  return own ?? createOrcaModelMaterial('stlDefaultMat', st.scene, DEFAULT_MODEL_COLOR);
+  return own ?? createOrcaModelMaterial('stlDefaultMat', st.scene, defaultModelColor());
 }
 
 /** Maillage d'un morceau, pivot au centre de sa boîte englobante (comme un modèle importé). Désactivé jusqu'à sa pose. */

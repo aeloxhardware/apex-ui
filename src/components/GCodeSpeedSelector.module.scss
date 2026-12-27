@@ -79,3 +79,10 @@
     box-shadow: 0 0 12px rgba(245,158,11, 0.25);
   }
 }
+
+// Bouton « Sélectionner un point de trajectoire à inspecter » (ApexButton), au pied du panneau.
+.pickRow {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}

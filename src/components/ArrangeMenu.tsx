@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import clsx from 'clsx';
-import { Arrange } from '@/lib/icons';
+import { RibbonIcon } from '@/lib/icons/ribbonIcons';
 import { ApexNumberField } from './ApexNumberField';
 import { usePortalRoot } from '@/components/GpuWarningFrame';
 import { emitApex, onApex } from '@/events/apexEvents';
@@ -15,7 +14,7 @@ import {
   arrangeTipFor,
   type ArrangeTip,
 } from '@/utils/arrangeTooltips';
-import buttonStyles from './FileSidebar.module.scss';
+import { ApexButton } from './apex-ui';
 import styles from './ArrangeMenu.module.scss';
 
 /** Texte dans le bandeau du bas seulement (aucune bulle de souris). */
@@ -85,20 +84,17 @@ const ArrangeMenuBody: React.FC<{ hasSelection: boolean; onRun: () => void }> = 
   );
 };
 
-/** Bouton « Auto-disposition » de la barre d'outils (Sidebar) et son menu, qui s'ouvre en dessous (« Menu Barre »). */
+/** Bouton « Auto-disposition » du ruban (Sidebar) et son menu, qui s'ouvre en dessous (« Menu Barre »). */
 interface ArrangeMenuProps {
   /** Le menu est ouvert : l'état vit dans la Sidebar, où le bouton est un outil exclusif comme les autres. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  tabIndex?: number;
-  buttonClassName?: string;
-  iconSize?: number;
 }
 
 /** Écart entre le bas de la barre d'outils et le menu : le même que la boîte Déplacer / Pivoter / Échelle. */
 const MENU_GAP = 8;
 
-export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange, tabIndex = 0, buttonClassName, iconSize = 18 }) => {
+export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange }) => {
   const portalRoot = usePortalRoot();
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -140,19 +136,19 @@ export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange, ta
 
   return (
     <>
-      <button
+      <ApexButton
         ref={buttonRef}
-        type="button"
-        className={buttonClassName ?? clsx(buttonStyles.button)}
+        variant="ribbon"
+        active={open}
         onClick={toggle}
-        tabIndex={tabIndex}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Auto-disposition"
         {...tip(ARRANGE_BUTTON_TIP)}
       >
-        <Arrange size={iconSize} />
-      </button>
+        <RibbonIcon name="arrange" />
+        <span>Disposer</span>
+      </ApexButton>
       {open &&
         createPortal(
           <div ref={menuRef} className={styles.menu} style={{ top: pos.top, left: pos.left }} role="menu" data-apex-chrome-panel>

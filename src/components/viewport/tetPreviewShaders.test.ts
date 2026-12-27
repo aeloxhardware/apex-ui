@@ -15,6 +15,11 @@ describe('shaders du maillage tétraédrique', () => {
     expect(RESERVED.filter((word) => used.has(word))).toEqual([]);
   });
 
+  it("font disparaître les tétraèdres dans un ordre aléatoire, sans dépendre de leur position en X", () => {
+    expect(TET_PREVIEW_VERTEX).not.toMatch(/rel\.x/);
+    expect(TET_PREVIEW_VERTEX).toMatch(/float gone = step\(8\.6 \+ orderGone \* 10\.8, t\);/);
+  });
+
   it('déclarent chaque attribut annoncé au matériau', () => {
     for (const name of TET_PREVIEW_ATTRIBUTES) expect(TET_PREVIEW_VERTEX).toMatch(new RegExp(`attribute \\w+ ${name};`));
   });

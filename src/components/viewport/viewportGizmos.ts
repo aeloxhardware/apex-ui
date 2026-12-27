@@ -37,6 +37,7 @@ function setupUpdateHighlight(st: ViewportState) {
   const updateHighlight = () => {
     if (!hlRef.current) return;
     hlRef.current.removeAllMeshes();
+    if (st.flatPlate) return; // équerres blanches au lieu de la lueur (PlateLayer.tsx)
     selectedMeshesRef.current.forEach((mesh) => {
       if (mesh && !mesh.isDisposed()) {
         if (mesh instanceof BABYLON.Mesh && mesh.getTotalVertices() > 0) {

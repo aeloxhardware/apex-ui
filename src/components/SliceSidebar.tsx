@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { GlassPanelBackdrop } from './edit-node/GlassPanelBackdrop';
 import { useGlassReaction } from './edit-node/glassReaction';
 import { createPortal } from 'react-dom';
@@ -8,7 +8,7 @@ import { Play, Download } from '@/lib/icons';
 import styles from './SliceSidebar.module.scss';
 import { CustomTooltip } from './CustomTooltip';
 
-import { emitApex } from '@/events/apexEvents';
+import { useHasPlateModels } from './useHasPlateModels';
 interface SliceSidebarProps {
   onSlice?: () => void;
   /** Espace Prévisualisation : le bouton exporte le G-code affiché au lieu de lancer le slicing. */
@@ -51,36 +51,13 @@ const GlassActionButton: React.FC<{
 };
 
 export const SliceSidebar: React.FC<SliceSidebarProps> = ({ onSlice, previewExport }) => {
-  const [hasModels, setHasModels] = useState(false);
+  const hasModels = useHasPlateModels();
   const slot = useTopRightSlot();
   /** Dans la rangée en haut à droite (portail) si elle existe ; sinon posé à sa place par le CSS (`position: fixed`). */
   const place = (node: React.ReactElement) => (slot ? createPortal(node, slot) : node);
 
   // SLICE tranche tous les modèles du plateau, pas la sélection : le bouton suit la liste réelle des
   // modèles (réponse de Viewport3D à `apex-request-slice-models`), jamais la sélection.
-  useEffect(() => {
-    const refresh = () => emitApex('apex-request-slice-models');
-    const handleModelList = (e: CustomEvent<{ names?: string[] }>) => {
-      setHasModels((e.detail?.names?.length ?? 0) > 0);
-    };
-    // Une suppression est traitée par Viewport3D après l'événement : on relit la liste juste après.
-    const handleMeshDeleted = () => { window.setTimeout(refresh, 100); };
-    const handleImportModel = () => {
-      setHasModels(true);
-    };
-
-    window.addEventListener('apex-slice-models', handleModelList as EventListener);
-    window.addEventListener('apex-mesh-deleted', handleMeshDeleted);
-    window.addEventListener('apex-import-model', handleImportModel as EventListener);
-    refresh();
-
-    return () => {
-      window.removeEventListener('apex-slice-models', handleModelList as EventListener);
-      window.removeEventListener('apex-mesh-deleted', handleMeshDeleted);
-      window.removeEventListener('apex-import-model', handleImportModel as EventListener);
-    };
-  }, []);
-
   if (previewExport) {
     const { enabled, onExport, reason } = previewExport;
     return place(

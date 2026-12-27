@@ -29,6 +29,34 @@ $fade-length: 56px;
   transition: width 0.5s $ease, --apex-fade 0.5s $ease;
 }
 
+// Dans un panneau fixe : plus bas, sans verre ni ombre (il est posé sur un fond plein).
+.compact {
+  height: 109px;
+  grid-template-rows: 86px 1fr;
+  background: rgba(10, 15, 26, 0.42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+
+  .top {
+    padding-top: 8px;
+  }
+
+  .bottom {
+    padding-top: 4px;
+    border-top: 0;
+  }
+
+  .material {
+    font-size: 11px;
+  }
+
+  .addSlotButton svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
 .overflowing {
   --apex-fade: #{$fade-length};
 

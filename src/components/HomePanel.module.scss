@@ -1,27 +1,26 @@
-// Même disposition que ParamsPanel : conteneur plein écran sous la barre d'onglets, panneaux cliquables.
+// Conteneur plein écran sous les rangées du haut du thème (124 px : ruban de l'interface précédente), panneaux cliquables.
 .container {
   position: fixed;
   inset: 0;
-  top: 82px;
+  top: calc(var(--shell-top, 124px) + 8px);
+  bottom: min(var(--shell-bottom, 0px), 28px); // au-dessus de la barre d'aide
   display: flex;
   align-items: flex-start;
   justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
-  padding: 20px 20px 16px;
+  padding: 0 20px 16px;
   // Au-dessus du calque de verre (z-index 999).
   z-index: 1000;
   pointer-events: none;
-  transition: opacity 0.5s ease-out;
 }
 
 .panel {
   pointer-events: auto;
   position: relative;
   width: 100%;
-  max-width: 520px;
   border-radius: 20px;
-  padding: 20px 26px;
+  padding: 16px 26px;
   isolation: isolate;
   // Fond, ombre et bord : verre Liquid Glass WebGL dessiné dessous (GlassPanelBackdrop).
   background: rgba(10, 15, 26, 0.04);
@@ -37,11 +36,6 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1252 / 1062;
-}
-
-// Intro du logo : le reste de la page apparaît une fois le logo réduit à sa place.
-.introHidden {
-  opacity: 0;
 }
 
 .title {
@@ -68,8 +62,9 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 100%;
-  max-width: 520px;
+  // Colonne élargie : les textes tiennent sur moins de lignes, les panneaux sont moins hauts.
+  flex: 0 1 clamp(520px, 40vw, 820px);
+  min-width: 0;
   // Hauteur de la page : le panneau Projets prend la place restante, la promesse finit en bas de page.
   align-self: stretch;
   min-height: 0;

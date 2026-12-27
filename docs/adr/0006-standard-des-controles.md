@@ -26,8 +26,8 @@ avec des valeurs légèrement différentes (rayons 6/7/8/10, fonds .03/.06/.08, 
 6. Le panneau du ViewCube n'existe que dans les espaces 3D (Préparation, Prévisualisation, Modélisation) ; il est porté par un
    portail, donc l'invisibilité d'Accueil / Paramètres ne le masque pas : `Index.tsx` ne le monte pas hors 3D.
 
-**Reste à faire (migration).** Les boutons écrits à la main dans `SidebarParts`, `FilamentFilterPanel`, `GCodeConversionCard`,
+**Reste à faire (migration).** Les boutons écrits à la main dans `FilamentFilterPanel`, `GCodeConversionCard`,
 `GCodeLineTypeLegend`, `FilamentPickerMenu`, `SoundLibrary`, `SliceModal`, `ParamsPanel`, `NotificationStack`, `HomeProjects`,
-`FileSidebar`, `EngineSettingsEditor` ; les `<input>` des panneaux (Édition, Filament, Catégories) ; les onglets
+`EngineSettingsEditor` ; les `<input>` des panneaux (Édition, Filament, Catégories) ; les onglets
 (`PreviewUpperTabs`) ; `GCodeLineTypeLegend` (Popover du kit). Ensuite seulement, retirer `components/ui` et ses dépendances Radix
 inutilisées.

@@ -1,11 +1,11 @@
 // Géométrie du menu et durées des animations de CategoriesSidebar.tsx.
 
-// Géométrie du menu de catégorie, en px, dans le repère de la pilule (fixed, left 12 / top 212).
+// Géométrie du menu de catégorie, en px, dans le repère de la pilule (fixed, left 12 / top 104).
 // Doit rester alignée sur CategoriesSidebar.module.scss (.leftSidebarContainer,
 // .categoriesToolbar, .fusionMenuContainer).
-export const MENU_OFFSET_Y = 21; // .fusionMenuContainer : top 233 (= PILL_TOP 212 + PILL.h 42 / 2, la pilule recouvre la moitié du haut)
-export const MENU_W = 320;
-export const MENU_R = 16;
+export const MENU_OFFSET_Y = 0; // .fusionMenuContainer : top 104 (= PILL_TOP : le panneau commence au haut de la barre des catégories, devenue sa barre du haut)
+export const MENU_W = 360; // .fusionMenuContainer : largeur verrouillée, sans zoom
+export const MENU_R = 8; // coin haut du panneau (.fusionMenuContainer)
 export const MENU_MORPH_MS = 700;
 
 // Prévisualisation : panneau du haut sur toute la hauteur disponible, panneau du bas de hauteur

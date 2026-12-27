@@ -47,6 +47,7 @@
   display: flex;
   flex: 1 1 auto;
   gap: 10px;
+  min-width: 0; // sinon les champs gardent leur largeur naturelle et sortent du panneau
 }
 
 .cell {

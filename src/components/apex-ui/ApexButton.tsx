@@ -4,8 +4,9 @@ import styles from './ApexButton.module.scss';
 
 export interface ApexButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** `ghost` : sans fond (défaut) ; `glass` : verre posé seul sur la scène ; `field` : fond de champ ; `accent` : verre + mise en valeur orange, pour l'action principale (une par écran) ; `pane` : remplit toute la case qui le
-   * contient (la case donne la forme), actif en ambre sans halo. */
-  variant?: 'ghost' | 'glass' | 'field' | 'accent' | 'pane';
+   * contient (la case donne la forme), actif en ambre sans halo ; `ribbon` : bouton du ruban du haut (icône au-dessus
+   * du libellé) ; `tab` : onglet d'espace du ruban (texte seul). */
+  variant?: 'ghost' | 'glass' | 'field' | 'accent' | 'pane' | 'ribbon' | 'tab';
   /** Hauteur : 22 (compact), 30 (défaut), 44 (barre d'espaces). */
   size?: 'sm' | 'md' | 'lg';
   /** Bouton carré portant une seule icône (pense à `aria-label`). */

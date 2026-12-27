@@ -1,0 +1,275 @@
+@use '../../../styles/apex-ui' as ui;
+
+// Bande du bas de la Prévisualisation : fond plein, sans flou. L'ambre ne sert qu'à la mise en valeur.
+.band {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 8px 14px;
+  background: #22262e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: ui.$ink-strong;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+
+.folded {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 0;
+
+  .playback {
+    flex: 1;
+    margin-top: 0;
+  }
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: ui.$ink-faint;
+}
+
+.emptyFold {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0 22px;
+  height: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.counter {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.playback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: auto;
+}
+
+.progress {
+  flex: 1;
+  min-width: 0;
+
+  // La valeur du curseur porte « point N / total » : largeur libre et encre neutre.
+  span[data-apex-slider='text'] {
+    width: auto;
+    min-width: 108px;
+    color: ui.$ink-strong;
+  }
+}
+
+.frieze {
+  position: relative;
+  height: 34px;
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+  border-radius: ui.$radius-small;
+
+  &:focus-visible {
+    box-shadow: ui.$focus-ring;
+  }
+}
+
+.spans {
+  position: relative;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  border-radius: ui.$radius-small;
+}
+
+.span {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 8px;
+  color: #15181f;
+  font-weight: 600;
+}
+
+// Voile sur la partie pas encore imprimée.
+.rest {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(34, 38, 46, 0.62);
+}
+
+.handle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 12px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 3px;
+  color: ui.$ink-faint;
+  font-size: 10px;
+}
+
+.sections {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.sections .section {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.swatch {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.sectionName {
+  color: ui.$ink-strong;
+  white-space: nowrap;
+}
+
+.sectionRange {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: ui.$ink-faint;
+  font-weight: 500;
+}
+
+.note {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: ui.$ink-faint;
+  font-size: 10px;
+}
+
+.axes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.axis {
+  display: grid;
+  grid-template-columns: 12px 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: 21px;
+}
+
+.axisName {
+  font-weight: 700;
+
+  &[data-axis='X'],
+  &[data-axis='R'] {
+    color: #ff6b6b;
+  }
+
+  &[data-axis='Y'],
+  &[data-axis='B'] {
+    color: #4ade80;
+  }
+
+  &[data-axis='Z'] {
+    color: #7b9dff;
+  }
+
+  &[data-axis='C'] {
+    color: #c2b280;
+  }
+}
+
+.axisValue {
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: ui.$ink-faint;
+  font-size: 10px;
+}
+
+.bound {
+  min-width: 28px;
+  text-align: center;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 9px;
+  background: #fff;
+  transform: translateX(-50%);
+}

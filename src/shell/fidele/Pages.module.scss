@@ -1,0 +1,93 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+.page {
+  position: fixed;
+  top: calc(#{m.$menu-row} + #{m.$tabs-row});
+  right: 0;
+  bottom: m.$help-row;
+  left: 0;
+  z-index: 1003;
+  padding: 26px 34px 60px;
+  overflow-y: auto;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  background: m.$bar;
+  scrollbar-width: thin;
+  pointer-events: auto;
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 980px;
+    margin: 18px 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  p {
+    margin: 0;
+    color: ui.$ink;
+  }
+}
+
+.list {
+  max-width: 980px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 6px 8px;
+  border-radius: 6px;
+
+  &:hover {
+    background: ui.$surface;
+  }
+}
+
+.icon {
+  flex: none;
+  width: 16px;
+}
+
+.name {
+  flex: 1.2;
+}
+
+.help {
+  flex: 2;
+  color: ui.$ink;
+}
+
+// Le panneau « Paramètres du projet » de l'application, à plat dans la page.
+.project > * {
+  max-width: 980px;
+  padding: 0;
+  overflow: visible;
+  box-shadow: none;
+
+  &::before {
+    display: none;
+  }
+}

@@ -5,6 +5,7 @@ import { EngineSettingsEditor } from './EngineSettingsEditor';
 import { HomeBackground } from './HomeBackground';
 import { ApexSelect } from './apex-ui';
 import { BACKGROUNDS, setBackground, useBackground } from '@/utils/backgroundPrefs';
+import { ThemeSetting } from './ThemeSetting';
 import { ProjectSettingsPanel } from './ProjectSettingsPanel';
 import { ProjectSaveSettings } from './ProjectSaveSettings';
 import {
@@ -59,6 +60,7 @@ const DisplaySection: React.FC = () => {
   return (
   <section className={styles.section}>
     <h3 className={styles.sectionTitle}>Affichage</h3>
+    <ThemeSetting />
     <div className={styles.sliderRow}>
       <ApexSlider
         label="Échelle de l'interface"

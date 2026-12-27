@@ -4,6 +4,8 @@ import { setupViewportGizmos } from './viewport/viewportGizmos';
 import { setupViewportPlate } from './viewport/viewportPlate';
 import { setupViewportGrid } from './viewport/viewportGrid';
 import { setupViewportGridView } from './viewport/viewportGridView';
+import { setupViewportFlatPlate } from './viewport/viewportFlatPlate';
+import { PlateLayer } from './viewport/PlateLayer';
 import { setupViewportPlateActions } from './viewport/viewportPlateActions';
 import { setupViewportGCode } from './viewport/viewportGcode';
 import { setupViewportPlateActionsPointer } from './viewport/viewportPlateActionsPointer';
@@ -107,6 +109,7 @@ export const Viewport3D = () => {
     setupViewportGrid(st);
     setupViewportGridView(st);
     setupViewportPlateActions(st);
+    setupViewportFlatPlate(st);
     setupViewportGCode(st);
     setupViewportPlateActionsPointer(st);
     setupViewportHistory(st);
@@ -127,10 +130,11 @@ export const Viewport3D = () => {
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+      <PlateLayer sceneRef={sceneRef} selectedMeshesRef={selectedMeshesRef} plateY={PLATE_SURFACE_Y} hidden={contextSpace === 'modeling'} />
       <canvas
         id="babylon-canvas"
         ref={canvasRef}
-        style={{ width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
+        style={{ position: 'relative', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
         // L'ouverture du menu est pilotée depuis `scene.onPointerObservable` (cf. plus bas dans
         // l'effet) plutôt que depuis ce `contextmenu` DOM : Babylon attache ses propres
         // écouteurs natifs `pointerdown`/`contextmenu` directement sur ce canvas pour la caméra,
@@ -149,7 +153,6 @@ export const Viewport3D = () => {
         sketchPlaneHint={sketchPlaneHint} scaleBar={scaleBar} engineRef={engineRef} cameraRef={cameraRef}
       />
 
-
       {/* Sélecteur de fichier du bouton « Importer » de la rangée d'actions du plateau. */}
       <input
         type="file"
@@ -164,7 +167,6 @@ export const Viewport3D = () => {
           e.target.value = '';
         }}
       />
-
 
       <ViewportContextMenu
         contextMenu={contextMenu} setContextMenu={setContextMenu} contextModel={contextModel} setContextModel={setContextModel}

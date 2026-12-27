@@ -1,0 +1,52 @@
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+// Bandes de 8 px à cheval sur le bord du panneau : invisibles, sauf un trait au survol et au clavier.
+%handle {
+  position: fixed;
+  z-index: 1002;
+  touch-action: none;
+  outline: none;
+  pointer-events: auto;
+
+  &::after {
+    content: '';
+    position: absolute;
+    background: transparent;
+    transition: background 0.15s ease 0.1s;
+  }
+
+  &:hover::after,
+  &:active::after,
+  &:focus-visible::after {
+    background: rgba(255, 255, 255, 0.35);
+  }
+}
+
+.dock {
+  @extend %handle;
+
+  top: calc(#{m.$menu-row} + #{m.$tabs-row});
+  bottom: var(--view-bottom);
+  left: calc(var(--dock-width) - 4px);
+  width: 8px;
+  cursor: ew-resize;
+
+  &::after {
+    inset: 0 3px;
+  }
+}
+
+.band {
+  @extend %handle;
+
+  right: 0;
+  left: 0;
+  bottom: calc(var(--view-bottom) - 4px);
+  height: 8px;
+  cursor: ns-resize;
+
+  &::after {
+    inset: 3px 0;
+  }
+}

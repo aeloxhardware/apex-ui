@@ -1,0 +1,116 @@
+@use '../../styles/apex-ui' as ui;
+
+.layer,
+.marks,
+.tags {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+// Rien tant que la caméra n'a pas donné leur place aux touches.
+.layer:not([data-placed]),
+.tags:not([data-placed]) {
+  opacity: 0;
+}
+
+.marks {
+  z-index: 1; // au-dessus du canevas, qui recouvre les touches
+  pointer-events: none;
+
+  text {
+    font-size: 12px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: #22262e;
+    stroke-width: 5px;
+  }
+}
+
+// Étiquettes : au premier plan ; le clic est lu par le pointeur du canevas, comme pour les touches.
+.tags {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.axisX {
+  fill: #ff6b6b;
+}
+
+.axisY {
+  fill: #4dd964;
+}
+
+.axisZ {
+  fill: #6b98ff;
+}
+
+.brackets {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.6px;
+}
+
+// Touches : sous le canevas, les modèles passent devant.
+.key {
+  color: #fff;
+  outline: none;
+
+  text {
+    fill: ui.$ink-strong;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &[aria-disabled='true'] {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  &:focus-visible .face {
+    fill: #4a4030;
+    stroke: ui.$amber;
+  }
+}
+
+.face {
+  fill: #1d212a;
+  stroke: #1d212a;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  opacity: 0.93;
+}
+
+.hovered .face {
+  fill: #3a404c;
+  stroke: #3a404c;
+}
+
+.active .face {
+  fill: #4a4030;
+  stroke: ui.$amber;
+  stroke-width: 2px;
+}
+
+.soon {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 1.2px;
+}
+
+.tag {
+  rect {
+    fill: rgba(20, 24, 32, 0.72);
+  }
+
+  text {
+    fill: #fff;
+    font-size: 12px;
+  }
+
+  & + & text {
+    fill: rgba(255, 255, 255, 0.75);
+  }
+}

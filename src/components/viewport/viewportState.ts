@@ -454,6 +454,10 @@ export interface ViewportState {
   stopTetPreview: () => void;
   /** Ce que le moteur a dit du maillage animé (survol : utils/tetPreviewHover.ts), null sans animation. */
   tetPreviewInfo: TetPreviewInfo | null;
+  /** Plateau à la forme du profil (thème Fidèle) au lieu du disque de verre, cf. viewportFlatPlate.ts. */
+  flatPlate: boolean;
+  onPlateModeChanged: (modeling: boolean) => void;
+  updatePlateActionVisibility: () => void;
   /** Le pointeur est sur le maillage animé (le bandeau du bas porte son texte). */
   tetPreviewHovered: boolean;
   offHeatField: () => void;

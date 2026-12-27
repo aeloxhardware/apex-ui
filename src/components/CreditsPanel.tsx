@@ -4,6 +4,7 @@ import { CREDITS, CREDITS_NOTE } from '@/utils/credits';
 import { ExternalScrollArea } from './ExternalScrollArea';
 import { SoundLibrary } from './SoundLibrary';
 import { CustomTooltip } from './CustomTooltip';
+import { homePanelMotion } from './homePanelMotion';
 import { GlassPanelBackdrop } from './edit-node/GlassPanelBackdrop';
 import styles from './CreditsPanel.module.scss';
 
@@ -22,7 +23,7 @@ function flagInfo(flag: string): { name: string; url: string } {
 }
 
 /** Panneau latéral des « Merci à » de l'espace Accueil : volontairement énorme, curseur externe. */
-export const CreditsPanel: React.FC = () => {
+export const CreditsPanel: React.FC<{ shown: boolean }> = ({ shown }) => {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -32,9 +33,7 @@ export const CreditsPanel: React.FC = () => {
       <motion.aside
         ref={panelRef}
         className={styles.panel}
-        initial={{ opacity: 0, x: 24 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: 24 }}
+        {...homePanelMotion(shown, 'x')}
         transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
       >
         <ExternalScrollArea className={styles.scrollArea} contentClassName={styles.content}>

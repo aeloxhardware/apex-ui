@@ -87,7 +87,7 @@ export function useUiSounds() {
 
 /**
  * Expose l'état mute/unmute des sons UI (coupés par défaut) et une fonction
- * pour le basculer, pour un bouton du type de celui de FileSidebar.
+ * pour le basculer, pour un bouton du type de celui du ruban (groupe Interface).
  */
 export function useUiSoundMuted() {
   const [muted, setMuted] = useState(isUiSoundMuted);

@@ -1,12 +1,12 @@
-// Carte de conversion, sous le panneau du bas de Prévisualisation (même verre que
-// %previewPanelBase de CategoriesSidebar.module.scss) et au-dessus de la barre d'aide de
+// Carte de conversion, sous le panneau de Prévisualisation (même verre que .previewPanelUpper de
+// CategoriesSidebar.module.scss) et au-dessus de la barre d'aide de
 // TopRightMenu (bottom 72px, ~44px de haut) : ~86px de haut dans les 120px disponibles.
 // Largeur/hauteur animées depuis le contenu mesuré (cf. GCodeConversionCard.tsx) : 440px
 // (PREVIEW_W) dépliée, juste la taille du message une fois la conversion terminée.
 .card {
   position: fixed;
   left: 12px;
-  top: calc(212px - var(--preview-lift, 0px) + var(--preview-upper-h, max(120px, 100vh - 714px)) + 16px + var(--preview-lower-h, 250px) + 16px);
+  top: calc(104px - var(--preview-lift, 0px) + var(--preview-upper-h, 120px) + var(--preview-lower-h, 200px) + 16px);
   z-index: 1000;
   box-sizing: border-box;
   border-radius: 16px;

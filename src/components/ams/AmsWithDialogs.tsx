@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { onApex } from '@/events/apexEvents';
 import { usePortalRoot } from '@/components/GpuWarningFrame';
 import { FilamentPickerMenu } from '@/components/FilamentPickerMenu';
 import { filamentKey } from '@/utils/filamentCatalog';
@@ -22,11 +23,12 @@ function pickerAnchor(button: HTMLElement, zone: HTMLElement) {
  * L'AMS et tout ce qu'il ouvre, branché sur le contenu partagé (`amsStore.ts`) : la partie basse ouvre tous les filaments,
  * une bobine ou une fiche ouvre le profil complet (édition par copie), le « + » ouvre le menu de filament de Préparation.
  */
-export const AmsWithDialogs: React.FC = () => {
+export const AmsWithDialogs: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const zone = usePortalRoot();
   const profiles = useFilamentIndex();
   const entries = useAmsEntries();
   const [library, setLibrary] = useState(false);
+  useEffect(() => onApex('apex-ams-library', () => setLibrary(true)), []);
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [picker, setPicker] = useState<{ at: number; left: number; top: number } | null>(null);
   const closePicker = useCallback(() => setPicker(null), []);
@@ -60,6 +62,7 @@ export const AmsWithDialogs: React.FC = () => {
   return (
     <>
       <AmsBox
+        compact={compact}
         entries={entries}
         profiles={profiles}
         onReorder={(ids) => updateAmsEntries((list) => reorderByIds(list, ids))}

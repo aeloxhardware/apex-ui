@@ -2,7 +2,7 @@
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
 import { buildPlateStl, type PlatePart } from '@/utils/plateStl';
 import * as BABYLON from 'babylonjs';
-import { createOrcaModelMaterial } from '../orcaModelMaterial';
+import { createOrcaModelMaterial, defaultModelColor } from '../orcaModelMaterial';
 import { suggestModelUnit } from '@/utils/modelUnit';
 import { apexEase } from '@/utils/easing';
 import { localPointOf, scaleKeepingPoint } from '@/utils/meshScale';
@@ -14,6 +14,7 @@ import { describeSubMeshes } from './viewportSelectionActions';
 import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
+import { activeOrigin, activePlateModels } from './plateModels';
 function setupFinishUnitTween(st: ViewportState) {
   const { scene } = st;
   // Unité d'un modèle : « Pouces » = le fichier est lu en pouces (×25,4 par rapport aux
@@ -123,7 +124,11 @@ function setupFindFreeSpot(st: ViewportState) {
       return { x: c.x, z: c.z, r: fr };
     });
 
-    return findFreeSpotAmong(existing, footprintRadius, RADIUS);
+    // Recherche faite autour du centre du plateau actif.
+    const o = activeOrigin();
+    const local = existing.map((e) => ({ ...e, x: e.x - o.x, z: e.z - o.z }));
+    const spot = findFreeSpotAmong(local, footprintRadius, RADIUS);
+    return { x: spot.x + o.x, z: spot.z + o.z };
   };
   st.findFreeSpot = findFreeSpot;
 }
@@ -175,7 +180,7 @@ function placeImportedModel(st: ViewportState, r: BABYLON.AbstractMesh, isGlbOrG
     // volume et culle les faces arrière, ce qui rend invisible tout STL aux normales
     // inversées — cas fréquent selon le logiciel d'export).
     // Rendu d'OrcaSlicer (ombrage de Gouraud à deux lumières fixées à la caméra), cf. orcaModelMaterial.ts.
-    r.material = createOrcaModelMaterial("stlDefaultMat", scene, new BABYLON.Color3(0.6, 0.65, 0.7));
+    r.material = createOrcaModelMaterial("stlDefaultMat", scene, defaultModelColor());
   }
   return boundingInfo;
 }
@@ -272,12 +277,18 @@ function setupOnImportModel(st: ViewportState) {
   Object.assign(st, { onImportModel });
 }
 
+/** Tous les modèles, ou ceux du plateau actif quand la commande vient d'une touche du plateau. */
+function scopedModels(st: ViewportState, e: Event | undefined) {
+  const plateOnly = (e as CustomEvent<{ plateOnly?: boolean } | null> | undefined)?.detail?.plateOnly === true;
+  return plateOnly ? activePlateModels(st) : Array.from(st.modelsRef.current);
+}
+
 function setupOnSelectAll(st: ViewportState) {
-  const { modelsRef, onImportModel, selectedMeshesRef, setSelectedMeshName, updateHighlight } = st;
+  const { onImportModel, selectedMeshesRef, setSelectedMeshName, updateHighlight } = st;
   window.addEventListener('apex-import-model', onImportModel);
 
-  const onSelectAll = () => {
-    const all = Array.from(modelsRef.current);
+  const onSelectAll = (e?: Event) => {
+    const all = scopedModels(st, e);
     if (all.length === 0) return;
     selectedMeshesRef.current = new Set(all);
     updateHighlight();
@@ -288,7 +299,7 @@ function setupOnSelectAll(st: ViewportState) {
   window.addEventListener('apex-select-all-models', onSelectAll);
 
   const onRequestSliceModels = () => {
-    const models = Array.from(modelsRef.current);
+    const models = activePlateModels(st);
     const names = models.map((mesh) => mesh.name);
     // Triangles réels du plateau (fenêtre « Lancer la découpe », seuil de sécurité), hiérarchie comprise.
     let triangles = 0;
@@ -302,7 +313,7 @@ function setupOnSelectAll(st: ViewportState) {
   };
 
   const onSliceAllModels = () => {
-    const allModels = Array.from(modelsRef.current);
+    const allModels = activePlateModels(st);
     if (allModels.length === 0) return;
 
     selectedMeshesRef.current = new Set(allModels);
@@ -313,14 +324,16 @@ function setupOnSelectAll(st: ViewportState) {
 }
 
 function setupOnExportPlateStl(st: ViewportState) {
-  const { PLATE_SURFACE_Y, modelsRef, onRequestSliceModels, onSliceAllModels } = st;
+  const { PLATE_SURFACE_Y, onRequestSliceModels, onSliceAllModels } = st;
   // Plateau exporté en STL pour le moteur (cf. utils/plateStl.ts) : géométrie en repère monde.
   const onExportPlateStl = (e: Event) => {
     const resolve = (e as CustomEvent<{ resolve: (stl: Uint8Array | null) => void }>).detail?.resolve;
     if (!resolve) return;
     try {
       const parts: PlatePart[] = [];
-      modelsRef.current.forEach((root) => {
+      // Le moteur travaille autour de (0, 0) : le plateau actif y est ramené.
+      const origin = activeOrigin();
+      activePlateModels(st).forEach((root) => {
         if (root.isDisposed()) return;
         for (const mesh of [root, ...root.getChildMeshes(false)]) {
           if (!mesh.isVisible || mesh.getTotalVertices() === 0) continue;
@@ -332,7 +345,7 @@ function setupOnExportPlateStl(st: ViewportState) {
           const v = new BABYLON.Vector3();
           for (let i = 0; i < local.length; i += 3) {
             BABYLON.Vector3.TransformCoordinatesFromFloatsToRef(local[i], local[i + 1], local[i + 2], world, v);
-            positions[i] = v.x; positions[i + 1] = v.y; positions[i + 2] = v.z;
+            positions[i] = v.x - origin.x; positions[i + 1] = v.y; positions[i + 2] = v.z - origin.z;
           }
           parts.push({ positions, indices, mirrored: world.determinant() < 0 });
         }
@@ -354,11 +367,10 @@ function setupOnExportPlateStl(st: ViewportState) {
 }
 
 function setupOnDeleteAll(st: ViewportState) {
-  const { modelsRef } = st;
-  const onDeleteAll = () => {
-    const all = Array.from(modelsRef.current);
+  const onDeleteAll = (e?: Event) => {
+    const all = scopedModels(st, e);
     if (all.length === 0) return;
-    if (!window.confirm(`Voulez-vous vraiment supprimer les ${all.length} modèle(s) du plateau ?`)) return;
+    if (!window.confirm(`Voulez-vous vraiment supprimer les ${all.length} modèle(s) ?`)) return;
     removeModels(st, all);
   };
   window.addEventListener('apex-delete-all-models', onDeleteAll);

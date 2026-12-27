@@ -42,7 +42,6 @@ const FRAME = 'M9.5 20H18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8.5';
 const TRIANGLE = 'M4.6 16.6 12 4l8.75 15.5H9';
 const CUBE = 'M3.8 13.5V7.25L12 2.5l8.2 4.75v9.5L12 21.5 7.7 19M3.8 7.25 12 12l8.2-4.75M12 12v9.5';
 const EYE = 'M7 17c1.6 1 3.3 1.5 5 1.5 3.5 0 7-2 9.5-6.5C19 7.5 15.5 5.5 12 5.5S5 7.5 2.5 12';
-const SPEAKER = 'M3.5 9.5v5H7l5 4.5V5L7 9.5z';
 const FUNNEL = 'M3.5 4.5h13L11.5 11v6.5l-3 1.5V11z';
 const BRACKETS = 'M3.5 8V5.5a2 2 0 0 1 2-2H8M16 3.5h2.5a2 2 0 0 1 2 2V8M20.5 16v2.5a2 2 0 0 1-2 2H16';
 
@@ -65,7 +64,6 @@ export const GLYPHS = {
   'panel-left': { d: `${FRAME}M9.5 4v16` },
   search: { d: `${ring(10.5, 10.5, 6.5)}M15.5 15.5l5 5` },
   'scan-search': { d: `${BRACKETS}M8 20.5H6.5M3.5 16v2${ring(11.5, 11.5, 3.5)}M14 14l2.5 2.5` },
-  maximize: { d: 'M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5' },
 
   // États et lecture
   'circle-check': { d: `${CIRCLE}M8 12.2l3 3 5-6` },
@@ -95,8 +93,6 @@ export const GLYPHS = {
       )
       .join(''),
   },
-  'volume-on': { d: `${SPEAKER}M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12` },
-  'volume-off': { d: `${SPEAKER}M16 9.5l5 5M21 9.5l-5 5` },
   // Assistant : « Parlez à l'Assistant », la voix que l'Assistant écoute : la capsule est une facette pleine taillée comme les
   // emblèmes Element, l'étrier qui la recueille est un ruban à pans droits, coupé net, posé sur son pied.
   microphone: {
@@ -218,14 +214,8 @@ export const GLYPHS = {
 
   // Modèles, plateau et sélection
   box: { d: CUBE },
-  'cube-plus': {
-    d: 'M3.8 13.5V7.25L12 2.5l8.2 4.75V12M3.8 7.25 12 12l8.2-4.75M12 12v9.5L7.7 19M18 15v6M15 18h6',
-  },
   'select-all': { d: `${BRACKETS}M8 20.5H6.5M3.5 16v2` },
   'layout-grid': { d: 'M4 4h6v6H4zM14 4h6v6h-6zM14 14h6v6h-6zM4 17v-3h6v6H7' },
-  arrange: { d: `${FRAME}M8 8h4v4H8zM13.5 13h3v3h-3z` },
-  // Couper : la pièce (cadre ouvert en bas à gauche) traversée par le trait de coupe en pointillés.
-  cut: { d: 'M7.5 19.5H19a2 2 0 0 0 2-2v-11a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2V16M3 12h3M8 12h3M13 12h3M18 12h3' },
   pointer: { d: 'M5 4l5.5 15 2.3-6.2L19 10.5z' },
   'pointer-select': {
     d: 'M12 12l3 8.5 1.6-3.9 3.9-1.6zM4 9V6a2 2 0 0 1 2-2h3M13 4h3a2 2 0 0 1 2 2v2M4 13v3a2 2 0 0 0 2 2h2',
@@ -237,7 +227,6 @@ export const GLYPHS = {
   'filter-plus': { d: `${FUNNEL}M18 14v6M15 17h6` },
   'filter-check': { d: `${FUNNEL}M14.5 17l2.3 2.3 4.2-4.6` },
   'filter-x': { d: `${FUNNEL}M15.5 14.5l5 5M20.5 14.5l-5 5` },
-  bricks: { d: `${FRAME}M4 9.5h16M4.5 14.5H20M10 4v5.5M15 9.5v5M10.5 14.5V20` },
 
   // Esquisse et modélisation
   circle: { d: CIRCLE },
@@ -269,6 +258,337 @@ export const GLYPHS = {
       1.2,
     ),
   },
+
+  // Outils du plateau (relevés dans l’aperçu Fidèle, dessins à valider)
+  'plaque-plus': {
+    d: 'M12 3v9M7.5 7.5h9',
+    solid: facet(
+      [
+        [5.5, 15],
+        [22, 15],
+        [18.5, 21],
+        [2, 21],
+      ],
+      0.6,
+    ),
+  }, // un plateau de plus
+  'plaque-avant': {
+    d: 'M8 11V4h9v7M12.5 7v10',
+    solid: facet(
+      [
+        [5.5, 18],
+        [22, 18],
+        [20, 21.5],
+        [2, 21.5],
+      ],
+      0.6,
+    ),
+  }, // le plateau passe devant
+  'instance-plus': {
+    d: 'M4 14V4h10M17 13v8M13 17h8',
+    solid: facet(
+      [
+        [7, 7],
+        [15, 7],
+        [15, 11],
+        [11, 11],
+        [11, 15],
+        [7, 15],
+      ],
+      0.6,
+    ),
+  }, // une copie de plus
+  'instance-moins': {
+    d: 'M4 14V4h10M13 17h8',
+    solid: facet(
+      [
+        [7, 7],
+        [15, 7],
+        [15, 11],
+        [11, 11],
+        [11, 15],
+        [7, 15],
+      ],
+      0.6,
+    ),
+  }, // une copie de moins
+  orienter: {
+    d: 'M4 9a8 8 0 0 1 13-4.5M17.5 1.5V6H13',
+    solid: facet(
+      [
+        [4, 19],
+        [12, 8.5],
+        [21, 15.5],
+        [18, 21],
+        [4, 21],
+      ],
+      0.6,
+    ),
+  }, // la pièce bascule vers sa meilleure pose
+  'poser-face': {
+    d: 'M12 2.5v6M8.5 5.5L12 9l3.5-3.5',
+    solid: facet(
+      [
+        [6, 12],
+        [18, 12],
+        [22, 20.5],
+        [2, 20.5],
+      ],
+      0.6,
+    ),
+  }, // une face descend sur le plateau
+  booleen: {
+    d: 'M10 15H3.5V3.5H15V9',
+    solid: facet(
+      [
+        [12, 11.5],
+        [21, 11.5],
+        [21, 21],
+        [9, 21],
+        [9, 18],
+        [12, 18],
+      ],
+      0.6,
+    ),
+  }, // deux volumes qui se combinent
+  'diviser-objets': {
+    d: 'M12 2v4M12 9v4M12 16v6',
+    solid:
+      facet(
+        [
+          [2, 7],
+          [9, 7],
+          [9, 17],
+          [2, 17],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [15, 7],
+          [22, 7],
+          [22, 17],
+          [15, 17],
+        ],
+        0.6,
+      ),
+  }, // deux objets distincts
+  'diviser-pieces': {
+    d: 'M8 21H3V3h18v18h-5',
+    solid:
+      facet(
+        [
+          [6.5, 7],
+          [11, 7],
+          [11, 17],
+          [6.5, 17],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [13, 7],
+          [17.5, 7],
+          [17.5, 17],
+          [13, 17],
+        ],
+        0.6,
+      ),
+  }, // deux pièces dans le même objet
+  assembler: {
+    d: 'M3 21V13h5v-3h8v3h5v8',
+    solid: facet(
+      [
+        [9.5, 2.5],
+        [14.5, 2.5],
+        [14.5, 7.5],
+        [9.5, 7.5],
+      ],
+      0.6,
+    ),
+  }, // une pièce descend dans son logement
+  'vue-assemblage': {
+    d: 'M12 10v5M4 21h5M15 21h5',
+    solid:
+      facet(
+        [
+          [7, 2.5],
+          [17, 2.5],
+          [17, 8],
+          [7, 8],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [6, 16.5],
+          [18, 16.5],
+          [18, 19],
+          [6, 19],
+        ],
+        0.6,
+      ),
+  }, // pièces écartées, dans l'axe
+  simplifier: { d: 'M7 19H3L12 4l9 15H11', solid: dot(12, 13.5, 2.2) }, // peu de triangles
+  mesurer: {
+    d: 'M3 4v16M21 4v16M6 12h12',
+    solid:
+      facet(
+        [
+          [5, 12],
+          [9, 9],
+          [9, 15],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [19, 12],
+          [15, 9],
+          [15, 15],
+        ],
+        0.6,
+      ),
+  }, // une cote entre deux faces
+  'peindre-couleur': {
+    d: 'M20.5 3.5L12 12',
+    solid: facet(
+      [
+        [9.5, 11.5],
+        [13, 15],
+        [8, 21],
+        [2.5, 21.5],
+        [4.5, 15],
+      ],
+      0.6,
+    ),
+  }, // un pinceau chargé
+  'peindre-supports': {
+    d: 'M20.5 2.5L13 10M5 21v-6M10 21v-6',
+    solid: facet(
+      [
+        [2.5, 9.5],
+        [12, 12],
+        [2.5, 13.5],
+      ],
+      0.6,
+    ),
+  }, // pinceau sur un porte-à-faux et ses piliers
+  'peindre-couture': { d: 'M6 20.5V3.5h12v17', solid: dot(12, 6, 1.4) + dot(12, 10.5, 1.4) + dot(12, 15, 1.4) + dot(12, 19.5, 1.4) }, // la ligne de départs sur la paroi
+  'surface-irreguliere': {
+    d: 'M2.5 9l3-3.5 2.5 4L11 5l3 4.5L16.5 6l2.5 3.5 2.5-3',
+    solid: facet(
+      [
+        [2.5, 13],
+        [21.5, 13],
+        [21.5, 20.5],
+        [2.5, 20.5],
+      ],
+      0.6,
+    ),
+  }, // paroi rugueuse
+  'relief-texture': {
+    d: 'M2.5 7h4v-3h4v3h4v-3h4v3h3',
+    solid: facet(
+      [
+        [2.5, 11],
+        [7, 11],
+        [7, 14],
+        [11.5, 14],
+        [11.5, 11],
+        [16, 11],
+        [16, 14],
+        [21.5, 14],
+        [21.5, 20.5],
+        [2.5, 20.5],
+      ],
+      0.6,
+    ),
+  }, // l'image creuse la matière
+  'texte-relief': {
+    d: 'M5 6V3.5h14V6M12 3.500V14',
+    solid: facet(
+      [
+        [5.5, 16.5],
+        [22, 16.5],
+        [18.5, 21],
+        [2, 21],
+      ],
+      0.6,
+    ),
+  }, // une lettre dressée sur une face
+  'dessin-svg': {
+    d: 'M5 17C5 7 19 17 19 7',
+    solid:
+      facet(
+        [
+          [3, 18],
+          [7, 18],
+          [7, 22],
+          [3, 22],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [17, 2],
+          [21, 2],
+          [21, 6],
+          [17, 6],
+        ],
+        0.6,
+      ),
+  }, // une courbe entre deux points
+  oreilles: { d: 'M8 16V5h8v11', solid: dot(5, 19, 3) + dot(19, 19, 3) }, // pastilles aux angles de la pièce
+  'couche-variable': {
+    d: 'M3 20h18M3 16h18',
+    solid:
+      facet(
+        [
+          [3, 3],
+          [21, 3],
+          [21, 7],
+          [3, 7],
+        ],
+        0.6,
+      ) +
+      facet(
+        [
+          [3, 9.5],
+          [21, 9.5],
+          [21, 12.5],
+          [3, 12.5],
+        ],
+        0.6,
+      ),
+  }, // couches épaisses puis fines
+  connexion: { d: 'M3 10a13 13 0 0 1 18 0M7 14.500a7 7 0 0 1 10 0', solid: dot(12, 19, 2) }, // liaison sans fil avec la machine
+  'filament-mixte': {
+    d: 'M4 3v5c0 4 8 4 8 8v5',
+    solid: facet(
+      [
+        [18, 3],
+        [21, 3],
+        [21, 10],
+        [15, 15],
+        [15, 11],
+      ],
+      0.6,
+    ),
+  }, // deux brins qui se rejoignent
+  tableau: { d: 'M7 20.500H3v-17h18v17H10M3 9h18M9.5 9v11.5', solid: '' }, // un objet par ligne
+  comparer: {
+    d: 'M8 20.500H3v-17h6v14M15 6.500v14h6v-17h-3',
+    solid: facet(
+      [
+        [11, 3],
+        [13, 3],
+        [13, 21],
+        [11, 21],
+      ],
+      0.6,
+    ),
+  }, // deux préréglages face à face
 } satisfies Record<string, ApexGlyph>;
 
 export type ApexGlyphName = keyof typeof GLYPHS;

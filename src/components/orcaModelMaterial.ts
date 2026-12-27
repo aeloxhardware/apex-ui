@@ -12,6 +12,7 @@
  * Les directions des lumières ont donc leur composante Z inversée.
  */
 import * as BABYLON from 'babylonjs';
+import { readPlateLook } from '@/utils/plateLook';
 
 const VERTEX = `
 precision highp float;
@@ -85,3 +86,7 @@ export function createOrcaModelMaterial(name: string, scene: BABYLON.Scene, colo
   });
   return material;
 }
+
+/** Teinte d'un modèle importé sans matière : gris clair sur le plateau du thème Fidèle, gris bleuté sur le disque de verre. */
+export const defaultModelColor = (): BABYLON.Color3 =>
+  readPlateLook().kind === 'flat' ? BABYLON.Color3.FromHexString('#c4cad3') : new BABYLON.Color3(0.6, 0.65, 0.7);

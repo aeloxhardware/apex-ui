@@ -9,6 +9,7 @@ import { onApex } from '@/events/apexEvents';
 import { HeatFieldIndex, heatStartScene, heatSurfaceAttributes } from '@/utils/heatFieldSurface';
 import { HEAT_FIELD_ATTRIBUTES, HEAT_FIELD_FRAGMENT, HEAT_FIELD_UNIFORMS, HEAT_FIELD_VERTEX } from './heatFieldShaders';
 import { plateBottom } from './viewportTetPreview';
+import { activeOrigin, activePlateModels } from './plateModels';
 import type { ViewportState } from './viewportState';
 
 const NAME = 'apexHeatField';
@@ -55,8 +56,8 @@ function surfaceCopy(scene: BABYLON.Scene, source: BABYLON.AbstractMesh, field: 
 function modelSurfaces(st: ViewportState): { roots: BABYLON.AbstractMesh[]; parts: BABYLON.AbstractMesh[] } {
   const roots: BABYLON.AbstractMesh[] = [];
   const parts: BABYLON.AbstractMesh[] = [];
-  st.modelsRef.current.forEach((root) => {
-    if (root.isDisposed() || !root.isEnabled()) return;
+  activePlateModels(st).forEach((root) => {
+    if (!root.isEnabled()) return;
     roots.push(root);
     for (const part of [root, ...root.getChildMeshes(false)]) if (part.getTotalVertices() > 0 && part.isVisible) parts.push(part);
   });
@@ -68,11 +69,18 @@ function showHeatField(st: ViewportState, detail: FieldDetail): HeatRun {
   st.stopTetPreview(); // réaffiche les modèles masqués par les tétraèdres ; leur copie chauffée les remplace aussitôt
   // Le départ est le contact avec le plateau : il se pose sur le bas des modèles, comme les tétraèdres.
   const dy = plateBottom(st) - detail.start[2];
-  const field = new HeatFieldIndex(detail.samples, dy);
+  const origin = activeOrigin();
+  const field = new HeatFieldIndex(detail.samples, dy, origin);
   const { roots, parts } = modelSurfaces(st);
-  const material = new BABYLON.ShaderMaterial(NAME, scene, { vertex: NAME, fragment: NAME }, {
-    attributes: HEAT_FIELD_ATTRIBUTES, uniforms: HEAT_FIELD_UNIFORMS,
-  });
+  const material = new BABYLON.ShaderMaterial(
+    NAME,
+    scene,
+    { vertex: NAME, fragment: NAME },
+    {
+      attributes: HEAT_FIELD_ATTRIBUTES,
+      uniforms: HEAT_FIELD_UNIFORMS,
+    },
+  );
   material.backFaceCulling = false;
   const meshes = parts.map((part) => surfaceCopy(scene, part, field)).filter((m): m is BABYLON.Mesh => m !== null);
   let diagonal = 1;
@@ -81,7 +89,8 @@ function showHeatField(st: ViewportState, detail: FieldDetail): HeatRun {
     const box = mesh.getBoundingInfo().boundingBox;
     diagonal = Math.max(diagonal, box.maximumWorld.subtract(box.minimumWorld).length());
   }
-  material.setVector3('heatStart', BABYLON.Vector3.FromArray(heatStartScene(detail.start, dy)));
+  const heatStart = BABYLON.Vector3.FromArray(heatStartScene(detail.start, dy));
+  material.setVector3('heatStart', heatStart.addInPlaceFromFloats(origin.x, 0, origin.z));
   material.setFloat('arrowCell', diagonal / ARROWS_PER_DIAGONAL);
   material.setFloat('time', 0);
   // Les modèles ne s'effacent qu'une fois le shader compilé : un échec laisse les modèles, jamais une scène vide.

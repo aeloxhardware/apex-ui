@@ -218,7 +218,7 @@ function setupUpdatePlateActionVisibility(st: ViewportState) {
     // Caméra sous le plateau : leurs contours blancs flottent autour du verre (cf. plateActionsPolicy.ts).
     plateActionRoot.setEnabled(plateActionsEnabled({
       modeling: st.modelingActive,
-      previewActive: plateActionPreviewActive,
+      previewActive: plateActionPreviewActive || st.flatPlate, // plateau du thème Fidèle : ses touches sont dans PlateLayer.tsx
       aboveCamera: cameraAbovePlate(camera.globalPosition.y, PLATE_SURFACE_Y),
     }));
   };
@@ -239,7 +239,7 @@ function setupUpdatePlateActionVisibility(st: ViewportState) {
   // Enregistré après `onModeChanged` : `modelingActive` est donc déjà à jour ici.
   window.addEventListener('apex-mode-changed', onPlateActionModeChanged);
   window.addEventListener('apex-preview-toggled', onPlateActionPreviewToggled);
-  Object.assign(st, { onPlateActionModeChanged, onPlateActionPreviewToggled });
+  Object.assign(st, { onPlateActionModeChanged, onPlateActionPreviewToggled, updatePlateActionVisibility });
 }
 
 export function setupViewportPlateActions(st: ViewportState) {

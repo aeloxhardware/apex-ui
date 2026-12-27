@@ -1,7 +1,7 @@
 .container {
   position: fixed;
   left: calc(200px + 195px + 12px + 195px + 12px);
-  top: 76px;
+  top: 132px; // 8 px sous le ruban (124 px)
   width: 320px;
   display: flex;
   flex-direction: column;

@@ -2,9 +2,1014 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.3.1.15.0.0.381`**
+**Version actuelle : `alpha-0.2.4.2.0.1.0.479`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.2.0.1.0.479 — 2026-12-27
+
+Commit de l'interface demandé. Numéro repris d'`apex/VERSION` (`alpha-0.2.4.2.0.1.0.477`, moteur R-048 ; 478 pris par son commit suivant), plus élevé que celui de l'interface.
+
+- **Builds** (478 → 479) : un commit, aucun changement de l'application. Correctif et niveaux supérieurs non montés par l'interface : rien de corrigé ni d'ajouté dans ce message.
+
+## alpha-0.2.4.2.0.0.1.476 — 2026-12-27
+
+Demande R-048 envoyée au moteur (`apex`, commit 12ccdb5) ; `apex/VERSION` et `VERSIONS.md` alignés.
+
+- **Builds** (475 → 476) : envoi d'une demande, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.475 — 2026-12-27
+
+Demande au moteur rédigée (non envoyée) : `research/refonte-ui/DEMANDE_MOTEUR_REGIONS.md`. Fonctions de régions non écrites : l'interface ne reçoit aucune région. Suppression des modèles d'essai bloquée par la protection de l'outil.
+
+- **Builds** (474 → 475) : un document, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté dans l'application.
+
+## alpha-0.2.4.2.0.0.1.474 — 2026-12-27
+
+Bilan demandé : le nommage intelligent des zones ne vaut pas le coup pour l'instant.
+
+- **Builds** (473 → 474) : une question, aucun changement. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.473 — 2026-12-27
+
+Résultat du GAR-Lite 9B avec réflexion sur le Benchy : objet non reconnu seul ; prévenu, 3 zones sur 4.
+
+- **Builds** (472 → 473) : résultat d'essai, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.472 — 2026-12-27
+
+Essai du GAR-Lite 9B avec réflexion relancé (hors application).
+
+- **Builds** (471 → 472) : essai en cours, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.471 — 2026-12-27
+
+Modèles d'essai sortis de C: (plein) vers D:\apex_essais_ia ; téléchargement du GAR-Lite 9B. Application inchangée.
+
+- **Builds** (470 → 471) : rangement de fichiers d'essai hors dépôt. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.470 — 2026-12-27
+
+Avis demandé sur un tri multi-modèles et sur un LM dans la segmentation.
+
+- **Builds** (469 → 470) : une question, aucun changement. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.469 — 2026-12-27
+
+Essai hors application : GAR-Lite 4B sur un modèle 3DBenchy retourné ; objet non reconnu, une zone sur quatre bien nommée.
+
+- **Builds** (468 → 469) : essai demandé, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.468 — 2026-12-27
+
+Essai hors application : nommage par étapes (catégorie, objet, partie) avec GAR-Lite 4B, 17/24, comme en réponse directe.
+
+- **Builds** (467 → 468) : essai demandé, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.467 — 2026-12-27
+
+Planche des réponses du 4B (hors dépôt).
+
+- **Builds** (466 → 467) : une image de résultats demandée, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.466 — 2026-12-27
+
+Essai, hors application, de GAR-Lite 2B et 4B pour nommer des régions (24 images fabriquées) : avec liste 17/24 et 22/24 ; sans liste environ 12/24 et 17/24 (jugé à la main).
+
+- **Builds** (465 → 466) : essai demandé, application inchangée. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.465 — 2026-12-27
+
+Question sur le modèle prévu pour nommer les régions de segmentation : rappel de la recommandation (GAR-Lite 2B), rien de modifié dans l'application.
+
+- **Builds** (464 → 465) : une question, aucun changement. Correctif et niveaux supérieurs non montés : rien de corrigé ni d'ajouté.
+
+## alpha-0.2.4.2.0.0.1.464 — 2026-12-27
+
+- Libellé du thème : « Apex x Orca - disposition type Orca Slicer, parfait pour les ordinateurs » (l'ancien « thème
+  d'Orca Slicer » laissait croire qu'il venait de ce projet). `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** (libellé trompeur corrigé), rien d'ajouté : Add-ins et au-dessus non relevés ;
+**Builds** 463 → 464. Demande de l'utilisateur : remplacer par « Disposition type Orca Slicer… ».
+
+## alpha-0.2.4.2.0.0.0.463 — 2026-12-27
+
+- **Thème « Apex Printbed »** (aperçu « Plateau ») : barre unique en haut, rail Machine / Filament / Réglages / Objets / 5 axes,
+  tiroir fermé par défaut, outils en rangs de touches autour du plateau, lecture en bas de la Prévisualisation.
+- **Choix du thème** (Paramètres › Affichage) : « Apex x Orca » (l'ancien Fidèle) ou « Apex Printbed ». « Interface précédente »
+  n'est plus proposée ; ses fichiers restent.
+- Corrigé : les touches et étiquettes du plateau transparaissaient derrière les Paramètres ; les valeurs d'axes se chevauchaient
+  dans le panneau de Prévisualisation, bande repliée.
+- Limites : écrans tactiles non essayés ; pas de curseur vertical de couches (la bande dépliée le remplace) ; la mise à jour
+  renvoie toujours tous les thèmes (`app.asar` en un bloc). Noms du rail et textes nouveaux à valider.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Moyen** (un second thème complet de l'interface, fonction assez importante), les niveaux à droite repartent
+à 0, les deux corrections sont comprises ; Majeur et au-dessus non relevés (mêmes espaces, même moteur) ; **Builds** 462 → 463.
+Demande de l'utilisateur : proposer le choix entre « Apex x Orca » et « Apex Printbed » et intégrer le thème Plateau.
+
+## alpha-0.2.4.1.1.0.0.462 — 2026-12-27
+
+- **Plusieurs plateaux** (thème Fidèle, jusqu’à 36) : « Ajouter une plaque » et la touche × ; grille à emplacements fixes,
+  cage orange sur le plateau actif, les autres estompés ; un clic sur un plateau ou son modèle le choisit. Découpe,
+  import, disposition, « Sélectionner » et « Vider » du plateau portent sur le plateau actif.
+- **Scintillement au zoom** : la tranche du plateau, à 0,05 mm sous le dessus, est descendue à 1 mm.
+- **Étiquettes** « Plaque n » au premier plan.
+- Limites : la répartition par plateau et les plateaux vides ne sont pas conservés à la réouverture d’un projet ; pas
+  encore de nom, verrou ni réglages par plateau, ni découpe de tous les plateaux. `apex/VERSION` non mis à jour.
+
+**Justification** : **Mineur** (0 → 1), Add-ins et Correctif remis à 0, Builds 461 → 462 : une fonction nouvelle
+(plusieurs plateaux), les deux corrections comprises ; Moyen et au-dessus non relevés (pas de nouvel espace ni de
+refonte). Demandes : plateau sélectionnable et plusieurs plateaux, stries au zoom, étiquette au premier plan.
+
+## alpha-0.2.4.1.0.2.1.461 — 2026-12-27
+
+- **Infobulle parasite** : survoler le plateau du thème Fidèle n’affiche plus « flatPlate, Modèle 3D » (le filtre du
+  survol et du clic écarte désormais les maillages `flatPlate*`). Test ajouté. `apex/VERSION` non mis à jour (dépôt absent).
+
+**Justification** : **Correctif** (0 → 1), Builds 460 → 461 : bogue corrigé, rien d’ajouté ; Add-ins et au-dessus non
+relevés. Demande : « attention à l’infobulle » (splash validé).
+
+## alpha-0.2.4.1.0.2.0.460 — 2026-12-27
+
+- Aucun changement de code : application de bureau relancée pour revoir le splash. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (459 → 460), fin de message sans changement. Demande : revoir le splash.
+
+## alpha-0.2.4.1.0.2.0.459 — 2026-12-27
+
+- Aucun changement de code : fin de l’application de bureau signalée. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (458 → 459), fin de message sans changement ; aucune demande nouvelle.
+
+## alpha-0.2.4.1.0.2.0.458 — 2026-12-27
+
+- Aucun changement de code : application de bureau relancée. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (457 → 458), fin de message sans changement. Demande : « relance l’app ».
+
+## alpha-0.2.4.1.0.2.0.457 — 2026-12-27
+
+- Aucun changement de code : fin de l’application de bureau signalée. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (456 → 457), fin de message sans changement ; aucune demande nouvelle.
+
+## alpha-0.2.4.1.0.2.0.456 — 2026-12-27
+
+- **Écran de démarrage** : la sphère d’anneaux n’est plus coupée par la carte, elle déborde sur le bureau à la même place
+  et à la même taille (fenêtre transparente `splash-sphere.cjs` → `splash-rings.html`). Anneaux centrés (ils partaient vers
+  la droite) et ombrés pour rester lisibles sur un bureau clair. `splash-sphere.html` (éclairs) reste inutilisé.
+  `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : **Add-ins** (1 → 2), Builds 455 → 456 : retouche d’un élément existant ; Correctif non relevé (compris
+dans le changement) ; Mineur et au-dessus non relevés (aucune fonction nouvelle). Demande : voir la sphère entière, hors de
+la carte du splash.
+
+## alpha-0.2.4.1.0.1.0.455 — 2026-12-27
+
+- Aucun changement de code : application de bureau lancée. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (454 → 455), fin de message sans changement ; Correctif et au-dessus non relevés.
+Demande : « Lance l’app de bureau ».
+
+## alpha-0.2.4.1.0.1.0.454 — 2026-12-27
+
+- **Panneaux redimensionnables** (thème Fidèle) : le bord du panneau latéral et le haut de la bande du bas se glissent
+  (curseur à deux flèches, double-clic = taille d’origine, flèches du clavier). Tailles bornées, gardées dans les réglages.
+- **Catégories de Traitement repliables** : flèche devant chaque titre (bas = dépliée, haut = cachée), état gardé hors
+  projet (`apex-settings.json` du dossier utilisateur dans l’application de bureau).
+- **Écran de démarrage** : la sphère à éclairs n’est plus lancée, la pile d’anneaux d’avant revient ; le coup de
+  tonnerre part désormais avec la carte. `splash-sphere.cjs` / `.html` restent sur le disque, inutilisés.
+- Textes des infobulles : à valider. `apex/VERSION` non mis à jour (dépôt `apex` absent).
+
+**Justification** : **Add-ins** (0 → 1), Correctif remis à 0, Builds 453 → 454 : petits ajouts à des éléments existants
+(poignées, flèches, retour d’une ancienne animation) ; Mineur et au-dessus non relevés (aucune fonction ni espace
+nouveau). Demandes : redimensionner la bande du bas et le panneau latéral, replier les catégories, enlever les éclairs
+du splash.
+
+## alpha-0.2.4.1.0.0.0.453 — 2026-12-27
+
+- Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés, la session précédente les
+  ayant arrêtés. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (452 → 453), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « relancer ».
+
+## alpha-0.2.4.1.0.0.0.452 — 2026-12-27
+
+- **Interface Fidèle refaite sur l'aperçu A** : barre de menus, onglets, réglages (effet de survol gardé), barre d'outils,
+  plateau à la forme du profil avec ses touches courbes, axes au coin et numéro de plaque, panneau posé à droite en
+  Prévisualisation, pages Appareil, Projet et Calibration. Noms, icônes, aides et états viennent d'un catalogue
+  (`src/shell/fidele/catalogue.json`) ; une commande qui n'agit pas encore porte un petit cercle. Cases à cocher et champs
+  de texte : ceux du slicer. La bande du bas (ordre d'impression, axes) reste celle de l'aperçu D.
+- **Corrigé** : le logo de l'accueil se téléportait à sa place à la fin du démarrage ; il y glisse maintenant.
+- **Corrigé** (les deux interfaces) : le cube de vue montrait l'axe X à la place de l'axe Y (rotation de 90°).
+- Onze réglages du catalogue n'ont pas de texte d'aide : à rédiger. Textes et icônes à valider. Pas essayé dans Electron
+  depuis la refonte. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : **Moyen** relevé (l'interface par défaut change nettement d'aspect et gagne menus, plateau et pages) ;
+Majeur non relevé (ni nouvel espace ni nouveau moteur : c'est la suite de l'interface de la 450) ; les niveaux à droite
+repartent à 0, les deux corrections sont comprises ; **Builds** 451 → 452. Message de l'utilisateur : corriger l'animation
+de démarrage et partir d'une base strictement identique à l'aperçu.
+
+## alpha-0.2.4.0.0.0.0.451 — 2026-12-27
+
+- Aucun changement de code : lancement de l'application de bureau pour l'essai de l'interface Fidèle. `apex/VERSION` et
+  `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (450 → 451), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Message de l'utilisateur : lancer l'application de bureau.
+
+## alpha-0.2.4.0.0.0.0.450 — 2026-12-27
+
+- **Nouvelle interface « Fidèle »** (par défaut) : barre de menus (Fichier, Édition, Affichage, Calibration, Aide), rangée des
+  espaces avec Découper et Exporter, panneau fixe à gauche (imprimante, filaments, traitement), outils au-dessus de la vue 3D,
+  barre d'aide en bas. La vue 3D occupe la place restante et recule quand elle est étroite.
+- **Prévisualisation** : bande du bas (ordre d'impression, inclinaisons, axes, lecture), repliable ; panneau fixe à droite
+  (Coloration, Édition, Fonction). Les régions et les collisions du moteur ne sont pas transmises : la bande le dit.
+- **Thèmes** : Paramètres › Affichage › Thème de l'interface, changement immédiat ; les thèmes autres que Fidèle sont chargés à la
+  demande (ADR 0009). « Interface précédente » reste disponible, temporairement. Le thème Plateau reste à faire.
+- Corrigés au passage : ligne A/B/C de l'outil Couper qui sortait de son panneau ; échelle de Modélisation cachée par l'Assistant.
+- Non essayé dans l'application de bureau (tranchage, édition par nœuds, enregistrement). `apex/VERSION` et `VERSIONS.md` non
+  mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : **Majeur** relevé (3 → 4) : nouvelle fonction importante, la disposition de toute l'interface change et devient
+interchangeable ; les niveaux à droite repartent à 0, **Builds** 449 → 450. Global non relevé : le cœur du logiciel ne change pas,
+et la refonte n'est ni finie (Plateau) ni validée. Message de l'utilisateur : feu vert pour la refonte de l'interface.
+
+## alpha-0.2.3.1.16.14.0.449 — 2026-12-27
+
+- Aucun changement de code : demande notée pour la suite (aperçu des touches autour du plateau sans arrondi), hors du dépôt
+  (`slicer_ux/research/refonte-ui/IDEES.md`). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (448 → 449), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Message de l'utilisateur : proposer demain une version sans
+l'arrondi des touches autour du plateau, rien ce soir.
+
+## alpha-0.2.3.1.16.14.0.448 — 2026-12-27
+
+- Aucun changement de code : trois idées de l'utilisateur pour la refonte notées hors du dépôt (`slicer_ux/research/refonte-ui/IDEES.md`) :
+  Plateau par défaut sur tablette graphique, espace similaire en Modélisation, simulation de la tête avec son modèle exact.
+  `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (447 → 448), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Message de l'utilisateur : trois idées pour le lendemain.
+
+## alpha-0.2.3.1.16.14.0.447 — 2026-12-26
+
+- Aucun changement de code : refonte de l'interface reportée au lendemain. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (446 → 447), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Message de l'utilisateur : « OK, t'as raison. Je suis fatigué. À d'main. ».
+
+## alpha-0.2.3.1.16.14.0.446 — 2026-12-26
+
+- Aucun changement de code : échange sur le moment de commencer la refonte de l'interface. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (445 → 446), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Message de l'utilisateur : « Tu meurs d'envie de le faire, ou on le fait demain? ».
+
+## alpha-0.2.3.1.16.14.0.445 — 2026-12-26
+
+- Aucun changement de code. Direction de la refonte précisée par l'utilisateur : aperçu A (Fidèle) avec la bande du bas de **D** en
+  Prévisualisation (et non celle de C, écrite par erreur en 444), et C (Plateau) en thème au choix dans les Paramètres. Réalisation
+  en attente de son feu vert. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (444 → 445), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Demande de l'utilisateur : corriger le choix du panneau du bas et
+attendre son feu vert avant toute réalisation.
+
+## alpha-0.2.3.1.16.14.0.444 — 2026-12-26
+
+- Aucun changement de code. Direction de la refonte choisie par l'utilisateur : aperçu A (Fidèle), avec le panneau du bas de C en
+  Prévisualisation, et C (Plateau) proposé comme thème dans les Paramètres, chargé séparément du thème principal. Estimation de la
+  durée de réalisation donnée. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (443 → 444), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Demande de l'utilisateur : choix de la direction et durée de
+l'application à l'interface réelle, comparée à celle des quatre aperçus.
+
+## alpha-0.2.3.1.16.14.0.443 — 2026-12-26
+
+- Aucun changement de code : comparaison des modèles qui voient les images pour nommer les régions d'impression, en 2, 4 et 9 milliards de paramètres. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (442 → 443), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : trouver le modèle le plus adapté en 2B ou moins, en 4B et en 7/8/9B.
+
+## alpha-0.2.3.1.16.14.0.442 — 2026-12-26
+
+- Aucun changement de code : recherche des modèles faits pour nommer des objets ou des parties d'objet. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (441 → 442), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « Y a-t-il des modèles qui sont faits pour nommer des choses? ».
+
+## alpha-0.2.3.1.16.14.0.441 — 2026-12-26
+
+- Aucun changement de code : vérification de la capacité des modèles de l'Assistant à lire des images. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (440 → 441), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : savoir si le modèle intégré dans l'interface peut voir les images.
+
+## alpha-0.2.3.1.16.14.0.440 — 2026-12-26
+
+- Aucun changement de code : proposition de nommage des régions d'impression (numéro et repères, renommage à la main, modèle d'IA en option). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (439 → 440), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : comment nommer les régions, avec l'idée d'un modèle de langage.
+
+## alpha-0.2.3.1.16.14.0.439 — 2026-12-26
+
+- Aucun changement de code : explication de l'intérêt de l'aperçu D (Multi-axes). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (438 → 439), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « En fait, l'intérêt de D, c'est quoi? ».
+
+## alpha-0.2.3.1.16.14.0.438 — 2026-12-26
+
+- Aucun changement de code de l'application : quatre aperçus de refonte de l'interface (Fidèle, Couches, Plateau, Multi-axes),
+  tableau de 1 346 fonctions, règle de matériau, écarts, conflits de raccourcis et données à demander au moteur, rangés hors du
+  dépôt (`slicer_ux/research/refonte-ui/apercus/index.html`). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (437 → 438), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Demande de l'utilisateur : quatre aperçus et le tableau des
+fonctions pour choisir une direction, sans toucher au code avant son choix.
+
+## alpha-0.2.3.1.16.14.0.437 — 2026-12-26
+
+- Aucun changement de code : réponse à un remerciement. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (436 → 437), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Message de l'utilisateur : « Merci ».
+
+## alpha-0.2.3.1.16.14.0.436 — 2026-12-26
+
+- Aucun changement de code : prompt de refonte de l'interface adapté à l'état réel d'Apex, rangé hors du dépôt
+  (`slicer_ux/research/refonte-ui/PROMPT_REFONTE_UI.xml`). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` absent de ce poste).
+
+**Justification** : seul **Builds** relevé (435 → 436), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté dans l'application). Demande de l'utilisateur : adapter le prompt de refonte à l'interface
+et aux caractéristiques actuelles, et dire ce qui a été adapté.
+
+## alpha-0.2.3.1.16.14.0.435 — 2026-12-26
+
+- Aucun changement de code : réponse à une question. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt `apex` non cloné
+  sur ce poste ; le dépôt distant est resté à `alpha-0.2.3.1.15.3.0.389`).
+
+**Justification** : seul **Builds** relevé (434 → 435), niveau par défaut d'une fin de message ; Correctif et au-dessus non
+relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « Prêt pour un défi de taille? ».
+
+## alpha-0.2.3.1.16.14.0.434 — 2026-12-26
+
+- Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés, la session précédente les
+  ayant arrêtés. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (433 → 434), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « encore » (relancer l'app de bureau).
+
+## alpha-0.2.3.1.16.14.0.433 — 2026-12-18
+
+- Ruban du haut : les 12 boutons de Préparation (Fichier, Enregistrer, Sons / Sons coupés, imprimante, Importer, Déplacement, Rotation, Échelle, Texture, Couper, Disposer, Caméra) prennent les icônes en couleur du jeu H choisi sur la planche. Nouveau : `src/lib/icons/ribbonArt.tsx`, `ribbonArtTexture.tsx`, `ribbonIcons.tsx` (`RibbonIcon`) et son test. Charte : nouvelle section 7 (exception du ruban).
+- Nettoyage : suppression de `ToolAxisIcons.tsx` et des glyphes devenus inutiles (`volume-on`, `volume-off`, `cube-plus`, `arrange`, `cut`, `bricks`, `maximize`) avec leurs exports.
+- Justification : Add-ins (13 → 14, Correctif à 0, Builds 432 → 433). L'utilisateur a demandé « implémenter les icônes » : ajout d'un composant et de dessins, sans corriger de défaut (pas Correctif), sans changer le fonctionnement ni la structure (pas Mineur ou plus). Dépôt partagé `apex` absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.13.0.432 — 2026-12-18
+
+- Ruban de Préparation : les boutons Sélection (groupe Manipuler) et Ajuster (groupe Vue) sont retirés (`SidebarParts.tsx`). L'outil de sélection existe toujours dans le code, sans bouton. Nettoyage : l'événement `apex-fit-screen` (que plus rien n'émet ni n'écoute) et l'export d'icône `Maximize2` (plus utilisé) sont supprimés.
+- Justification : Add-ins (12 → 13, Correctif à 0, Builds 431 → 432). L'utilisateur a demandé « Supprimer aussi Sélection et Ajuster du vrai ruban » : retrait de deux boutons, petit changement visible, pas un défaut corrigé (pas Correctif), pas assez large pour Mineur ou plus. Dépôt partagé `apex` absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.12.0.431 — 2026-12-18
+
+- Panneau de réglages de Préparation : la ligne de séparation passe de « au-dessus du groupe » à « à droite du titre de section » (le titre, puis un filet fin qui court jusqu'au bord du panneau). Fichier : `CategoriesSidebar.module.scss` (`.sectionGroup`, `.sectionTitle::after`).
+- Justification : Add-ins (11 → 12, Correctif à 0, Builds 430 → 431). L'utilisateur a demandé « Ligne de séparation à droite du titre de section » : petit changement visible, pas un défaut corrigé (pas Correctif), pas assez large pour Mineur ou plus. Dépôt partagé `apex` absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.11.0.430 — 2026-12-18
+
+- Panneau de réglages de Préparation (Qualité, Solidité, Vitesse…) : les groupes de réglages (Hauteur de couche, Largeur de ligne, Couture…) ne sont plus dans des sous-panneaux sombres arrondis. Une simple ligne de séparation fine sépare chaque groupe du précédent (`CategoriesSidebar.module.scss`, `.sectionGroup`). Les lignes de réglage elles-mêmes ne changent pas.
+- Justification : Add-ins (10 → 11, Correctif remis à 0, Builds 429 → 430). L'utilisateur a demandé « Supprimer les grands panneaux de regroupement et simplement utiliser des lignes de séparation » : c'est un petit changement visible du logiciel, pas la correction d'un défaut (donc pas Correctif), et pas assez large pour un Mineur ou plus haut (un seul style de panneau). Le dépôt partagé `apex` est absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.10.0.429 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H : le bouton Ajuster est retiré de la planche du ruban de Préparation ; le groupe Vue ne garde que Caméra. Le texte de la planche dit maintenant 13 boutons et 14 icônes.
+- Justification : Builds seulement (428 → 429). L'utilisateur a demandé « Supprimer aussi Ajuster ». Le travail porte sur la planche de propositions, hors du logiciel : aucun défaut corrigé (pas de Correctif), rien d'ajouté au logiciel (pas d'Add-ins ni plus haut). Le dépôt partagé `apex` est absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.10.0.428 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H : le bouton Sélection est retiré de la planche du ruban de Préparation (groupe Manipuler : Déplacement, Rotation, Échelle, Texture, Couper). Le texte de la planche dit maintenant 14 boutons et 15 icônes.
+- Justification : Builds seulement (427 → 428). L'utilisateur a demandé « Supprimer Sélection ». Le travail porte sur la planche de propositions, hors du logiciel : aucun défaut corrigé (pas de Correctif), rien d'ajouté au logiciel (pas d'Add-ins ni plus haut). Le dépôt partagé `apex` est absent de ce poste : `apex/VERSION` et `VERSIONS.md` non mis à jour.
+
+## alpha-0.2.3.1.16.10.0.427 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H :
+  - Texture : une texture par face du cube, dessinée dans le plan de la face pour suivre la perspective. Briques sur la face
+    avant, feuilles sur le dessus, moletage (losanges croisés) sur le côté. L'échantillon bleu clair est retiré.
+  - Caméra : un œil (amande claire, iris bleu, pupille sombre) remplace l'appareil photo. C'est le même sens que l'icône
+    actuelle du logiciel.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (426 → 427), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demandes de l'utilisateur : « Pour Texture, mettre une texture brique sur une face, une texture
+feuille sur l'autre et moletage sur la troisième » et « Garder un œil pour la caméra ».
+
+## alpha-0.2.3.1.16.10.0.426 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H :
+  - Déplacement et Échelle : l'axe vert est rallongé à mi-chemin entre ses deux longueurs précédentes (17 → 20 unités).
+  - Échelle : les carrés n'ont plus de contour (poignées rouge, verte et bleue, et origine blanche).
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (425 → 426), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « trop courts maintenant ; supprimer les contours des carrés de
+Échelle ».
+
+## alpha-0.2.3.1.16.10.0.425 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H :
+  - Déplacement et Échelle : l'axe vert, en diagonale, est raccourci de 24 à 17 unités. Il paraît maintenant de la même longueur
+    que les axes rouge et bleu, comme un axe vu en fuite.
+  - Échelle : les traits d'axe sont en pointillés blancs. Les poignées carrées gardent les couleurs rouge, vert et bleu.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (424 → 425), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Pour Déplacement et Échelle l'axe vert est plus long ; mettre les
+traits d'axe en pointillés blancs dans Échelle ».
+
+## alpha-0.2.3.1.16.10.0.424 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H : le cube est retiré de Déplacement, Rotation et Échelle.
+  - Déplacement : trois flèches X rouge, Y vert, Z bleu, partant d'une origine hexagonale blanche.
+  - Rotation : les trois anneaux A, B, C seuls, avec un point blanc au centre.
+  - Échelle redessinée : les trois axes rouge, vert et bleu, chacun terminé par une poignée carrée, avec une origine carrée
+    blanche.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (423 → 424), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Pour Déplacement, Rotation et Échelle, supprimer le cube. Revoir
+aussi Échelle avec les axes RVB ».
+
+## alpha-0.2.3.1.16.10.0.423 — 2026-12-18
+
+- Propositions d'icônes du ruban, jeu H, « Rotation » : trois anneaux autour de la pièce, comme un outil de rotation.
+  - A (autour de X) est rouge, B (autour de Y) vert, C (autour de Z) bleu, aux couleurs des axes de Déplacement.
+  - La moitié arrière des anneaux rouge et bleu passe derrière la pièce.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (422 → 423), le niveau par défaut. Le travail porte sur une proposition hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « pour l'icône rotation, utilise 3 cercles rouge, vert et bleu
+représentant les axes A, B et C ».
+
+## alpha-0.2.3.1.16.10.0.422 — 2026-12-17
+
+- Colonne gauche de Préparation :
+  - L'arborescence des modèles est masquée (`MODEL_TREE_VISIBLE = false` dans `ModelStatusBox.tsx`). Son code est conservé ;
+    un seul drapeau suffit pour la remettre.
+  - L'AMS est réduit à ×0,8, comme les panneaux latéraux (`zoom` sur `.card`, `AmsCard.module.scss`). La colonne mesure la
+    taille réduite : les catégories et le panneau de réglages remontent d'autant.
+
+  Non vérifié à l'écran. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** est relevé (9 → 10, Correctif remis à 0), ainsi que **Builds** (421 → 422). Ce sont deux
+réglages d'interface demandés, pas des défauts corrigés, donc pas Correctif. Aucune fonction n'est ajoutée, donc ni Mineur ni
+au-dessus. Demande de l'utilisateur : « Masquer l'arborescence des modèles. Réduire l'échelle de l'AMS ».
+
+## alpha-0.2.3.1.16.9.1.421 — 2026-12-17
+
+- Barre des catégories de Préparation : la barre est resserrée à l'horizontale pour que les cinq onglets tiennent dans la
+  pilule de 360 px sans couper « Autres ».
+  - Écart entre les onglets : 6 → 0 px.
+  - Marge de chaque côté du texte : 12 → 7 px.
+  - La barre de soulignement suit (retrait de 8 → 5 px).
+
+  Hauteur inchangée, car elle est calée sur le verre animé (`PILL`). Non vérifié à l'écran. `apex/VERSION` n'est pas poussé
+  (dépôt `apex` absent).
+
+**Justification** : **Correctif** est relevé (0 → 1), ainsi que **Builds** (420 → 421). Le changement corrige un défaut
+d'affichage, le dernier onglet coupé, aggravé par le passage du texte à 14 px. Rien n'est ajouté, donc ni Add-ins ni au-dessus.
+Demande de l'utilisateur : « Réduire la taille du menu horizontal ».
+
+## alpha-0.2.3.1.16.9.0.420 — 2026-12-17
+
+- Panneau de réglages de Préparation : les tailles de texte sont inversées (`CategoriesSidebar.module.scss`).
+  - Les onglets de catégorie (Qualité, Solidité, Vitesse, Supports, Autres) passent de 12 à 14 px.
+  - Le contenu du menu passe de 14 à 12 px : titres de section, libellés, valeurs et champs.
+
+  Non vérifié à l'écran. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** est relevé (8 → 9, Correctif remis à 0), ainsi que **Builds** (419 → 420). C'est un petit
+réglage d'aspect demandé, pas la correction d'un défaut : ni Correctif seul, ni Mineur ou au-dessus, puisqu'aucune fonction
+n'est ajoutée. Demande de l'utilisateur : « Inverser les tailles des textes rouge et bleu » (onglets de catégorie et contenu du
+menu).
+
+## alpha-0.2.3.1.16.8.2.419 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu H :
+  - Le raffinage « pièce toujours vue tranchée » de 418 est abandonné : retour aux icônes de 417 (cubes orange).
+  - Rendu mat : plus aucun dégradé (acier, pavillon, caisson, lecteur, appareil, bloc bas de Couper, chacun ramené à sa teinte
+    moyenne) ni reflet blanc. La charte H est mise à jour.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (418 → 419), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Supprimer l'histoire de la pièce toujours en vue tranchée […]
+commencer par supprimer l'effet brillant ».
+
+## alpha-0.2.3.1.16.8.2.418 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu H : raffinage du ruban de Préparation. La pièce est toujours vue tranchée : une pile de
+  couches, coin chanfreiné, léger décalage entre couches tiré au hasard avec une graine fixe. Elle remplace le cube en perspective
+  répété partout.
+  - Sons : une grille de haut-parleur et des barres de niveau. Sons coupés : les mêmes barres, à plat.
+  - Importer : la dernière couche se pose sur la pile.
+  - Rotation : l'anneau passe derrière la pièce.
+  - Échelle : des cotes de plan.
+  - Texture : peau rugueuse sur la pièce et échantillon de maille.
+  - Disposer : pièces emboîtées.
+  - Caméra : le champ de vision vise la pièce.
+  - Ajuster : la pièce est recentrée dans le cadre.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (417 → 418), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Bien regarder les icônes, puis les raffiner pour qu'elles soient plus
+originales » (et la question sur les données aléatoires).
+
+## alpha-0.2.3.1.16.8.2.417 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu H :
+  - « Couper » est redessiné d'après le modèle fourni par l'utilisateur : un bloc vu de face, coupé à l'horizontale. La tranche
+    du haut est orange, celle du bas en acier gris, avec une ligne de coupe rouge en pointillés entre les deux.
+  - Toutes les pièces (cubes) passent du vert à l'orange (#f97316). La pièce en cours d'impression et le fil de l'icône
+    Imprimante aussi, puisqu'ils sont la même matière.
+  - La charte H et la planche du ruban sont mises à jour.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (416 → 417), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Pour l'icône Couper s'inspirer de celle-ci mais avec des pointillés
+rouges et le bleu en orange. Mettre tous les cubes verts des icônes en orange ».
+
+## alpha-0.2.3.1.16.8.2.416 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu **H « Couleur libre »** : toute la barre de l'espace Préparation est maintenant dessinée,
+  soit 16 icônes pour 15 boutons. Les 11 nouvelles : Sons, Importer, Sélection, Déplacement, Rotation, Échelle, Texture, Couper,
+  Disposer, Caméra, Ajuster.
+  - Les couleurs restent les mêmes d'une icône à l'autre : axes X rouge, Y vert, Z bleu ; pièce imprimée en vert ; sélection et
+    vue en bleu clair ; transformation en or.
+  - Une planche « Ruban de Préparation » les montre dans le ruban à 32 et 40 px, et en détail à 96 px.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (415 → 416), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Générer les icônes H pour toute la barre de l'espace Préparation ».
+
+## alpha-0.2.3.1.16.8.2.415 — 2026-12-17
+
+- Intro d'Accueil : le logo ne « surgit » plus dans le panneau d'identité. Il se déplace jusqu'à son emplacement, et les
+  panneaux apparaissent **pendant** son vol (avant, ils n'apparaissaient qu'une fois le logo arrivé, et le logo du panneau
+  surgissait d'un coup).
+  - `HomeLogoIntro` signale le début du vol (`onFlightStart`) ; `HomePanel` affiche alors panneaux, verre et crédits.
+  - La lueur du logo volant s'éteint pendant le trajet, pour que le relais avec le logo du panneau (sans lueur) ne se voie pas.
+  - Animations réduites ou intro déjà jouée : inchangé (aucune intro).
+
+`apex/VERSION` n'est pas poussé (dépôt `apex` absent). Non testé à l'écran.
+
+**Justification** : **Correctif** est relevé (1 → 2) : l'intro ne faisait pas ce qui était voulu (logo qui apparaît, panneaux
+en retard), c'est une correction de comportement, sans nouvelle fonction. **Add-ins** n'est pas relevé : aucun bouton ni
+élément nouveau. Builds relevé aussi (414 → 415). Demande de l'utilisateur : « au démarrage l'icône doit se déplacer ici, pas
+apparaître, se déplacer au milieu et disparaître pendant que les panneaux apparaissent ».
+
+## alpha-0.2.3.1.16.8.1.414 — 2026-12-17
+
+- Propositions d'icônes du ruban : nouveau jeu **H, « Couleur libre »**, réservé au ruban et à un affichage en grand. Il a sa
+  propre charte.
+  - Grille de 48 ; traits fins de 0,4 à 1,2 ; aucune courbe.
+  - Une couleur par matière : acier en dégradé, données et machine en bleu, contacts en or, matière imprimée en vert,
+    coupure en rouge.
+  - Plus de détails : étiquettes, broches, fente et voyant, membrane, ventilateur de tête, couches, plateau chauffant, écran
+    et molette.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (413 → 414), le niveau par défaut. Le travail porte sur une proposition hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « plus de couleur. En fait couleur libre, autorisation d'utiliser les
+traits fins et tout, puisque ces icônes seront affichées dans la barre supérieure uniquement et en gros ».
+
+## alpha-0.2.3.1.16.8.1.413 — 2026-12-17
+
+- Aucun changement de code : application de bureau Electron relancée sur le serveur Vite du port 8936, fenêtre « Apex Studio »
+  ouverte. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (412 → 413), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « encore » (relancer l'app de bureau).
+
+## alpha-0.2.3.1.16.8.1.412 — 2026-12-17
+
+- Propositions d'icônes du ruban : nouveau jeu **G, « Dessin technique coloré »**, variante de F avec sa propre charte.
+  - **Plus de détails :** lignes d'écriture sur la feuille et la carte, rebord du tiroir, fente du lecteur, couches de la pièce,
+    membrane du haut-parleur.
+  - **Aucune courbe :** le Ø devient un octogone, les vis des hexagones, les voyants des carrés.
+  - **Deux couleurs qui ont un sens :** bleu acier pour ce qui circule (données, matière, tête) et rouge pour l'état coupé.
+    L'orange reste réservé à la mise en valeur.
+
+  F est conservé sur la planche pour comparer. Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé
+  (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (411 → 412), le niveau par défaut. Le travail porte sur une proposition hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Et si on mettait un peu de couleur et plus de détails encore dans ces
+icônes, avec moins d'arrondis ».
+
+## alpha-0.2.3.1.16.8.1.411 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu « Dessin technique », « Sons coupés » : la barre du Ø s'arrête au cercle (extrémités
+  coupées net) au lieu d'en dépasser en haut à droite et en bas à gauche. Aucune icône du logiciel n'est remplacée.
+  `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (410 → 411), le niveau par défaut. Le travail porte sur une proposition hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « ça dépasse toujours », avec des flèches sur les extrémités de la barre
+du Ø.
+
+## alpha-0.2.3.1.16.8.1.410 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu « Dessin technique » :
+  - « Enregistrer » : la carte SD est élargie (10 → 12) et porte maintenant 4 broches au lieu de 3 ;
+  - « Sons coupés » : les angles du pavillon sont coupés net (jonction en biseau). Le trait ne dépasse plus en pointe en haut
+    et en bas.
+
+  Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (409 → 410), le niveau par défaut. Le travail porte sur des propositions hors du
+logiciel, dont le code ne change pas. Ni Correctif ni les niveaux au-dessus ne sont relevés : aucun défaut du logiciel n'est
+corrigé et rien n'y est ajouté. Demande de l'utilisateur : « Élargir la carte SD pour y mettre 4 broches et ne pas faire dépasser
+le strike du panneau du haut parleur ».
+
+## alpha-0.2.3.1.16.8.1.409 — 2026-12-17
+
+- Propositions d'icônes du ruban, jeu « Dessin technique » : l'icône « Sons coupés » reprend la construction du jeu
+  « Géométrie » (boîtier, pavillon et Ø) dans le trait de « Dessin technique » (trait de 1,5, boîtier chanfreiné). Le Ø devient le
+  symbole du diamètre des plans. Charte du jeu mise à jour. Aucune icône du logiciel n'est remplacée. `apex/VERSION` n'est pas
+  poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (408 → 409), le niveau par défaut. Le travail porte sur une proposition hors du
+logiciel, dont le code ne change pas. Correctif n'est pas relevé car aucun défaut du logiciel n'est corrigé ; Add-ins et les
+niveaux au-dessus ne le sont pas car rien n'est ajouté. Demande de l'utilisateur : « Dans "dessin technique", rendre l'icône du
+haut-parleur comme celle de "géométrie" mais avec le skin "dessin technique" ».
+
+## alpha-0.2.3.1.16.8.1.408 — 2026-12-17
+
+- Icônes du ruban : les six propositions refaites. Ce sont maintenant six constructions et six métaphores différentes, et non
+  plus six variantes de trait autour des mêmes formes :
+  - Tranches (tout en couches horizontales) ;
+  - Touches (pictogramme découpé dans une touche de clavier) ;
+  - Volumes (isométrie ombrée) ;
+  - Géométrie (primitives cercle, carré, triangle) ;
+  - Signalétique pleine (aplats évidés, avec une imprimante redessinée en colonne avec bobine) ;
+  - Dessin technique (trait fin, chanfreins).
+
+  Les propositions sont sur la planche à part, chacune avec sa charte. Aucune icône du logiciel n'est remplacée tant que
+  l'utilisateur n'a pas choisi. `apex/VERSION` n'est pas poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** est relevé (407 → 408), le niveau par défaut. Le code et l'aspect du logiciel ne changent pas :
+le travail est hors du logiciel (propositions sur une planche). Correctif n'est pas relevé car aucun défaut du logiciel n'est
+corrigé ; Add-ins et les niveaux au-dessus ne le sont pas car rien n'est ajouté. Demande de l'utilisateur : « proposer 6 trucs
+vraiment différents, pas 6 skins » et « Corriger ça en refaisant 6 designs ».
+
+## alpha-0.2.3.1.16.8.1.407 — 2026-12-17
+
+- Panneau de réglages de Préparation : coin bas droit ramené de 8 à 4 px (sélecteur Global / Par objet aussi), l'ombre portée
+  vers le bas l'adoucissant à l'œil : il paraît maintenant du même rayon que le coin haut. Rayon du verre animé d'ouverture
+  aligné sur le panneau (`MENU_R` 16 → 8). Non vérifié à l'écran.
+- Icônes du ruban : six propositions de charte (Apex+, Dessin technique, Bicolore, Isométrique, Usiné, Signalétique pleine)
+  pour les quatre premières icônes (Fichier, Enregistrer, Sons coupés, Imprimante), présentées sur une planche à part avec la
+  charte de chacune. Aucune icône du logiciel n'est encore remplacée ; le choix revient à l'utilisateur. `apex/VERSION` non
+  poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (0 → 1) et **Builds** (406 → 407) : défaut d'aspect corrigé (coin bas plus arrondi que le
+coin haut) ; les propositions d'icônes ne changent pas le logiciel. Ni Add-ins ni au-dessus : rien d'ajouté au logiciel. Demandes
+de l'utilisateur : « réduire le rayon du congé en bas pour match celui d'en haut » et « proposer 6 nouveaux designs » pour les
+4 premières icônes, avec une charte graphique par jeu.
+
+## alpha-0.2.3.1.16.8.0.406 — 2026-12-17
+
+- Ruban : grosses icônes (20 → 32 px), libellés conservés. Boutons de 50 → 66 px de haut (`ApexButton`, variante `ribbon`), zone des
+  groupes 74 → 90 px : le ruban passe de 108 à 124 px. Panneaux calés sous lui décalés de 16 px : Accueil (`HomePanel`), panneau et
+  fenêtre de détail de l'imprimante, barre des formes d'esquisse, Paramètres (`ParamsPanel`, qui commençait à 82 px sous un ruban
+  alors plus bas). Colonne de gauche (collée en haut) inchangée. Non vérifié à l'écran. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (7 → 8) et **Builds** (405 → 406) : changement de taille d'éléments existants, sans fonction
+nouvelle ni défaut corrigé. Demande de l'utilisateur : « Augmenter la taille des icônes pour faire de grosses icônes […] mais
+laisser les textes ».
+
+## alpha-0.2.3.1.16.7.0.405 — 2026-12-17
+
+- Barre Qualité / Solidité / Vitesse… : menu ouvert, plus de pilule. La barre devient le haut du panneau de réglages (classe
+  `.attached` : sans fond ni rayon propres, filet de séparation en dessous), comme le sélecteur Global / Par objet l'est en bas.
+  Le panneau commence au haut de la barre (`top` 104 px, `MENU_OFFSET_Y` 21 → 0, marge haute du contenu 55 px) ; l'ombre propre de la
+  pilule n'est plus tracée menu ouvert. Menu fermé, la pilule reste telle quelle (c'est ce qui permet de l'ouvrir).
+  `CategoriesSidebar.module.scss`, `CategoriesPanels.tsx`, `categoriesMotion.ts`. Non vérifié à l'écran. `apex/VERSION` non poussé
+  (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (6 → 7, Correctif remis à 0) et **Builds** (404 → 405) : changement de présentation d'un
+élément existant, sans fonction nouvelle (pas Mineur ni au-dessus) ni défaut corrigé (pas Correctif). Demande de l'utilisateur :
+« Supprimer cette pilule et faire comme le sélecteur en bas ».
+
+## alpha-0.2.3.1.16.6.3.404 — 2026-12-17
+
+- Le ruban (z-index 100001) recouvrait les fenêtres ouvertes depuis l'interface, dont la bibliothèque de filaments de l'AMS
+  (z-index 1100). Calque d'AMS (`AmsOverlays.module.scss`), fond des boîtes de dialogue (`ApexDialogBackdrop.module.scss`) et
+  boîte d'avertissement (`ImportantBox.module.scss`) passés à 100002 ; bobine en vol (`SpoolFlight.tsx`) à 100003 pour rester au-dessus.
+  Non vérifié à l'écran. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (2 → 3) et **Builds** (403 → 404) : défaut de superposition corrigé, sans fonction
+nouvelle. Demande de l'utilisateur : « Corriger cette superposition lors du clic sur l'AMS ».
+
+## alpha-0.2.3.1.16.6.2.403 — 2026-12-17
+
+- Colonne de gauche (arborescence des modèles, carte Filament, pilule, menu de réglages, panneau de Prévisualisation, panneau
+  Modélisation) remontée jusqu'en haut de la fenêtre : le ruban, centré, ne la recouvre plus. `MODEL_TREE_TOP` 116 → 8, `PILL_TOP`
+  212 → 104 (le menu commence à 125 px) ; `ModelStatusBox`, `ModelingSidebar`, `CategoriesSidebar`, `GCodeConversionCard`,
+  `spaceMorphGeometry.ts`. Les panneaux s'étendent donc de 108 px de plus vers le haut (Prévisualisation et menu plus hauts).
+- Texte du menu de réglages ramené de 15 à 14 px (13 px pour les petites lignes), le précédent étant trop grand. Non vérifié à
+  l'écran. Non touchés : panneau imprimante et fenêtre de détail (restent à 116 px), Accueil et Paramètres. `apex/VERSION` non
+  poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (1 → 2) et **Builds** (402 → 403) : corrige une taille jugée trop élevée et un
+chevauchement devenu inutile, sans fonction nouvelle. Demande de l'utilisateur : « Corriger la taille trop élevée du menu de
+réglages et autoriser à étendre les menus jusqu'en haut. »
+
+## alpha-0.2.3.1.16.6.1.402 — 2026-12-17
+
+- Pilule des catégories : corrigée. Après l'agrandissement du panneau de réglages (360 px, sans zoom), elle restait réduite (zoom
+  ×0,8, 293 px) et plus étroite que le panneau qu'elle surmonte. Elle reprend sa taille pleine (42 px de haut, rayon 18) et la
+  largeur du panneau (360 px) ; le panneau retrouve son haut à 233 px (centre de la pilule) et sa marge haute de 33 px. Cotes de
+  verre alignées (`PILL` = 360 × 42, `MENU_OFFSET_Y` = 21). Le panneau de Prévisualisation garde le ×0,8. Non vérifié à l'écran.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (0 → 1) et **Builds** (401 → 402) : défaut d'affichage corrigé (pilule plus étroite que
+son panneau), sans fonction nouvelle (pas Add-ins ni au-dessus). Demande de l'utilisateur : « Corriger le problème avec la pilule ».
+
+## alpha-0.2.3.1.16.6.0.401 — 2026-12-17
+
+- Ruban centré horizontalement (`left: 0; right: 0; margin: 0 auto; width: fit-content`, `Sidebar.module.scss`).
+- Panneau de réglages de Préparation : plus grand, sans zoom (retiré pour lui seul), largeur verrouillée à 360 px (`MENU_W`,
+  `MENU_R` = 16 sans échelle) ; pilule des catégories elle aussi à taille pleine et de même largeur (360 px, `PILL`), pour qu'elle épouse le panneau ; texte agrandi (13 → 15 px, 12,5 → 14 px). La pilule et le panneau de Prévisualisation gardent le
+  ×0,8. `CategoriesSidebar.module.scss`, `categoriesMotion.ts`, `CategoriesPanels.tsx`. Non vérifié à l'écran.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (5 → 6) et **Builds** (400 → 401) : changements d'aspect d'éléments existants, sans
+fonction nouvelle ni défaut corrigé. Demande de l'utilisateur : « Centrer la barre d'outils et laisser le panneau du bas
+(réglages) devenir plus grand. Augmenter la taille du texte dudit panneau. »
+
+## alpha-0.2.3.1.16.5.0.400 — 2026-12-17
+
+- Panneau de réglages de Préparation (`.fusionMenuContainer`) : largeur verrouillée à 293 px écran, celle de l'arborescence
+  des modèles et des autres panneaux de la colonne (`width`, `min-width`, `max-width`, `flex: none`) ; la pilule des catégories prend la
+  même largeur ; formes de verre alignées (`PILL.w`, `MENU_W`) ; le contenu ne déborde plus horizontalement (`overflow-x: hidden`). `apex/VERSION` non poussé (dépôt
+  `apex` absent). Non vérifié à l'écran.
+
+**Justification** : **Add-ins** relevé (4 → 5) et **Builds** (399 → 400) : petite évolution d'un élément existant, sans fonction
+nouvelle ni défaut identifié avec certitude (pas Correctif). Demande de l'utilisateur : « Verrouiller la largeur de ce panneau ».
+
+## alpha-0.2.3.1.16.4.0.399 — 2026-12-17
+
+- Panneaux latéraux de Préparation et de Prévisualisation réduits à ×0,8 (`PANEL_ZOOM`, `utils/spaceMorphGeometry.ts` ; `$panel-zoom`,
+  `CategoriesSidebar.module.scss`) : pilule des catégories, menu de réglages, panneau de Prévisualisation (parties haute et basse). Zoom
+  CSS (et non `transform`, qui casserait le contenu en `position: fixed`) ; les positions restées en pixels écran sont divisées par
+  le zoom. Marges intérieures réduites avec le reste. Formes de verre animées alignées (`PILL`, `MENU_W` / `MENU_R` /
+  `MENU_OFFSET_Y`, largeur, rayon et partie basse du panneau de Prévisualisation) ; hauteur du menu lue par `getBoundingClientRect`.
+  Le menu s'étend jusqu'en bas par `bottom` au lieu d'une hauteur calculée. Non réduits : arborescence des modèles, panneau
+  Modélisation, panneau imprimante. **Non vérifié à l'écran** (extension Chrome non connectée).
+- Barre Qualité / Solidité / Vitesse… : même design que les onglets du ruban (barre grise depuis le centre au survol, barre
+  orange sur la catégorie ouverte, ni fond ni halo, curseur flèche, texte 12 px).
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (3 → 4, Correctif remis à 0) et **Builds** (398 → 399) : changements d'échelle et d'aspect
+d'éléments existants, sans fonction nouvelle (pas Mineur ni au-dessus) ni défaut corrigé (pas Correctif). Demandes de
+l'utilisateur : « Fais la réduction ×0,8 des panneaux » et « même design que les onglets de la barre supérieure pour la barre
+Qualité/solidité/vitesse/etc. ».
+
+## alpha-0.2.3.1.16.3.1.398 — 2026-12-17
+
+- Infobulle de la souris (`CustomTooltip`) : corrigée pour tenir compte de l'origine de la zone de l'interface (portail décalé par
+  le bandeau d'avertissement GPU, ~34 px), qui la faisait apparaître trop bas malgré l'écart réduit à 4 px en 397. Constat de
+  l'utilisateur : « il n'est toujours pas plus proche ». `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (0 → 1) et **Builds** (397 → 398) : défaut de position corrigé, sans fonction nouvelle
+(pas Add-ins ni au-dessus).
+
+## alpha-0.2.3.1.16.3.0.397 — 2026-12-17
+
+- Infobulle de la souris (`CustomTooltip`, `Tooltip.module.scss`) : rapprochée de son élément (écart 12 → 4 px) et couleurs
+  inversées : verre clair (fond blanc 72 %, flou 8 px, luminosité ×1,4) et texte sombre. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (2 → 3) et **Builds** (396 → 397) : petite évolution d'aspect d'un élément existant, sans
+défaut corrigé ni fonction nouvelle. Demande de l'utilisateur : « Rapprocher le tooltip de la souris et inverser ses couleurs
+(filtre de couleur clair, texte sombre) ».
+
+## alpha-0.2.3.1.16.2.0.396 — 2026-12-17
+
+- Onglets du ruban (`ApexButton`, variante `tab`) : l'onglet choisi est souligné d'une barre orange ; l'onglet survolé reçoit une
+  barre grise qui se déploie depuis son centre (0,22 s), sauf l'onglet choisi, qui ne change pas au survol. Plus de fond ni de
+  halo sur les onglets.
+- Curseur flèche (et non main) sur les onglets et sur les boutons du ruban (variantes `tab` et `ribbon`).
+- Pas fait : réduction ×0,8 des panneaux latéraux de Préparation et de Prévisualisation (marges intérieures réduites aussi),
+  demandée plus haut. Leurs cotes sont codées en dur à plusieurs endroits (`CategoriesSidebar.module.scss`,
+  `spaceMorphGeometry.ts`, `categoriesMotion.ts`, `CategoriesPanels.tsx`) et les formes de verre animées doivent suivre : à faire
+  avec un contrôle visuel. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (1 → 2) et **Builds** (395 → 396) : deux petits changements d'aspect sur des éléments
+existants, sans défaut corrigé (pas Correctif) ni fonction nouvelle (pas Mineur ni au-dessus). Demandes de l'utilisateur :
+soulignement orange / gris des onglets, et « Curseur flèche sur les onglets et les boutons de la barre ».
+
+## alpha-0.2.3.1.16.1.0.395 — 2026-12-17
+
+- Aucun changement de code : relevé des panneaux concernés par « multiplier par 0,8 l'échelle des panneaux latéraux » avant de
+  les modifier (pilule et panneau de réglages de Préparation, panneau de Prévisualisation, panneau Modélisation, panneau
+  imprimante, dont les cotes sont aussi codées dans `utils/spaceMorphGeometry.ts` pour les morphings de verre). Question posée à
+  l'utilisateur sur les panneaux visés et le sens de « espacement ». `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (394 → 395), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de modifié). Demande de l'utilisateur : « multiplier par 0.8 l'échelle des panneaux
+latéraux […] Réduire aussi leur espacement ».
+
+## alpha-0.2.3.1.16.1.0.394 — 2026-12-17
+
+- Ruban : même verre que les panneaux latéraux (réglages, imprimante, Prévisualisation) : teinte `rgba(10, 15, 26, 0.5)`,
+  flou 16 px, ombre portée identique, dans tous les espaces. Le filtre clair propre à l'Accueil (`dropdown.home-filter`) n'est
+  plus appliqué au ruban. `Sidebar.module.scss`. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Add-ins** relevé (0 → 1, Correctif remis à 0) et **Builds** (393 → 394) : petite évolution d'aspect d'un
+élément existant, pas un défaut corrigé (donc pas Correctif seul) ni une fonction nouvelle (donc ni Mineur ni au-dessus).
+Demande de l'utilisateur : « La barre d'outils doit avoir la texture des panneaux latéraux ».
+
+## alpha-0.2.3.1.16.0.1.393 — 2026-12-17
+
+- Accueil : les panneaux Liquid Glass ne passent plus sous le ruban. Le conteneur commence à 116 px (ruban de 108 px + 8 px,
+  comme `MODEL_TREE_TOP`) au lieu de 82 px + 20 px de marge ; les panneaux sont donc moins hauts. La colonne de gauche
+  (identité, projets récents, promesse) s'élargit (`clamp(520px, 40vw, 820px)` au lieu de 520 px), et le panneau des
+  remerciements prend la largeur restante (jusqu'à 1100 px). Marge intérieure des petits panneaux 20 → 16 px en haut et en bas.
+  `HomePanel.module.scss`, `CreditsPanel.module.scss`. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Correctif** relevé (0 → 1) et **Builds** (392 → 393) : corrige un défaut d'affichage (panneaux superposés
+au ruban depuis son arrivée en 389), sans fonction nouvelle, donc ni Add-ins ni au-dessus. Demande de l'utilisateur : « Réduire
+la hauteur des éléments Liquid Glass et les étendre sur les côtés pour ne pas superposer avec la barre ».
+
+## alpha-0.2.3.1.16.0.0.392 — 2026-12-17
+
+- Aucun changement de code : diagnostic de l'écran de démarrage resté affiché. Le serveur Vite venait d'être lancé à froid :
+  Electron démarré à 18:34:30, première page servie par Vite à 18:35:53 ; la fenêtre « Apex Studio » est apparue vers 18:36:40
+  (~2 min), sans erreur côté Vite ni côté Electron, processus de rendu actif (pas figé). Lenteur du premier chargement, pas
+  un blocage. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (391 → 392), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (aucun défaut trouvé ni corrigé). Demande de l'utilisateur : « c'est bloqué sur l'écran de
+démarrage ».
+
+## alpha-0.2.3.1.16.0.0.391 — 2026-12-17
+
+- Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron
+  (`ELECTRON_START_URL=http://localhost:8936 node scripts/run-electron.cjs`) relancés, la session précédente les ayant arrêtés.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (390 → 391), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « encore » (relancer l'app de bureau).
+
+## alpha-0.2.3.1.16.0.0.390 — 2026-12-17
+
+- Aucun changement de code : le serveur Vite déjà lancé affichait `ENOENT … FileSidebar.tsx` (globals.css) — Tailwind 3
+  gardait en cache la liste des fichiers analysés, dont `FileSidebar.tsx` supprimé à la version 389. `tailwind.config.ts`
+  touché (date seulement) pour que Tailwind la reconstruise, sans redémarrer le serveur ; globals.css et les modules du ruban
+  se compilent de nouveau. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (389 → 390) : aucun code modifié, rien de corrigé dans le logiciel (l'erreur venait du
+cache du serveur de développement), donc ni Correctif ni au-dessus. Demande de l'utilisateur : capture de l'erreur
+`[plugin:vite:css] ENOENT … FileSidebar.tsx`.
+
+## alpha-0.2.3.1.16.0.0.389 — 2026-12-17
+
+- **Mineur** : les trois barres du haut (barre de fichiers, onglets d'espaces + chemin du projet, barre d'outils du plateau)
+  sont regroupées en **un ruban** unique collé au bord haut, à gauche. Rangée d'onglets en texte (logo = Accueil,
+  Préparation, Prévisualisation, Modélisation, Dev, Paramètres ; l'onglet actif est rempli en ambre), chemin du projet calé
+  à droite ; dessous, des groupes nommés de boutons « icône + libellé » : Projet (Fichier, Enregistrer), Interface (Sons),
+  Imprimante (Préparation et Prévisualisation), puis les outils de l'espace courant : Ajouter / Manipuler / Plateau / Vue
+  en Préparation, Panneau en Prévisualisation, Modélisation (outils CAD apportés par portail). Rien en Dev, à part les onglets.
+- `ApexButton` gagne les variantes `ribbon` (icône au-dessus du libellé) et `tab` (onglet texte) ; les boutons Fichier,
+  Auto-disposition et les outils CAD passent sur ce standard (fin de trois boutons écrits à la main).
+- Supprimés : `FileSidebar` (+ son style), la déformation de la pilule d'outils entre espaces (`useToolbarGeometry`,
+  `toolbarMotion`, colonne de Prévisualisation sous le ViewCube), l'indicateur coulissant des onglets (`indicatorShapes.ts`).
+- Panneaux recalés 8 px sous le ruban (108 px) : arborescence des modèles, Profils imprimante, fiche imprimante, panneau et
+  barre d'esquisse de Modélisation (`MODEL_TREE_TOP` = `RIBBON_HEIGHT` + 8).
+- Non validé à l'écran (aucun navigateur pilotable dans la session). `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : **Mineur** relevé (15 → 16 ; Add-ins et Correctif repartent à 0) : remaniement notable de l'interface
+principale, sans fonction nouvelle (tous les boutons existaient), donc ni Moyen ni au-dessus ; plus qu'un simple bouton, donc
+pas Add-ins. **Builds** + 1 (388 → 389), fin de message. Demande de l'utilisateur : « Regrouper ces 3 barres en une grande barre
+d'outils inspirée de celle-ci, avec les onglets pareils ».
+
+## alpha-0.2.3.1.15.5.0.388 — 2026-12-17
+
+- Aucun changement de code : application de bureau Electron lancée sur le serveur Vite du port 8936
+  (`ELECTRON_START_URL=http://localhost:8936 node scripts/run-electron.cjs`), fenêtre « Apex Studio » ouverte.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (387 → 388), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « ne s'est pas lancé (lancer l'app
+de bureau) ».
+
+## alpha-0.2.3.1.15.5.0.387 — 2026-12-17
+
+- Aucun changement de code : serveur de développement Vite lancé sur le port 8936 (`pnpm exec vite --port 8936 --strictPort`).
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (386 → 387), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et les niveaux au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « lancer Apex sur 8936 ».
+
+## alpha-0.2.3.1.15.5.0.386 — 2026-12-11
+
+- **Add-ins** : dans tous les menus déroulants (Fichier, Arranger, menu contextuel du plateau et des projets, `ApexSelect`,
+  légende de Prévisualisation), l'entrée cliquable survolée glisse de 4 px vers la droite (0,22 s) et revient lentement (0,55 s,
+  courbe amortie) : balayer le menu à la souris laisse une traîne fluide. Désactivé sous `prefers-reduced-motion`. Un seul
+  endroit : le mixin `item` de `styles/_dropdown.scss` ; la cascade d'apparition passe de `both` à `backwards` pour ne plus figer
+  `translate` après l'apparition. Seules les entrées texte (mixin `item`) bougent, pas les curseurs ni les cases. Non vérifié à
+  l'écran. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : niveau **Add-ins** relevé (4 → 5), car c'est une animation ajoutée à des entrées existantes, sans défaut
+corrigé (Correctif non relevé) ni fonction nouvelle (Mineur et au-dessus non relevés). Builds 385 → 386. Demande de l'utilisateur :
+« dans les dropdowns, l'élément survolé se décale légèrement vers la droite avec une animation, avec de l'inertie au retour ».
+
+## alpha-0.2.3.1.15.5.0.386 — 2026-12-11
+
+- **Add-ins** : surbrillance du type de ligne en cours (Prévisualisation) : le fond passe de l'ambre au **gris clair**
+  (`ui.$surface-hover`), seul le libellé reste orange — `.current` de `GCodeLineTypeLegend.module.scss`. Non vérifié à l'écran.
+  `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : niveau **Add-ins** relevé (4 → 5), car c'est une retouche visuelle de la surbrillance ajoutée en 385, sans
+défaut corrigé (Correctif non relevé) ni fonction nouvelle (Mineur et au-dessus non relevés). Builds 385 → 386. Demande de
+l'utilisateur : « Pour la surbrillance : seul le texte doit être orange, le surlignage doit être gris clair ».
+## alpha-0.2.3.1.15.4.0.385 — 2026-12-11
+
+- **Add-ins** : en Prévisualisation, la ligne du **type de ligne en cours** (mouvement à la position de lecture) est mise en
+  surbrillance dans la légende (fond et libellé ambre, `.current` de `GCodeLineTypeLegend.module.scss`, prop `currentType`
+  alimentée par `gp.currentMove.type`). Le bouton de sélection d'un point de trajectoire quitte la légende pour le **bas du panneau
+  du bas**, sous les préréglages de vitesse (`GCodeSpeedSelector`), devient un `ApexButton` (fin du bouton écrit à la main
+  `.pickButton`) et s'appelle « Sélectionner un point de trajectoire à inspecter ». Non vérifié à l'écran. `apex/VERSION` non
+  poussé (dépôt `apex` absent). Hors de ce changement, déjà présents : 1 test (`orcaRotateGizmo`) et des erreurs de typage en
+  échec, régressions de taille sur `Index` et `useThumbnailOrbit`.
+
+**Justification** : niveau **Add-ins** relevé (3 → 4), car il s'agit d'une surbrillance ajoutée et d'un bouton déplacé/renommé,
+sans défaut corrigé (Correctif non relevé) ni fonction nouvelle d'ampleur (Mineur et au-dessus non relevés). Builds 384 → 385.
+Demande de l'utilisateur : « mettre en surbrillance le type de ligne actuellement en cours dans la prévisualisation. Déplacer le
+bouton trajectoire à sélectionner en bas et le renommer en "Sélectionner[...] à inspecter" ».
+## alpha-0.2.3.1.15.3.0.384 — 2026-12-11
+
+- **Add-ins** : dans l'animation du tranchage après la tétraédralisation, la disparition ne balaie plus le maillage le long de X :
+  les tétraèdres disparaissent un à un dans un **ordre aléatoire** (tirage propre à chaque tétraèdre, indépendant de l'ordre
+  d'assemblage), toujours entre 8 et 20 s et chacun d'un coup. La réapparition (de bas en haut, le long de Z) est inchangée —
+  `tetPreviewShaders.ts`, test ajouté dans `tetPreviewShaders.test.ts`. Non vérifié à l'écran.
+
+**Justification** : niveau **Add-ins** relevé (2 → 3), car c'est une retouche d'une animation existante, sans défaut corrigé
+(Correctif non relevé) ni fonction nouvelle (Mineur et au-dessus non relevés). Builds 383 → 384. Demande de l'utilisateur : « la
+disparition doit se faire non plus de l'axe X, mais tétraèdre par tétraèdre aléatoirement ; la réapparition reste inchangée ».
+## alpha-0.2.3.1.15.2.0.383 — 2026-12-11
+
+- **Add-ins** : en Prévisualisation, le bouton « Sélectionner un point de trajectoire à visualiser » est plus petit (texte 10 px,
+  largeur de son libellé, centré), sans contour, et toujours posé au pied de la partie haute du panneau, même quand la légende est
+  courte (aucun G-code chargé) — `.pickButton` de `GCodeLineTypeLegend.module.scss`. Non vérifié à l'écran.
+
+**Justification** : niveau **Add-ins** relevé (1 → 2), car c'est une retouche d'un bouton existant, sans défaut corrigé (Correctif
+non relevé) ni fonction nouvelle (Mineur et au-dessus non relevés). Builds 382 → 383. Demande de l'utilisateur : « Réduire la taille
+de ce bouton, supprimer son contour et le remettre en bas » (capture du bouton dans le panneau fusionné).
+
+## alpha-0.2.3.1.15.1.0.382 — 2026-12-11
+
+- **Add-ins** : en Prévisualisation, les deux panneaux de gauche (légende / onglets en haut, infos G-code + buse + vitesse en
+  bas) n'en font plus qu'**un**, **collé au bord gauche** de la fenêtre comme le menu de catégorie (coins droits seuls arrondis,
+  bord droit inchangé à 452 px). Un seul verre (`.previewPanelUpper`, à la hauteur des deux parties, sans l'espace de 16 px qui les
+  séparait) ; la partie basse est un calque sans fond posé sur son bas, séparé par un filet. Les morphs suivent : la pilule
+  s'étire jusqu'au bord puis le panneau s'allonge vers le bas (plus de mitose), l'onglet Édition garde la forme du panneau (courte
+  pause de 120 ms au lieu de 1,3 s de fusion), le morph vers Modélisation part du panneau entier ; les scènes des verres animés
+  partent du bord de la fenêtre (`previewMorphStage`, `modelingMorphStage`). La carte de conversion remonte de 16 px.
+  `previewTabLayout` (devenu inutile) est retiré ; nouveau test `spaceMorphGeometry.test.ts` (11 cas). En passant :
+  complexité de `categoriesPreviewState.ts` ramenée sous la limite (bascule instantanée extraite). Non vérifié à l'écran.
+
+**Justification** : niveau **Add-ins** relevé (0 → 1 ; Correctif reste à 0), car c'est un réaménagement d'un élément d'interface
+existant, sans fonction nouvelle ni défaut corrigé ; Mineur et au-dessus non relevés : aucune fonction notable ajoutée. Builds
+381 → 382. Demande de l'utilisateur : « Fusionner et ancrer au bord ces deux panneaux » (capture des panneaux de Prévisualisation).
 
 ## alpha-0.2.3.1.15.0.0.381 — 2026-12-10
 
