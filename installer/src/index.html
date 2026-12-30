@@ -21,9 +21,10 @@
          hover/clic morts partout sous Electron+Windows. -->
     <div class="dragHandle"></div>
     <button class="closeBtn" data-action="quit" type="button" aria-label="Close">✕</button>
-    <!-- Bouton dev uniquement : rejoue les animations de l'ecran courant sans
-         fermer/rouvrir l'app. A retirer avant la release finale. -->
-    <button class="devReplayBtn" data-action="dev-replay" type="button" title="Replay animations (R key)">⟲</button>
+    <!-- Coupe tous les sons de l'installateur. Dessins « sound » / « mute » du jeu maison (ribbonArt.tsx). -->
+    <button class="muteBtn" data-action="toggle-mute" type="button" title="Mute sound" aria-label="Mute sound" aria-pressed="false">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h6l1.5 1.5v9L11 30H5l-1.5-1.5v-9z" fill="#374151" stroke="#cbd5e1" stroke-width="1.2"/><path d="M14.5 18 24 9.5v29L14.5 30z" fill="#808a98" stroke="#e5e7eb" stroke-width="1.2" stroke-linejoin="bevel"/><g class="muteWaves"><path d="M29 20l3 4-3 4M33 16l6 8-6 8M37 12l9 12-9 12" fill="none" stroke="#38bdf8" stroke-width="1.8"/></g><g class="muteCross"><path d="M43.85 27.25L39.25 31.85L32.75 31.85L28.15 27.25L28.15 20.75L32.75 16.15L39.25 16.15L43.85 20.75z" fill="#dc2626" stroke="#fca5a5"/><path d="M31 29 41 19" fill="none" stroke="#fff" stroke-width="2.6"/></g></svg>
+    </button>
     <!-- Etape 0 : intro / logo anime -->
     <section class="screen" data-screen="intro">
       <div class="logoRing">
@@ -84,128 +85,6 @@
 
       <footer class="screenFooter">
         <button class="btn btnGhost" data-action="go-welcome" type="button">Back</button>
-        <button class="btn btnPrimary" data-action="go-plan" type="button">Next</button>
-      </footer>
-    </section>
-
-    <!-- Etape 2b : choix du plan d'interface. Systeme de "cartes" cliquables
-         (pas des cases a cocher) : une seule selectionnee a la fois, comme
-         un choix radio, mais chaque carte porte son propre titre, sa
-         recommandation d'usage et sa liste de fonctions - voir .planCard. -->
-    <section class="screen" data-screen="plan">
-      <header class="screenHeader">
-        <h2 class="animItem">Interface <span class="comingSoon">Coming soon</span></h2>
-        <p class="screenLead animItem">Choose the interface plan that suits your machine.</p>
-      </header>
-
-      <div class="planList" data-role="plan-list">
-        <button class="planCard animItem" data-plan="economique" type="button" aria-pressed="false" disabled>
-          <span class="planCardHeader">
-            <span class="planTitle">Economy</span>
-            <span class="planRecommend">Recommended for low-end PCs</span>
-          </span>
-          <ul class="planFeatures">
-            <li>Black and white interface, default Windows styles</li>
-            <li>No graphical effects</li>
-            <li>Minimal RAM and GPU usage</li>
-          </ul>
-        </button>
-
-        <button class="planCard animItem" data-plan="pro" type="button" aria-pressed="true" disabled>
-          <span class="planCardHeader">
-            <span class="planTitle">Pro</span>
-            <span class="planRecommend">Recommended for everyday use</span>
-          </span>
-          <ul class="planFeatures">
-            <li>Ergonomic interface, floating elements</li>
-            <li>No unnecessary graphical effects</li>
-            <li>Good balance of comfort and performance</li>
-          </ul>
-        </button>
-
-        <button class="planCard animItem" data-plan="ultimate" type="button" aria-pressed="false" disabled>
-          <span class="planCardHeader">
-            <span class="planTitle">Ultimate</span>
-            <span class="planRecommend">Recommended for recent PCs</span>
-          </span>
-          <ul class="planFeatures">
-            <li>Full interface (the one used by this wizard)</li>
-            <li>Blur, transparency and animations</li>
-            <li>The most polished visual experience</li>
-          </ul>
-        </button>
-      </div>
-
-      <footer class="screenFooter">
-        <button class="btn btnGhost" data-action="go-options" type="button">Back</button>
-        <button class="btn btnPrimary" data-action="go-nonplanar" type="button">Next</button>
-      </footer>
-    </section>
-
-    <!-- Etape 2c : moteur de tranchage non-planaire, avec sous-option
-         4/5 axes qui ne se revele que si le moteur est active. Meme
-         systeme de cartes Oui/Non (pas de case a cocher) que l'ecran
-         precedent, pour rester coherent. -->
-    <section class="screen" data-screen="nonplanar">
-      <header class="screenHeader">
-        <h2 class="animItem">Non-planar slicing <span class="comingSoon">Coming soon</span></h2>
-        <p class="screenLead animItem">Install the non-planar slicing engine?</p>
-      </header>
-
-      <div class="choiceList" data-role="nonplanar-choice">
-        <button class="choiceCard animItem" data-choice="yes" type="button" aria-pressed="false" disabled>
-          <span class="choiceTitle">Yes</span>
-          <span class="choiceDesc">Enables non-planar slicing (curved surfaces, variable shells).</span>
-        </button>
-        <button class="choiceCard animItem" data-choice="no" type="button" aria-pressed="true" disabled>
-          <span class="choiceTitle">No</span>
-          <span class="choiceDesc">Does not install this engine. Can be changed later in the settings.</span>
-        </button>
-      </div>
-
-      <div class="choiceSubBlock">
-        <p class="choiceSubLabel">Also install the 4/5-axis slicing option?</p>
-        <p class="choiceSubHint" data-role="axis-hint" hidden>
-          Non-planar slicing is a prerequisite for this option.
-        </p>
-        <div class="choiceList choiceSubList" data-role="axis-choice">
-          <button class="choiceCard animItem" data-choice="yes" type="button" aria-pressed="false" disabled>
-            <span class="choiceTitle">Yes</span>
-            <span class="choiceDesc">Adds multi-axis slicing for rotary heads/beds.</span>
-          </button>
-          <button class="choiceCard animItem" data-choice="no" type="button" aria-pressed="true" disabled>
-            <span class="choiceTitle">No</span>
-            <span class="choiceDesc">Stays with 3-axis non-planar slicing only.</span>
-          </button>
-        </div>
-      </div>
-
-      <footer class="screenFooter">
-        <button class="btn btnGhost" data-action="go-plan" type="button">Back</button>
-        <button class="btn btnPrimary" data-action="go-modeler" type="button">Next</button>
-      </footer>
-    </section>
-
-    <!-- Etape 2d : modelisateur 3D inclus. -->
-    <section class="screen" data-screen="modeler">
-      <header class="screenHeader">
-        <h2 class="animItem">Modeling <span class="comingSoon">Coming soon</span></h2>
-        <p class="screenLead animItem">Install the 3D modeling workspace included in Apex?</p>
-      </header>
-
-      <div class="choiceList" data-role="modeler-choice">
-        <button class="choiceCard animItem" data-choice="yes" type="button" aria-pressed="false" disabled>
-          <span class="choiceTitle">Yes</span>
-          <span class="choiceDesc">Create and edit your models without leaving Apex Slicer.</span>
-        </button>
-        <button class="choiceCard animItem" data-choice="no" type="button" aria-pressed="true" disabled>
-          <span class="choiceTitle">No</span>
-          <span class="choiceDesc">Does not install the modeling workspace. Can be changed later.</span>
-        </button>
-      </div>
-
-      <footer class="screenFooter">
-        <button class="btn btnGhost" data-action="go-nonplanar" type="button">Back</button>
         <button class="btn btnPrimary" data-action="go-install" type="button">Install</button>
       </footer>
     </section>

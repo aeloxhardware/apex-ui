@@ -15,7 +15,8 @@
     "copyright": "Copyright © Aelox Hardware",
     "files": [
       "electron/**/*",
-      "src/**/*"
+      "src/**/*",
+      "!electron/{fgr_music_theme.mp3,fitgirl.jpg,gag.html,preflight.html,preflight-preload.cjs}"
     ],
     "extraResources": [
       {

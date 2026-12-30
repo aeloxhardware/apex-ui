@@ -2,9 +2,81 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.5.0.4.3.604`**
+**Version actuelle : `alpha-0.2.4.5.0.10.0.616`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.5.0.10.0.616 — 2026-12-30
+
+Journaux de conversation (`claude_context/`) retirés de tout l’historique du dépôt public, cinq branches réécrites ; le dossier est désormais ignoré par git. Les identifiants des commits postérieurs au 30 septembre ont changé : ceux cités plus bas dans ce fichier ne correspondent plus. Travail de l’installateur (605 à 615) commité, sauf deux sons aux droits non vérifiés (`intro-music.m4a`, `startup-synthwave.mp3`). Aucun code modifié. Demande : « Oui s’il te plaît, ensuite push le moteur et l’interface ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.10.0.615 — 2026-12-30
+
+Installateur : les écrans Interface, Non-planaire et Modélisation sont supprimés (il reste le dossier et les raccourcis), avec leur code, leurs styles et leurs sons ; le décor « FitGirl » inactif n’est plus embarqué. Premier EXE de l’installateur contenant le slicer (sans le moteur de tranchage). Demande : « supprimer les différentes options… empaqueter l’UX et l’interface dans l’installateur et donner l’EXE ».
+
+**Niveau monté : Add-ins** (parcours simplifié et empaquetage, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.9.0.614 — 2026-12-30
+
+Installateur aux couleurs d’Apex : le cyan disparaît ; orange `#f59e0b` pour la seule mise en avant (bouton principal, choix, case cochée, progression), titres et logo blancs, pastilles « Coming soon » neutres, fond de repli bleu-noir et ambre sombre. Demande : « mettre l’installateur aux couleurs d’Apex ».
+
+**Niveau monté : Add-ins** (habillage, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.8.0.613 — 2026-12-30
+
+Suivi du lancement de l’installateur modifié. Aucun code modifié. Fin de la tâche de fond.
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.8.0.612 — 2026-12-30
+
+Suivi du lancement de l’installateur modifié. Aucun code modifié. Fin de la tâche de fond.
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.8.0.611 — 2026-12-30
+
+Installateur : le bouton ⟲ (rejouer les animations) est remplacé par un bouton « Mute sound » qui coupe tous les sons de la fenêtre (la touche R rejoue toujours). Demande : « remplacer le bouton Actualiser par un bouton Couper le son ».
+
+**Niveau monté : Add-ins** (nouveau bouton, Builds +1). **Pas plus haut** : aucune fonction majeure. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.7.0.610 — 2026-12-30
+
+Suivi du lancement de l’installateur modifié. Aucun code modifié. Fin de la tâche de fond.
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.7.0.609 — 2026-12-30
+
+Installateur : la musique de fond démarre 1,8 s avant l’apparition de l’écran « Welcome » (boutons, champ de texte), et non plus en même temps. Demande : « lire la musique de fond 1,8 s avant l’ouverture ».
+
+**Niveau monté : Add-ins** (réglage d’un enchaînement sonore, Builds +1). **Pas plus haut** : aucune fonction nouvelle ni défaut. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.6.0.608 — 2026-12-30
+
+Suivi du lancement de l’installateur modifié. Aucun code modifié. Fin de la tâche de fond.
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.6.0.607 — 2026-12-30
+
+Installateur : le grand logo de chargement est le nouveau logo Apex, animé ; il reste 3,2 s avec le nouveau son de démarrage (`startup-synthwave.mp3`, fourni par l’utilisateur), qui remplace `prestart.mp3` (supprimé). Flou du verre : rayon 10 → 30. Non vu ni écouté par l’IA. Demande : « lire le son de démarrage à l’affichage du logo Apex en grand, remplacer le logo par le nouveau et son animation, flou plus prononcé ».
+
+**Niveau monté : Add-ins** (animation, son et réglage visuels, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.5.0.606 — 2026-12-30
+
+Suivi du lancement de l’installateur avec la nouvelle musique. Aucun code modifié. Suite de la demande « lire ce son après le logo de démarrage » (fin de la tâche de fond).
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.5.0.605 — 2026-12-30
+
+Installateur : une musique (`installer/src/sounds/intro-music.m4a`, fournie par l’utilisateur) démarre après l’animation du logo de démarrage ; le son d’intro s’efface en fondu (1,5 s). Elle ne retarde pas la fermeture. Non écouté dans l’application. Demande : « lire ce son après le logo de démarrage ».
+
+**Niveau monté : Add-ins** (un son ajouté, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
 
 ## alpha-0.2.4.5.0.4.3.604 — 2026-12-30
 

@@ -58,3 +58,6 @@ icons-main/
 
 # Matériel de recherche non nécessaire au slicer (exemples de G-code de slicers tiers…)
 /research/
+
+# Journaux de conversation Claude Code : donnees personnelles, jamais dans ce depot public
+claude_context/

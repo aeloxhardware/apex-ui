@@ -32,13 +32,6 @@ if (container) {
     freqData = new Uint8Array(analyser.frequencyBinCount);
   }
 
-  // Niveau du "flash de refus" (0 = normal, 1 = pleinement assombri/grise) :
-  // saute a 1 des que triggerRefuseFlash() est appele (voir renderer.js, sur
-  // le son 'refuse' - clic sur une option non-selectionnable), puis
-  // redescend en douceur vers 0 a chaque frame (voir updateFromAudio plus
-  // bas). Pilote l'interpolation de u_colors vers du gris dans getFrameColors().
-  let refuseFlashLevel = 0;
-
   window.__installerAudio = {
     hook(audioEl) {
       try {
@@ -52,16 +45,11 @@ if (container) {
         // ou ceci peut echouer sans casser la lecture du son lui-meme.
       }
     },
-    // Declenche l'assombrissement/desaturation temporaire du mesh (voir
-    // renderer.js : appele en meme temps que le son de refus 'refuse').
-    triggerRefuseFlash() {
-      refuseFlashLevel = 1;
-    },
   };
 
   // Rattrape les sons deja demarres par renderer.js avant que ce module
   // (charge en type="module", donc toujours differe) ait fini de
-  // s'executer - typiquement le son prestart.mp3 joue des le chargement,
+  // s'executer - typiquement un son joue des le chargement,
   // qui sinon n'aurait jamais ete branche a l'analyseur audio.
   const pending = window.__installerAudioPendingHooks || [];
   for (const audioEl of pending) window.__installerAudio.hook(audioEl);
@@ -95,34 +83,14 @@ if (container) {
   }
 
   // --- Montage du shader ---
-  // Palette cyan coherente avec le reste de l'UI, mais plafonnee plus bas
-  // en luminosite que la teinte d'accent pure (#00f0ff) : celle-ci en
-  // pleine saturation dans le mesh rendait certaines zones presque
-  // blanches, ecrasant le contraste avec le texte pale (.brandSubtitle,
-  // .screenLead...) pose par-dessus. #1fb8c9/#17939f sont des variantes
-  // assombries de la meme teinte, gardant l'identite visuelle sans jamais
-  // approcher le blanc.
+  // Palette d'Apex : bleu-noir des surfaces de verre, avec une touche d'ambre tres assombrie, pour que le texte
+  // pale reste lisible et que l'orange vif reste reserve a la mise en avant.
   const colors = [
-    getShaderColorFromString('#0a2540'),
-    getShaderColorFromString('#1fb8c9'),
-    getShaderColorFromString('#0d6b7a'),
-    getShaderColorFromString('#003d4d'),
+    getShaderColorFromString('#0a0f1a'),
+    getShaderColorFromString('#4a3410'),
+    getShaderColorFromString('#1b2230'),
+    getShaderColorFromString('#111722'),
   ];
-
-  // Gris neutre assombri, cible du "flash de refus" (voir triggerRefuseFlash
-  // ci-dessus) : chaque couleur de la palette normale est interpolee vers ce
-  // gris (mix, pas remplacement brutal) pour assombrir ET desaturer d'un
-  // seul geste, puis revenir progressivement a sa teinte d'origine.
-  const REFUSE_GRAY = [0.08, 0.08, 0.09, 1];
-
-  function mixColor(base, target, amount) {
-    return [
-      base[0] + (target[0] - base[0]) * amount,
-      base[1] + (target[1] - base[1]) * amount,
-      base[2] + (target[2] - base[2]) * amount,
-      base[3],
-    ];
-  }
 
   // speed doit etre explicite et non-nul : ShaderMount vaut speed=0 par
   // defaut (shaders statiques), ce qui arrete completement sa boucle de
@@ -150,8 +118,7 @@ if (container) {
   // le vortex (u_swirl), donc la FORME du mesh change avec le son, pas
   // seulement une teinte ou une taille. Le niveau audio module aussi
   // desormais l'intensite de cette distorsion de facon plus marquee (voir
-  // les plages elargies ci-dessous), et refuseFlashLevel (quand > 0)
-  // assombrit/desature u_colors en plus, independamment du son en cours.
+  // les plages elargies ci-dessous).
   function updateFromAudio() {
     // Verre natif actif : le fond meshique est masque, inutile de le calculer (WebGL + analyse audio) : on le demonte.
     if (document.documentElement.classList.contains('glass')) {
@@ -162,15 +129,8 @@ if (container) {
     mount.setUniforms({
       u_distortion: 0.2 + level * 0.85,
       u_swirl: 0.1 + level * 0.6,
-      u_colors: refuseFlashLevel > 0.002
-        ? colors.map((c) => mixColor(c, REFUSE_GRAY, refuseFlashLevel))
-        : colors,
+      u_colors: colors,
     });
-    // Retombee exponentielle : rapide au debut, de plus en plus lente en
-    // s'approchant de 0 - donne un effet "flash puis retour en douceur"
-    // plutot qu'une coupure nette ou une decroissance lineaire mecanique.
-    if (refuseFlashLevel > 0.002) refuseFlashLevel *= 0.93;
-    else if (refuseFlashLevel !== 0) refuseFlashLevel = 0;
     requestAnimationFrame(updateFromAudio);
   }
   requestAnimationFrame(updateFromAudio);

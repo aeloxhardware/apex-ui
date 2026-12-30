@@ -332,6 +332,7 @@ function requestGracefulQuit() {
 
 // Logo Apex seul (moitie de la fenetre), sur fond transparent, tant que la fenetre principale n'est pas visible.
 let loadingWindow = null;
+// Rend une promesse tenue quand le logo est a l'ecran (ou en echec), pour compter sa duree a partir de la.
 function showLoadingLogo() {
   loadingWindow = new BrowserWindow({
     width: 360,
@@ -344,15 +345,25 @@ function showLoadingLogo() {
     skipTaskbar: true,
     alwaysOnTop: true,
     show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required' },
   });
   loadingWindow.setIgnoreMouseEvents(true);
-  loadingWindow.loadFile(path.join(__dirname, 'loading.html'));
-  loadingWindow.once('ready-to-show', () => {
-    quitLog('logo de chargement : ready-to-show');
-    if (loadingWindow && !loadingWindow.isDestroyed()) loadingWindow.showInactive();
+  const shown = new Promise((resolve) => {
+    loadingWindow.once('ready-to-show', () => {
+      quitLog('logo de chargement : ready-to-show');
+      if (loadingWindow && !loadingWindow.isDestroyed()) {
+        loadingWindow.showInactive();
+        loadingWindow.webContents.executeJavaScript('window.apexStart()', true).catch(() => {});  // animation + son
+      }
+      resolve();
+    });
+    loadingWindow.webContents.on('did-fail-load', (_e, code, desc) => {
+      quitLog(`logo de chargement : echec ${code} ${desc}`);
+      resolve();
+    });
   });
-  loadingWindow.webContents.on('did-fail-load', (_e, code, desc) => quitLog(`logo de chargement : echec ${code} ${desc}`));
+  loadingWindow.loadFile(path.join(__dirname, 'loading.html'));
+  return shown;
 }
 function closeLoadingLogo() {
   if (loadingWindow && !loadingWindow.isDestroyed()) loadingWindow.close();
@@ -360,7 +371,7 @@ function closeLoadingLogo() {
 }
 
 function createWindow() {
-  showLoadingLogo();
+  const logoShown = showLoadingLogo();
   mainWindow = new BrowserWindow({
     width: 640,
     height: 520,
@@ -397,7 +408,7 @@ function createWindow() {
   // Sequence : la fenetre se charge SANS etre visible (opacite 0) et le verre se prepare en meme temps, cache
   // (`hold`) ; pendant ce temps le logo Apex seul reste a l'ecran, aucun fond visible. Quand tout est pret ET que le
   // logo est reste au moins LOADING_MIN_MS, le verre est montre, la fenetre revelee et le logo disparait ensemble.
-  const LOADING_MIN_MS = 1000;
+  const LOADING_MIN_MS = 3200;  // duree du son de demarrage (3 s), joue sur le grand logo
   const GLASS_FAILSAFE_MS = 3000;
   let glassOn = false;
   let glassReady = false;
@@ -433,7 +444,7 @@ function createWindow() {
   const startGlass = () => {
     if (glassStarted) return;
     glassStarted = true;
-    const ok = backdrop.follow(mainWindow, { corner: 20, tint: 0, warp: 4, blur: 10, taskbar: true, hold: true }, () => {
+    const ok = backdrop.follow(mainWindow, { corner: 20, tint: 0, warp: 4, blur: 30, taskbar: true, hold: true }, () => {
       glassOn = true;
       glassReady = true;
       maybeReveal();
@@ -446,7 +457,7 @@ function createWindow() {
     }
     setTimeout(() => { glassReady = true; maybeReveal(); }, GLASS_FAILSAFE_MS);  // filet : verre jamais pret
   };
-  setTimeout(() => { minElapsed = true; maybeReveal(); }, LOADING_MIN_MS);
+  logoShown.then(() => setTimeout(() => { minElapsed = true; maybeReveal(); }, LOADING_MIN_MS));
   mainWindow.setOpacity(0);
   mainWindow.webContents.on('did-finish-load', applyGlass);
   mainWindow.loadFile(path.join(__dirname, '../src/index.html'));
@@ -591,6 +602,8 @@ ipcMain.handle('installer:quit', () => {
 // curseur reel (memes unites que getBounds, donc sans derive sur ecran a echelle != 100 %). La taille est
 // reaffirmee a chaque pas : setBounds ne doit jamais la laisser deriver.
 let dragOrigin = null;
+ipcMain.on('installer:set-muted', (event, muted) => event.sender.setAudioMuted(muted === true));
+
 ipcMain.on('installer:drag-start', () => {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   dragOrigin = { cursor: screen.getCursorScreenPoint(), bounds: mainWindow.getBounds() };

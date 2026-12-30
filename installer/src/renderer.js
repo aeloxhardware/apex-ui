@@ -8,22 +8,15 @@ const pathInput = document.getElementById('install-path');
 // hover joue encore) ne s'interrompent jamais l'une l'autre - chaque son va
 // jusqu'au bout independamment. Volume au maximum (1.0) sur chaque clip.
 const SOUND_FILES = {
-  prestart: './sounds/prestart.mp3',
   hover: './sounds/hover.mp3',
   // Survol REEL de la croix de fermeture (son distinct du hover generique).
   hoverClose: './sounds/hover-close-real.mp3',
-  // Refus/negation : joue quand on clique sur une option non-selectionnable
-  // (carte grisee) - historiquement le meme fichier que hoverClose, separe
-  // depuis pour ne pas confondre "survol de la croix" et "option refusee".
-  refuse: './sounds/hover-close.mp3',
   click: './sounds/click.mp3',
-  // Son dedie a la selection d'une carte (plan d'interface, options Oui/Non
-  // non-planaire/axes/modelisateur) - distinct du 'click' generique des
-  // boutons classiques, pour bien marquer un changement de choix.
-  select: './sounds/select.mp3',
   // Joue sur "Continuer l'installation" dans la boite de confirmation
   // critique (annule l'annulation) - distinct du 'click' generique.
   cancelAbort: './sounds/cancel-abort.mp3',
+  // Musique jouee une fois le logo de demarrage passe (voir startIntroMusic).
+  introMusic: './sounds/intro-music.m4a',
 };
 
 // Suivi des sons actuellement en train de jouer, pour pouvoir laisser le
@@ -35,8 +28,7 @@ const activeSounds = new Set();
 
 // mesh-background.js est charge en <script type="module">, donc TOUJOURS
 // differe (equivalent a defer) meme place apres ce script classique dans
-// index.html : le tout premier son (prestart, joue par playIntro() en bas
-// de ce fichier) demarre forcement avant que window.__installerAudio
+// index.html : un son peut donc demarrer avant que window.__installerAudio
 // n'existe. On met donc en file d'attente les instances audio pas encore
 // branchees ; mesh-background.js les traite tous des qu'il est pret (voir
 // window.__installerAudio.hook et le flush de cette file la-bas).
@@ -47,19 +39,10 @@ function playSound(name) {
   if (!src) return;
   const audio = new Audio(src);
   audio.volume = 1;
-  // no-op par defaut : pour 'prestart' (musique d'ambiance ~15s), il n'y a
-  // rien a retirer de activeSounds puisqu'il n'y est jamais ajoute (voir
-  // ci-dessous) - stopTracking doit neanmoins toujours exister, sinon
-  // audio.play().catch(stopTracking) plus bas plantait (ReferenceError)
-  // et arretait TOUT le reste du script, y compris playIntro()/l'animation
-  // des logos, des le tout premier son joue au chargement de la page.
+  // Toujours defini : audio.play().catch(stopTracking) plus bas en depend.
   let stopTracking = () => {};
-  // prestart est volontairement EXCLU du blocage de fermeture : seuls les
-  // sons d'interface courts (hover, click, hoverClose) doivent finir de
-  // jouer avant que le process se termine vraiment. Sans cette exclusion,
-  // fermer l'app pendant les ~15s de prestart forcait une attente percue
-  // comme un blocage/artefact (icone taskbar residuelle prolongee).
-  if (name !== 'prestart') {
+  // La musique (~2 min) est EXCLUE du blocage de fermeture : seuls les sons d'interface courts doivent finir.
+  if (name !== 'introMusic') {
     activeSounds.add(audio);
     stopTracking = () => activeSounds.delete(audio);
     audio.addEventListener('ended', stopTracking, { once: true });
@@ -78,6 +61,7 @@ function playSound(name) {
   // lecture est toujours declenchee par un geste utilisateur ou le boot de
   // l'app), on ignore silencieusement plutot que de faire planter le flux.
   audio.play().catch(stopTracking);
+  return audio;
 }
 
 // Elements animes en cascade a chaque entree d'ecran : logo, titre, texte,
@@ -94,7 +78,7 @@ function primeScreenAnimations(screen) {
     // .brandTitle/.brandSubtitle retires : ils sont geres par le crossfade
     // dedie .introTextSwap (voir styles.css), pas par cette animation
     // d'entree generique - .introTextSwap recoit sa propre entree ici.
-    '.logoRing, .introTextSwap, .screenHeader > h2, .screenHeader > .screenLead, .field, .optionList > .optionRow, .progressBarTrack, .progressCount, .screenFooter, .doneCheck, .doneTitle, .doneCheck ~ .screenLead, .optionRowCentered, .planList > .planCard, .choiceList > .choiceCard',
+    '.logoRing, .introTextSwap, .screenHeader > h2, .screenHeader > .screenLead, .field, .optionList > .optionRow, .progressBarTrack, .progressCount, .screenFooter, .doneCheck, .doneTitle, .doneCheck ~ .screenLead, .optionRowCentered',
   );
 
   items.forEach((el, index) => {
@@ -118,7 +102,7 @@ function showScreen(name) {
 }
 
 // DEV UNIQUEMENT : reprend toute la fenetre depuis le tout debut (ecran
-// intro, tracage du logo, son prestart inclus), comme un redemarrage de
+// intro incluse), comme un redemarrage de
 // l'app, sans avoir a fermer/rouvrir Electron. Delegue a playIntro()
 // (definie plus bas) qui pilote deja l'integralite de cette sequence, et
 // remet a zero l'etat visuel des ecrans qu'on pourrait avoir traverse
@@ -132,13 +116,17 @@ function replayFromStart() {
   if (labelEl) labelEl.textContent = 'Preparing…';
 
   playIntro();
+}
 
-  const btn = document.querySelector('.devReplayBtn');
-  if (btn) {
-    btn.classList.remove('isSpinning');
-    void btn.offsetWidth;
-    btn.classList.add('isSpinning');
-  }
+// Le main process coupe tout le son de la fenetre (musique, interface, alertes).
+let soundMuted = false;
+function toggleMute(button) {
+  soundMuted = !soundMuted;
+  const label = soundMuted ? 'Unmute sound' : 'Mute sound';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-pressed', String(soundMuted));
+  window.installerApi.setMuted(soundMuted);
 }
 
 async function initInstallPath() {
@@ -147,114 +135,30 @@ async function initInstallPath() {
 }
 
 // Ecran d'intro (logo anime) affiche juste apres l'acceptation de l'UAC,
-// en meme temps que le debut de prestart.mp3. L'ecran (et son animation de
-// logo) ne dure que 6.5s puis on passe a "welcome" - le son, lui, continue
-// de jouer independamment jusqu'a sa fin naturelle (~15.05s, echo de
-// sortie deja present dans le fichier) sans etre coupe par le changement
-// d'ecran : playSound() cree une instance audio autonome (voir plus haut).
+// puis on passe a "welcome" (la musique demarre un peu avant, voir MUSIC_LEAD_MS).
 const SCREEN_INTRO_DURATION_MS = 4500;
 
+// La musique part avant les premiers elements d'interface (boutons, champ) de l'ecran "welcome".
+const MUSIC_LEAD_MS = 1800;
+
+let introMusicAudio = null;
+let introTimers = [];
+
+function startIntroMusic() {
+  introMusicAudio = playSound('introMusic');
+}
+
+// Le son de demarrage est joue plus tot, sur le grand logo (electron/loading.js).
 function playIntro() {
+  // Rejouer depuis le debut (bouton dev) ne doit pas superposer deux musiques.
+  introTimers.forEach(clearTimeout);
+  introMusicAudio?.pause();
   showScreen('intro');
-  playSound('prestart');
-  setTimeout(() => showScreen('welcome'), SCREEN_INTRO_DURATION_MS);
+  introTimers = [
+    setTimeout(startIntroMusic, SCREEN_INTRO_DURATION_MS - MUSIC_LEAD_MS),
+    setTimeout(() => showScreen('welcome'), SCREEN_INTRO_DURATION_MS),
+  ];
 }
-
-// --- Selection "carte" (plan d'interface + choix Oui/Non) ---
-// Un seul <button> actif a la fois par groupe (aria-pressed), comme un choix
-// radio, mais sans case a cocher visible - le style vient de la carte
-// elle-meme (voir .planCard/.choiceCard[aria-pressed] dans styles.css).
-// Etat initial neutre : Pro presélectionné (juste milieu), le reste a "Non"
-// tant que l'utilisateur n'a pas choisi explicitement "Oui".
-const installSelection = {
-  plan: 'pro',
-  nonplanar: 'no',
-  axis45: 'no',
-  modeler: 'no',
-};
-
-function selectCard(groupEl, selectedBtn) {
-  for (const btn of groupEl.querySelectorAll('[aria-pressed]')) {
-    btn.setAttribute('aria-pressed', String(btn === selectedBtn));
-  }
-}
-
-function initCardGroup(role, onSelect) {
-  const group = document.querySelector(`[data-role="${role}"]`);
-  if (!group) return;
-  group.addEventListener('click', (event) => {
-    const btn = event.target.closest('.planCard, .choiceCard');
-    if (!btn || !group.contains(btn)) return;
-    playSound('select');
-    selectCard(group, btn);
-    onSelect(btn.dataset.plan ?? btn.dataset.choice);
-  });
-  // Un <button disabled> n'emet JAMAIS de 'click' (le navigateur l'annule
-  // avant), donc la tentative de clic sur une carte non-selectionnable
-  // (ex : "4/5 axes" avant que le non-planaire soit installe) ne passerait
-  // jamais par le handler ci-dessus. 'pointerdown', lui, se declenche meme
-  // sur un element disabled : on s'en sert uniquement pour jouer le son de
-  // refus ('refuse', distinct du son de survol reel de la croix 'hoverClose').
-  group.addEventListener('pointerdown', (event) => {
-    const btn = event.target.closest('.choiceCard:disabled, .planCard:disabled');
-    if (!btn || !group.contains(btn)) return;
-    playSound('refuse');
-    // Assombrit/desature brievement le fond meshique en meme temps que ce
-    // son "desagreable" (voir triggerRefuseFlash() dans mesh-background.js)
-    // - retombe tout seul vers la normale, pas besoin de le "reactiver".
-    if (window.__installerAudio) window.__installerAudio.triggerRefuseFlash();
-  });
-}
-
-initCardGroup('plan-list', (value) => {
-  installSelection.plan = value;
-});
-
-// Le choix "4/5 axes" depend strictement du non-planaire : tant que celui-ci
-// n'est pas a "Oui", le sous-groupe reste visible mais grise/desactive et
-// fige sur "Non" (l'utilisateur voit l'option exister sans pouvoir la
-// cocher), avec un message expliquant le prerequis.
-function syncAxisAvailability() {
-  const axisGroup = document.querySelector('[data-role="axis-choice"]');
-  const axisHint = document.querySelector('[data-role="axis-hint"]');
-  const enabled = installSelection.nonplanar === 'yes';
-
-  for (const btn of axisGroup.querySelectorAll('.choiceCard')) {
-    btn.disabled = !enabled;
-  }
-  axisHint.hidden = enabled;
-
-  if (!enabled) {
-    installSelection.axis45 = 'no';
-    for (const btn of axisGroup.querySelectorAll('[aria-pressed]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.choice === 'no'));
-    }
-  }
-}
-
-initCardGroup('nonplanar-choice', (value) => {
-  installSelection.nonplanar = value;
-  syncAxisAvailability();
-});
-
-initCardGroup('axis-choice', (value) => {
-  installSelection.axis45 = value;
-});
-
-initCardGroup('modeler-choice', (value) => {
-  installSelection.modeler = value;
-});
-
-// Preselectionne visuellement le plan par defaut (installSelection.plan) des
-// le chargement, pour que l'ecran n'arrive jamais sans aucune carte active,
-// et applique l'etat initial grise/fige du sous-groupe "4/5 axes" (deja pose
-// en dur dans le HTML, mais recalcule ici pour n'avoir qu'une seule source
-// de verite - evite tout desaccord si l'etat initial venait a changer).
-document.addEventListener('DOMContentLoaded', () => {
-  const defaultCard = document.querySelector(`.planCard[data-plan="${installSelection.plan}"]`);
-  if (defaultCard) defaultCard.setAttribute('aria-pressed', 'true');
-  syncAxisAvailability();
-});
 
 // --- Alerte critique (croix cliquee, tout ecran confondu) ---
 // Son en boucle + glow des triangles reactif a SON niveau audio propre
@@ -429,25 +333,12 @@ document.addEventListener('click', async (event) => {
     case 'go-options':
       showScreen('options');
       break;
-    case 'go-plan':
-      showScreen('plan');
-      break;
-    case 'go-nonplanar':
-      showScreen('nonplanar');
-      break;
-    case 'go-modeler':
-      showScreen('modeler');
-      break;
     case 'go-install': {
       showScreen('progress');
       const options = {
         installPath: pathInput.value,
         createDesktopShortcut: document.getElementById('opt-desktop').checked,
         createStartMenuShortcut: document.getElementById('opt-start-menu').checked,
-        uiPlan: installSelection.plan,
-        installNonPlanar: installSelection.nonplanar === 'yes',
-        installAxis45: installSelection.axis45 === 'yes',
-        installModeler: installSelection.modeler === 'yes',
       };
       const result = await window.installerApi.runInstall(options);
       if (!result || !result.success) {
@@ -485,8 +376,8 @@ ${(result && result.error) || 'Unknown error.'}`);
       hideCloseConfirm();
       await window.installerApi.quit();
       break;
-    case 'dev-replay':
-      replayFromStart();
+    case 'toggle-mute':
+      toggleMute(target);
       break;
     default:
       break;
@@ -581,7 +472,7 @@ window.installerApi.onRequestClose(() => {
 });
 
 initInstallPath();
-// L'intro (musique prestart, trace du logo) ne demarre qu'APRES la disparition du logo de chargement : le main envoie
+// L'intro (trace du logo, puis musique) ne demarre qu'APRES la disparition du logo de chargement : le main envoie
 // `installer:start` une fois la fenetre revelee (voir electron/main.cjs).
 window.installerApi.onStart(() => playIntro());
 window.installerApi.rendererReady();
@@ -589,7 +480,7 @@ window.installerApi.rendererReady();
 // Glisser la fenetre depuis toute zone sans element interactif (voir main.cjs, installer:drag-start). Le drag natif
 // (-webkit-app-region) reste limite a .dragHandle : sur toute la surface il tue hover et clic (limite #13).
 (function initWindowDrag() {
-  const INTERACTIVE = 'button, input, select, textarea, a, label, [data-action], [role="button"], .planCard, .modeCard, .dragHandle';
+  const INTERACTIVE = 'button, input, select, textarea, a, label, [data-action], [role="button"], .dragHandle';
   let dragging = false;
   document.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || event.target.closest(INTERACTIVE)) return;

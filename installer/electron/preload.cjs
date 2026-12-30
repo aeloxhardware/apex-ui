@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('installerApi', {
   launchApp: () => ipcRenderer.invoke('installer:launch-app'),
   openExternal: (url) => ipcRenderer.invoke('installer:open-external', url),
   quit: () => ipcRenderer.invoke('installer:quit'),
+  setMuted: (muted) => ipcRenderer.send('installer:set-muted', muted),
   // Fermeture "propre" : le main process cache la fenetre puis demande au
   // renderer si des sons UI sont encore en train de jouer (installer:
   // request-close). Le renderer repond via notifySoundsIdle() une fois
