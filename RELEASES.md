@@ -2,9 +2,69 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.5.0.10.0.616`**
+**Version actuelle : `alpha-0.2.4.5.1.1.1.626`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.5.1.1.1.626 — 2026-12-30
+
+Sons de l’installateur `intro-music.m4a` et `startup-synthwave.mp3` ajoutés au dépôt : l’utilisateur confirme avoir le droit de les diffuser. Aucun code modifié. Demande : « J’ai le droit de diffuser ces sons. Push-les ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.1.625 — 2026-12-30
+
+Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés. Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.1.624 — 2026-12-30
+
+Installateur, corrigé : en machine virtuelle (WebGL perdu), un bloc blanc avec une icône cassée couvrait le haut à gauche de la fenêtre. Le canevas du fond animé est maintenant retiré et le fond uni reste. Reproduit puis vérifié par capture. Demande : « aucune des solutions ne marche ».
+
+**Niveau monté : Correctif** (bug corrigé, Builds +1). **Pas plus haut** : rien de nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.623 — 2026-12-30
+
+Commande de lancement avec WebGL logiciel réécrite pour le Bureau du Bac à sable. Aucun code modifié. Demande : « réécrire la commande pour : … ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.622 — 2026-12-30
+
+Fichier de configuration du Bac à sable avec carte graphique partagée (installer/release/Sandbox-avec-GPU.wsb). Aucun code de l’application modifié. Demande : « faire en sorte que WebGL marche sur la boîte de sable ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.621 — 2026-12-30
+
+Explication : comportement sur les PC sans carte graphique dédiée. Aucun code modifié. Demande : « pour les PCs portables ou qui n’ont pas de GPU ? ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.620 — 2026-12-30
+
+Installateur relancé avec débogage local pour reproduire le rectangle blanc. Aucun code modifié. Demande : « Je peux le reproduire sur ce PC ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.619 — 2026-12-30
+
+Diagnostic du rectangle blanc vu dans le Bac à sable Windows. Aucun code modifié. Demande : « C’était sur machine virtuelle Bac à sable Windows ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.0.618 — 2026-12-30
+
+Installateur : trois synthèses vocales fournies par l’utilisateur, lues une fois chacune (accueil, choix des raccourcis, installation en cours) ; la musique baisse pendant la voix. Non écoutées par l’IA. Demande : « lire ces trois sons à leurs emplacements respectifs ».
+
+**Niveau monté : Add-ins** (sons ajoutés, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.0.0.617 — 2026-12-30
+
+Le moteur de tranchage est embarqué dans l’application Windows alpha (Python 3.14.7 embarqué, `scripts/package-engine-win.cjs`, ADR 0009) et dans l’installateur. Vérifié : un cube de 10 mm est tranché par le moteur empaqueté seul. L’application livrée démarre en préversion (bandeaux rouges, mode dev désactivé). Demande : « inclure le moteur de calcul, c’est un alpha ; définir le lancement du soft avec le cadre rouge ».
+
+**Niveau monté : Mineur** (l’application installée sait désormais trancher ; add-ins et correctif à 0, Builds +1). **Pas plus haut** : aucun espace ni moteur nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
 
 ## alpha-0.2.4.5.0.10.0.616 — 2026-12-30
 
