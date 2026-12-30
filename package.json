@@ -31,9 +31,8 @@
     "preview": "vite preview",
     "electron:dev": "concurrently -k -n VITE,ELECTRON -c blue,magenta \"vite\" \"cross-env ELECTRON_START_URL=http://localhost:8080 node scripts/run-electron.cjs\"",
     "python:fetch": "node scripts/fetch-python-embed.cjs",
-    "engine:package": "node scripts/package-engine-win.cjs",
-    "electron:build": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && node scripts/package-engine-win.cjs && electron-builder",
-    "electron:build:dir": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && node scripts/package-engine-win.cjs && electron-builder --dir",
+    "electron:build": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && electron-builder",
+    "electron:build:dir": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && electron-builder --dir",
     "limits:check": "node scripts/check-limits.cjs",
     "limits:update": "node scripts/check-limits.cjs --update",
     "verify": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm schema:check && pnpm vectors:check && pnpm licenses:check",
@@ -169,10 +168,6 @@
       "icon": "electron/icon-256.png",
       "target": "nsis",
       "extraResources": [
-        {
-          "from": "build/engine-win",
-          "to": "engine"
-        },
         {
           "from": "build/python-embed",
           "to": "python"
