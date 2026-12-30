@@ -22,7 +22,7 @@ function disposeEngine(st: ViewportState) {
 }
 
 function removeExtrudeAndCameraListeners(st: ViewportState) {
-  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offCut, offHeatField, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
+  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offAssistant, offCut, offHeatField, offRegions, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
   canvas.removeEventListener('pointerdown', onExtrudeDown);
   canvas.removeEventListener('pointermove', onExtrudeMove);
   canvas.removeEventListener('pointerup', onExtrudeUp);
@@ -50,6 +50,8 @@ function removeExtrudeAndCameraListeners(st: ViewportState) {
   offArrange();
   st.offNewProject();
   offCut();
+  offAssistant();
+  offRegions();
   offTetPreview();
   offSliceZoom();
   offHeatField();
@@ -81,9 +83,8 @@ function removeSketchListeners(st: ViewportState) {
 }
 
 function removeGeneralListeners(st: ViewportState) {
-  const { boxDrawObserver, clearSketchView, emitTransformState, handleResize, lockOrbit, onBoxDrawStart, offHistory, onDeleteAll, onExportPlateStl, onHistoryKey, onHistoryPointerUp, onImportModel, onModeChanged, onPyramidDrawStart, onRenderPause, onRequestSliceModels, onSelectAll, onSelectModel, onSetBlurLevel, onShutdown3d, onSketchPlanePickStart, onSliceAllModels, onToolChanged, onTransformSet, pyramidDrawObserver, resizeObserver, restoreSketchView, saveSketchView, scene, unlockOrbit } = st;
+  const { boxDrawObserver, clearSketchView, emitTransformState, handleResize, lockOrbit, onBoxDrawStart, offHistory, onDeleteAll, onExportPlateStl, onHistoryKey, onHistoryPointerUp, onImportModel, onModeChanged, onPyramidDrawStart, onRequestSliceModels, onSelectAll, onSelectModel, onSetBlurLevel, onShutdown3d, onSketchPlanePickStart, onSliceAllModels, onToolChanged, onTransformSet, pyramidDrawObserver, resizeObserver, restoreSketchView, saveSketchView, scene, unlockOrbit } = st;
   window.removeEventListener('apex-shutdown-3d', onShutdown3d);
-  window.removeEventListener('apex-render-pause', onRenderPause);
   window.removeEventListener('resize', handleResize);
   cancelAnimationFrame(st.resizeFrame);
   resizeObserver.disconnect();

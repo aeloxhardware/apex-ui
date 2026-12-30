@@ -1,240 +1,185 @@
-// Miniature d'un projet 3MF : l'image du fichier s'il en porte une (Orca, Bambu), sinon un rendu à plat du plateau
-// (triangles triés du fond vers l'avant, ombrage par la normale), sans WebGL : une vingtaine de miniatures se
-// dessinent sur la page d'accueil sans second contexte GPU.
+// Image d'un projet 3MF : un rendu logiciel de ses maillages (tampon de profondeur, sans WebGL), sinon l'image du fichier.
+// Calculs purs, sans DOM : ils tournent dans un worker (workers/projectImages.worker.ts).
 import JSZip from 'jszip';
-import { readThreeMf, type ThreeMfMesh } from './threeMfRead';
-import { createRaster, fillTriangle } from './thumbnailRaster';
-
-export interface FlatTriangle {
-  /** x1 y1 x2 y2 x3 y3, en pixels. */
-  points: [number, number, number, number, number, number];
-  /** 0 (sombre) … 1 (clair). */
-  shade: number;
-  depth: number;
-  /** Profondeur de chaque sommet (vers le fond), pour le tampon de profondeur. */
-  z: [number, number, number];
-}
+import type { ThreeMfMesh } from './threeMfRead';
+import { createRaster, fillTriangle, type FlatTriangle, type Target } from './thumbnailRaster';
 
 const EMBEDDED = ['Metadata/plate_1.png', 'Metadata/thumbnail.png', 'Metadata/top_1.png', 'Metadata/pick_1.png'];
+
 /** Point de vue : lacet autour de l'axe vertical et élévation au-dessus du plateau, en radians. */
 export interface Orbit {
   yaw: number;
   elevation: number;
 }
 export const DEFAULT_ORBIT: Orbit = { yaw: (-35 * Math.PI) / 180, elevation: (35 * Math.PI) / 180 };
-const MAX_TRIANGLES = 120_000;
-const LIGHT = normalize([-0.4, -0.55, 0.75]);
 
-function normalize(v: number[]): [number, number, number] {
-  const n = Math.hypot(v[0] ?? 0, v[1] ?? 0, v[2] ?? 0) || 1;
-  return [(v[0] ?? 0) / n, (v[1] ?? 0) / n, (v[2] ?? 0) / n];
+/** Lumière fixe par rapport à la vue. */
+const LIGHT = (([x, y, z]) => {
+  const n = Math.hypot(x, y, z);
+  return { x: x / n, y: y / n, z: z / n };
+})([-0.4, -0.55, 0.75] as const);
+
+/** Marge du rendu, en part de la hauteur de l'image : la même à toute taille, donc le même cadrage. */
+const MARGIN_SHARE = 14 / 240;
+
+interface Part {
+  positions: Float32Array;
+  indices: Uint32Array;
+  /** Normale unitaire de chaque triangle, repère imprimante. */
+  normals: Float32Array;
 }
 
-let trigOrbit: Orbit | null = null;
-let trigValue = { cy: 1, sy: 0, ce: 1, se: 0 };
-/** Sinus et cosinus de l'orbite, calculés une fois par point de vue (et non par sommet). */
-function trigOf(orbit: Orbit) {
-  if (trigOrbit !== orbit) {
-    trigOrbit = orbit;
-    trigValue = { cy: Math.cos(orbit.yaw), sy: Math.sin(orbit.yaw), ce: Math.cos(orbit.elevation), se: Math.sin(orbit.elevation) };
-  }
-  return trigValue;
+/** Maillages prêts à dessiner : tableaux compacts, normales et boîte englobante calculées une fois pour toutes les vues. */
+export interface RenderModel {
+  parts: Part[];
+  center: [number, number, number];
+  radius: number;
 }
 
-/** Sommet imprimante (x, y, z) → repère de vue : x à droite, `up` vers le haut de l'image, `depth` vers le fond. */
-function toView(x: number, y: number, z: number, orbit: Orbit) {
-  const { cy, sy, ce, se } = trigOf(orbit);
-  const rx = x * cy - y * sy;
-  const ry = x * sy + y * cy;
-  return {
-    x: rx,
-    up: z * ce - ry * se,
-    depth: ry * ce + z * se,
-    ry,
-    z,
+/** Normale du triangle `t`, rangée à sa place dans `part.normals`. */
+function storeNormal({ positions: p, indices, normals }: Part, t: number) {
+  const [a, b, c] = [0, 1, 2].map((k) => (indices[t * 3 + k] ?? 0) * 3) as [number, number, number];
+  const at = (i: number) => p[i] ?? 0;
+  const [ux, uy, uz] = [at(b) - at(a), at(b + 1) - at(a + 1), at(b + 2) - at(a + 2)];
+  const [wx, wy, wz] = [at(c) - at(a), at(c + 1) - at(a + 1), at(c + 2) - at(a + 2)];
+  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  const length = Math.hypot(nx, ny, nz) || 1;
+  normals.set([nx / length, ny / length, nz / length], t * 3);
+}
+
+function partOf(mesh: ThreeMfMesh): Part {
+  const triangles = Math.floor(mesh.indices.length / 3);
+  const part = {
+    positions: Float32Array.from(mesh.positions),
+    indices: Uint32Array.from(mesh.indices),
+    normals: new Float32Array(triangles * 3),
   };
+  for (let t = 0; t < triangles; t++) storeNormal(part, t);
+  return part;
 }
 
-type View = ReturnType<typeof toView>;
-
-function faceShade(a: View, b: View, c: View, elevation: number): number | null {
-  const u = [b.x - a.x, b.ry - a.ry, b.z - a.z] as const;
-  const w = [c.x - a.x, c.ry - a.ry, c.z - a.z] as const;
-  const n = normalize([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
-  // Face tournée vers le fond de la vue : cachée (maillage fermé), non dessinée.
-  if (n[1] * Math.cos(elevation) + n[2] * Math.sin(elevation) > 0) return null;
-  return 0.3 + 0.7 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-}
-
-function viewVertices(meshes: ThreeMfMesh[], orbit: Orbit) {
-  return meshes.map((mesh) => {
-    const out: View[] = [];
-    for (let i = 0; i + 2 < mesh.positions.length; i += 3)
-      out.push(toView(mesh.positions[i] ?? 0, mesh.positions[i + 1] ?? 0, mesh.positions[i + 2] ?? 0, orbit));
-    return out;
-  });
-}
-
-interface Fit {
-  scale: number;
-  ox: number;
-  oy: number;
-}
-
-/** Cadrage serré de la vue (miniature fixe) : le modèle remplit le cadre, quel que soit l'angle. */
-function tightFit(views: View[][], width: number, height: number, margin: number): Fit | null {
-  let minX = Infinity,
-    maxX = -Infinity,
-    minUp = Infinity,
-    maxUp = -Infinity;
-  for (const vertices of views) {
-    for (const v of vertices) {
-      minX = Math.min(minX, v.x);
-      maxX = Math.max(maxX, v.x);
-      minUp = Math.min(minUp, v.up);
-      maxUp = Math.max(maxUp, v.up);
+/** Étendue de tous les sommets selon l'axe `axis`. */
+function extent(parts: Part[], axis: number): { mid: number; half: number } {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const { positions } of parts) {
+    for (let i = axis; i < positions.length; i += 3) {
+      const value = positions[i] ?? 0;
+      if (value < lo) lo = value;
+      if (value > hi) hi = value;
     }
   }
-  const span = Math.max(maxX - minX, maxUp - minUp);
-  if (!Number.isFinite(span) || span <= 0) return null;
-  const scale = (Math.min(width, height) - 2 * margin) / span;
-  return {
-    scale,
-    ox: (width - (maxX - minX) * scale) / 2 - minX * scale,
-    oy: (height + (maxUp - minUp) * scale) / 2 + minUp * scale,
-  };
+  return { mid: (lo + hi) / 2, half: (hi - lo) / 2 };
 }
 
-/**
- * Cadrage stable pendant l'orbite : le centre et le rayon de la boîte englobante ne dépendent pas de l'angle, donc
- * le modèle tourne sans grossir ni rétrécir.
- */
-function stableFit(meshes: ThreeMfMesh[], orbit: Orbit, width: number, height: number, margin: number): Fit | null {
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (const mesh of meshes) {
-    for (let i = 0; i < mesh.positions.length; i++) {
-      const k = i % 3;
-      const value = mesh.positions[i] ?? 0;
-      lo[k] = Math.min(lo[k] ?? value, value);
-      hi[k] = Math.max(hi[k] ?? value, value);
-    }
-  }
-  const half = [0, 1, 2].map((k) => ((hi[k] ?? 0) - (lo[k] ?? 0)) / 2);
-  const radius = Math.hypot(half[0] ?? 0, half[1] ?? 0, half[2] ?? 0);
+/** Prépare des maillages lus ; `null` s'il n'y a rien à dessiner. */
+export function renderModel(meshes: ThreeMfMesh[]): RenderModel | null {
+  const parts = meshes.map(partOf);
+  const [x, y, z] = [extent(parts, 0), extent(parts, 1), extent(parts, 2)];
+  const radius = Math.hypot(x.half, y.half, z.half);
   if (!Number.isFinite(radius) || radius <= 0) return null;
-  const mid = [0, 1, 2].map((k) => ((hi[k] ?? 0) + (lo[k] ?? 0)) / 2);
-  const c = toView(mid[0] ?? 0, mid[1] ?? 0, mid[2] ?? 0, orbit);
-  const scale = (Math.min(width, height) - 2 * margin) / (2 * radius);
-  return { scale, ox: width / 2 - c.x * scale, oy: height / 2 + c.up * scale };
+  return { parts, center: [x.mid, y.mid, z.mid], radius };
 }
 
-/**
- * Triangles visibles, mis à l'échelle de `width × height` (marge comprise) et triés du fond vers l'avant.
- * Avec `orbit` : point de vue choisi et cadrage stable (miniature interactive).
- */
-export function flatTriangles(meshes: ThreeMfMesh[], width: number, height: number, margin = 8, orbit?: Orbit): FlatTriangle[] {
-  const view = orbit ?? DEFAULT_ORBIT;
-  const views = viewVertices(meshes, view);
-  const fit = orbit ? stableFit(meshes, view, width, height, margin) : tightFit(views, width, height, margin);
-  if (!fit) return [];
-  const px = (v: View) => [v.x * fit.scale + fit.ox, fit.oy - v.up * fit.scale] as const;
-  const out: FlatTriangle[] = [];
-  meshes.forEach((mesh, m) => {
-    const vertices = views[m] ?? [];
-    const step = Math.max(1, Math.ceil(mesh.indices.length / 3 / (MAX_TRIANGLES / meshes.length)));
-    for (let t = 0; t * 3 + 2 < mesh.indices.length; t += step) {
-      const a = vertices[mesh.indices[t * 3] ?? 0],
-        b = vertices[mesh.indices[t * 3 + 1] ?? 0],
-        c = vertices[mesh.indices[t * 3 + 2] ?? 0];
-      if (!a || !b || !c) continue;
-      const shade = faceShade(a, b, c, view.elevation);
-      if (shade === null) continue;
-      out.push({ points: [...px(a), ...px(b), ...px(c)], shade, depth: (a.depth + b.depth + c.depth) / 3, z: [a.depth, b.depth, c.depth] });
-    }
-  });
-  // Le tampon de profondeur de la miniature interactive n'a pas besoin de tri.
-  return orbit ? out : out.sort((p, q) => q.depth - p.depth);
-}
+type View = (x: number, y: number, z: number, out: Float32Array, at: number) => void;
 
 /**
- * Pixels RGBA (`width × height`) du modèle vu sous `orbit`, TOUS les triangles dessinés (aucun échantillonnage : un
- * triangle sauté laisse voir l'intérieur), directement dans le tampon de profondeur, sans objet par triangle.
- * Cadrage stable : le modèle tourne sans changer de taille.
+ * Sommet imprimante → x et y dans l'image, puis profondeur (vers le fond). Le centre et le rayon de la boîte englobante ne
+ * dépendent pas de l'angle : le modèle tourne sans grossir ni rétrécir.
  */
-export function rasterMeshes(meshes: ThreeMfMesh[], width: number, height: number, margin: number, orbit: Orbit): Uint8ClampedArray {
-  const target = createRaster(width, height);
-  const fit = stableFit(meshes, orbit, width, height, margin);
-  if (!fit) return target.pixels;
-  const views = viewVertices(meshes, orbit);
-  const px = (v: View, at: number, out: FlatTriangle) => {
-    out.points[at] = v.x * fit.scale + fit.ox;
-    out.points[at + 1] = fit.oy - v.up * fit.scale;
+function viewOf({ center, radius }: RenderModel, width: number, height: number, orbit: Orbit): View {
+  const [cy, sy] = [Math.cos(orbit.yaw), Math.sin(orbit.yaw)];
+  const [ce, se] = [Math.cos(orbit.elevation), Math.sin(orbit.elevation)];
+  const side = Math.min(width, height);
+  const scale = (side * (1 - 2 * MARGIN_SHARE)) / (2 * radius);
+  const [mx, my, mz] = center;
+  return (x, y, z, out, at) => {
+    const [dx, dy, dz] = [x - mx, y - my, z - mz];
+    const back = dx * sy + dy * cy;
+    out[at] = width / 2 + (dx * cy - dy * sy) * scale;
+    out[at + 1] = height / 2 - (dz * ce - back * se) * scale;
+    out[at + 2] = back * ce + dz * se;
   };
-  const tri: FlatTriangle = { points: [0, 0, 0, 0, 0, 0], shade: 0, depth: 0, z: [0, 0, 0] };
-  meshes.forEach((mesh, m) => {
-    const vertices = views[m] ?? [];
-    for (let t = 0; t * 3 + 2 < mesh.indices.length; t++) {
-      const a = vertices[mesh.indices[t * 3] ?? 0];
-      const b = vertices[mesh.indices[t * 3 + 1] ?? 0];
-      const c = vertices[mesh.indices[t * 3 + 2] ?? 0];
-      if (!a || !b || !c) continue;
-      const shade = faceShade(a, b, c, orbit.elevation);
-      if (shade === null) continue;
-      tri.shade = shade;
-      px(a, 0, tri);
-      px(b, 2, tri);
-      px(c, 4, tri);
-      tri.z[0] = a.depth;
-      tri.z[1] = b.depth;
-      tri.z[2] = c.depth;
-      fillTriangle(tri, target);
-    }
-  });
-  return target.pixels;
 }
 
-/** Affiche des pixels RGBA (`canvas.width × canvas.height`) sur le canvas ; faux si le contexte 2D manque. */
-export function paintPixels(canvas: HTMLCanvasElement, pixels: Uint8ClampedArray): boolean {
-  const g = canvas.getContext('2d');
-  if (!g) return false;
-  g.putImageData(new ImageData(pixels, canvas.width, canvas.height), 0, 0);
-  return true;
+function projected({ positions }: Part, view: View): Float32Array {
+  const out = new Float32Array(positions.length);
+  for (let i = 0; i + 2 < positions.length; i += 3) view(positions[i] ?? 0, positions[i + 1] ?? 0, positions[i + 2] ?? 0, out, i);
+  return out;
 }
 
-/** Définition du rendu : environ le double de l'affichage, l'image est réduite en douceur par le navigateur. */
-export const ORBIT_WIDTH = 360;
-export const ORBIT_HEIGHT = 240;
-export const ORBIT_MARGIN = 14;
-
-/** Rendu du modèle sous la vue par défaut, identique à celui de la miniature interactive (même cadrage, même taille). */
-function renderDefault(meshes: ThreeMfMesh[]): string | null {
-  const canvas = document.createElement('canvas');
-  canvas.width = ORBIT_WIDTH;
-  canvas.height = ORBIT_HEIGHT;
-  const pixels = rasterMeshes(meshes, ORBIT_WIDTH, ORBIT_HEIGHT, ORBIT_MARGIN, DEFAULT_ORBIT);
-  return paintPixels(canvas, pixels) ? canvas.toDataURL('image/png') : null;
+/** Ombrage 0,3 (à l'ombre) … 1 d'une normale ; `null` : face tournée vers le fond, cachée par le reste du maillage fermé. */
+function shader(orbit: Orbit) {
+  const [cy, sy] = [Math.cos(orbit.yaw), Math.sin(orbit.yaw)];
+  const [ce, se] = [Math.cos(orbit.elevation), Math.sin(orbit.elevation)];
+  return (nx: number, ny: number, nz: number): number | null => {
+    const back = nx * sy + ny * cy;
+    if (back * ce + nz * se > 0) return null;
+    return 0.3 + 0.7 * Math.max(0, (nx * cy - ny * sy) * LIGHT.x + back * LIGHT.y + nz * LIGHT.z);
+  };
 }
 
-/** Image enregistrée dans le fichier (Orca, Bambu) : dernier recours, son point de vue n'est pas celui d'Apex. */
-async function embeddedImage(zip: JSZip): Promise<string | null> {
-  for (const name of EMBEDDED) {
-    const file = zip.file(name);
-    if (file) return URL.createObjectURL(new Blob([await file.async('uint8array')], { type: 'image/png' }));
+/** Place dans `tri` les trois sommets projetés du triangle qui commence à l'indice `first`. */
+function placeCorners(tri: FlatTriangle, vertices: Float32Array, indices: Uint32Array, first: number) {
+  for (let k = 0; k < 3; k++) {
+    const from = (indices[first + k] ?? 0) * 3;
+    tri.points[k * 2] = vertices[from] ?? 0;
+    tri.points[k * 2 + 1] = vertices[from + 1] ?? 0;
+    tri.z[k] = vertices[from + 2] ?? 0;
   }
-  return null;
 }
+
+function drawPart(part: Part, view: View, shadeOf: ReturnType<typeof shader>, target: Target) {
+  const { indices, normals } = part;
+  const vertices = projected(part, view);
+  const tri: FlatTriangle = { points: [0, 0, 0, 0, 0, 0], shade: 0, z: [0, 0, 0] };
+  for (let i = 0; i < normals.length; i += 3) {
+    const shade = shadeOf(normals[i] ?? 0, normals[i + 1] ?? 0, normals[i + 2] ?? 0);
+    if (shade === null) continue;
+    tri.shade = shade;
+    placeCorners(tri, vertices, indices, i);
+    fillTriangle(tri, target);
+  }
+}
+
+/** Moyenne de chaque carré de 2 × 2 pixels : bords lissés. Une couleur ne compte que là où il y a du modèle. */
+export function halvePixels(source: Uint8ClampedArray, width: number, height: number): Uint8ClampedArray {
+  const out = new Uint8ClampedArray(width * height * 4);
+  const row = width * 8;
+  for (let i = 0; i < width * height; i++) {
+    const first = Math.floor(i / width) * 2 * row + (i % width) * 8;
+    let covered = 0;
+    let [r, g, b] = [0, 0, 0];
+    for (const at of [first, first + 4, first + row, first + row + 4]) {
+      if (source[at + 3] !== 255) continue;
+      covered++;
+      r += source[at] ?? 0;
+      g += source[at + 1] ?? 0;
+      b += source[at + 2] ?? 0;
+    }
+    if (covered > 0) out.set([r / covered, g / covered, b / covered, (covered * 255) / 4], i * 4);
+  }
+  return out;
+}
+
+/** Au-delà, l'image est assez fine pour se passer de lissage (et le lissage demanderait trop de mémoire). */
+const MAX_SMOOTH_PIXELS = 4_000_000;
 
 /**
- * Miniature du projet (URL d'image) : le rendu du maillage, de même vue et même cadrage que la miniature interactive ;
- * à défaut de maillage, l'image du fichier. Null s'il n'a ni l'un ni l'autre. Aucune exception : une vignette manquante suffit.
+ * Pixels RGBA (`width × height`, fond transparent) du modèle vu sous `orbit`. Tous les triangles sont dessinés : un triangle
+ * sauté laisserait voir l'intérieur. `smooth` : bords lissés, quatre fois plus de pixels à remplir.
  */
-export async function projectThumbnail(bytes: Uint8Array): Promise<string | null> {
-  try {
-    const meshes = await readThreeMf(bytes).catch((): ThreeMfMesh[] => []);
-    const rendered = meshes.length > 0 ? renderDefault(meshes) : null;
-    return rendered ?? (await embeddedImage(await JSZip.loadAsync(bytes)));
-  } catch {
-    return null;
-  }
+export function drawModel(model: RenderModel, width: number, height: number, orbit: Orbit, smooth: boolean): Uint8ClampedArray {
+  const factor = smooth && width * height <= MAX_SMOOTH_PIXELS ? 2 : 1;
+  const target = createRaster(width * factor, height * factor);
+  const view = viewOf(model, target.width, target.height, orbit);
+  for (const part of model.parts) drawPart(part, view, shader(orbit), target);
+  return factor === 2 ? halvePixels(target.pixels, width, height) : target.pixels;
+}
+
+/** Image enregistrée dans le fichier (dernier recours : son point de vue n'est pas celui d'Apex), en PNG. */
+export async function embeddedImage(bytes: Uint8Array): Promise<Uint8Array | null> {
+  const zip = await JSZip.loadAsync(bytes);
+  const file = EMBEDDED.map((name) => zip.file(name)).find((found) => found !== null);
+  return file ? file.async('uint8array') : null;
 }

@@ -61,7 +61,7 @@
   border-radius: 7px;
   background: transparent;
   color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
@@ -106,11 +106,11 @@
   gap: 6px;
   color: rgba(255, 255, 255, 0.8);
   font-size: 14px;
-  cursor: pointer;
+  cursor: default;
   user-select: none;
 
   input {
     accent-color: #f59e0b;
-    cursor: pointer;
+    cursor: default;
   }
 }

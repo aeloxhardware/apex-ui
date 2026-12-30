@@ -58,61 +58,19 @@ function createSplashWindow() {
     center: true,
     show: false,
     alwaysOnTop: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required' },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   return splash;
 }
 
-// Fin de la lecture du son (résolue aussi s'il n'a jamais démarré ou a échoué) : le processus ne se termine pas avant,
-// pour que le son aille toujours jusqu'au bout, même si l'interface est prête avant sa fin.
-let soundDone = Promise.resolve();
-const SOUND_MAX_MS = 30000;  // garde-fou : un son qui ne se termine jamais ne retient pas le processus
-
-// Son joué à l'apparition de la carte : le coup de tonnerre seul (la nappe grave a été retirée, demande de l'utilisateur 2026-12-07).
-const SPLASH_SOUNDS = ['splash-sound.mp3'];
-
-/** Effets sonores à l'affichage (une fois). Les mp3 sont donnés à la page en data: (file:// est refusé en média, CSP de splash.html). */
-function soundPlayer(splash) {
-  let played = false;
-  return () => {
-    if (played || splash.isDestroyed()) return;
-    played = true;
-    let sources;
-    try { sources = SPLASH_SOUNDS.map((f) => fs.readFileSync(path.join(__dirname, f)).toString('base64')); }
-    catch { return; }
-    // Web Audio et non <audio> : un élément média s'inscrit dans le panneau de lecture de Windows (barre des tâches,
-    // « Apex » en lecture) ; un AudioBufferSourceNode non. Décodage du base64 à la main (pas de fetch : CSP du splash).
-    // Tous les sons sont décodés AVANT le premier départ, puis lancés au même instant du contexte audio.
-    const js = `(async () => {
-      const ctx = new AudioContext();
-      await ctx.resume();
-      const buffers = await Promise.all(${JSON.stringify(sources)}.map((b64) => {
-        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-        return ctx.decodeAudioData(bytes.buffer);
-      }));
-      const at = ctx.currentTime + 0.05;
-      return Promise.all(buffers.map((buffer) => new Promise((r) => {
-        const node = ctx.createBufferSource();
-        node.buffer = buffer;
-        node.connect(ctx.destination);
-        node.onended = r;
-        node.start(at);
-      })));
-    })()`;
-    soundDone = Promise.race([
-      splash.webContents.executeJavaScript(js).catch(() => undefined),
-      new Promise((r) => setTimeout(r, SOUND_MAX_MS)),
-    ]);
-  };
-}
-
-/** Fermeture : la carte disparaît tout de suite, le processus attend la fin du son puis s'arrête. */
+/** Fermeture de la carte, puis du processus. */
 let finishing = false;
 function finish(splash) {
   if (finishing) return;
   finishing = true;
   if (!splash.isDestroyed()) splash.hide();
-  void soundDone.then(() => { if (!splash.isDestroyed()) splash.close(); else app.quit(); });
+  if (!splash.isDestroyed()) splash.close();
+  else app.quit();
 }
 
 function setVersion(splash) {
@@ -126,9 +84,9 @@ const PAINT = 'document.fonts.ready.then(() => new Promise((r) => requestAnimati
 
 /**
  * LiquidGlass : carte invisible (opacité 0) jusqu'à ce que page (texte compris) et verre soient prêts, puis elle apparaît
- * d'un coup, tout de suite, et le son part avec elle.
+ * d'un coup, tout de suite.
  */
-function startGlass(splash, playSound) {
+function startGlass(splash) {
   splash.setOpacity(0);
   const splashPainted = new Promise((resolve) => {
     splash.webContents.once('did-finish-load', () => { splash.webContents.executeJavaScript(PAINT).then(resolve, resolve); });
@@ -141,8 +99,6 @@ function startGlass(splash, playSound) {
     const reveal = () => {
       if (splash.isDestroyed()) return;
       splash.setOpacity(1); send('shown');
-      // Le son (un coup de tonnerre) part à l'apparition de la carte, jamais avant.
-      playSound();
       const sphere = createSphere(splash);
       void sphere.ready.then((drawn) => { if (drawn) sphere.show(); });
     };
@@ -202,7 +158,6 @@ function readParent(splash, socket) {
 
 void app.whenReady().then(() => {
   const splash = createSplashWindow();
-  const playSound = soundPlayer(splash);
-  startGlass(splash, playSound);
+  startGlass(splash);
   listenParent(splash);
 });

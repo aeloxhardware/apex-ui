@@ -24,6 +24,10 @@ export type AssistantServerMessage =
   | { type: 'reply_rate'; id: number; charsPerS: number }
   | { type: 'reply_display'; id: number; text: string }
   | { type: 'reply_done'; id: number; error: string }
+  /** L'Assistant refuse la demande `id` par nature (vulgaire, dangereuse…), pas par incapacité. */
+  | { type: 'refusal'; id: number }
+  /** Ordre reconnu par le service : l'interface l'exécute et répond par `action_result`. */
+  | { type: 'action'; id: number; tool: string; args: Record<string, unknown> }
   | { type: 'speaking'; active: boolean }
   | { type: 'speech_levels'; bands: number[] }
   | { type: 'context'; used: number; total: number; window: number; full: boolean }
@@ -32,13 +36,19 @@ export type AssistantServerMessage =
 
 export type AssistantClientMessage =
   | { type: 'pause' | 'resume' | 'stop_speaking' | 'reset_conversation' | 'ping' | 'shutdown' }
-  | { type: 'ask'; text: string };
+  | { type: 'ask'; text: string }
+  /** Compte rendu d'un ordre exécuté : la phrase que l'Assistant dit. */
+  | { type: 'action_result'; id: number; message: string; confirm?: boolean };
 
 type Fields = Record<string, unknown>;
 
 const str = (o: Fields, k: string): string => (typeof o[k] === 'string' ? o[k] : '');
 const num = (o: Fields, k: string): number => (typeof o[k] === 'number' && Number.isFinite(o[k]) ? o[k] : 0);
 const bool = (o: Fields, k: string): boolean => o[k] === true;
+const fields = (o: Fields, k: string): Fields => {
+  const value = o[k];
+  return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Fields) : {};
+};
 const numbers = (o: Fields, k: string): number[] => {
   const value = o[k];
   return Array.isArray(value) ? value.map((v) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0)) : [];
@@ -73,6 +83,8 @@ const PARSERS: Record<string, (o: Fields) => AssistantServerMessage | null> = {
   reply_rate: (o) => ({ type: 'reply_rate', id: num(o, 'id'), charsPerS: num(o, 'chars_per_s') }),
   reply_display: (o) => ({ type: 'reply_display', id: num(o, 'id'), text: str(o, 'text') }),
   reply_done: (o) => ({ type: 'reply_done', id: num(o, 'id'), error: str(o, 'error') }),
+  refusal: (o) => ({ type: 'refusal', id: num(o, 'id') }),
+  action: (o) => ({ type: 'action', id: num(o, 'id'), tool: str(o, 'tool'), args: fields(o, 'args') }),
   speaking: (o) => ({ type: 'speaking', active: bool(o, 'active') }),
   context: (o) => ({ type: 'context', used: num(o, 'used'), total: num(o, 'total'), window: num(o, 'window'), full: bool(o, 'full') }),
   speech_levels: (o) => ({ type: 'speech_levels', bands: numbers(o, 'bands') }),

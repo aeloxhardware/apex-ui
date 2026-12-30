@@ -1,0 +1,16 @@
+.menu {
+  width: 220px;
+}
+
+.danger.danger {
+  color: #f87171;
+}
+
+.rename {
+  padding: 6px;
+}
+
+// Au doigt : des entrées de 44 px.
+.touch [role='menuitem'] {
+  height: 44px;
+}

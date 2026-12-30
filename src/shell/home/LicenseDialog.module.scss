@@ -1,0 +1,23 @@
+@use '../../styles/apex-ui' as ui;
+
+.note {
+  width: 0; // ne dicte pas la largeur de la boîte
+  min-width: 100%;
+  margin: 0 0 12px;
+  color: ui.$ink;
+}
+
+// Des lignes de 80 caractères, sans vide à droite.
+.text {
+  flex: 1;
+  min-height: 0;
+  width: 84ch;
+  max-width: 100%;
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  font-family: ui-monospace, Consolas, monospace;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}

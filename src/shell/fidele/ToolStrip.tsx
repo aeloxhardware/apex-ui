@@ -6,6 +6,8 @@ import { zoneOf } from './catalogue';
 import styles from './Floating.module.scss';
 import { FnButton } from './FnButton';
 import { Separator } from './FnGroups';
+import { OrcaToolIcon } from './OrcaToolIcon';
+import { orcaIconSrc } from '@/lib/icons/orca/orcaIcons';
 
 const ZONES = ['t.ajout', 't.place', 't.transfo', 't.pieces', 't.peindre'] as const;
 
@@ -16,10 +18,10 @@ const PrepareTools: React.FC<Pick<WorkspaceNav, 'tools'>> = ({ tools }) =>
       {zoneOf(zone).map((id) =>
         id === 't.disposer' ? (
           <span key={id} className={styles.arrange}>
-            <ArrangeMenu open={tools.arrangeOpen} onOpenChange={tools.setArrangeOpen} />
+            <ArrangeMenu open={tools.arrangeOpen} onOpenChange={tools.setArrangeOpen} art={<OrcaToolIcon id={id} />} />
           </span>
         ) : (
-          <FnButton key={id} id={id} look="tool" iconSize={17} />
+          <FnButton key={id} id={id} look="tool" iconSize={24} art={orcaIconSrc(id, false) ? <OrcaToolIcon id={id} /> : undefined} />
         ),
       )}
     </React.Fragment>

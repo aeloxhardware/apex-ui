@@ -110,7 +110,7 @@ const UnitRow: React.FC<{ contextModel: ContextModel; setContextModel: (model: C
                           setContextModel({ ...contextModel, unit });
                         }}
                         style={{
-                          position: 'relative', padding: '5px 12px', borderRadius: 7, fontSize: 10.7, cursor: 'pointer',
+                          position: 'relative', padding: '5px 12px', borderRadius: 7, fontSize: 10.7, cursor: 'default',
                           textAlign: 'center', userSelect: 'none', whiteSpace: 'nowrap',
                           color: active ? '#f59e0b' : 'rgba(255,255,255,0.8)',
                         }}
@@ -396,7 +396,7 @@ export const ViewportContextMenu: React.FC<ViewportContextMenuProps> = ({
             </>)}
             {contextSpace !== 'preparation' && (<>
               {SPACE_MENU_ITEMS[contextSpace].labels.map((label) => (
-                <div key={label} className={`${styles.item} ${styles.itemInert}`} {...menuTooltip(SOON_TOOLTIP)}>
+                <div key={label} className={`${styles.item} ${styles.itemInert}`} data-apex-soon {...menuTooltip(SOON_TOOLTIP)}>
                   {label}
                 </div>
               ))}

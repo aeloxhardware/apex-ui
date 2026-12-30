@@ -4,6 +4,8 @@ import * as BABYLON from 'babylonjs';
 import { GCODE_MESH_PREFIX } from '../gcodeLayer';
 import { LINE_TYPE_BY_ID } from '../gcodeLineTypes';
 import { attachGizmoForTool, clearSelection } from './viewportSelectionActions';
+import { SPOOL_MESH_PREFIX } from './spoolMesh';
+import { SCAN_MESH_PREFIX } from './viewportScan';
 import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
@@ -67,10 +69,10 @@ function setupPointerPart2(st: ViewportState) {
 
 /**
  * Préfixes des repères de mise en scène (outils de tracé, plan d'esquisse, axes d'origine, plateau et ses actions) et
- * du calque de prévisualisation G-code (tête, buse, trajets) : jamais sélectionnables ni ce qui alimente
+ * du calque de prévisualisation G-code (tête, buse, trajets), bobine tombée de l'AMS : jamais sélectionnables ni ce qui alimente
  * l'infobulle au survol. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre par nom.
  */
-const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'flatPlate', 'apexHeat', GCODE_MESH_PREFIX];
+const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'flatPlate', 'apexHeat', SPOOL_MESH_PREFIX, SCAN_MESH_PREFIX, GCODE_MESH_PREFIX];
 
 function isSceneMarkerName(name: string): boolean {
   return name.includes('Gizmo') || NON_PICKABLE_PREFIXES.some((prefix) => name.startsWith(prefix));

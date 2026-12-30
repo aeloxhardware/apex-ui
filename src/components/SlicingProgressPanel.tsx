@@ -75,12 +75,14 @@ const StepMarks: React.FC<{ statuses: StepStatus[]; steps: { slug: string; label
   </div>
 );
 
-/** Annonce le bas de la boîte (et sa disparition) : l'Assistant réduit sa hauteur pour ne pas la recouvrir. */
-function useAnnounceBottom(ref: React.RefObject<HTMLElement>, isOpen: boolean): void {
+/** Annonce la place de la boîte (et sa disparition) : l'Assistant se range à côté pour ne pas la recouvrir. */
+function useAnnounceBottom(ref: React.RefObject<HTMLElement | null>, isOpen: boolean): void {
   useEffect(() => {
     const el = ref.current;
     if (!isOpen || !el) return undefined;
-    const announce = () => emitApex('apex-slicing-box', { bottom: el.getBoundingClientRect().bottom, viewport: window.innerHeight });
+    const tell = (bottom: number | null, left: number) =>
+      emitApex('apex-slicing-box', { bottom, left, viewport: window.innerHeight, screenWidth: window.innerWidth });
+    const announce = () => tell(el.getBoundingClientRect().bottom, el.getBoundingClientRect().left);
     announce();
     const observer = new ResizeObserver(announce);
     observer.observe(el);
@@ -88,7 +90,7 @@ function useAnnounceBottom(ref: React.RefObject<HTMLElement>, isOpen: boolean): 
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', announce);
-      emitApex('apex-slicing-box', { bottom: null, viewport: window.innerHeight });
+      tell(null, 0);
     };
   }, [ref, isOpen]);
 }
@@ -118,7 +120,7 @@ export const SlicingProgressPanel: React.FC<SlicingProgressPanelProps> = ({ isOp
 
   if (!isOpen) return null;
 
-  const { label, percent } = panelText(slice);
+  const { label, detail, percent } = panelText(slice);
   return (
     <aside
       ref={panelRef}
@@ -134,6 +136,7 @@ export const SlicingProgressPanel: React.FC<SlicingProgressPanelProps> = ({ isOp
       )}
       <StepMarks statuses={sliceStepStatuses(slice)} steps={slice.steps} stalled={slowLevel === 'stalled'} />
       <p className={styles.label}>{label}</p>
+      {detail && <p className={styles.notice}>{detail}</p>}
       {!isFailed && (
         <>
           <div className={clsx(styles.track, slowLevel !== null && styles.trackSlow, slowLevel === 'stalled' && styles.trackStalled)}>

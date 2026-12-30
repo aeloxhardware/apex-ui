@@ -17,7 +17,9 @@ const electronPath = require('electron');
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 
-const child = spawn(electronPath, ['.'], {
+// Sans argument : l'application ; avec un script : ce script (vérifications, ex. check-curtain.cjs).
+const args = process.argv.slice(2);
+const child = spawn(electronPath, args.length ? args : ['.'], {
   stdio: 'inherit',
   env,
 });

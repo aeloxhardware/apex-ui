@@ -8,6 +8,7 @@ import { buildPlateCage, createIdlePlates, setupPlateClick } from './plateField'
 import { frameHome, HOME_VIEW } from './plateGeometry';
 import { fieldBounds, plateView, setupPlateSync, type PlateView } from './plateSync';
 import { createPlateShadow } from './plateShadow';
+import { createPlateLift } from './plateLift';
 import type { ViewportState } from './viewportState';
 
 /** Longueur des axes tracés au coin avant gauche (mm). */
@@ -23,15 +24,20 @@ uniform mat4 world;
 uniform mat4 worldViewProjection;
 varying vec2 vLocal;
 varying vec2 vWorld;
+varying float vHeight;
 void main(void) {
   vLocal = position.xz;
-  vWorld = (world * vec4(position, 1.0)).xz;
+  vec4 placed = world * vec4(position, 1.0);
+  vWorld = placed.xz;
+  vHeight = placed.y;
   gl_Position = worldViewProjection * vec4(position, 1.0);
 }`;
 BABYLON.Effect.ShadersStore['flatPlateFragmentShader'] = `
 precision highp float;
 varying vec2 vLocal;
 varying vec2 vWorld;
+varying float vHeight;
+uniform vec3 cameraPosition;
 uniform vec2 uHalf;
 uniform vec3 uFill;
 uniform float uShadowSpan;
@@ -48,6 +54,14 @@ float lines(vec2 p, vec2 px, float stepMm) {
 void main(void) {
   vec2 p = vLocal + uHalf;
   vec2 px = fwidth(p);
+  // Vu d'en dessous, le plateau est transparent : seule la grille reste, opaque et assez claire pour se détacher du fond.
+  if (cameraPosition.y < vHeight) {
+    float minor = lines(p, px, 10.0);
+    float major = lines(p, px, 50.0);
+    if (max(minor, major) < 0.5) discard;
+    gl_FragColor = vec4(mix(uFill, vec3(1.0), uInk * (major < 0.5 ? 0.24 : 0.4)), 1.0);
+    return;
+  }
   vec3 color = uFill;
   color = mix(color, vec3(1.0), uInk * 0.075 * lines(p, px, 10.0));
   color = mix(color, vec3(1.0), uInk * 0.14 * lines(p, px, 50.0));
@@ -64,7 +78,7 @@ function plateMaterial(scene: BABYLON.Scene, shadow: ReturnType<typeof createPla
     { vertex: 'flatPlate', fragment: 'flatPlate' },
     {
       attributes: ['position'],
-      uniforms: ['world', 'worldViewProjection', 'uHalf', 'uFill', 'uShadowSpan', 'uShadowCenter', 'uInk'],
+      uniforms: ['world', 'worldViewProjection', 'cameraPosition', 'uHalf', 'uFill', 'uShadowSpan', 'uShadowCenter', 'uInk'],
       samplers: ['shadowTex'],
     },
   );
@@ -74,6 +88,7 @@ function plateMaterial(scene: BABYLON.Scene, shadow: ReturnType<typeof createPla
   mat.setFloat('uInk', ink);
   mat.setFloat('uShadowSpan', shadow.spanMm);
   mat.setTexture('shadowTex', shadow.texture);
+  mat.backFaceCulling = false;
   return mat;
 }
 
@@ -120,11 +135,12 @@ function buildPlateNumber(scene: BABYLON.Scene, label: string, root: BABYLON.Tra
 
 /** Plateau, bord, chant et axes, sous un même nœud : `root` tourne avec le plateau (axe C) en Prévisualisation. */
 function buildPlate(st: ViewportState) {
-  const { scene, originAxesRoot, PLATE_SURFACE_Y, modelsRef } = st;
+  const { scene, originAxesRoot, PLATE_SURFACE_Y, modelsRef, droppedSpools } = st;
   const root = new BABYLON.TransformNode('flatPlateRoot', scene);
   root.parent = originAxesRoot;
   root.position.y = 0.1;
-  const shadow = createPlateShadow(scene, PLATE_SURFACE_Y, Math.max(PLATE_SIZE.width, PLATE_SIZE.depth) * 1.5, () => modelsRef.current);
+  const casters = () => [...modelsRef.current, ...droppedSpools];
+  const shadow = createPlateShadow(scene, PLATE_SURFACE_Y, Math.max(PLATE_SIZE.width, PLATE_SIZE.depth) * 1.5, casters);
 
   const top = BABYLON.MeshBuilder.CreateGround('flatPlate', { width: PLATE_SIZE.width, height: PLATE_SIZE.depth }, scene);
   top.material = plateMaterial(scene, shadow);
@@ -139,6 +155,12 @@ function buildPlate(st: ViewportState) {
   slab.isPickable = false;
   slab.position.y = -SLAB_MM / 2 - 1; // 1 mm sous le dessus : plus près, les deux faces scintillent en dézoomant
   slab.parent = root;
+  // L'épaisseur du plateau boucherait la vue par en dessous : elle n'est dessinée que vue d'au-dessus.
+  const hideFromBelow = scene.onBeforeRenderObservable.add(() => {
+    const above = (scene.activeCamera?.globalPosition.y ?? 0) >= top.getAbsolutePosition().y;
+    if (slab.isEnabled(false) !== above) slab.setEnabled(above);
+  });
+  root.onDisposeObservable.addOnce(() => scene.onBeforeRenderObservable.remove(hideFromBelow));
 
   const [w, d] = [PLATE_SIZE.width / 2, PLATE_SIZE.depth / 2];
   const at = (x: number, y: number, z: number) => new BABYLON.Vector3(x, y, z);
@@ -172,7 +194,12 @@ function buildPlate(st: ViewportState) {
     shadow.center(view.origin.x, view.origin.z);
     idle.rebuild(getPlates(), view.field);
   };
-  return { root, shadow, show, idle };
+  /** Hauteur de chaque plateau pendant qu'il se soulève ou retombe. */
+  const place = (heightOf: (slot: number) => number) => {
+    root.position.y = 0.1 + heightOf(getPlates().active);
+    idle.setHeights(heightOf);
+  };
+  return { root, shadow, show, place, idle };
 }
 
 interface CameraStamp {
@@ -306,8 +333,10 @@ export function setupViewportFlatPlate(st: ViewportState) {
   // Vue d'origine reprise quand un plateau est ajouté ou retiré (pas quand on en choisit un autre).
   const offSync = setupPlateSync(st, (view, plateSetChanged) => {
     plate.show(view);
+    lift.retarget(view.field);
     if (plateSetChanged && view.field) homeView.goHome(true);
   });
+  const lift = createPlateLift(st, plate.place);
   const click = setupPlateClick(st, () => plateView(st).field);
 
   // Modélisation garde son champ et sa grille ; au retour, le plateau reprend sa vue d'origine.
@@ -327,6 +356,7 @@ export function setupViewportFlatPlate(st: ViewportState) {
   volumeRoot.onDisposeObservable.addOnce(() => {
     unsubscribe();
     offSync();
+    lift.dispose();
     st.scene.onPointerObservable.remove(click);
     plate.idle.clear();
     offReset();

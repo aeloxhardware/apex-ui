@@ -143,6 +143,7 @@ export const SlicingModeList: React.FC<{ onChosen: () => void }> = ({ onChosen }
                 [styles.selectorItemDisabled]: !available,
               })}
               aria-disabled={!available}
+              data-apex-soon={!ENGINE_ALGORITHM[option] || undefined}
               onClick={() => chooseMode(option)}
             >
               <span className={styles.modeLabel}>

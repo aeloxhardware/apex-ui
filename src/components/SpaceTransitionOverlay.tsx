@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import styles from './SpaceTransitionOverlay.module.scss';
 import { ShutdownLoaders } from './ShutdownLoaders';
 import VeilWorker from '@/workers/veil.worker?worker&inline';
+import { hideExternalCurtain, playExternalCurtain } from '@/utils/externalCurtain';
 import { beginInstantSwitch, endInstantSwitch } from '@/utils/instantSwitch';
 import { BLUR_MS, TILE_ANIM_MS, TILE_COLS, TILE_ROWS, TILE_STEP_MS, veilNow, veilState, type VeilClock } from '@/utils/veilTimeline';
 
@@ -70,6 +71,8 @@ interface SpaceTransitionDetail {
 let veilWorker: Worker | null = null;
 let veilCanvas: HTMLCanvasElement | null = null;
 const sendVeil = (msg: unknown) => veilWorker?.postMessage(msg);
+/** Numéro du rideau en cours : la réponse tardive d'un rideau dépassé est ignorée. */
+let curtainRun = 0;
 const startVeil = (dir: VeilClock['dir']) => {
   const clock: VeilClock = { dir, start: veilNow() };
   veilState.clock = clock;
@@ -96,6 +99,8 @@ interface CurtainCtl {
   running: { current: boolean };
   fading: { current: boolean };
   setLabel: (label: string | null) => void;
+  /** Voile et texte dessinés par le processus à part : la page ne les dessine pas. */
+  external: { current: boolean };
   setPhase: (phase: Phase) => void;
   /** Texte et barre affichés (chargement long, fermeture) ; sinon le voile est nu. */
   setShowText: (show: boolean) => void;
@@ -114,6 +119,24 @@ const afterFrames = (n: number, fn: () => void) => {
 // voir `apex-render-pause` dans Viewport3D.
 const pauseRender = (paused: boolean) => emitApex('apex-render-pause', { paused });
 
+/**
+ * Voile : demandé au processus à part, qui l'anime et affiche seul son texte si l'attente dure, même quand la page est
+ * bloquée. S'il ne répond pas présent, la page peint le sien, à la même horloge.
+ */
+function drawVeil(c: CurtainCtl, label: string) {
+  const run = ++curtainRun;
+  const start = veilNow();
+  c.external.current = !!window.apexDesktop?.curtain;
+  void playExternalCurtain(label, BLUR_MS + PAINT_MS + TEXT_DELAY_MS).then((served) => {
+    if (served || run !== curtainRun) return;
+    c.external.current = false;
+    veilState.clock = { dir: 'in', start };
+    sendVeil({ type: 'play', clock: veilState.clock });
+  });
+  if (!c.external.current) startVeil('in');
+  else clearVeil();
+}
+
 /** Déroulé du rideau : annulation des minuteries, sortie en fondu, installation (flou, tuiles, texte). */
 function createCurtainRunner(c: CurtainCtl) {
   const clearTimeouts = () => {
@@ -124,7 +147,8 @@ function createCurtainRunner(c: CurtainCtl) {
   const beginFadeout = () => {
     pauseRender(false);
     c.fading.current = true;
-    startVeil('out');
+    if (c.external.current) hideExternalCurtain();
+    else startVeil('out');
     c.setPhase('fadeout');
     c.timeouts.current.push(window.setTimeout(() => {
       c.running.current = false;
@@ -145,7 +169,7 @@ function createCurtainRunner(c: CurtainCtl) {
     c.setShowText(false);
     c.setLabel(labelText);
     c.setPhase('blur');
-    startVeil('in');
+    drawVeil(c, labelText);
 
     c.timeouts.current.push(
       window.setTimeout(() => c.setPhase('paint'), BLUR_MS),
@@ -163,7 +187,7 @@ function createCurtainRunner(c: CurtainCtl) {
           c.waiting.current = true;
           c.timeouts.current.push(window.setTimeout(() => {
             if (!c.waiting.current) return;
-            c.setShowText(true);
+            c.setShowText(!c.external.current);
             c.setPhase('text');
           }, TEXT_DELAY_MS));
         });
@@ -218,6 +242,9 @@ function createCurtainHandlers(c: CurtainCtl, runner: ReturnType<typeof createCu
     c.waiting.current = false;
     c.fading.current = false;
     c.running.current = true;
+    // La fermeture reste dessinée par la page (ses voyants et ses messages).
+    hideExternalCurtain();
+    c.external.current = false;
     c.setShutdown(true);
     c.setShowText(true);
     c.setLabel('Fermeture');
@@ -326,6 +353,7 @@ export const SpaceTransitionOverlay: React.FC = () => {
   const waitingRef = useRef(false);
   const runningRef = useRef(false);
   const fadingRef = useRef(false);
+  const externalRef = useRef(false);
   const [holding, setHolding] = useState(false);
   // Fermeture de l'application (src/utils/shutdownSequence.ts) : rideau au-dessus de tout, messages successifs à la place du texte habituel.
   const [shutdown, setShutdown] = useState(false);
@@ -334,7 +362,7 @@ export const SpaceTransitionOverlay: React.FC = () => {
   useVeilCanvas(veilCanvasRef);
   useEffect(() => attachCurtain({
     timeouts: timeoutsRef, loading: loadingRef, waiting: waitingRef, running: runningRef, fading: fadingRef,
-    setLabel, setPhase, setShowText, setHolding, setShutdown, setShutdownMsg,
+    external: externalRef, setLabel, setPhase, setShowText, setHolding, setShutdown, setShutdownMsg,
   }), []);
 
   const fadingOut = phase === 'fadeout';

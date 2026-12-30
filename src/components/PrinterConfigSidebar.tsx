@@ -178,6 +178,7 @@ const ProfileColumn: React.FC<ProfileColumnProps> = ({
                       [styles.inactiveItem]: sub.inactive,
                     })}
                     aria-disabled={sub.inactive || undefined}
+                    data-apex-soon={sub.inactive || undefined}
                     onClick={() => { if (!sub.inactive) onOpenFolder(sub.name); }}
                   >
                     <span className={styles.itemName}>{sub.name}</span>
@@ -208,6 +209,7 @@ const ProfileColumn: React.FC<ProfileColumnProps> = ({
                         [styles.inactiveItem]: printer.inactive,
                       })}
                       aria-disabled={printer.inactive || undefined}
+                      data-apex-soon={printer.inactive || undefined}
                       onClick={() => { if (!printer.inactive) onOpenPrinter(printer); }}
                     >
                       <span className={styles.itemName}>{printer.name}</span>

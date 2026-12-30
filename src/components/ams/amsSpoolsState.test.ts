@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryFor, insertEntry, reorderByIds, replaceKey, resizeEntries, sampleEntry } from './amsSpoolsState';
+import { entryFor, insertEntry, moveEntry, reorderByIds, replaceKey, resizeEntries, sampleEntry } from './amsSpoolsState';
 
 const three = () => resizeEntries([], 3);
 
@@ -34,5 +34,14 @@ describe('amsSpoolsState', () => {
     const list = three();
     const next = replaceKey(list, list[1]?.id ?? '', 'user|X - Copie');
     expect(next.map((e) => e.key)).toEqual([list[0]?.key, 'user|X - Copie', list[2]?.key]);
+  });
+
+  it('moveEntry déplace une bobine, les autres se décalent ; sans effet si elle y est déjà ou si elle est inconnue', () => {
+    const list = three();
+    const [a, b, c] = list.map((e) => e.id);
+    expect(moveEntry(list, a ?? '', 2).map((e) => e.id)).toEqual([b, c, a]);
+    expect(moveEntry(list, c ?? '', 0).map((e) => e.id)).toEqual([c, a, b]);
+    expect(moveEntry(list, b ?? '', 1)).toBe(list);
+    expect(moveEntry(list, 'inconnue', 0)).toBe(list);
   });
 });

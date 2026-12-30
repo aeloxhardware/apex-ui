@@ -4,6 +4,7 @@
  * s'en sert avant de se fermer (components/ShutdownSequence.tsx) et pour le bouton « Enregistrer le projet ».
  */
 import { emitApex } from '@/events/apexEvents';
+import { keepAcrossHotReload } from '@/utils/hotState';
 import { isProjectGCodeSaved } from '@/utils/projectGCodePrefs';
 import { stashPeekBytes, stashPeekText } from '@/utils/spaceStash';
 import { buildThreeMf } from '@/utils/threeMf';
@@ -13,34 +14,41 @@ export const PROJECT_3MF_KEY = 'plate-3mf';
 /** Nom du premier modèle importé, déposé avec la copie 3MF (le viewport démonté ne peut plus le dire). */
 export const PROJECT_NAME_KEY = 'plate-3mf-name';
 
-let dirty = false;
-/** Compte les modifications : un enregistrement ne vaut que pour celles faites avant qu'il commence. */
-let revision = 0;
+type GCodeProvider = () => Promise<{ name: string; text: string } | null>;
+
+interface ProjectState {
+  dirty: boolean;
+  /** Compte les modifications : un enregistrement ne vaut que pour celles faites avant qu'il commence. */
+  revision: number;
+  gcodeProvider: GCodeProvider | null;
+  /** Fichier du projet ouvert (ou déjà enregistré) : Ctrl+S le réécrit au lieu d'en créer un autre. */
+  currentPath: string | null;
+}
+
+// Gardé au rechargement à chaud : sinon le chemin est oublié et Ctrl+S rouvre la boîte sur un projet qui a déjà son fichier.
+const state = keepAcrossHotReload<ProjectState>(import.meta.hot, { dirty: false, revision: 0, gcodeProvider: null, currentPath: null });
 
 function setDirty(next: boolean) {
-  if (dirty === next) return;
-  dirty = next;
-  emitApex('apex-project-dirty', { dirty });
+  if (state.dirty === next) return;
+  state.dirty = next;
+  emitApex('apex-project-dirty', { dirty: next });
 }
 
 /** Un modèle, un G-code produit ou une modification d'édition : le projet n'est plus celui qui est enregistré. */
 export function markProjectDirty() {
-  revision++;
+  state.revision++;
   setDirty(true);
 }
-export const isProjectDirty = () => dirty;
+export const isProjectDirty = () => state.dirty;
 
 /** Le fichier contient le projet tel qu'il était à `savedRevision` ; une modification faite depuis le laisse « modifié ». */
-export function markProjectClean(savedRevision = revision) {
-  if (savedRevision === revision) setDirty(false);
+export function markProjectClean(savedRevision = state.revision) {
+  if (savedRevision === state.revision) setDirty(false);
 }
-
-type GCodeProvider = () => Promise<{ name: string; text: string } | null>;
-let gcodeProvider: GCodeProvider | null = null;
 
 /** Le G-code ouvert, tel qu'il serait exporté (modifications comprises) ; un seul fournisseur à la fois. */
 export function setProjectGCodeProvider(provider: GCodeProvider | null) {
-  gcodeProvider = provider;
+  state.gcodeProvider = provider;
 }
 
 /**
@@ -63,13 +71,16 @@ function startPlate(): { liveName: string | undefined; result: Promise<{ bytes: 
   return { liveName, result };
 }
 
-/** Fichier du projet ouvert (ou déjà enregistré) : Ctrl+S le réécrit au lieu d'en créer un autre. */
-let currentPath: string | null = null;
 export const setCurrentProjectPath = (path: string | null) => {
-  currentPath = path;
+  state.currentPath = path;
   emitApex('apex-project-path', { path });
 };
-export const getCurrentProjectPath = () => currentPath;
+export const getCurrentProjectPath = () => state.currentPath;
+
+/** Un projet a été renommé depuis l'Accueil : si c'est celui qui est ouvert, Ctrl+S le suit (Windows ignore la casse des chemins). */
+export function projectFileRenamed(from: string, to: string) {
+  if (state.currentPath?.toLowerCase() === from.toLowerCase()) setCurrentProjectPath(to);
+}
 
 const withoutExtension = (name: string) => name.replace(/\.[^.]+$/, '');
 
@@ -87,7 +98,7 @@ export async function saveProject(): Promise<SavedProject | null> {
   const { building, savedRevision } = startProject();
   const bytes = await building;
   if (!bytes) return null;
-  const saved = currentPath && desktop.saveProjectTo ? await rewriteCurrent(desktop, bytes) : await desktop.saveProject(bytes);
+  const saved = state.currentPath && desktop.saveProjectTo ? await rewriteCurrent(desktop, bytes) : await desktop.saveProject(bytes);
   markProjectClean(savedRevision);
   return saved;
 }
@@ -98,7 +109,10 @@ async function rewriteCurrent(
   project: { name: string; bytes: Uint8Array },
 ): Promise<SavedProject> {
   try {
-    return await (desktop.saveProjectTo as NonNullable<typeof desktop.saveProjectTo>)({ path: currentPath ?? '', bytes: project.bytes });
+    return await (desktop.saveProjectTo as NonNullable<typeof desktop.saveProjectTo>)({
+      path: state.currentPath ?? '',
+      bytes: project.bytes,
+    });
   } catch {
     setCurrentProjectPath(null);
     return (desktop.saveProject as NonNullable<typeof desktop.saveProject>)(project);
@@ -117,7 +131,7 @@ export async function saveProjectAs(): Promise<SaveProjectAsResult> {
   if (!desktop?.saveProjectBegin || !desktop.saveProjectCommit) return 'empty';
   // La boîte s'ouvre d'abord (moins de 0,1 s après le raccourci) ; le 3MF se construit pendant qu'elle est affichée.
   const plate = startPlate();
-  const savedRevision = revision; // lu après la demande au viewport, qui consigne d'abord un déplacement en attente
+  const savedRevision = state.revision; // lu après la demande au viewport, qui consigne d'abord un déplacement en attente
   const asked = desktop.saveProjectBegin({ name: plate.liveName ? withoutExtension(plate.liveName) : 'Projet' });
   const building = buildProject(plate.result);
   building.catch(() => undefined); // l'erreur est relevée plus bas ; pas de rejet non traité si la boîte est annulée
@@ -134,12 +148,12 @@ export async function saveProjectAs(): Promise<SaveProjectAsResult> {
 /** Réécrit le fichier du projet ouvert, sans boîte. Faux s'il n'y en a pas (ou plus) : l'appelant propose « Enregistrer sous ». */
 async function rewriteOpenProject(): Promise<boolean> {
   const desktop = window.apexDesktop;
-  if (!currentPath || !desktop?.saveProjectTo) return false;
+  if (!state.currentPath || !desktop?.saveProjectTo) return false;
   const { building, savedRevision } = startProject();
   const project = await building;
   if (!project) return false;
   try {
-    await desktop.saveProjectTo({ path: currentPath, bytes: project.bytes });
+    await desktop.saveProjectTo({ path: state.currentPath, bytes: project.bytes });
     markProjectClean(savedRevision);
     return true;
   } catch {
@@ -175,14 +189,14 @@ async function runInteractiveSave(): Promise<void> {
  */
 function startProject() {
   const building = buildProject(startPlate().result);
-  return { building, savedRevision: revision };
+  return { building, savedRevision: state.revision };
 }
 
 async function buildProject(
   plateResult: Promise<{ bytes: Uint8Array | null; firstModel: string | undefined }>,
 ): Promise<{ name: string; bytes: Uint8Array } | null> {
   const { bytes: plate, firstModel } = await plateResult;
-  const gcode = isProjectGCodeSaved() ? ((await gcodeProvider?.().catch(() => null)) ?? null) : null;
+  const gcode = isProjectGCodeSaved() ? ((await state.gcodeProvider?.().catch(() => null)) ?? null) : null;
   if (!plate && !gcode) return null;
   // Le plateau arrive déjà en 3MF : on y ajoute le G-code plutôt que de le reconstruire.
   const bytes = plate ? await addGCode(plate, gcode) : await buildThreeMf({ parts: [], gcode });

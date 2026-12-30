@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AxisChangeConfirmDialog } from '@/components/AxisChangeConfirmDialog';
-import { openRecent } from '@/components/HomeProjects';
 import { ModelingSidebar } from '@/components/ModelingSidebar';
 import { PrinterConfigSidebar } from '@/components/PrinterConfigSidebar';
 import { ToolBoxes } from '@/components/ToolBoxes';
@@ -8,6 +7,7 @@ import { useAxisMode } from '@/components/useAxisMode';
 import { projectLabel, useRecentProjects } from '@/components/useRecentProjects';
 import { useViewCube } from '@/components/useViewCube';
 import { AssistantButton } from '../fidele/AssistantButton';
+import { RegionsPanel } from '@/components/RegionsPanel';
 import { PreviewBand } from '../fidele/band/PreviewBand';
 import { buildActions, type CommandContext, type FidelePage } from '../fidele/commands';
 import { HelpBand } from '../fidele/HelpBand';
@@ -19,8 +19,11 @@ import base from '../fidele/Shell.module.scss';
 import { ToolStrip } from '../fidele/ToolStrip';
 import { useCommandContext } from '../fidele/useCommandContext';
 import { ViewBox } from '../fidele/ViewBox';
+import { openRecentProject } from '@/utils/openProjectFile';
+import { HomeSpace } from '../home/HomeSpace';
 import { SHELL_CONTRACT, type ShellProps } from '../shellTypes';
 import { useShellInsets } from '../useShellInsets';
+import { useWindowSize } from '../useWindowSize';
 import { PRINTBED, printbedInsets } from './metrics';
 import { printbedPlate } from './plateArcs';
 import styles from './Printbed.module.scss';
@@ -55,6 +58,7 @@ const PlatePanels: React.FC<PanelsProps> = ({ shell: { nav, printer, preview }, 
       {nav.current === 'layers' && (
         <>
           <PreviewSheet preview={preview} printer={printer} bandFolded={band.folded} />
+          <RegionsPanel />
           <div className={base.band} data-apex-chrome-panel>
             <PreviewBand preview={preview} folded={band.folded} onToggleFold={band.toggle} />
           </div>
@@ -93,6 +97,8 @@ function usePrintbedState(shell: ShellProps) {
   const [open, setOpen] = useState<DrawerId | null>(null);
   // La barre de lecture seule, comme sur l'aperçu « Plateau » ; l'ordre d'impression se déplie.
   const [folded, setFolded] = useState(true);
+  // À l'Accueil, la bande porte les projets récents : elle est dépliée.
+  const [homeFolded, setHomeFolded] = useState(false);
   const [printersOpen, setPrintersOpen] = useState(false);
   const [page, setPage] = useState<FidelePage | null>(null);
   useEffect(() => {
@@ -106,6 +112,7 @@ function usePrintbedState(shell: ShellProps) {
     printers: { open: printersOpen, close: () => setPrintersOpen(false) },
     openPrinters: () => setPrintersOpen((shown) => !shown),
     band: { folded, toggle: () => setFolded((value) => !value) },
+    homeBand: { folded: homeFolded, toggle: () => setHomeFolded((value) => !value) },
   };
 }
 
@@ -143,13 +150,17 @@ const PrintbedShell: React.FC<ShellProps> = (shell) => {
   usePlateKeys(nav.current, actions, printbedPlate);
   // Accueil et Paramètres recouvrent la vue : elle garde sa dernière taille.
   const covered = nav.activeTab === 'home' || nav.activeTab === 'params';
-  const insets = printbedInsets(nav.current, state.drawer.open !== null, state.band.folded);
-  useShellInsets(insets);
+  const onHome = nav.current === 'home';
+  const { width: viewWidth } = useWindowSize();
+  const drawerOpen = state.drawer.open !== null;
+  const insets = printbedInsets(nav.current, drawerOpen, onHome ? state.homeBand.folded : state.band.folded);
+  // L'Accueil recouvre la vue 3D : elle garde la place qu'elle a en Préparation.
+  useShellInsets(onHome ? printbedInsets('box', drawerOpen, true) : insets);
   const openMenu = () => {
     refresh();
     recent.reload();
   };
-  const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecent(p) }));
+  const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecentProject(p) }));
 
   return (
     <MenuHost actions={actions} dynamic={{ 'm.recents': recentEntries }} onOpen={openMenu}>
@@ -161,6 +172,9 @@ const PrintbedShell: React.FC<ShellProps> = (shell) => {
           <PlatePanels shell={shell} settings={context.settings} {...state} />
           <ViewTools shell={shell} cube={cube} />
         </div>
+        {onHome && (
+          <HomeSpace recent={recent} place={insets} viewWidth={viewWidth} band={state.homeBand} touch active={state.page === null} />
+        )}
         {state.page && <Page page={state.page} printer={printer.selectedPrinter} />}
         <HelpBand />
         <AxisChangeConfirmDialog from={axis.axisMode} to={axis.pendingMode} onConfirm={axis.confirmPending} onCancel={axis.cancelPending} />

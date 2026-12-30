@@ -9,6 +9,7 @@ import { FnButton } from './FnButton';
 /** Repère de vue : gizmo d'axes, vue d'origine, vue orbitale, perspective, affichage. `below` : sous la barre d'outils. */
 export const ViewBox: React.FC<{ cube: ReturnType<typeof useViewCube>; below: boolean }> = ({ cube, below }) => (
   <div
+    data-apex-viewbox=""
     className={below ? `${styles.viewBox} ${styles.viewBoxBelow}` : styles.viewBox}
     data-apex-chrome-panel
     data-apex-tooltip="Repère de vue : orientation de la caméra et modes d'affichage."

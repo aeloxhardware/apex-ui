@@ -50,7 +50,7 @@ const CLOSE_STYLE: React.CSSProperties = {
   borderRadius: 6,
   background: 'transparent',
   color: 'inherit',
-  cursor: 'pointer',
+  cursor: 'default',
 };
 
 /** Le bandeau d'avertissement, avec sa croix : masqué jusqu'au prochain lancement (l'état n'est pas conservé). */

@@ -1,0 +1,29 @@
+@use '../../styles/apex-ui' as ui;
+@use '../fidele/metrics' as m;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: fit-content; // la largeur suit celle du contenu
+  max-width: calc(100vw - 48px);
+  max-height: min(82vh, 780px);
+  padding: 20px 22px 16px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  background: m.$sheet;
+  border-radius: ui.$radius-panel;
+  box-shadow: ui.$glass-shadow;
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AMS_HOVER_SPOOLS, AMS_MAX_SPOOLS, AMS_BASE_SPOOLS, amsLayout, type AmsMetrics } from './amsLayout';
+import { AMS_HOVER_SPOOLS, AMS_MAX_SPOOLS, AMS_BASE_SPOOLS, amsLayout, nearestSlot, type AmsMetrics } from './amsLayout';
 
 const M: AmsMetrics = { caseW: 440, pad: 18, maxSize: 84, gapRatio: 0.12 };
 
@@ -59,5 +59,13 @@ describe('amsLayout', () => {
     expect(many.truncated).toBe(true);
     expect(many.expandedW).toBe(hover.expandedW);
     expect(amsLayout(AMS_MAX_SPOOLS, ams).expandedW).toBe(many.expandedW);
+  });
+});
+
+describe('nearestSlot', () => {
+  it("désigne l'emplacement le plus proche, bouts compris", () => {
+    const centers = [30, 90, 150];
+    expect([-50, 40, 61, 119, 121, 900].map((x) => nearestSlot(centers, x))).toEqual([0, 0, 1, 1, 2, 2]);
+    expect(nearestSlot([], 10)).toBe(0);
   });
 });

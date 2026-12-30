@@ -1,5 +1,8 @@
+import type { AssistantReply, SliceHudWarning, SliceStep } from '@/utils/assistantSlice';
 import type { ParsedGCode } from '@/components/gcodeTypes';
 import type { CutPlaneParams, PartPlacement } from '@/utils/cutPlane';
+import type { FixKind, ModelReport } from '@/utils/explorer/modelReport';
+import type { FlyingSpool, ScreenBox } from '@/utils/spoolToss';
 
 /**
  * Bus d'événements d'Apex : le SEUL endroit où existent les noms `apex-*` et le type de leur `detail`.
@@ -12,13 +15,30 @@ import type { CutPlaneParams, PartPlacement } from '@/utils/cutPlane';
 type Vec3 = { x: number; y: number; z: number };
 type SubMesh = { id: string; name: string; color: string };
 type Tooltip = { title: string; desc: string };
-type SketchPlaneRef =
-  | { kind: 'axis'; plane: string }
-  | { kind: 'face'; origin: Vec3; normal: Vec3 };
+type SketchPlaneRef = { kind: 'axis'; plane: string } | { kind: 'face'; origin: Vec3; normal: Vec3 };
 
 export interface ApexEventMap {
   // --- Boîte de tranchage : l'Assistant réduit sa hauteur pour ne pas la recouvrir (`bottom` : son bas à l'écran, px ; null : fermée ; `viewport` : hauteur de la fenêtre) ---
-  'apex-slicing-box': { bottom: number | null; viewport: number };
+  'apex-slicing-box': { bottom: number | null; left: number; viewport: number; screenWidth: number };
+  // --- Panneau posé au coin inférieur gauche de la vue 3D (liste des régions) : l'Assistant, qui y a sa place, se décale vers le haut (`height` : sa hauteur, px ; 0 : absent) ---
+  'apex-corner-panel': { height: number };
+  // --- Assistant en promenade (ADR 0012) : il demande à la vue 3D où sont les modèles (réponse immédiate, rien si elle est cachée), en fait
+  // scanner un (`done` à la fin, null s'il a disparu), puis corriger un défaut quand l'utilisateur clique ---
+  'apex-explorer-look': { reply: (models: { id: number; box: { x: number; y: number; width: number; height: number } }[]) => void };
+  /** `trace` : à chaque image, le contour éclairé du modèle, à l'écran, d'un bord à l'autre. */
+  'apex-explorer-scan': {
+    id: number;
+    seconds: number;
+    trace: (rim: readonly { x: number; y: number }[]) => void;
+    done: (report: ModelReport | null) => void;
+  };
+  'apex-explorer-fix': { id: number; fix: FixKind; done: (ok: boolean) => void };
+  // --- Ordres donnés à l'Assistant : celui qui peut exécuter répond par `reply`, avec la phrase à dire (rien : personne n'écoute) ---
+  'apex-assistant-slice': { step: SliceStep; reply: AssistantReply };
+  /** Avertissement affiché à côté de l'Assistant ; `null` : à retirer. */
+  'apex-assistant-slice-warning': SliceHudWarning | null;
+  'apex-assistant-space': { space: string; reply: (said: string) => void };
+  'apex-assistant-viewport': { tool: string; args: Record<string, unknown>; reply: (said: string) => void };
   // --- Espaces et rideau de transition ---
   'apex-space-changed': { space: string };
   'apex-space-transition': { label: string; onCovered?: () => void; instant?: boolean };
@@ -55,6 +75,8 @@ export interface ApexEventMap {
   'apex-shutdown-curtain-ready': void;
   'apex-close-requested': void;
   // --- Modèles du plateau ---
+  /** Ouvrir le sélecteur de modèles (émis par le processus principal, avec le geste utilisateur). */
+  'apex-pick-models': void;
   'apex-import-model': File;
   'apex-import-model-settled': void;
   'apex-arrange-models': void;
@@ -64,6 +86,17 @@ export interface ApexEventMap {
   'apex-arrange-finished': void;
   /** Verrouille la sélection (la disposition automatique la laisse en place) ou la déverrouille si elle l'est déjà. */
   'apex-toggle-lock-models': void;
+  /**
+   * Bobine lâchée hors de l'AMS (SpoolOutLayer) : si le plateau est dans sa trajectoire, la vue 3D appelle `accept` pendant
+   * l'événement, avec l'instant du vol (s) où elle prend le relais du dessin.
+   */
+  'apex-spool-launch': { spool: FlyingSpool; accept: (takeOver: number) => void };
+  /** Juste avant, si l'Assistant est en promenade sur sa trajectoire : il l'abat à l'instant `at` du vol (s), et elle n'ira pas plus loin. */
+  'apex-spool-threat': { toss: FlyingSpool; shoot: (at: number) => void };
+  /** Bobine reprise à la souris sur le plateau : `box` sa place à l'écran, `size` sa taille en main (px). */
+  'apex-spool-grab': { id: string; pointerId: number; x: number; y: number; box: ScreenBox; size: { width: number; height: number } };
+  /** La bobine 3D n'est plus : disparue sous les étincelles, ou tombée du plateau (`fell` : où, dans la fenêtre). */
+  'apex-spool-gone': { id: string; fell: { x: number; y: number } | null };
   /** Ouvre la liste de tous les filaments du projet (AmsWithDialogs). */
   'apex-ams-library': void;
   /** Outil Couper : le panneau demande le modèle visé (réponse : `apex-cut-target`). */
@@ -88,7 +121,16 @@ export interface ApexEventMap {
   'apex-select-model': { name: string; additive?: boolean };
   'apex-mesh-selected': { name: string | null; names?: string[]; subMeshes?: SubMesh[]; dimensions?: Vec3 | undefined };
   'apex-mesh-deleted': { name?: string };
-  'apex-model-hover': { visible: boolean; x: number; y: number; modelName: string; hasTexture: boolean; triangles?: number; tetrahedra?: number; gcode?: Record<string, unknown> };
+  'apex-model-hover': {
+    visible: boolean;
+    x: number;
+    y: number;
+    modelName: string;
+    hasTexture: boolean;
+    triangles?: number;
+    tetrahedra?: number;
+    gcode?: Record<string, unknown>;
+  };
   'apex-model-positioned': Vec3;
   'apex-model-rotated': Vec3;
   'apex-set-model-unit': { name: string; unit: 'mm' | 'in' };

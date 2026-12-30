@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' file:" />
+<title>Apex</title>
+<style>
+  /* Sphère de l'Assistant, en blanc, sur l'écran de démarrage : fenêtre transparente, sans souris, posée par-dessus le
+     splash (electron/splash-sphere.cjs) pour que la sphère entière déborde de la carte au lieu d'être coupée. */
+  * { margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  /* L'ombre garde les points blancs lisibles sur un bureau clair ; le halo reprend l'éclat de la sphère de l'Assistant. */
+  #orb {
+    position: absolute; left: calc(50% - 138px); top: calc(50% - 138px); width: 276px; height: 276px;
+    color: #ffffff; overflow: visible;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)) drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
+  }
+</style>
+</head>
+<body>
+<svg id="orb" aria-hidden="true"></svg>
+<script src="splash-orb.vendor.js"></script>
+<script>
+// Même sphère que l'Assistant au repos (état « idle », vitesse 0,5). Montée à petite taille puis agrandie en vectoriel :
+// elle garde le même nombre et la même proportion de points que dans l'application. La bibliothèque la fige si le système
+// réduit les animations.
+(() => {
+  const orb = document.getElementById('orb');
+  ThinkingOrbs.mountOrb(orb, { state: 'idle', size: 64, speed: 0.5 });
+  orb.setAttribute('width', 276);
+  orb.setAttribute('height', 276);
+  window.__sphereDrawn = true; // lu par splash-sphere.cjs : la sphère a sa première image
+})();
+</script>
+</body>
+</html>

@@ -51,6 +51,7 @@ export const SketchBar: React.FC<SketchBarProps> = ({ activeTool, sketchEntity, 
                     className={clsx(styles.barButton, { [styles.active]: sketchEntity === kind })}
                     onClick={() => handleSketchEntity(kind)}
                     disabled={kind !== 'rectangle'}
+                    data-apex-soon={kind !== 'rectangle' || undefined}
                     aria-label={SKETCH_ENTITY_LABELS[kind]}
                   >
                     <Icon className="w-5 h-5" />

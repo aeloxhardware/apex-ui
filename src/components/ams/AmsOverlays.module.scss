@@ -107,7 +107,7 @@ $line: rgba(255, 255, 255, 0.14);
   border-radius: 14px;
   border: 0;
   background: rgba(255, 255, 255, 0.06);
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s, transform 0.15s;
 
   &:hover {
@@ -202,7 +202,7 @@ $line: rgba(255, 255, 255, 0.14);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s;
 
   &:hover {
@@ -322,7 +322,7 @@ $line: rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
   font-size: 12px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s;
 
   &:hover:not(:disabled) {
@@ -359,7 +359,7 @@ $line: rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
   font-size: 11px;
-  cursor: pointer;
+  cursor: default;
   box-shadow: ui.$element-shadow;
   transition:
     transform 0.15s ease,

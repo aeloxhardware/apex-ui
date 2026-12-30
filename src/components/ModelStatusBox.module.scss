@@ -98,7 +98,7 @@
   padding: 6px 8px;
   // Coins intérieurs de la pile : peu arrondis ; seuls les coins extérieurs (cf. .treeNodeFirst / .treeNodeLast) le sont plus.
   border-radius: 4px;
-  cursor: pointer;
+  cursor: default;
   background: rgba(255, 255, 255, 0.03);
   transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 

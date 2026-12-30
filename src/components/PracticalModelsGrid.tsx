@@ -100,7 +100,7 @@ const Tile: React.FC<{ model: PracticalModel; revealed: boolean; onPick: () => v
       onPointerEnter={(e) => { e.currentTarget.style.background = 'rgba(245,158,11,0.18)'; }}
       onPointerLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.07)'; }}
       style={{
-        width: BUTTON_PX, height: BUTTON_PX, padding: 4, border: 'none', borderRadius: 10, cursor: 'pointer',
+        width: BUTTON_PX, height: BUTTON_PX, padding: 4, border: 'none', borderRadius: 10, cursor: 'default',
         background: 'rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'center',
         opacity: shown ? 1 : 0, transform: shown ? 'translateY(0)' : 'translateY(10px)',
         pointerEvents: shown ? 'auto' : 'none',

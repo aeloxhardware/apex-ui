@@ -1,18 +1,8 @@
-import React, { useRef } from 'react';
-import { motion } from 'framer-motion';
-import { ExternalScrollArea } from './ExternalScrollArea';
-import { GlassPanelBackdrop } from './edit-node/GlassPanelBackdrop';
+import React from 'react';
 import { CustomTooltip } from './CustomTooltip';
 import { ApexButton } from './apex-ui';
 import { ArrowLeft, ChevronRight } from '@/lib/icons';
-import {
-  KEY_GROUPS,
-  buildShortcutTree,
-  countAssigned,
-  shortcutFor,
-  shortcutsOf,
-  type ShortcutNode,
-} from '@/utils/shortcuts';
+import { KEY_GROUPS, buildShortcutTree, countAssigned, shortcutFor, shortcutsOf, type ShortcutNode } from '@/utils/shortcuts';
 import styles from './ShortcutsPage.module.scss';
 
 const TREE = buildShortcutTree();
@@ -88,34 +78,17 @@ const TreeNode: React.FC<{ node: ShortcutNode }> = ({ node }) => {
 };
 
 /** Page « Raccourcis » de l'Accueil : arbre Touche seule / Ctrl / Maj / Alt, combinaisons, puis toutes les touches. */
-export const ShortcutsPage: React.FC<{ onBack: () => void }> = ({ onBack }) => {
-  const panelRef = useRef<HTMLElement>(null);
-  return (
-    <>
-      <GlassPanelBackdrop targetRef={panelRef} corner={20} warp={1.3} blurPx={5} distortion={8} whiteRim />
-      <motion.section
-        ref={panelRef}
-        className={styles.panel}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <ExternalScrollArea className={styles.scrollArea} contentClassName={styles.content}>
-          <CustomTooltip inline content="Retour à l'Accueil" description="Quitte la liste des raccourcis.">
-            <ApexButton size="sm" onClick={onBack}>
-              <ArrowLeft size={14} /> Accueil
-            </ApexButton>
-          </CustomTooltip>
-          <h2 className={styles.title}>Raccourcis</h2>
-          <p className={styles.subtitle}>
-            Toutes les touches, rangées par modificateur. Les touches grisées ne sont pas attribuées.
-          </p>
-          {TREE.map((n) => (
-            <TreeNode key={n.id} node={n} />
-          ))}
-        </ExternalScrollArea>
-      </motion.section>
-    </>
-  );
-};
+export const ShortcutsPage: React.FC<{ onBack: () => void }> = ({ onBack }) => (
+  <div className={styles.page}>
+    <CustomTooltip inline content="Retour à l'Accueil" description="Quitte la liste des raccourcis.">
+      <ApexButton variant="field" onClick={onBack}>
+        <ArrowLeft size={14} /> Accueil
+      </ApexButton>
+    </CustomTooltip>
+    <h1 className={styles.title}>Raccourcis</h1>
+    <p>Toutes les touches, rangées par modificateur. Les touches grisées ne sont pas attribuées.</p>
+    {TREE.map((n) => (
+      <TreeNode key={n.id} node={n} />
+    ))}
+  </div>
+);

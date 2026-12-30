@@ -113,7 +113,7 @@ const FilterBody: React.FC<{
           <button type="button" className={styles.row} onClick={() => setStep({ kind: 'families' })} {...bottomTip('Par matériau', 'Ne montrer que certains matériaux (PLA, PETG, PC et leurs variantes chargées…).')}>
             <span>Par matériau</span><ChevronRight size={14} />
           </button>
-          <button type="button" className={`${styles.row} ${styles.disabled}`} aria-disabled {...bottomTip('Pour vous', "Sélection selon vos habitudes d'impression : arrive bientôt.")}>
+          <button type="button" className={`${styles.row} ${styles.disabled}`} aria-disabled data-apex-soon {...bottomTip('Pour vous', "Sélection selon vos habitudes d'impression : arrive bientôt.")}>
             <span>Pour vous</span><span className={styles.meta}>Bientôt</span>
           </button>
         </>

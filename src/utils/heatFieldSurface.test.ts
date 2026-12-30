@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HeatFieldIndex, heatStartScene, heatSurfaceAttributes } from './heatFieldSurface';
+import { HeatFieldIndex, heatStartScene } from './heatFieldSurface';
 
 // Colonne verticale (repère moteur) : champ = hauteur z (0 à 9), gradient vers le haut (+Z moteur = +Y scène).
 function column(): Float32Array {
@@ -29,14 +29,22 @@ describe('HeatFieldIndex', () => {
   });
 });
 
-describe('heatSurfaceAttributes', () => {
-  it('un ordre et une direction unitaire par sommet ; hors champ : imprimé en dernier, sans direction', () => {
-    const field = new HeatFieldIndex(column(), 0);
-    const { order, grad } = heatSurfaceAttributes(new Float32Array([0, 0, 0, 0, 9, 0, 900, 900, 900]), field);
+describe('grille de recherche', () => {
+  it('reste petite pour un champ plat (volume nul : 1,6 milliard de cellules, 6 Go, avant le 2026-12-29)', () => {
+    const flat: number[] = [];
+    for (let x = 0; x <= 40; x++) for (let y = 0; y <= 40; y++) flat.push(x, y, 0, x, 1, 0, 0);
+    const field = new HeatFieldIndex(new Float32Array(flat), 0);
+    const { dims } = (field as unknown as { grid: { dims: number[] } }).grid;
+    expect(dims.reduce((a, b) => a * b, 1)).toBeLessThanOrEqual(8 * 41 * 41);
+    expect(field.at([10, 0, 30])?.order).toBeCloseTo(0.25, 1);
+  });
+});
+
+describe('HeatFieldIndex.orders', () => {
+  it('un ordre par point ; hors champ : imprimé en dernier', () => {
+    const order = new HeatFieldIndex(column(), 0).orders(new Float32Array([0, 0, 0, 0, 9, 0, 900, 900, 900]));
     expect(order[0]).toBeLessThan(order[1] ?? 0);
-    expect(Array.from(grad.slice(0, 3))).toEqual([0, 1, 0]);
     expect(order[2]).toBe(1);
-    expect(Array.from(grad.slice(6, 9))).toEqual([0, 0, 0]);
   });
 });
 

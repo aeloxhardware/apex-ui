@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { openRecent } from '@/components/HomeProjects';
 import { ModelingSidebar } from '@/components/ModelingSidebar';
 import { PrinterConfigSidebar } from '@/components/PrinterConfigSidebar';
 import { useAxisMode } from '@/components/useAxisMode';
 import { projectLabel, useRecentProjects } from '@/components/useRecentProjects';
 import { useViewCube } from '@/components/useViewCube';
+import { openRecentProject } from '@/utils/openProjectFile';
+import { HomeSpace } from '../home/HomeSpace';
 import type { ShellProps } from '../shellTypes';
 import { useShellInsets } from '../useShellInsets';
+import { useWindowSize } from '../useWindowSize';
 import { AssistantButton } from './AssistantButton';
+import { RegionsPanel } from '@/components/RegionsPanel';
 import { PreviewBand } from './band/PreviewBand';
 import { buildActions, type CommandContext, type FidelePage } from './commands';
 import { HelpBand } from './HelpBand';
@@ -25,35 +28,24 @@ import { MenuRow, TabsRow } from './TopBars';
 import { useCommandContext } from './useCommandContext';
 import { ViewBox } from './ViewBox';
 
-const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
-
-function useWindowSize() {
-  const [size, setSize] = useState(windowSize);
-  useEffect(() => {
-    const onResize = () => setSize(windowSize());
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-  return size;
-}
-
 /** Place des panneaux, avec les tailles réglées à la souris, et les poignées qui les règlent. */
 function useDockedPanels(space: ShellProps['nav']['current'], bandFolded: boolean) {
   const view = useWindowSize();
   const { sizes, setSize } = usePanelSizes();
   const insets = fideleInsets(space, view, bandFolded, sizes);
-  useShellInsets(insets);
+  // L'Accueil recouvre la vue 3D : elle garde la place qu'elle a en Préparation, sinon la scène serait recalculée pour rien.
+  useShellInsets(space === 'home' ? fideleInsets('box', view, bandFolded, sizes) : insets);
   const resize = (panel: PanelId, size: number | null) =>
     setSize(panel, size === null ? null : clampPanelSize(panel, size, panel === 'dock' ? view.width : view.height));
   const handles = (
     <>
       {insets.left > 0 && <PanelResizer panel="dock" size={insets.left} onResize={(s) => resize('dock', s)} />}
-      {space === 'layers' && !bandFolded && (
+      {(space === 'layers' || space === 'home') && !bandFolded && (
         <PanelResizer panel="band" size={insets.bottom - METRICS.helpRow} onResize={(s) => resize('band', s)} />
       )}
     </>
   );
-  return { insets, handles };
+  return { insets, handles, viewWidth: view.width };
 }
 
 interface PlatePanelsProps {
@@ -85,6 +77,7 @@ const PlatePanels: React.FC<PlatePanelsProps> = ({ shell, axis, settings, printe
       {nav.current === 'layers' && (
         <>
           <PreviewSheet preview={preview} printer={printer} bandFolded={band.folded} />
+          <RegionsPanel />
           <div className={styles.band} data-apex-chrome-panel>
             <PreviewBand preview={preview} folded={band.folded} onToggleFold={band.toggle} />
           </div>
@@ -109,7 +102,8 @@ const ViewTools: React.FC<{ shell: ShellProps; cube: ReturnType<typeof useViewCu
 
 /**
  * Thème Fidèle (par défaut) : tout est à une place fixe autour de la vue 3D, qui garde le reste. Menus et espaces en
- * haut, réglages à gauche, aide en bas ; en Prévisualisation, l'analyse à droite et l'ordre d'impression en bas.
+ * haut, réglages à gauche, aide en bas ; en Prévisualisation, l'analyse à droite et l'ordre d'impression en bas. L'Accueil
+ * reprend ces places : identité à gauche, remerciements à droite, projets récents en bas.
  */
 const FideleShell: React.FC<ShellProps> = (shell) => {
   const { nav, printer } = shell;
@@ -136,13 +130,14 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
   }, [space]);
   // Accueil et Paramètres recouvrent la vue : elle garde sa dernière taille, sinon la scène serait recalculée pour rien.
   const covered = nav.activeTab === 'home' || nav.activeTab === 'params';
-  const { insets, handles } = useDockedPanels(nav.current, bandFolded);
+  const { insets, handles, viewWidth } = useDockedPanels(nav.current, bandFolded);
+  const band = { folded: bandFolded, toggle: () => setBandFolded((folded) => !folded) };
 
   const openMenu = () => {
     refresh();
     recent.reload();
   };
-  const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecent(p) }));
+  const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecentProject(p) }));
   const vars = { '--dock-width': `${insets.left}px`, '--view-bottom': `${insets.bottom}px` } as React.CSSProperties;
 
   return (
@@ -158,11 +153,16 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
             axis={axis}
             settings={context.settings}
             printers={{ open: printersOpen, close: () => setPrintersOpen(false) }}
-            band={{ folded: bandFolded, toggle: () => setBandFolded((folded) => !folded) }}
+            band={band}
           />
           <ViewTools shell={shell} cube={cube} />
-          {handles}
         </div>
+        {space === 'home' && <HomeSpace recent={recent} place={insets} viewWidth={viewWidth} band={band} active={page === null} />}
+        {nav.activeTab !== 'params' && (
+          <div className="contents" data-apex-intro-hide>
+            {handles}
+          </div>
+        )}
         {page && <Page page={page} printer={printer.selectedPrinter} />}
         <HelpBand />
       </div>

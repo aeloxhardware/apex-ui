@@ -58,6 +58,8 @@ export const stateNote = (item: { state: FnState }) => STATE_NOTES[item.state];
 
 const UNKNOWN: Fn = { name: '', state: 'U', help: '' };
 export const fnOf = (id: string): Fn => DATA.functions[id] ?? UNKNOWN;
+/** Pas encore disponible (hachuré) ; « sans objet » ne le sera jamais. */
+export const isSoon = (item: { state: FnState }) => item.state !== 'P' && item.state !== 'S';
 /** Commandes d'une zone, dans l'ordre ; « - » : séparateur. */
 export const zoneOf = (id: string): string[] => DATA.zones[id] ?? [];
 export const settingOf = (id: string): Setting | undefined => DATA.settings[id];

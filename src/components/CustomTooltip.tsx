@@ -20,9 +20,24 @@ interface CustomTooltipProps {
   wrapperStyle?: React.CSSProperties;
   /**
    * Où se pose la bulle : sous l'élément, centrée (défaut), ou AU-DESSUS et alignée sur son bord droit (élément collé
-   * au bas / à droite de l'écran, où une bulle placée dessous sortirait de la fenêtre).
+   * au bas / à droite de l'écran, où une bulle placée dessous sortirait de la fenêtre), ou AU-DESSUS et alignée sur son bord
+   * gauche (élément collé au bas / à gauche de l'écran).
    */
-  placement?: 'below' | 'above-end';
+  placement?: 'below' | 'above-end' | 'above-start';
+}
+
+type BubbleCoords = { top: number; left: number; transform: string };
+
+/** Position de la bulle pour `element`, dans le repère de `portalRoot`. */
+function bubbleCoords(placement: CustomTooltipProps['placement'], element: HTMLElement, portalRoot: HTMLElement): BubbleCoords {
+  const rect = element.getBoundingClientRect();
+  // `position: fixed` se repère sur la zone de l'interface quand le bandeau d'avertissement la décale (cf.
+  // GpuWarningFrame) : on retranche son origine, sinon l'infobulle apparaît trop bas de la hauteur du bandeau.
+  const origin = portalRoot === document.body ? { left: 0, top: 0 } : portalRoot.getBoundingClientRect();
+  const above = rect.top - 4 - origin.top;
+  if (placement === 'above-end') return { top: above, left: rect.right - origin.left, transform: 'translate(-100%, -100%)' };
+  if (placement === 'above-start') return { top: above, left: rect.left - origin.left, transform: 'translateY(-100%)' };
+  return { top: rect.bottom + 4 - origin.top, left: rect.left + rect.width / 2 - origin.left, transform: 'translateX(-50%)' };
 }
 
 export const CustomTooltip: React.FC<CustomTooltipProps> = ({
@@ -30,7 +45,7 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
 }) => {
   const portalRoot = usePortalRoot();
   const [visible, setVisible] = useState(false);
-  const [coords, setCoords] = useState<{ top: number; left: number; transform: string }>({ top: 0, left: 0, transform: '' });
+  const [coords, setCoords] = useState<BubbleCoords>({ top: 0, left: 0, transform: '' });
   const wrapperRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hovered = useRef(false);
@@ -38,15 +53,11 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
   const handleMouseEnter = () => {
     hovered.current = true;
     if (wrapperRef.current) {
-      const rect = wrapperRef.current.getBoundingClientRect();
-      // `position: fixed` se repère sur la zone de l'interface quand le bandeau d'avertissement la décale (cf.
-      // GpuWarningFrame) : on retranche son origine, sinon l'infobulle apparaît trop bas de la hauteur du bandeau.
-      const origin = portalRoot === document.body ? { left: 0, top: 0 } : portalRoot.getBoundingClientRect();
-      setCoords(placement === 'above-end'
-        ? { top: rect.top - 4 - origin.top, left: rect.right - origin.left, transform: 'translate(-100%, -100%)' }
-        : { top: rect.bottom + 4 - origin.top, left: rect.left + rect.width / 2 - origin.left, transform: 'translateX(-50%)' });
+      setCoords(bubbleCoords(placement, wrapperRef.current, portalRoot));
     }
 
+    // Une seule minuterie : un second survol sans sortie laisserait la bulle affichée pour de bon.
+    clearTimeout(timeoutRef.current ?? undefined);
     timeoutRef.current = setTimeout(() => {
       setVisible(true);
     }, 200);
@@ -110,7 +121,7 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
       onMouseOver={container ? handleMouseOver : undefined}
       onMouseLeave={handleMouseLeave}
       onMouseDown={handleMouseDown}
-      style={inline || wrapperStyle ? { ...(inline ? { width: 'auto' } : null), ...wrapperStyle } : undefined}
+      style={inline ? { width: 'auto', ...wrapperStyle } : wrapperStyle}
       className={`${styles.tooltipWrapper} ${inline ? 'inline-flex' : 'w-full flex'}`}
     >
       {children}

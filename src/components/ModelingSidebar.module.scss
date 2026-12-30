@@ -111,7 +111,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   color: rgba(255, 255, 255, 0.6);
   font-size: 9px;
   font-weight: 500;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s ease;
   outline: none;
 
@@ -171,7 +171,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: default;
   transition: color 0.2s ease;
   outline: none;
 
@@ -218,7 +218,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   color: rgba(255, 255, 255, 0.75);
   font-size: 11px;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.15s ease;
   outline: none;
 
@@ -271,7 +271,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   border: none;
   border-radius: 4px;
   color: rgba(255, 255, 255, 0.35);
-  cursor: pointer;
+  cursor: default;
   opacity: 0;
   transition: all 0.15s ease;
 
@@ -364,7 +364,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   border-radius: 12px;
   box-shadow: $panel-shadow;
   color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
+  cursor: default;
   pointer-events: auto;
   outline: none;
   transition: color 0.2s ease, background 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -405,7 +405,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   // Couleur opaque + transparence sur l'icône entière : avec une couleur translucide, les traits qui se
   // recouvrent (jonctions) cumulaient leur opacité et formaient des points plus clairs.
   color: white;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s ease;
   outline: none;
   flex-shrink: 0;
@@ -484,7 +484,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
 .paramSelect {
   @extend .paramInput;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
 
   option { background: #0a0f1a; }
 }
@@ -495,7 +495,7 @@ $panel-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
   gap: 6px;
   color: rgba(255, 255, 255, 0.6);
   font-size: 10px;
-  cursor: pointer;
+  cursor: default;
 
-  input { accent-color: $accent; cursor: pointer; }
+  input { accent-color: $accent; cursor: default; }
 }

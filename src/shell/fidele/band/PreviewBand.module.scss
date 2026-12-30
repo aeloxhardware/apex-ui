@@ -1,16 +1,10 @@
 @use '../../../styles/apex-ui' as ui;
+@use '../surfaces' as s;
 
 // Bande du bas de la Prévisualisation : fond plein, sans flou. L'ambre ne sert qu'à la mise en valeur.
 .band {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  padding: 8px 14px;
-  background: #22262e;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  color: ui.$ink-strong;
+  @include s.band;
+
   font-size: 11px;
   font-variant-numeric: tabular-nums;
   pointer-events: auto;
@@ -101,7 +95,7 @@
 .frieze {
   position: relative;
   height: 34px;
-  cursor: pointer;
+  cursor: default;
   touch-action: none;
   outline: none;
   border-radius: ui.$radius-small;

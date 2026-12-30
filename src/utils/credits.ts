@@ -1,5 +1,5 @@
 /**
- * Crédits de l'application, affichés en grand dans Paramètres (components/CreditsPanel.tsx).
+ * Crédits de l'application, affichés à droite de l'Accueil (shell/home/CreditsSheet.tsx).
  * Source unique : tout projet, police ou ressource à mentionner s'ajoute ici.
  * Les avis de licence exigés (MIT de Liquid Glass Studio) restent aussi dans le code source concerné.
  * Le moteur de tranchage (groupes « Moteur · … ») vient de CITATION_ENGINE.md, dans le dossier parent
@@ -46,6 +46,19 @@ export const CREDITS: CreditGroup[] = [
         license: 'Pixabay Content License',
         use: 'Sons de l’application.',
         link: { label: 'Accéder à la bibliothèque de sons gratuits', opens: 'sound-library' },
+      },
+    ],
+  },
+  {
+    title: 'Icônes',
+    entries: [
+      {
+        name: 'Orca Slicer',
+        flag: '🌍', by: 'SoftFever et contributeurs',
+        license: 'AGPL-3.0',
+        use: 'Icônes de la barre d’outils et des touches du plateau, recolorées à l’affichage.',
+        url: 'https://github.com/SoftFever/OrcaSlicer',
+        obligation: 'Mentions conservées et sources publiées.',
       },
     ],
   },

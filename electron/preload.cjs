@@ -4,6 +4,11 @@
 const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
 contextBridge.exposeInMainWorld('apexDesktop', {
+  // Rideau d'attente dessiné par un processus à part (ADR 0016).
+  curtain: {
+    play: (request) => ipcRenderer.invoke('apex:curtain-play', request),
+    out: () => ipcRenderer.send('apex:curtain-out'),
+  },
   // GPU moins puissant qu'une RTX 3080 (low_gpu_pwr=1, cf. electron/gpu-tier.cjs) : effets coûteux remplacés par du statique.
   lowGpuPower: process.argv.includes('--apex-low-gpu=1'),
   // Nom de l'OS (« Windows 11 »…) pour les messages de fermeture, et fermeture en étapes (electron/shutdown.cjs).
@@ -44,6 +49,7 @@ contextBridge.exposeInMainWorld('apexDesktop', {
   commitGCodeExport: (request) => ipcRenderer.invoke('apex:save-gcode-commit', request),
   saveImage: (request) => ipcRenderer.invoke('apex:save-image', request),
   captureUi: (rect) => ipcRenderer.invoke('apex:capture-ui', rect),
+  captureUiPixels: (box) => ipcRenderer.invoke('apex:capture-ui-pixels', box),
   writeGCode: (request) => ipcRenderer.invoke('apex:write-gcode', request),
   // Chemin réel d'un fichier déposé ou choisi (modification en place d'un G-code édité).
   pathForFile: (file) => {
@@ -72,6 +78,7 @@ contextBridge.exposeInMainWorld('apexDesktop', {
   assistant: {
     start: () => ipcRenderer.invoke('apex:assistant-start'),
     stop: () => ipcRenderer.invoke('apex:assistant-stop'),
+    openModelPicker: () => ipcRenderer.invoke('apex:assistant-model-picker'),
   },
   openEditChannel: () => ipcRenderer.send('apex:edit-open'),
   // L'interface est prête (premier rendu du viewport) : le main ferme l'écran de démarrage.

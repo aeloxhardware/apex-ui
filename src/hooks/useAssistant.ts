@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { runAssistantAction } from '@/utils/assistantActions';
 import { AssistantConnection } from '@/utils/assistantClient';
 import { assistantReducer, initialAssistantState, type AssistantState } from '@/utils/assistantConversation';
 import { createSpeechLevels, freshBands, type Levels } from '@/utils/assistantLevels';
-import { ASSISTANT_DEFAULT_PORT } from '@/utils/assistantProtocol';
+import { ASSISTANT_DEFAULT_PORT, type AssistantServerMessage } from '@/utils/assistantProtocol';
 
 /** Délai laissé au service pour répondre : lancé par Electron (modèles longs à charger mais socket ouvert tout de suite) ou à la main. */
 const CONNECT_TIMEOUT_DESKTOP_MS = 20000;
 const CONNECT_TIMEOUT_BROWSER_MS = 4000;
+
+type Order = Extract<AssistantServerMessage, { type: 'action' }>;
+
+/** Exécute un ordre reconnu par le service et lui rend compte de ce qui a été fait. */
+async function obey(link: AssistantConnection, { id, tool, args }: Order): Promise<void> {
+  link.send({ type: 'action_result', id, ...(await runAssistantAction(tool, args)) });
+}
 
 export interface AssistantControls {
   state: AssistantState;
@@ -55,6 +63,7 @@ export function useAssistant(): AssistantControls {
     const link = new AssistantConnection({
       onMessage: (message) => {
         if (message.type === 'speech_levels') levels.current = { bands: message.bands, at: performance.now() };
+        else if (message.type === 'action') void obey(link, message);
         else dispatch({ kind: 'server', message });
       },
       onClose: () => {
@@ -79,6 +88,7 @@ export function useAssistant(): AssistantControls {
     connection.current = null;
     await window.apexDesktop?.assistant?.stop();
     dispatch({ kind: 'stopped' });
+    phase.current = 'off'; // un `start` enchaîné (rechargement) n'attend pas le rendu suivant
   }, []);
 
   useEffect(

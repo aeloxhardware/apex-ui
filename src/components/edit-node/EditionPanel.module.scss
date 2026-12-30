@@ -50,7 +50,7 @@ $element-blur: blur(4px);
   color: inherit;
   font: inherit;
   font-weight: 600;
-  cursor: pointer;
+  cursor: default;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 
   &:hover:not(:disabled) {
@@ -149,7 +149,7 @@ $element-blur: blur(4px);
   min-width: 0;
   font-weight: 500;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: default;
 
   // Case assortie à l'interface (cf. GCodeSpeedSelector) : verre flouté, coche fine cyan.
   input[type='checkbox'] {
@@ -165,7 +165,7 @@ $element-blur: blur(4px);
     backdrop-filter: $element-blur;
     -webkit-backdrop-filter: $element-blur;
     box-shadow: $element-shadow;
-    cursor: pointer;
+    cursor: default;
     transition: background-color 0.15s ease, box-shadow 0.15s ease;
 
     &:hover:not(:disabled) {
@@ -389,7 +389,7 @@ $element-blur: blur(4px);
   font-size: 10px;
   font-weight: 700;
   line-height: 15px;
-  cursor: pointer;
+  cursor: default;
 
   &:hover {
     background: rgba(245,158,11, 0.2);

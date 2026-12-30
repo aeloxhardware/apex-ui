@@ -7,6 +7,8 @@ import type { GhostSpool } from './AmsSpoolFace';
 import { SLOT_HIDDEN, SLOT_TRANSITION } from './amsMotion';
 import { AMS_MAX_SPOOLS, amsLayout, type AmsMetrics } from './amsLayout';
 import type { AmsEntry } from './amsSpoolsState';
+import { warmUpExplosions } from './spoolExplosion';
+import { useSpoolTrips } from './spoolTrips';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
 import { AMS_AREA_TIP, materialsTip } from '@/utils/amsTooltips';
 import type { FilamentProfile } from '@/utils/filamentCatalog';
@@ -61,19 +63,41 @@ const NumberRow: React.FC<{ count: number; size: number; gap: number }> = ({ cou
 );
 
 /**
- * AMS vu de face : bobines dans la partie haute, leur numéro dessous dans la partie basse (plus sombre, cliquable :
- * elle ouvre tous les filaments). Il montre 4 bobines ; au-delà, le bout s'estompe (masque animé par --apex-fade) et le
- * survol allonge le boîtier, jusqu'à 12 bobines. Au-delà de 12 le bout reste estompé même au survol.
+ * Glissement en cours. Une bobine sortie de l'AMS et tenue à la souris compte comme si elle y glissait encore : l'AMS
+ * l'attend, poubelle affichée. `out` : au moins une bobine est dehors, le boîtier reste déplié.
  */
+function useAmsDrag() {
+  const [slotDrag, setDrag] = useState({ dragging: false, near: false });
+  const trips = useSpoolTrips();
+  const held = trips.find((t) => t.phase === 'held');
+  const drag = held ? { dragging: true, near: held.over === 'trash' } : slotDrag;
+  return { drag, setDrag, out: trips.length > 0 };
+}
+
 /** Cotes des bobines : pleines, ou réduites (panneau du thème Fidèle). */
 const sizeOf = (compact: boolean | undefined) =>
   compact ? { metrics: COMPACT_METRICS, height: COMPACT_HEIGHT } : { metrics: METRICS, height: SPOOL_HEIGHT };
 
-export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, onOpenSheet, onOpenAll, onAdd, onRemove, hiddenId = null, compact }) => {
+/**
+ * AMS vu de face : bobines dans la partie haute, leur numéro dessous dans la partie basse (plus sombre, cliquable :
+ * elle ouvre tous les filaments). Il montre 4 bobines ; au-delà, le bout s'estompe (masque animé par --apex-fade) et le
+ * survol allonge le boîtier, jusqu'à 12 bobines. Au-delà de 12 le bout reste estompé même au survol.
+ */
+export const AmsBox: React.FC<AmsBoxProps> = ({
+  entries,
+  profiles,
+  onReorder,
+  onOpenSheet,
+  onOpenAll,
+  onAdd,
+  onRemove,
+  hiddenId = null,
+  compact,
+}) => {
   const count = entries.length;
   const metrics = sizeOf(compact).metrics;
   const trashRef = useRef<HTMLButtonElement>(null);
-  const [drag, setDrag] = useState({ dragging: false, near: false });
+  const { drag, setDrag, out } = useAmsDrag();
   // Le « + » de fin est un emplacement de bobine vide : il compte comme une bobine dans la mise en page.
   const hasAddSlot = count < AMS_MAX_SPOOLS;
   const layout = amsLayout(count + (hasAddSlot ? 1 : 0), metrics);
@@ -86,7 +110,20 @@ export const AmsBox: React.FC<AmsBoxProps> = ({ entries, profiles, onReorder, on
   } as React.CSSProperties;
 
   return (
-    <div className={clsx(styles.ams, layout.overflowing && styles.overflowing, layout.truncated && styles.truncated, compact && styles.compact, drag.dragging && styles.dragging)} style={vars} data-apex-tooltip={AMS_AREA_TIP}>
+    <div
+      className={clsx(
+        styles.ams,
+        layout.overflowing && styles.overflowing,
+        layout.truncated && styles.truncated,
+        compact && styles.compact,
+        drag.dragging && styles.dragging,
+        out && styles.open,
+      )}
+      style={vars}
+      data-ams-box=""
+      onPointerEnter={warmUpExplosions}
+      data-apex-tooltip={AMS_AREA_TIP}
+    >
       <div className={styles.top}>
         <Reorder.Group as="div" axis="x" values={entries.map((e) => e.id)} onReorder={onReorder} className={styles.track}>
           <AnimatePresence initial={false}>

@@ -11,7 +11,7 @@ import { GCodeInfoPanel } from '@/components/GCodeInfoPanel';
 import { GCodeLineTypeLegend } from '@/components/GCodeLineTypeLegend';
 import { PreviewUpperTabs, usePreviewTab } from '@/components/PreviewUpperTabs';
 import type { ShellProps } from '../shellTypes';
-import { fnOf, stateNote, zoneOf } from './catalogue';
+import { fnOf, isSoon, stateNote, zoneOf } from './catalogue';
 import { FnButton, StateMark } from './FnButton';
 import { Segments } from './FnGroups';
 import styles from './PreviewSheet.module.scss';
@@ -59,7 +59,7 @@ const Scale: React.FC<{ preview: Preview }> = ({ preview }) => (
 const Waiting: React.FC<{ id: string }> = ({ id }) => {
   const fn = fnOf(id);
   return (
-    <div className={styles.waiting} {...bottomTip(fn.name, `${fn.help} ${stateNote(fn)}`)}>
+    <div className={styles.waiting} data-apex-soon={isSoon(fn) || undefined} {...bottomTip(fn.name, `${fn.help} ${stateNote(fn)}`)}>
       <span>{fn.name}</span>
       <StateMark fn={fn} />
     </div>

@@ -1,5 +1,6 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { askConfirm, deletionMessage, modelsOnPlate } from '@/utils/confirmDialog';
 import { buildPlateStl, type PlatePart } from '@/utils/plateStl';
 import * as BABYLON from 'babylonjs';
 import { createOrcaModelMaterial, defaultModelColor } from '../orcaModelMaterial';
@@ -367,10 +368,11 @@ function setupOnExportPlateStl(st: ViewportState) {
 }
 
 function setupOnDeleteAll(st: ViewportState) {
-  const onDeleteAll = (e?: Event) => {
+  const onDeleteAll = async (e?: Event) => {
     const all = scopedModels(st, e);
     if (all.length === 0) return;
-    if (!window.confirm(`Voulez-vous vraiment supprimer les ${all.length} modèle(s) ?`)) return;
+    const message = deletionMessage(modelsOnPlate(all.length));
+    if (!(await askConfirm({ title: 'Tout supprimer', message, confirmLabel: 'Supprimer' }))) return;
     removeModels(st, all);
   };
   window.addEventListener('apex-delete-all-models', onDeleteAll);

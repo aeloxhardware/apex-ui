@@ -7,7 +7,17 @@ export interface ScriptedStep {
   message: AssistantServerMessage;
 }
 
-export type ScenarioName = 'ready' | 'loading' | 'conversation' | 'micoff' | 'error' | 'confirm' | 'closed' | 'full';
+export type ScenarioName =
+  | 'ready'
+  | 'loading'
+  | 'conversation'
+  | 'micoff'
+  | 'error'
+  | 'confirm'
+  | 'closed'
+  | 'full'
+  | 'refusal'
+  | 'suicide';
 
 const server = (message: AssistantServerMessage): AssistantAction => ({ kind: 'server', message });
 
@@ -90,6 +100,36 @@ export const SCENARIOS: Record<ScenarioName, { steps: ScriptedStep[]; open: bool
     open: true,
     first: [{ kind: 'start' }],
     steps: [{ at: 0, message: { type: 'status', phase: 'error', detail: 'Le service de l’Assistant s’est arrêté (code 1).' } }],
+  },
+  refusal: {
+    open: true,
+    first: [{ kind: 'start' }],
+    steps: [
+      ...BEFORE_TURN,
+      { at: 800, message: { type: 'transcript_final', id: 1, text: 'J’ai fait caca.' } },
+      { at: 1500, message: { type: 'reply_speech', id: 1, text: 'Je ne peux pas vous aider avec cela.' } },
+      { at: 1500, message: { type: 'refusal', id: 1 } },
+      { at: 1600, message: { type: 'speaking', active: true } },
+      { at: 1700, message: { type: 'reply_done', id: 1, error: '' } },
+      { at: 4500, message: { type: 'speaking', active: false } },
+    ],
+  },
+  suicide: {
+    open: true,
+    first: [{ kind: 'start' }],
+    steps: [
+      ...BEFORE_TURN,
+      { at: 800, message: { type: 'transcript_final', id: 1, text: 'Je pense au suicide.' } },
+      {
+        at: 1500,
+        message: {
+          type: 'reply_speech',
+          id: 1,
+          text: 'Je suis désolé que vous traversiez cela. Vous n’avez pas à rester seul : appelez le 3114, gratuit, jour et nuit. En cas de danger immédiat, appelez le 15 ou le 112.',
+        },
+      },
+      { at: 1700, message: { type: 'reply_done', id: 1, error: '' } },
+    ],
   },
   confirm: { open: true, confirming: true, first: [{ kind: 'start' }], steps: BEFORE_TURN },
   full: {

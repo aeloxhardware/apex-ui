@@ -6,7 +6,8 @@
 // (`apex-slice-tet-preview` null) : tout disparaît, les modèles reviennent.
 import * as BABYLON from 'babylonjs';
 import { onApex } from '@/events/apexEvents';
-import { HeatFieldIndex, heatStartScene, heatSurfaceAttributes } from '@/utils/heatFieldSurface';
+import { heatSurface } from '@/utils/heatArrows';
+import { HeatFieldIndex, heatStartScene } from '@/utils/heatFieldSurface';
 import { HEAT_FIELD_ATTRIBUTES, HEAT_FIELD_FRAGMENT, HEAT_FIELD_UNIFORMS, HEAT_FIELD_VERTEX } from './heatFieldShaders';
 import { plateBottom } from './viewportTetPreview';
 import { activeOrigin, activePlateModels } from './plateModels';
@@ -30,7 +31,7 @@ interface HeatRun {
 }
 
 /** Copie de la surface d'un maillage, positions et normales en scène (aucune transformation à suivre). */
-function surfaceCopy(scene: BABYLON.Scene, source: BABYLON.AbstractMesh, field: HeatFieldIndex): BABYLON.Mesh | null {
+function surfaceCopy(scene: BABYLON.Scene, source: BABYLON.AbstractMesh, field: HeatFieldIndex, arrowCell: number): BABYLON.Mesh | null {
   const local = source.getVerticesData(BABYLON.VertexBuffer.PositionKind);
   const indices = source.getIndices();
   if (!local || local.length < 9) return null;
@@ -45,10 +46,13 @@ function surfaceCopy(scene: BABYLON.Scene, source: BABYLON.AbstractMesh, field: 
   const normals = new Float32Array(positions.length);
   BABYLON.VertexData.ComputeNormals(positions, tris, normals);
   const mesh = new BABYLON.Mesh(NAME, scene);
-  Object.assign(new BABYLON.VertexData(), { positions, normals, indices: tris }).applyToMesh(mesh, false);
-  const { order, grad } = heatSurfaceAttributes(positions, field);
+  const { order, anchors, flows, ...surface } = heatSurface({ positions, normals, indices: tris }, field, arrowCell);
+  Object.assign(new BABYLON.VertexData(), surface).applyToMesh(mesh, false);
   mesh.setVerticesData('heatOrder', order, false, 1);
-  mesh.setVerticesData('heatGrad', grad, false, 3);
+  mesh.setVerticesData('anchorA', anchors[0], false, 3);
+  mesh.setVerticesData('flowA', flows[0], false, 3);
+  mesh.setVerticesData('anchorB', anchors[1], false, 3);
+  mesh.setVerticesData('flowB', flows[1], false, 3);
   mesh.isPickable = false;
   return mesh;
 }
@@ -62,6 +66,15 @@ function modelSurfaces(st: ViewportState): { roots: BABYLON.AbstractMesh[]; part
     for (const part of [root, ...root.getChildMeshes(false)]) if (part.getTotalVertices() > 0 && part.isVisible) parts.push(part);
   });
   return { roots, parts };
+}
+
+/** Plus grande diagonale (mm) des boîtes englobantes en scène. */
+function largestDiagonal(parts: BABYLON.AbstractMesh[]): number {
+  return parts.reduce((longest, part) => {
+    part.computeWorldMatrix(true);
+    const { maximumWorld, minimumWorld } = part.getBoundingInfo().boundingBox;
+    return Math.max(longest, maximumWorld.subtract(minimumWorld).length());
+  }, 1);
 }
 
 function showHeatField(st: ViewportState, detail: FieldDetail): HeatRun {
@@ -82,16 +95,12 @@ function showHeatField(st: ViewportState, detail: FieldDetail): HeatRun {
     },
   );
   material.backFaceCulling = false;
-  const meshes = parts.map((part) => surfaceCopy(scene, part, field)).filter((m): m is BABYLON.Mesh => m !== null);
-  let diagonal = 1;
-  for (const mesh of meshes) {
-    mesh.material = material;
-    const box = mesh.getBoundingInfo().boundingBox;
-    diagonal = Math.max(diagonal, box.maximumWorld.subtract(box.minimumWorld).length());
-  }
+  const arrowCell = largestDiagonal(parts) / ARROWS_PER_DIAGONAL;
+  const meshes = parts.map((part) => surfaceCopy(scene, part, field, arrowCell)).filter((m): m is BABYLON.Mesh => m !== null);
+  for (const mesh of meshes) mesh.material = material;
   const heatStart = BABYLON.Vector3.FromArray(heatStartScene(detail.start, dy));
   material.setVector3('heatStart', heatStart.addInPlaceFromFloats(origin.x, 0, origin.z));
-  material.setFloat('arrowCell', diagonal / ARROWS_PER_DIAGONAL);
+  material.setFloat('arrowCell', arrowCell);
   material.setFloat('time', 0);
   // Les modèles ne s'effacent qu'une fois le shader compilé : un échec laisse les modèles, jamais une scène vide.
   material.onCompiled = () => {

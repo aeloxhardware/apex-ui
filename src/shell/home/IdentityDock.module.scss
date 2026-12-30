@@ -1,0 +1,72 @@
+@use '../../styles/apex-ui' as ui;
+@use '../fidele/metrics' as m;
+@use '../fidele/surfaces' as s;
+
+.dock {
+  position: fixed;
+  top: var(--home-top);
+  left: 0;
+  bottom: var(--view-bottom);
+  z-index: 1000;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+
+  @include s.dock;
+}
+
+.section {
+  flex: none;
+  padding: 12px;
+
+  & + & {
+    border-top: 1px solid m.$line;
+  }
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.logo {
+  flex: none;
+  width: 44px;
+}
+
+.logoSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1252 / 1062;
+}
+
+.names {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.by {
+  margin: 0;
+  color: ui.$ink;
+  font-size: 11px;
+}
+
+.text {
+  margin: 0;
+  color: ui.$ink;
+  line-height: 1.45;
+
+  strong {
+    color: ui.$ink-strong;
+  }
+}

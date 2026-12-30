@@ -42,4 +42,15 @@ export function reorderByIds(list: AmsEntry[], ids: string[]): AmsEntry[] {
   return ordered.length === list.length ? ordered : list;
 }
 
+/** Met la bobine `id` à la position `at`, les autres se décalent ; même liste si elle y est déjà. */
+export function moveEntry(list: AmsEntry[], id: string, at: number): AmsEntry[] {
+  const moved = list.find((e) => e.id === id);
+  if (!moved || list[at]?.id === id) return list;
+  return insertEntry(
+    list.filter((e) => e.id !== id),
+    at,
+    moved,
+  );
+}
+
 export const replaceKey = (list: AmsEntry[], id: string, key: string): AmsEntry[] => list.map((e) => (e.id === id ? { ...e, key } : e));

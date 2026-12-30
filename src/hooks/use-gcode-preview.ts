@@ -23,9 +23,10 @@ import {
   type EditSaveMode,
 } from '@/components/edit-node/editProtocol';
 import {
-  GCODE_ACCEPT, GCODE_FILE_EXT, IDLE_CONVERSION, convertSource, currentGCodeText, exportCurrentGCode, loadGCodeFile,
+  GCODE_ACCEPT, GCODE_FILE_EXT, IDLE_CONVERSION, convertSource, currentGCodeText, exportCurrentGCode,
   publishEditFileInfo, removeAirContoursFromCurrent, saveEditedGCode, setOffPlateHighlight, type GCodeSession,
 } from './gcodePreviewSession';
+import { loadFileAndOfferRecenter, useRecenterUndo } from './gcodeRecenterOffer';
 import { gcodeForProject, reshowGCode, restoreGCode, suspendGCode, unloadGCode, type GCodeStashMeta } from './gcodeStash';
 
 import { emitApex, onApex } from '@/events/apexEvents';
@@ -378,7 +379,7 @@ function useProjectReplacement(
       const next = chainRef.current.then(async () => {
         metaRef.current = null;
         await unloadGCode(sessionRef.current);
-        if (file) await loadGCodeFile(sessionRef.current, file);
+        if (file) await loadFileAndOfferRecenter(sessionRef.current, file);
         return !file || !!sessionRef.current.currentRef.current;
       });
       chainRef.current = next.then(() => undefined).catch(() => undefined);
@@ -452,7 +453,8 @@ export function useGCodePreview(active: boolean, suspended = false) {
     setIsPlaying, setT, resetColor: color.resetColor, setFileInfo, setIsLoading, setConversion,
   };
   useGCodeSuspension(suspended, session, display);
-  const loadFile = (file: File) => loadGCodeFile(session, file);
+  useRecenterUndo(session);
+  const loadFile = (file: File) => loadFileAndOfferRecenter(session, file);
   const loadFileRef = useRef(loadFile);
   loadFileRef.current = loadFile;
   const publish = () => publishEditFileInfo(session);

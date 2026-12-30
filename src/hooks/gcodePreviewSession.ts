@@ -18,7 +18,7 @@ export const IDLE_CONVERSION: ConversionState = { status: 'idle', progress: 0, m
 
 /** Au-delà (caractères du texte), le chargement affiche le rideau le temps de l'analyse (worker) et
  * de la construction du maillage (par tranches) — l'interface, elle, ne gèle jamais. */
-const HEAVY_GCODE_CHARS = 8_000_000;
+export const HEAVY_GCODE_CHARS = 8_000_000;
 
 type Ref<T> = { current: T };
 
@@ -49,8 +49,8 @@ export const setOffPlateHighlight = (show: boolean, blinking = false) =>
 
 /** Rideau de chargement (SpaceTransitionOverlay) : l'afficher s'il n'est pas déjà là, le garder
  * jusqu'à `active: false`. */
-const setLoadingCurtain = (active: boolean) =>
-  emitApex('apex-gcode-loading', { active, label: 'Chargement' });
+export const setLoadingCurtain = (active: boolean, label = 'Chargement') =>
+  emitApex('apex-gcode-loading', { active, label });
 
 /** Tranché par Apex : marqueur en clair écrit par le moteur, ou marqueur du bloc chiffré (D4). */
 const canSaveInPlace = (s: GCodeSession) => {
@@ -118,10 +118,10 @@ async function applyParsed(s: GCodeSession, parsed: ParsedGCode, text: string, n
 
 /** Parse (worker) et affiche un G-code ; renvoie le résultat, ou null (erreur déjà signalée, ou
  * chargement supplanté par un plus récent). */
-export async function loadGCodeText(s: GCodeSession, text: string, name: string): Promise<ParsedGCode | null> {
+export async function loadGCodeText(s: GCodeSession, text: string, name: string, curtain?: string): Promise<ParsedGCode | null> {
   const seq = ++s.loadSeqRef.current;
   const heavy = text.length > HEAVY_GCODE_CHARS;
-  if (heavy) setLoadingCurtain(true);
+  if (heavy) setLoadingCurtain(true, curtain);
   try {
     let parsed: ParsedGCode;
     try {

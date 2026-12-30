@@ -22,7 +22,7 @@ const ctrlShift = ['Ctrl', 'Maj'] as const;
 const alt = ['Alt'] as const;
 const none = [] as const;
 
-/** Tous les raccourcis branchés. Les écouteurs : sidebarHooks, ModelingSidebar, FileMenu, viewport/*, edit-node/*. */
+/** Tous les raccourcis branchés. Les écouteurs : sidebarHooks, ModelingSidebar, FileMenu, viewport/*, edit-node/*, shell/home/useHomeProjects. */
 export const SHORTCUTS: readonly ShortcutDef[] = [
   { mods: none, key: 'A', label: 'Disposer automatiquement', desc: 'Dispose tous les modèles sur le plateau (Préparation).' },
   { mods: none, key: 'M', label: 'Déplacer', desc: 'Active ou quitte l’outil Déplacer (Préparation).' },
@@ -39,6 +39,12 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   },
   { mods: none, key: 'Suppr', label: 'Supprimer', desc: 'Supprime les modèles sélectionnés.' },
   { mods: none, key: 'Retour arrière', label: 'Supprimer', desc: 'Supprime les modèles sélectionnés.' },
+  { mods: none, key: '←', label: 'Projet précédent', desc: 'Montre au centre le projet situé à gauche dans la frise (Accueil).' },
+  { mods: none, key: '→', label: 'Projet suivant', desc: 'Montre au centre le projet situé à droite dans la frise (Accueil).' },
+  { mods: none, key: 'Début', label: 'Premier projet', desc: 'Montre le projet le plus récent (Accueil).' },
+  { mods: none, key: 'Fin', label: 'Dernier projet', desc: 'Montre le projet le plus ancien de la frise (Accueil).' },
+  { mods: none, key: 'Entrée', label: 'Ouvrir le projet', desc: 'Ouvre le projet montré au centre (Accueil).' },
+  { mods: none, key: 'Espace', label: 'Cocher le projet', desc: 'Coche ou décoche le projet montré au centre (Accueil).' },
   { mods: ctrl, key: 'S', label: 'Enregistrer le projet', desc: 'Enregistre le projet en 3MF, s’il a été modifié.' },
   { mods: ctrl, key: 'Z', label: 'Annuler', desc: 'Annule la dernière modification des modèles (ou de l’édition de nœuds).' },
   { mods: ctrl, key: 'Y', label: 'Rétablir', desc: 'Rétablit la modification annulée.' },

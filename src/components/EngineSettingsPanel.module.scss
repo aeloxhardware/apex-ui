@@ -62,7 +62,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   font-size: 13px;
   color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
+  cursor: default;
   outline: none;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   transform: perspective(400px) translateZ(0px);
@@ -178,7 +178,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   font-size: 13px;
   color: rgba(255, 255, 255, 0.9);
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   transform: perspective(400px) translateZ(0px);
 

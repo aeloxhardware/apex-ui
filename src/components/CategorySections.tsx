@@ -29,7 +29,7 @@ export const CategorySections: React.FC<{ sections: CategoryItem['sections']; on
               />
             ) : (
               <CustomTooltip key={iIdx} content="Arrive bientôt" description={item.description}>
-                <motion.li variants={menuItemEnterVariants} className={clsx(styles.itemRow, styles.itemRowInert)}>
+                <motion.li variants={menuItemEnterVariants} className={clsx(styles.itemRow, styles.itemRowInert)} data-apex-soon="motion">
                   <span className={styles.itemName}>{item.label}</span>
                   <input type="text" defaultValue={item.defaultValue} className={styles.itemInput} readOnly tabIndex={-1} />
                 </motion.li>
@@ -56,7 +56,7 @@ export const SettingsScope: React.FC = () => (
       content="Arrive bientôt"
       description="Réglages propres à chaque objet du plateau, qui remplacent les réglages globaux pour cet objet."
     >
-      <button type="button" className={clsx(styles.scopeButton, styles.scopeInert)} aria-disabled="true" tabIndex={-1}>
+      <button type="button" className={clsx(styles.scopeButton, styles.scopeInert)} aria-disabled="true" tabIndex={-1} data-apex-soon>
         Par objet
       </button>
     </CustomTooltip>

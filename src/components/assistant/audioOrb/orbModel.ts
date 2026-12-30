@@ -91,6 +91,8 @@ export class OrbModel {
   private readonly still: boolean;
   private clock = 0; // ms : fait avancer les ondes, un peu plus vite avec l'énergie
   private spin = 0; // ms de rotation
+  /** Force des épines (0 à 1, `thorns.ts`) : la sphère se resserre pour leur faire place et ses points se hérissent un à un. */
+  thorns = 0;
 
   constructor({ size = 720, density = 1, dotSize = 1, tilt = 20, speed = 1, still = false }: OrbModelOptions = {}) {
     this.size = size;
@@ -120,7 +122,8 @@ export class OrbModel {
     const next = Math.min(SPECTRUM_SIZE - 1, i0 + 1);
     n += ((at(levels.spectrum, i0) * (1 - (u - i0)) + at(levels.spectrum, next) * (u - i0)) / 255) * 0.04;
     n = 0.22 * Math.tanh(n / 0.22); // plafond progressif : la sphère reste dans le cadre
-    return (1 + n) * (1 + at(levels.bands, 0) * 0.08);
+    const bristle = this.thorns * 0.07 * Math.sin(i * 12.9898 + t * 9); // point par point
+    return (1 + n + bristle) * (1 + at(levels.bands, 0) * 0.08);
   }
 
   /** Projette le point i (déjà déformé par `rad`) : rotation, inclinaison, profondeur -> écrit dans `frame`. */
@@ -155,7 +158,7 @@ export class OrbModel {
     if (!this.still) this.spin += dtMs * this.speed * (1 + 0.5 * at(levels.bands, 3) + 0.5 * at(levels.bands, 1));
     const t = this.clock / 1000;
     const yaw = (this.spin / PERIOD) * TAU;
-    const scale = this.baseRadius * (1 - 0.1 * smoothstep(0, 0.3, levels.energy));
+    const scale = this.baseRadius * (1 - 0.1 * smoothstep(0, 0.3, levels.energy)) * (1 - 0.18 * this.thorns);
     for (let i = 0; i < this.count; i++) this.project(i, this.radiusOf(i, levels, t), yaw, scale, levels, t);
   }
 }

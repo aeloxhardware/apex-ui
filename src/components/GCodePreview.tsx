@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
 import React from 'react';
+import { GCodeRecenterOffer } from '@/components/GCodeRecenterOffer';
 import styles from './GCodePreview.module.scss';
 
 /**
@@ -23,5 +24,9 @@ interface GCodePreviewProps {
 export const GCodePreview: React.FC<GCodePreviewProps> = ({ active }) => {
   if (!active) return null;
 
-  return <div className={styles.container} />;
+  return (
+    <div className={styles.container}>
+      <GCodeRecenterOffer />
+    </div>
+  );
 };

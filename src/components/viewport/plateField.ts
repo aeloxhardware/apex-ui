@@ -53,19 +53,29 @@ function buildIdlePlate(scene: BABYLON.Scene, slot: number, label: string, parts
 /** Les plateaux inactifs, reconstruits quand la liste ou le choix change. */
 export function createIdlePlates(scene: BABYLON.Scene, parts: SurfaceParts) {
   let nodes: BABYLON.TransformNode[] = [];
+  const bySlot = new Map<number, BABYLON.TransformNode>();
   const clear = () => {
     nodes.forEach((node) => {
       node.getChildMeshes().forEach((mesh) => mesh.dispose(false, mesh.material !== parts.material));
       node.dispose();
     });
     nodes = [];
+    bySlot.clear();
   };
   const rebuild = (state: PlatesState, visible: boolean) => {
     clear();
     if (!visible) return;
-    nodes = state.slots.flatMap((slot, i) => (slot === state.active ? [] : [buildIdlePlate(scene, slot, String(i + 1), parts)]));
+    state.slots.forEach((slot, i) => {
+      if (slot !== state.active) bySlot.set(slot, buildIdlePlate(scene, slot, String(i + 1), parts));
+    });
+    nodes = [...bySlot.values()];
   };
-  return { rebuild, clear };
+  const setHeights = (heightOf: (slot: number) => number) => {
+    bySlot.forEach((node, slot) => {
+      node.position.y = 0.1 + heightOf(slot);
+    });
+  };
+  return { rebuild, clear, setHeights };
 }
 
 /** Plateau désigné par le maillage cliqué : celui du modèle touché, sinon le plateau lui-même. */

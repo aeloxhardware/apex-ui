@@ -88,6 +88,10 @@
   stroke: #3a404c;
 }
 
+.key[aria-disabled='true'] .face {
+  fill: url(#apex-plate-soon);
+}
+
 .active .face {
   fill: #4a4030;
   stroke: ui.$amber;

@@ -76,6 +76,7 @@ export const ModelingPanel: React.FC<ModelingPanelProps> = ({
                   className={clsx(styles.segmentButton, { [styles.active]: !SELECTION_LOCKED && selectionMode === mode })}
                   onClick={() => handleSelectionMode(mode)}
                   disabled={!enabled}
+                  data-apex-soon={!enabled || undefined}
                 >
                   {label}
                 </button>

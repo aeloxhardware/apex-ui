@@ -1,0 +1,33 @@
+// Calque des bobines sorties de l'AMS, par-dessus toute l'interface. Il ne prend la souris que lorsqu'il en tient une :
+// rien d'autre ne réagit alors sous elle.
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100004;
+  pointer-events: none;
+  font-family: 'Oxanium', sans-serif; // posé hors de `body`, dont il n'hérite pas
+}
+
+.holding {
+  pointer-events: auto;
+  cursor: grabbing;
+}
+
+.spool {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.45));
+}
+
+// Infobulle de la souris (Tooltip.module.scss), sur plusieurs lignes.
+.tease {
+  width: max-content;
+  max-width: 290px;
+  padding: 8px 12px;
+  white-space: normal;
+  text-wrap: pretty;
+  font-size: 12px;
+  line-height: 1.4;
+}

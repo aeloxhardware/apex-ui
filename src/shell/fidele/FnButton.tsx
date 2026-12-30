@@ -4,7 +4,7 @@ import { ApexButton } from '@/components/apex-ui';
 import { CustomTooltip } from '@/components/CustomTooltip';
 import { ChevronDown } from '@/lib/icons';
 import { useCommands, type Action } from './actions';
-import { fnOf, stateNote, zoneOf, type Fn } from './catalogue';
+import { fnOf, isSoon, stateNote, zoneOf, type Fn } from './catalogue';
 import { FnIcon } from './FnIcon';
 import styles from './FnButton.module.scss';
 
@@ -16,6 +16,8 @@ interface FnButtonProps {
   text?: string | boolean;
   /** `false` : sans icône. */
   icon?: string | false;
+  /** Dessin qui remplace l'icône du catalogue. */
+  art?: React.ReactNode;
   iconSize?: number;
   look?: FnLook;
   chevron?: boolean;
@@ -33,6 +35,9 @@ export const StateMark: React.FC<{ fn: Fn }> = ({ fn }) => {
 };
 
 export const helpOf = (fn: Fn, off: string | null | undefined) => [off || fn.help, stateNote(fn)].filter(Boolean).join(' · ');
+
+/** Valeur de `data-apex-soon` : commande inactive faute d’être disponible. */
+export const soonMark = (item: Parameters<typeof isSoon>[0], off: boolean) => (off && isSoon(item)) || undefined;
 
 const inert = (fn: Fn, action: Action, opensMenu: boolean) => (!action.run && !opensMenu) || Boolean(action.off) || fn.state === 'S';
 
@@ -71,11 +76,11 @@ function useFnAction(id: string, look: FnLook | undefined) {
   };
 }
 
-type FaceProps = Pick<FnButtonProps, 'icon' | 'iconSize' | 'chevron' | 'unmarked'> & { fn: Fn; label: string | false | undefined };
+type FaceProps = Pick<FnButtonProps, 'icon' | 'art' | 'iconSize' | 'chevron' | 'unmarked'> & { fn: Fn; label: string | false | undefined };
 
-const Face: React.FC<FaceProps> = ({ fn, label, icon, iconSize = 16, chevron, unmarked }) => (
+const Face: React.FC<FaceProps> = ({ fn, label, icon, art, iconSize = 16, chevron, unmarked }) => (
   <>
-    {icon !== false && <FnIcon name={icon ?? fn.icon} size={iconSize} />}
+    {art ?? (icon !== false && <FnIcon name={icon ?? fn.icon} size={iconSize} />)}
     {label && <span className={styles.text}>{label}</span>}
     {chevron && <ChevronDown size={12} aria-hidden />}
     {!unmarked && <StateMark fn={fn} />}
@@ -94,6 +99,7 @@ export const FnButton: React.FC<FnButtonProps> = ({ id, text, look, grow = false
         className={clsx(styles.fn, looks, className)}
         aria-label={fn.name}
         aria-disabled={off}
+        data-apex-soon={soonMark(fn, off)}
         aria-pressed={action.active}
         {...expanded}
         onClick={onClick}

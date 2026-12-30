@@ -23,6 +23,7 @@ import { setupViewportArrange } from './viewport/viewportArrange';
 import { setupViewportCut } from './viewport/viewportCut';
 import { setupViewportLifecycle } from './viewport/viewportLifecycle';
 import { setupViewportCleanup } from './viewport/viewportCleanup';
+import { setupViewportAssistant } from './viewport/viewportAssistant';
 import { createViewportState } from './viewport/viewportState';
 import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import * as BABYLON from 'babylonjs';
@@ -92,7 +93,6 @@ export const Viewport3D = () => {
   // Élévation MONDE de la surface du plateau (disque « verre dépoli », posé 0,1 mm au-dessus du socle à HEIGHT/2) :
   // les modèles, posés à la racine de la scène, reposent dessus et non sur y = 0 (fond quadrillé).
   const PLATE_SURFACE_Y = HEIGHT * 0.5 + 0.1;
-
   useLayoutEffect(() => {
     if (!canvasRef.current) return;
     const st = createViewportState({
@@ -124,6 +124,7 @@ export const Viewport3D = () => {
     setupViewportModels(st);
     setupViewportArrange(st);
     setupViewportCut(st);
+    setupViewportAssistant(st);
     setupViewportLifecycle(st);
     return setupViewportCleanup(st);
   }, []);

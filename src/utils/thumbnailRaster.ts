@@ -1,7 +1,16 @@
 // Rastérisation logicielle des miniatures de projet : un tampon de profondeur, des triangles pleins, sans WebGL.
 // Plus rapide et plus net que le tracé de chemins du canvas 2D (pas de tri, pas de contour par triangle, aucun trou
 // quand le modèle compte plus de triangles que le budget : chaque pixel garde le plus proche).
-import type { FlatTriangle } from './threeMfThumbnail';
+
+/** Triangle déjà projeté dans l'image. */
+export interface FlatTriangle {
+  /** x1 y1 x2 y2 x3 y3, en pixels. */
+  points: [number, number, number, number, number, number];
+  /** 0 (sombre) … 1 (clair). */
+  shade: number;
+  /** Profondeur de chaque sommet (vers le fond), pour le tampon de profondeur. */
+  z: [number, number, number];
+}
 
 /** Tolérance (en coordonnées barycentriques) qui referme les fines fissures entre triangles voisins. */
 const EDGE_EPSILON = 0.002;

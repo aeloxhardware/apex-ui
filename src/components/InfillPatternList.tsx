@@ -49,7 +49,7 @@ export const InfillPatternList: React.FC<{ onChosen: () => void }> = ({ onChosen
             content="Arrive bientôt"
             description={`${pattern.label} : motif d’OrcaSlicer pas encore pris en charge par le moteur d’Apex.`}
           >
-            <li className={clsx(styles.patternItem, styles.patternItemDisabled)} aria-disabled>
+            <li className={clsx(styles.patternItem, styles.patternItemDisabled)} aria-disabled data-apex-soon>
               <span className={styles.patternName}>
                 <InfillPatternIcon pattern={pattern.key} />
                 <span className={styles.itemName}>{pattern.label}</span>

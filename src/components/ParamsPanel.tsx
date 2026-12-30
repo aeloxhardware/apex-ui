@@ -6,6 +6,7 @@ import { HomeBackground } from './HomeBackground';
 import { ApexSelect } from './apex-ui';
 import { BACKGROUNDS, setBackground, useBackground } from '@/utils/backgroundPrefs';
 import { ThemeSetting } from './ThemeSetting';
+import { OrbitDialSettings } from './OrbitDialSettings';
 import { ProjectSettingsPanel } from './ProjectSettingsPanel';
 import { ProjectSaveSettings } from './ProjectSaveSettings';
 import {
@@ -61,6 +62,7 @@ const DisplaySection: React.FC = () => {
   <section className={styles.section}>
     <h3 className={styles.sectionTitle}>Affichage</h3>
     <ThemeSetting />
+    <OrbitDialSettings />
     <div className={styles.sliderRow}>
       <ApexSlider
         label="Échelle de l'interface"

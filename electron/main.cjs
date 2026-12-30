@@ -3,12 +3,18 @@ if (process.argv.includes('--apex-splash')) {
   require('./splash-process.cjs');
   return;
 }
+// Processus du rideau d'attente (curtain.cjs) : de même.
+if (process.argv.includes('--apex-curtain')) {
+  require('./curtain-process.cjs');
+  return;
+}
 
-const { app, BrowserWindow, ipcMain, dialog, shell, utilityProcess, MessageChannelMain, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, utilityProcess, MessageChannelMain, nativeImage, session } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const prefsStore = require('./prefs-store.cjs');
+const { openChildPipe } = require('./child-pipe.cjs');
 
 const isDev = process.env.ELECTRON_START_URL !== undefined;
 
@@ -22,31 +28,6 @@ const SPLASH_TIMEOUT_MS = isDev ? 180000 : 30000;  // en développement, Vite pe
 const SPLASH_SHOWN_WAIT_MS = 6000;  // au plus tard : le splash est annoncé affiché (processus lent à démarrer ou absent)
 
 /**
- * Tube nommé (socket Unix hors Windows) vers le splash : une ligne JSON par message. Ouvert AVANT le lancement du splash ;
- * les messages envoyés avant sa connexion sont gardés puis livrés. Pas stdin : Electron le voit fermé dès le départ sous
- * Windows (cf. splash-process.cjs). Fermer le tube (`dispose`) fait aussi fermer le splash.
- */
-function openSplashPipe() {
-  const name = `apex-splash-${process.pid}-${Date.now()}`;
-  const pipePath = process.platform === 'win32' ? `\\\\.\\pipe\\${name}` : path.join(require('node:os').tmpdir(), `${name}.sock`);
-  const queue = [];
-  let socket = null;
-  const server = require('node:net').createServer((connection) => {
-    socket = connection;
-    connection.on('error', () => undefined);
-    for (const line of queue.splice(0)) connection.write(line);
-  });
-  server.on('error', () => undefined);
-  server.listen(pipePath);
-  const send = (message) => {
-    const line = `${JSON.stringify(message)}${String.fromCharCode(10)}`;
-    if (socket && socket.writable) socket.write(line); else if (!socket) queue.push(line);
-  };
-  const dispose = () => { try { socket?.destroy(); server.close(); } catch { /* déjà fermé */ } };
-  return { path: pipePath, send, dispose };
-}
-
-/**
  * Écran de démarrage : un PROCESSUS ELECTRON À PART (electron/splash-process.cjs, relancé avec `--apex-splash`), avec son
  * propre processus principal et son propre processus GPU. Le chargement de l'interface (ce processus et son GPU) ne peut
  * donc plus le figer. Pilotage par un tube nommé (une ligne JSON par message), retour par stdout (`shown`, `closed`).
@@ -54,7 +35,7 @@ function openSplashPipe() {
  * `isDestroyed()`, `whenShown()` (résolue à l'affichage, au plus tard après un délai) et `shownAt`.
  */
 function createSplash() {
-  const pipe = openSplashPipe();
+  const pipe = openChildPipe('splash');
   const args = app.isPackaged ? [] : [app.getAppPath()];
   args.push('--apex-splash', `--apex-splash-pipe=${pipe.path}`, `--apex-splash-version=${encodeURIComponent(require('../package.json').apexVersion || `v${app.getVersion()}`)}`);
   const env = { ...process.env };
@@ -95,6 +76,14 @@ const { scanProfiles, readProfile } = require('./profiles.cjs');
 const { askSavePath, warmUpSaveDialog } = require('./file-dialog.cjs');
 const { isBrowserShortcut } = require('./browser-shortcuts.cjs');
 const { createAssistantProcess } = require('./assistant-process.cjs');
+const { captureUiPixels } = require('./ui-pixels.cjs');
+const { allowLiveUi } = require('./live-ui.cjs');
+const { createCurtain } = require('./curtain.cjs');
+// Rideau d'attente dans son propre processus (ADR 0016) : lancé à l'avance, caché tant qu'on ne lui demande rien.
+const curtain = createCurtain({ execPath: process.execPath, baseArgs: app.isPackaged ? [] : [app.getAppPath()] });
+ipcMain.handle('apex:curtain-play', (event, request) => (BrowserWindow.fromWebContents(event.sender) ? curtain.play(request ?? {}) : false));
+ipcMain.on('apex:curtain-out', () => curtain.out());
+app.on('will-quit', () => curtain.stop());
 const assistantProcess = createAssistantProcess({ resourcesPath: process.resourcesPath, appRoot: path.join(__dirname, '..') });
 
 // Icône d'Apex (fenêtres et barre des tâches) : sans elle, Electron affiche la sienne en développement.
@@ -241,6 +230,7 @@ function createWindow() {
   // à la révélation (cf. wireSplash). `maximize()` AFFICHE la fenêtre sous Windows, même créée avec `show: false` :
   // appelée ici, elle apparaissait pendant le chargement, à côté du splash.
   wireSplash(win, splash, splashShownAt);
+  curtain.attach(win);
 
   // Alt sert de modificateur (poignées du nœud d'édition : Alt + glisser) : relâcher Alt ne doit
   // pas faire surgir la barre de menu masquée (autoHideMenuBar).
@@ -301,6 +291,7 @@ ipcMain.handle('apex:slice', (event, request) => {
   event.sender.once('destroyed', () => stop());
   return engineRunner.runSlice(request, {
     packagedExe: packagedEngineExe(),
+    logRoot: path.join(app.getPath('userData'), 'journaux-tranchage'),
     onEvent: (engineEvent) => {
       if (!event.sender.isDestroyed()) event.sender.send('apex:slice-progress', engineEvent);
     },
@@ -312,6 +303,10 @@ app.on('before-quit', () => { engineRunner.cancelSlice(); assistantProcess.stop(
 // Assistant : le service Python (modèles d'écoute, de texte et de voix) ne se lance qu'au clic sur l'Assistant
 // et s'arrête à sa fermeture (réglage) ou à la fermeture d'Apex. Voir electron/assistant-process.cjs.
 ipcMain.handle('apex:assistant-start', () => assistantProcess.start());
+// Un sélecteur de fichiers exige un geste de l'utilisateur, qu'un ordre vocal n'a pas : le main le fournit.
+ipcMain.handle('apex:assistant-model-picker', (event) =>
+  event.sender.executeJavaScript("window.dispatchEvent(new CustomEvent('apex-pick-models'))", true),
+);
 ipcMain.handle('apex:assistant-stop', () => assistantProcess.stop());
 app.on('will-quit', () => { stash.purge(); });
 
@@ -514,6 +509,9 @@ ipcMain.handle('apex:capture-ui', async (event, rect) => {
   return image.toPNG().toString('base64');
 });
 
+// La même en points bruts (explosion d'une bobine, ADR 0013) : zone en points de l'écran, ou toute la fenêtre.
+ipcMain.handle('apex:capture-ui-pixels', (event, box) => captureUiPixels(event.sender, box ?? null));
+
 // Modification en place d'un G-code édité (onglet Édition) : écriture atomique, fichier temporaire
 // voisin puis renommage, pour ne jamais laisser un fichier à moitié écrit. Seules les extensions
 // G-code sont acceptées.
@@ -584,11 +582,13 @@ app.whenReady().then(async () => {
   warmUpSaveDialog(); // addon de la boîte « Enregistrer sous » chargé d'avance : Ctrl+S l'ouvre sans délai
   pendingSplash?.setStatus('Lancement des dépendances logicielles…');
   prefsStore.register();
+  allowLiveUi(session.defaultSession, (frame) => BrowserWindow.getAllWindows().some((win) => win.webContents.mainFrame === frame));
   shutdown.register({ stopEditProcess: () => { try { editProcess?.kill(); } catch { /* déjà arrêté */ } editProcess = null; } });
   registerUninstallTask();
   // Mise à jour automatique à chaque lancement (installation seulement) : si elle s'applique, l'application relance.
   if (await require('./update-flow.cjs').runStartupUpdate()) { pendingSplash?.close(); return; }
   await detectLowGpuPower();  // renseigne low_gpu_pwr avant le splash (verre liquide désactivé si GPU < RTX 3080)
+  curtain.start();
   createWindow();
 
   app.on('activate', () => {

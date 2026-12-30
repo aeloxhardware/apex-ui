@@ -75,7 +75,7 @@
   border-radius: 6px;
   background: transparent;
   color: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
+  cursor: default;
   transition: color 0.15s ease, background-color 0.15s ease;
 
   &:hover {
@@ -137,7 +137,7 @@
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
@@ -184,7 +184,7 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
@@ -230,7 +230,7 @@
   color: rgba(255, 255, 255, 0.8);
   font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: default;
   transition: all 0.2s ease;
 
   &:hover {

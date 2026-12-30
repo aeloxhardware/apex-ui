@@ -51,7 +51,7 @@
   background: transparent;
   border: none;
   color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
+  cursor: default;
   padding: 4px;
   border-radius: 50%;
   display: flex;
@@ -142,7 +142,7 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  cursor: pointer;
+  cursor: default;
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 0 10px rgba(245,158,11, 0.15);
   transition: background 0.2s, box-shadow 0.2s;
 

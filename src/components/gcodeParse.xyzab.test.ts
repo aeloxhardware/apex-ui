@@ -46,3 +46,30 @@ describe('G-code de la machine XYZAB du moteur', () => {
     expect(out.z).toBeCloseTo(c, 4);
   });
 });
+
+describe('contours en l’air', () => {
+  // Une passe de lissage non planaire, puis une paroi à 5 mm du plateau sans rien à la verticale dessous.
+  const lines = [
+    'G21',
+    'G90',
+    'M82',
+    'G92 E0',
+    ';TYPE:Nonplanar top solid infill',
+    'G01 X0 Y0 Z40.2 A0 B0 C0 E0 F1800',
+    'G01 X10 Y0 Z40.2 A0 B0 C0 E0.5 F1800',
+    'G01 X50 Y0 Z45 A0 B0 C0 E0.5 F1800',
+    ';TYPE:WALL-OUTER',
+    'G01 X60 Y0 Z45 A0 B0 C0 E1 F1800',
+  ].join('\n');
+
+  it('jamais sur un G-code Apex : ses parois penchées s’appuient dans l’axe de la buse', () => {
+    const parsed = parseGCode(`${APEX_SIGNATURE_LINE}\n${HEADER}\n${lines}`);
+    expect(parsed.moves.some((m) => m.type === 'nonplanarTopSurface')).toBe(true);
+    expect(parsed.airContours).toHaveLength(0);
+    expect(parsed.moves[parsed.moves.length - 1].type).toBe('outerWall');
+  });
+
+  it('toujours détectés sur les autres fichiers non planaires', () => {
+    expect(parseGCode(lines).airContours).toHaveLength(2);
+  });
+});

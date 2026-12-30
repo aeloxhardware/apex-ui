@@ -1,6 +1,7 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
-import { followOrbit } from './orbitMath';
+import { setupOrbitPivot } from './orbitPivot';
+import { setupPanCursor } from './panCursor';
 import * as BABYLON from 'babylonjs';
 import type { ViewportState } from './viewportState';
 
@@ -208,31 +209,15 @@ function setupOnModeChanged(st: ViewportState) {
   Object.assign(st, { onModeChanged });
 }
 
-function setupOrbitBasis(st: ViewportState) {
-  const { camera, onModeChanged } = st;
-  window.addEventListener('apex-mode-changed', onModeChanged);
-
-  // En Préparation, l'orbite tourne autour du centre du plateau et non de la cible, que le pan
-  // et le zoom vers le curseur déplacent. Babylon tourne la caméra autour de la cible ; on
-  // applique ensuite la même rotation à la cible autour du pivot, ce qui revient à tourner
-  // tout le point de vue autour du pivot. Seuls les changements d'alpha/beta faits par les
-  // entrées (souris, clavier, inertie) sont concernés : les vues programmées (ViewCube,
-  // recadrage) posent leur propre cible.
-  const SLICER_ORBIT_PIVOT = BABYLON.Vector3.Zero();
-  const PLATE_PIVOT = new BABYLON.Vector3(0, st.PLATE_SURFACE_Y, 0);
-  const originalCheckInputs = camera._checkInputs.bind(camera);
-  camera._checkInputs = () => {
-    const from = { alpha: camera.alpha, beta: camera.beta };
-    originalCheckInputs();
-    if (st.modelingActive || (camera.alpha === from.alpha && camera.beta === from.beta)) return;
-    const target = followOrbit(camera.target, st.flatPlate ? PLATE_PIVOT : SLICER_ORBIT_PIVOT, from, camera);
-    camera.target.set(target.x, target.y, target.z);
-  };
+function setupModeListener(st: ViewportState) {
+  window.addEventListener('apex-mode-changed', st.onModeChanged);
 }
 
 export function setupViewportGridView(st: ViewportState) {
   setupFormatDistance(st);
   setupGridZoomObserver(st);
   setupOnModeChanged(st);
-  setupOrbitBasis(st);
+  setupModeListener(st);
+  setupOrbitPivot(st);
+  setupPanCursor(st);
 }

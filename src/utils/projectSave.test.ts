@@ -5,6 +5,7 @@ import {
   isProjectDirty,
   markProjectClean,
   markProjectDirty,
+  projectFileRenamed,
   saveProjectAs,
   saveProject,
   saveProjectInteractive,
@@ -136,6 +137,39 @@ describe('saveProjectInteractive : projet existant', () => {
     off();
     expect(saveProjectAsBox).toHaveBeenCalled();
     expect(getCurrentProjectPath()).toBe('C:/nouveau.3mf');
+  });
+});
+
+describe('projectFileRenamed : fichier renommé depuis l’Accueil', () => {
+  afterEach(() => {
+    setCurrentProjectPath(null);
+    vi.unstubAllGlobals();
+  });
+
+  it('Ctrl+S réécrit le projet ouvert sous son nouveau nom, sans boîte', async () => {
+    const saveProjectTo = vi.fn(async ({ path }: { path: string }) => {
+      if (path !== 'C:/p/b.3mf') throw new Error('absent');
+      return { path };
+    });
+    const begin = vi.fn(async () => ({ canceled: true }));
+    vi.stubGlobal(
+      'window',
+      Object.assign(new EventTarget(), { apexDesktop: { saveProjectTo, saveProjectBegin: begin, saveProjectCommit: vi.fn() } }),
+    );
+    const off = onApex('apex-export-plate-3mf', ({ resolve }) => resolve(Promise.resolve(new Uint8Array([1])), 'a.stl'));
+    setCurrentProjectPath('C:/p/a.3mf');
+    projectFileRenamed('c:/P/a.3mf', 'C:/p/b.3mf'); // Windows : même fichier, casse différente
+    await saveProjectInteractive();
+    off();
+    expect(saveProjectTo).toHaveBeenCalledWith(expect.objectContaining({ path: 'C:/p/b.3mf' }));
+    expect(begin).not.toHaveBeenCalled();
+  });
+
+  it("ne touche pas au projet ouvert quand c'est un autre fichier qui est renommé", () => {
+    vi.stubGlobal('window', new EventTarget());
+    setCurrentProjectPath('C:/p/a.3mf');
+    projectFileRenamed('C:/p/autre.3mf', 'C:/p/b.3mf');
+    expect(getCurrentProjectPath()).toBe('C:/p/a.3mf');
   });
 });
 

@@ -215,7 +215,7 @@ const ModelTree: React.FC<{
                     }}
                   >
                     <button 
-                      className="bg-transparent border-none cursor-pointer p-0 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
+                      className="bg-transparent border-none cursor-default p-0 flex items-center justify-center text-zinc-400 hover:text-white transition-colors"
                       onClick={(e) => toggleExpand(model.name, e)}
                     >
                       <ChevronRight 

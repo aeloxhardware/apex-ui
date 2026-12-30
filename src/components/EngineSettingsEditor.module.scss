@@ -22,7 +22,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.7);
   font-size: 12.5px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
@@ -90,7 +90,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s ease, color 0.15s ease;
 
   &:hover {
@@ -115,7 +115,7 @@
   background: none;
   color: #f59e0b;
   font-size: 12px;
-  cursor: pointer;
+  cursor: default;
 
   &:hover {
     text-decoration: underline;
@@ -129,7 +129,7 @@
   gap: 10px;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.75);
-  cursor: pointer;
+  cursor: default;
   user-select: none;
   width: fit-content;
 
@@ -147,7 +147,7 @@
   border-radius: 5px;
   border: none;
   background: rgba(255, 255, 255, 0.08);
-  cursor: pointer;
+  cursor: default;
   position: relative;
   transition: all 0.15s ease;
 

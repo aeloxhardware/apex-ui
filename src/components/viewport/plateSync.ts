@@ -1,6 +1,7 @@
 // Met la scène d'accord avec la liste des plateaux : plateau actif à sa place, autres autour, ombre, liste des modèles à
 // découper. En Prévisualisation, Modélisation et avec le plateau de verre, un seul plateau, au centre (le G-code et les
 // poignées d'édition sont dans ce repère).
+import { askConfirm, deletionMessage, modelsOnPlate } from '@/utils/confirmDialog';
 import type * as BABYLON from 'babylonjs';
 import { ensurePlate, getPlates, removePlate, slotOrigin } from '@/utils/plates';
 import { onApex } from '@/events/apexEvents';
@@ -46,11 +47,12 @@ function adoptPlates(models: Iterable<BABYLON.AbstractMesh>) {
   }
 }
 
-function removeActivePlate(st: ViewportState) {
+async function removeActivePlate(st: ViewportState) {
   const { slots, active } = getPlates();
   if (slots.length === 1) return;
   const models = activePlateModels(st);
-  if (models.length > 0 && !window.confirm(`Supprimer la plaque et ses ${models.length} modèle(s) ?`)) return;
+  const message = deletionMessage(`la plaque et ${modelsOnPlate(models.length, 'dessus')}`);
+  if (models.length > 0 && !(await askConfirm({ title: 'Supprimer la plaque', message, confirmLabel: 'Supprimer' }))) return;
   if (models.length > 0) removeModels(st, models);
   removePlate(active);
 }

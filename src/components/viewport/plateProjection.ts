@@ -35,7 +35,9 @@ export function plateFrame(scene: BABYLON.Scene): ProjectionFrame {
   const frame = projectionFrame(scene);
   const at = scene.getTransformNodeByName('flatPlateRoot')?.position;
   const [ox, oz] = [at?.x ?? 0, at?.z ?? 0];
-  return { ...frame, key: `${frame.key} ${ox} ${oz}`, project: (x, y, z) => frame.project(x + ox, y, z + oz) };
+  // Le nœud est à 0,1 mm au repos ; le reste est la levée en cours.
+  const lift = (at?.y ?? 0.1) - 0.1;
+  return { ...frame, key: `${frame.key} ${ox} ${oz} ${lift.toFixed(2)}`, project: (x, y, z) => frame.project(x + ox, y + lift, z + oz) };
 }
 
 /** Points liés au plateau quand il tourne de `angle` autour de la verticale (axe C, en Prévisualisation). */

@@ -85,19 +85,24 @@ export type KeySide = 'front' | 'side' | 'left';
 export interface KeyBand {
   offset: number;
   depth: number;
+  /** Rang arrondi, bombé vers l'extérieur (option des Paramètres). */
+  round?: boolean;
 }
 const KEY_DISTANCE = 7;
 const KEY_BULGE = 9;
-const KEY_DEPTH: Record<KeySide, number> = { front: 24, side: 19, left: 19 };
 const ARC_STEPS = 8;
+const KEY_DEPTH: Record<KeySide, number> = { front: 24, side: 19, left: 19 };
 
-/** `u` : de −1 à 1 le long du côté ; `v` : mm depuis le bord du plateau. Le rang bombe vers l'extérieur. */
-function onRim(plate: PlateSize, side: KeySide, u: number, v: number): Point {
-  const out = KEY_DISTANCE + v + KEY_BULGE * (1 - u * u);
+/** `u` : de −1 à 1 le long du côté ; `v` : mm depuis le bord du plateau ; `bulge` : renflement au milieu (0 : droit). */
+function onRim(plate: PlateSize, side: KeySide, u: number, v: number, bulge: number): Point {
+  const out = KEY_DISTANCE + v + bulge * (1 - u * u);
   if (side === 'front') return [(u * plate.width) / 2, -(plate.depth / 2 + out)];
   const x = plate.width / 2 + out;
   return [side === 'side' ? x : -x, (-u * plate.depth) / 2];
 }
+
+/** Rang intérieur d'un côté. */
+export const keyBand = (side: KeySide, round = false): KeyBand => ({ offset: 0, depth: KEY_DEPTH[side], round });
 
 /** Contour fermé et centre de la touche `index` d'un rang de `count`. */
 export function plateKeyShape(
@@ -105,19 +110,19 @@ export function plateKeyShape(
   side: KeySide,
   index: number,
   count: number,
-  band: KeyBand = { offset: 0, depth: KEY_DEPTH[side] },
+  band: KeyBand = keyBand(side),
 ): { outline: Point[]; center: Point } {
   const start = -1 + (2 * index) / count;
   const a = start + 0.012 + (index > 0 ? 0.008 : 0);
   const b = start + 2 / count - 0.012;
-  const outer: Point[] = [];
-  const inner: Point[] = [];
-  for (let j = 0; j <= ARC_STEPS; j++) {
-    const u = a + ((b - a) * j) / ARC_STEPS;
-    outer.push(onRim(plate, side, u, band.offset + band.depth - 1.5));
-    inner.unshift(onRim(plate, side, u, band.offset + 1.5));
-  }
-  return { outline: [...outer, ...inner], center: onRim(plate, side, (a + b) / 2, band.offset + band.depth / 2) };
+  const near = band.offset + 1.5;
+  const far = band.offset + band.depth - 1.5;
+  const bulge = band.round ? KEY_BULGE : 0;
+  const steps = band.round ? ARC_STEPS : 1;
+  const along = Array.from({ length: steps + 1 }, (_, j) => a + ((b - a) * j) / steps);
+  const outer = along.map((u) => onRim(plate, side, u, far, bulge));
+  const inner = along.map((u) => onRim(plate, side, u, near, bulge)).reverse();
+  return { outline: [...outer, ...inner], center: onRim(plate, side, (a + b) / 2, band.offset + band.depth / 2, bulge) };
 }
 
 /** Place à garder à gauche et à droite du plateau pour des rangs qui débordent jusqu'à `reach` mm de son bord. */

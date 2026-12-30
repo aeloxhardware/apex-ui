@@ -1,6 +1,6 @@
 import React from 'react';
 import { ProjectSettingsPanel } from '@/components/ProjectSettingsPanel';
-import { fnOf, stateNote, zoneOf } from './catalogue';
+import { fnOf, isSoon, stateNote, zoneOf } from './catalogue';
 import type { FidelePage } from './commands';
 import { StateMark } from './FnButton';
 import { FnIcon } from './FnIcon';
@@ -12,7 +12,7 @@ const Planned: React.FC<{ ids: string[] }> = ({ ids }) => (
     {ids.map((id) => {
       const fn = fnOf(id);
       return (
-        <li key={id} className={styles.row} data-apex-tooltip={`${fn.help} ${stateNote(fn)}`}>
+        <li key={id} className={styles.row} data-apex-soon={isSoon(fn) || undefined} data-apex-tooltip={`${fn.help} ${stateNote(fn)}`}>
           <span className={styles.icon}>
             <FnIcon name={fn.icon} />
           </span>

@@ -1,4 +1,4 @@
-// Orbite d'une miniature de projet : le bouton gauche enfoncé, le glissement fait tourner le modèle autour de lui-même.
+// Orbite de l'image d'un projet : le bouton gauche enfoncé, le glissement fait tourner le modèle autour de lui-même.
 import type { Orbit } from './threeMfThumbnail';
 
 /** Radians par pixel glissé. */
@@ -15,5 +15,5 @@ export function orbitAfterDrag(orbit: Orbit, dx: number, dy: number): Orbit {
   };
 }
 
-/** En dessous de ce déplacement (pixels), le geste reste un clic et ouvre le projet. */
+/** En dessous de ce déplacement (pixels), le geste reste un clic. */
 export const CLICK_SLOP = 4;

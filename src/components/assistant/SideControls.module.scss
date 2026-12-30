@@ -51,6 +51,34 @@ $outer-x: $cell-width - $inner-radius;
   border-bottom-left-radius: $outer-x $arc;
 }
 
+// Assistant au coin gauche : la pilule s'ouvre vers la droite, la colonne est à son bord droit (tout est en miroir).
+:global([data-assistant-side='left']) {
+  .column {
+    margin: $inset $inset $inset 0;
+  }
+
+  .top,
+  .alone {
+    border-top-left-radius: $inner-radius;
+    border-top-right-radius: $outer-x $arc;
+  }
+
+  .bottom,
+  .alone {
+    border-bottom-left-radius: $inner-radius;
+    border-bottom-right-radius: $outer-x $arc;
+  }
+}
+
+// Avertissement de découpe au-dessus : la colonne n'est plus en haut de la pilule, sa case du haut perd l'arc.
+:global([data-slice-warning]) {
+  .top,
+  .alone {
+    border-top-left-radius: $inner-radius;
+    border-top-right-radius: $inner-radius;
+  }
+}
+
 // Compteur de contexte : au milieu, plus haut que les boutons ; le remplissage monte avec l'occupation.
 .meter {
   color: ui.$ink-strong;

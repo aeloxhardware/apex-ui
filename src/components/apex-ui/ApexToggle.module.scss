@@ -11,7 +11,7 @@
   padding: 0;
   border-radius: ui.$radius-small;
   background: ui.$surface;
-  cursor: pointer;
+  cursor: default;
   transition: ui.$transition-fast;
 
   &:hover:not(:disabled) {

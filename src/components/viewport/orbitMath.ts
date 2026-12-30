@@ -44,8 +44,8 @@ export function orbitAngles(alpha: number, beta: number, axis: Axis3, angle: num
   return { alpha: newAlpha, beta: newBeta, clamped: newBeta !== rawBeta };
 }
 
-/** Repère de la caméra : direction cible → caméra, horizontale de l'écran, et leur produit vectoriel. */
-function cameraBasis({ alpha, beta }: Angles): [Axis3, Axis3, Axis3] {
+/** Repère de la caméra : direction cible → caméra, droite de l'écran, bas de l'écran. */
+export function cameraBasis({ alpha, beta }: Angles): [Axis3, Axis3, Axis3] {
   const d = { x: Math.cos(alpha) * Math.sin(beta), y: Math.cos(beta), z: Math.sin(alpha) * Math.sin(beta) };
   const e = { x: -Math.sin(alpha), y: 0, z: Math.cos(alpha) };
   const u = { x: d.y * e.z - d.z * e.y, y: d.z * e.x - d.x * e.z, z: d.x * e.y - d.y * e.x };

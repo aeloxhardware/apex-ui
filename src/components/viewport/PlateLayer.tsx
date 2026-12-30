@@ -3,7 +3,8 @@ import type * as BABYLON from 'babylonjs';
 import clsx from 'clsx';
 import { emitApex } from '@/events/apexEvents';
 import { usePlateLook, type FlatPlateLook, type PlateKey } from '@/utils/plateLook';
-import { insidePolygon, plateKeyShape, type KeyBand, type KeySide, type Point } from './plateGeometry';
+import { insidePolygon, keyBand, plateKeyShape, type KeyBand, type KeySide, type Point } from './plateGeometry';
+import { usePlateRound } from '@/utils/plateRoundPrefs';
 import { plateFrame, svgPath, type ProjectionFrame } from './plateProjection';
 import { PlateMarks } from './PlateMarks';
 import { PLATE_SIZE } from './plateDims';
@@ -35,8 +36,8 @@ const keyTarget = ({ id, label, help, run }: PlateKey): Target => ({ id, label, 
 /** Cibles à l'écran, relues à chaque mouvement de caméra : contour de chaque touche et de chaque étiquette. */
 type Areas = Map<string, Point[]>;
 
-function placeKeys(root: SVGSVGElement, look: FlatPlateLook, plateY: number, frame: ProjectionFrame, areas: Areas) {
-  const place = (keys: PlateKey[], side: KeySide, band?: KeyBand) =>
+function placeKeys(root: SVGSVGElement, look: FlatPlateLook, plateY: number, frame: ProjectionFrame, areas: Areas, round: boolean) {
+  const place = (keys: PlateKey[], side: KeySide, band: KeyBand = keyBand(side, round)) =>
     keys.forEach((key, index) => {
       const node = root.querySelector<SVGGElement>(`[data-plate-key="${key.id}"]`);
       const { outline, center } = plateKeyShape(PLATE_SIZE, side, index, keys.length, band);
@@ -51,7 +52,7 @@ function placeKeys(root: SVGSVGElement, look: FlatPlateLook, plateY: number, fra
     });
   place(look.front, 'front');
   place(look.side, 'side');
-  look.arcs?.forEach((arc) => place(arc.keys, arc.side, arc));
+  look.arcs?.forEach((arc) => place(arc.keys, arc.side, { ...arc, round }));
 }
 
 function placeTags(root: SVGSVGElement, plateY: number, frame: ProjectionFrame, areas: Areas) {
@@ -87,6 +88,7 @@ function useFollowCamera({ sceneRef, plateY, hidden }: PlateLayerProps, look: Fl
   const [short, setShort] = useState(false);
   const [above, setAbove] = useState(true);
   const active = look !== null && !hidden;
+  const round = usePlateRound();
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene || !look || !active) return undefined;
@@ -101,7 +103,7 @@ function useFollowCamera({ sceneRef, plateY, hidden }: PlateLayerProps, look: Fl
       setAbove((scene.activeCamera?.globalPosition.y ?? 0) >= plateY);
       setShort(pxPerMm(frame, plateY) < SHORT_BELOW_PX_PER_MM);
       const areas: Areas = new Map();
-      placeKeys(root, look, plateY, frame, areas);
+      placeKeys(root, look, plateY, frame, areas, round);
       placeTags(tags, plateY, frame, areas);
       root.dataset.placed = '';
       tags.dataset.placed = '';
@@ -110,7 +112,7 @@ function useFollowCamera({ sceneRef, plateY, hidden }: PlateLayerProps, look: Fl
     return () => {
       scene.onAfterRenderObservable.remove(observer);
     };
-  }, [sceneRef, look, active, plateY]);
+  }, [sceneRef, look, active, plateY, round]);
   return { rootRef, tagsRef, areasRef, short, shown: active && above };
 }
 
@@ -209,6 +211,16 @@ const KeyShape: React.FC<{ item: PlateKey; text: string | null; hovered: boolean
   );
 };
 
+/** Hachures grises des touches pas encore branchées (le SVG ignore `data-apex-soon`, qui est du CSS de boîte). */
+const SoonHatch: React.FC = () => (
+  <defs>
+    <pattern id="apex-plate-soon" width={7} height={7} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width={7} height={7} fill="#1d212a" />
+      <rect width={3} height={7} fill="#4c4f57" />
+    </pattern>
+  </defs>
+);
+
 const FlatLayer: React.FC<PlateLayerProps & { look: FlatPlateLook }> = ({ look, ...props }) => {
   const { rootRef, tagsRef, areasRef, short, shown } = useFollowCamera(props, look);
   const targets = useMemo(
@@ -222,6 +234,7 @@ const FlatLayer: React.FC<PlateLayerProps & { look: FlatPlateLook }> = ({ look, 
   return (
     <>
       <svg ref={rootRef} className={styles.layer} style={{ visibility: shown ? undefined : 'hidden' }} aria-label="Touches du plateau">
+        <SoonHatch />
         {look.front.map((key) => (
           <KeyShape key={key.id} item={key} text={short ? (key.short ?? key.label) : key.label} hovered={hovered === key.id} />
         ))}

@@ -159,7 +159,9 @@ function markAirContours(s: ParseState, d: Derived) {
   // Contours émis dans l'air par le PrusaSlicer à couches non planaires : requalifiés (rouge) avant les
   // statistiques, et leurs coutures retirées (une par tronçon : elles masqueraient le tracé).
   const airRanges: number[] = [];
-  if (kind === 'cartesian' && s.nonplanarFeatures) {
+  // Jamais sur un G-code Apex : son lissage porte le même type, mais ses parois penchées s'appuient dans l'axe de la
+  // buse, pas à la verticale (2026-12-29 : trois contours du Benchy passaient en rouge).
+  if (kind === 'cartesian' && s.nonplanarFeatures && s.apexMachine === null) {
     for (const run of findAirContours(s.moves)) {
       airRanges.push(run.start, run.end);
       for (let k = run.start; k <= run.end; k++) {

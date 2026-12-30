@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import clsx from 'clsx';
 import { LOGO_ASPECT } from '@/utils/apexLogoAnimation';
 import { AnimatedApexLogo } from './ApexLogo';
+import { usePortalRoot } from './GpuWarningFrame';
 import { useIntroReady } from '@/hooks/useIntroReady';
 import { markHomeIntroPlayed } from '@/utils/homeIntro';
 import styles from './HomeLogoIntro.module.scss';
@@ -29,6 +30,8 @@ export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onFlightS
     };
   }, []);
   const ready = useIntroReady();
+  // Repère des éléments fixes : la zone de l'interface, sous la barre de titre de l'application de bureau.
+  const frame = usePortalRoot().getBoundingClientRect();
   const [target, setTarget] = useState<DOMRect | null>(null);
   const onEnd = useCallback(() => {
     window.setTimeout(() => {
@@ -42,7 +45,10 @@ export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onFlightS
     width: BIG_WIDTH,
     height: BIG_WIDTH / LOGO_ASPECT,
   };
-  const end = target && target.width > 0 ? { left: target.left, top: target.top, width: target.width, height: target.height } : big;
+  const end =
+    target && target.width > 0
+      ? { left: target.left - frame.left, top: target.top - frame.top, width: target.width, height: target.height }
+      : big;
   return (
     <motion.div
       className={styles.logo}

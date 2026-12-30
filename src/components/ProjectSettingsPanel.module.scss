@@ -63,7 +63,7 @@
   background: transparent;
   border: none;
   border-radius: 9px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s, color 0.2s;
 
   &:hover {
@@ -119,7 +119,7 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px dashed rgba(255, 255, 255, 0.25);
   border-radius: 12px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s, color 0.2s;
 
   &:hover {

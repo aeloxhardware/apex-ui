@@ -15,6 +15,7 @@ import type * as BABYLON from 'babylonjs';
 import { emitApex, onApex } from '@/events/apexEvents';
 import { markProjectDirty } from '@/utils/projectSave';
 import { isPreviewSpace } from '@/utils/previewSpace';
+import { historyKeyAction } from '@/utils/historyKey';
 import { applyPose, capturePose, poseChanged, type Pose } from './viewportPoses';
 import { clearSelection, describeSubMeshes } from './viewportSelectionActions';
 import type { ViewportState } from './viewportState';
@@ -268,7 +269,7 @@ function isGone(entry: HistoryEntry): boolean {
   return entryMeshes(entry).every((m) => m.isDisposed());
 }
 
-function step(st: ViewportState, direction: 'undo' | 'redo') {
+export function stepHistory(st: ViewportState, direction: 'undo' | 'redo'): boolean {
   commitTransforms(st); // un geste tout juste terminé doit pouvoir être annulé
   const { redo, undo } = st.modelHistory;
   const from = direction === 'undo' ? undo : redo;
@@ -279,18 +280,9 @@ function step(st: ViewportState, direction: 'undo' | 'redo') {
     applyEntry(st, entry, direction);
     to.push(entry);
     markProjectDirty();
-    return;
+    return true;
   }
-}
-
-/** Ctrl+Z → annuler ; Ctrl+Y ou Ctrl+Maj+Z → rétablir ; rien dans un champ de saisie. */
-function historyKeyAction(e: KeyboardEvent): 'undo' | 'redo' | null {
-  if (!(e.ctrlKey || e.metaKey)) return null;
-  const target = e.target as HTMLElement | null;
-  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return null;
-  const key = e.key.toLowerCase();
-  if (key === 'z') return e.shiftKey ? 'redo' : 'undo';
-  return key === 'y' ? 'redo' : null;
+  return false;
 }
 
 export function setupViewportHistory(st: ViewportState) {
@@ -301,7 +293,7 @@ export function setupViewportHistory(st: ViewportState) {
     const action = historyKeyAction(e);
     if (!action || isPreviewSpace()) return;
     e.preventDefault();
-    step(st, action);
+    stepHistory(st, action);
   };
   const onPointerUp = () => scheduleSettle(st);
 

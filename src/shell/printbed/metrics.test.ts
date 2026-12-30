@@ -12,4 +12,8 @@ describe('place prise par Apex Printbed', () => {
     expect(printbedInsets('layers', false, false).bottom).toBe(212);
     expect(printbedInsets('settings', false, true).left).toBe(340);
   });
+
+  it('donne à l’Accueil le panneau de gauche et la bande du bas', () => {
+    expect(printbedInsets('home', false, false)).toEqual({ top: 56, right: 0, bottom: 212, left: 340 });
+  });
 });

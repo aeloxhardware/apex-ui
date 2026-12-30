@@ -119,6 +119,7 @@ servent pas non plus de modèle aux icônes.
 - `ToolAxisIcons.tsx` (un tracé par axe, coloré) suit la charte sans passer par la fabrique. `ModelingIcons.tsx`,
   `InfillPatternIcon.tsx`, la bobine AMS et le cube de vue sont hors du jeu (§ 5).
 - Décision d'origine : `docs/adr/0005-icones-maison.md`.
+- Les curseurs de souris ont leur propre jeu, assorti : `scripts/cursors/apexCursors.mjs` (`docs/adr/0010-curseurs-maison.md`).
 - Le site aeloxhardware.com part de ce jeu et y ajoute ses propres glyphes : un glyphe commun se corrige ici d'abord, puis
   se reporte là-bas.
 

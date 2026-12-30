@@ -84,6 +84,7 @@ export const FileMenu: React.FC<FileMenuActions> = (props) => {
                   role="menuitem"
                   className={styles.item}
                   disabled={entry.disabled}
+                  data-apex-soon={!entry.run || undefined}
                   onClick={() => {
                     setOpen(false);
                     entry.run?.();

@@ -75,7 +75,7 @@ $control-bg: rgba(0, 0, 0, 0.28);
   border: none;
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
+  cursor: default;
   outline: none;
   transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 
@@ -102,7 +102,7 @@ $control-bg: rgba(0, 0, 0, 0.28);
   font-size: 12px;
   font-weight: 600;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   outline: none;
   transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 
@@ -176,7 +176,7 @@ $control-bg: rgba(0, 0, 0, 0.28);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  cursor: default;
   outline: none;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }

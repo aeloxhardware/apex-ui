@@ -35,7 +35,7 @@
   font: inherit;
   font-size: 10px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
   &:hover { color: #fff; }
 }
@@ -54,7 +54,7 @@
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.8);
-  cursor: pointer;
+  cursor: default;
   &:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 }
 
@@ -89,7 +89,7 @@
   font-size: 11px;
   color: rgba(255, 255, 255, 0.9);
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   &:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 }
@@ -116,7 +116,7 @@
   font: inherit;
   font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   &:hover { background: rgba(245,158,11, 0.32); }
 }

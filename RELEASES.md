@@ -2,9 +2,759 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.2.0.1.0.479`**
+**Version actuelle : `alpha-0.2.4.5.0.4.3.603`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.5.0.4.3.603 — 2026-12-30
+
+Vérification de l’installateur relancé après la réponse « Yes ». Aucun code modifié. Suite de la demande « Relancer » (fin de la tâche de fond).
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.3.602 — 2026-12-30
+
+Relance de l’installateur en développement (`installer/`). Aucun code modifié. Demande : « Relancer ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.3.601 — 2026-12-30
+
+Interface au contrat 33 du moteur (elle était au 32) : schéma et types resynchronisés. Aucun champ ajouté ni retiré ; seul le G-code produit change (petites parties qui commençaient encore dans le vide). Sans cela le moteur refusait les tranchages de l’interface. Demande : « Reste aussi de petites zones en l’air ».
+
+**Niveau monté : Correctif** (rétablit le tranchage, Builds +1). **Pas plus haut** : aucune fonction nouvelle dans l’interface. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.2.600 — 2026-12-30
+
+Interface au contrat 32 du moteur (elle était au 31) : schéma et types resynchronisés. Nouveaux champs `field_solver.planar.float_depth`, `layers.split_folded` et `skin.final_trims`, non exposés, rien à envoyer. Sans cela le moteur refusait les tranchages de l’interface. Demande : « S’il te plaît » (passer l’interface au contrat 32).
+
+**Niveau monté : Correctif** (rétablit le tranchage, Builds +1). **Pas plus haut** : aucune fonction nouvelle dans l’interface. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.1.599 — 2026-12-29
+
+Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés. Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.1.598 — 2026-12-29
+
+Interface au contrat 31 du moteur (elle était au 30) : schéma et types resynchronisés. Nouveaux champs `field_solver.planar.hang_drop`, `field_solver.planar.conform.max_fill_error` et `tetranet_max_cell_ratio`, non exposés, rien à envoyer. Sans cela le moteur refusait les tranchages de l’interface. Corrigé aussi : pour un échantillon de champ plat, la grille de recherche des flèches de chaleur montait à 1,6 milliard de cellules (6 Go) ; leur nombre est borné. Demande : « Oui » (passer l’interface au contrat 31).
+
+**Niveau monté : Correctif** (rétablit le tranchage, Builds +1). **Pas plus haut** : aucune fonction nouvelle dans l’interface. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.4.0.597 — 2026-12-29
+
+Assistant sorti de sa bulle : les points des réacteurs sortent directement de ceux de la sphère, à la sortie comme à la rentrée (du sommet vers la tuyère), en prenant leur taille et leur couleur en route ; la flamme attend la tuyère. La sphère passe de 352 à 704 points (un peu plus fins), et la sortie et la rentrée durent environ 1 s au lieu de 0,6 s. Demande : « améliorer les animations de sortie et d’entrée des réacteurs, pour que leurs points sortent directement de ceux de l’Assistant ».
+
+**Niveau monté : Add-ins** (animation enrichie, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.3.0.596 — 2026-12-29
+
+Lancement de l’installateur en développement (`installer/`, `node run-electron.cjs`). Aucun code modifié. Demande : « lancer l’Installateur ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.3.0.595 — 2026-12-29
+
+Tout ce qui n’est pas encore disponible est hachuré en gris (boutons, menus, réglages sans effet, motifs, modes de tranchage, outils de modélisation, profils d’imprimante inactifs, touches du plateau), dans les trois interfaces. Repère unique : `data-apex-soon`. Ne sont pas hachurés : les commandes désactivées seulement dans le contexte du moment (rien à annuler, aucun modèle…) ni celles « sans objet » pour la machine. Demande : « Accentuer tous les éléments encore indisponibles en les hachurant en gris ».
+
+**Niveau monté : Add-ins** (nouveau repère visuel, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.6.594 — 2026-12-29
+
+Assistant : pendant le tranchage, il n’est plus comprimé (ses boutons devenaient minuscules). Il se range à gauche de la boîte de progression en gardant sa taille ; il ne se réduit plus que si la fenêtre est trop étroite pour les deux. Demande : « la boîte de l’assistant est comprimée et les icônes deviennent trop petites ».
+
+**Niveau monté : Correctif** (affichage défectueux, Builds +1). **Pas plus haut** : aucun élément ni fonction nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.5.593 — 2026-12-29
+
+Interface au contrat 30 du moteur (elle était au 27) : schéma et vecteurs resynchronisés. Contrats 28 à 30 : nouveaux champs `field_solver.planar.through_matter`, `skin.whole_share` et `skin.retry_below`, non exposés, rien à envoyer ; `skin.head_sample_spacing` passe de 5 à 2 mm par défaut ; le lissage porte l’étiquette `;TYPE:Nonplanar top solid infill`, déjà connue. Nouvel avertissement du moteur `skin_zones_untraced` (zones de lissage rendues aux couches) affiché en français. Sans cela le moteur refusait les tranchages de l’interface. Demande : « Oui, passe l'interface au contrat 30 ».
+
+**Niveau monté : Correctif** (rétablit le tranchage, Builds +1). **Pas plus haut** : aucune fonction nouvelle dans l’interface. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.4.592 — 2026-12-29
+
+L’avertissement de découpe n’est plus un panneau à part : la fenêtre de l’Assistant s’agrandit vers le haut et le porte, avec le fond et les boutons de ses commandes. Vu au banc d’essai des deux côtés. Demande : « Assortir les couleurs et intégrer ça dans une extension de la fenêtre de l’Assistant ».
+
+**Niveau monté : Correctif** (présentation reprise). **Pas plus haut** : aucun élément ni fonction nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.3.591 — 2026-12-29
+
+Panneau d’avertissement de l’Assistant refait aux couleurs d’Apex (verre, arrondis et boutons des autres panneaux, orange seul) avec une animation d’affichage tête haute : trait de lumière qui se déplie depuis l’Assistant, comète sur le bord, reflet, anneaux tournants, compteur de facettes et jauge du dépassement. Vu au banc d’essai. Demande : « L’animation doit être futuriste, l’UI doit être assortie au reste du logiciel. »
+
+**Niveau monté : Correctif** (le panneau ne répondait pas à la demande). **Pas plus haut** : aucun élément ni fonction nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.2.590 — 2026-12-29
+
+Assistant : l’écoute utilise « large-v3-turbo » sur toutes les machines (8 bits sur les cartes de moins de 8 Go ou d’avant Turing), « small » n’est plus choisi ; Whisper reçoit aussi le vocabulaire d’Apex (avec « small » : ordres compris 21 → 26 sur 32 sur enregistrements de synthèse). Sur GTX 1050 Ti, la tenue en mémoire et la vitesse ne sont pas encore mesurées. Demande : « je ne veux jamais du modèle qui est exécuté sur ma 1050 Ti ».
+
+**Niveau monté : Correctif** (écoute trop peu fiable). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.1.589 — 2026-12-29
+
+Assistant : l’écoute passe au modèle Whisper « large-v3-turbo » dès les cartes de 8 Go de génération Pascal (GTX 1070, 1080…), et non plus à partir de la RTX 2080 ; poids en 8 bits avant Turing. Les cartes de 4 Go gardent « small ». Non essayé sur une GTX 1080. Demandes : « la compréhension whisper semble assez erronée » ; « abaisser la limite ».
+
+**Niveau monté : Correctif** (écoute inutilisable sur GTX 1080). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.2.0.588 — 2026-12-29
+
+Assistant et découpe : quand c’est lui qui la lance sur un plateau au-dessus du seuil de sécurité, un petit panneau façon affichage tête haute apparaît à côté de lui (à la place de la grande fenêtre), et il demande « … êtes-vous sûr de vouloir continuer? » ; « oui » (même « Oui, il continue ») lance, « non » annule. Il sait ouvrir la boîte d’import (« importez un modèle », « ouvre la boîte d’import ») au lieu de prétendre l’avoir fait. Vu au banc d’essai pour le panneau ; voix et boîte d’import non essayées dans l’application. Demandes : avertissement et question de l’Assistant ; « en petit, animations façon Iron Man » ; « l’assistant devrait aussi pouvoir confirmer » ; « ouvrir la boîte d’import ».
+
+**Niveau monté : Add-ins** (petit panneau et un ordre vocal de plus). **Pas plus haut** : aucun espace, outil ni moteur nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.4.587 — 2026-12-29
+
+Deux corrections de l’aperçu, sur accès temporaire donné à la session du moteur. Demande : « Corrige ça dans l’interface. Peut-on aussi corriger le shader ? ».
+
+- **Contours en l’air** : la détection, prévue pour le PrusaSlicer à couches non planaires, ne s’applique plus aux G-code Apex. Leurs parois penchées s’appuient dans l’axe de la buse, pas à la verticale : si le lissage était marqué « Finition non-planaire extérieure », trois contours du Benchy passaient en rouge.
+- **Shader de la chaleur** : chaque flèche est ancrée à un point de la surface et suit le champ du moteur en ce point (`utils/heatArrows.ts`). Avant, la direction n’était lue qu’aux sommets du STL et le motif se tordait entre eux. Flèches à plus de 20° du champ exact : Benchy 4,9 → 1,1 %, `death` 12,9 → 1,8 %, `real_overhang` 3,4 → 0 %. Préparation : 1,2 s sur le Benchy basse résolution, 3,4 s (au lieu de 1,4) sur un STL de 229 000 triangles. Vérifié dans Babylon (Chrome sans fenêtre), pas dans l’application.
+
+**Niveau monté : Correctif** (deux défauts d’affichage corrigés). **Pas plus haut** : aucune fonction ni élément nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.3.586 — 2026-12-29
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936). Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.3.585 — 2026-12-29
+
+Zoom molette en perspective : la caméra ne s’arrête plus au point qu’elle visait (souvent loin devant la pièce après une orbite). Le zoom porte sur ce qui est sous le curseur (modèle, tracé G-code, plateau) et s’arrête à 1,5 mm de la surface. Demande : « La limite de zoom est trop restrictive, l’abaisser dans l’espace 3D ». Non vérifié à l’écran.
+
+**Niveau monté : Correctif** (butée gênante corrigée). **Pas plus haut** : aucune fonction ni élément nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.2.584 — 2026-12-29
+
+Aucun changement de code. Message : « parfait ! » (le rideau est validé par l’utilisateur).
+
+**Niveau monté : Builds** (réponse sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.2.583 — 2026-12-29
+
+Aucun changement de code : application de bureau Electron lancée. Demande : « lance Apex ».
+
+**Niveau monté : Builds** (lancement, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.2.582 — 2026-12-29
+
+Rideau d’attente (processus séparé) : identique au pixel près à l’ancien. Il dessine ses tuiles avec le même code que le rideau de la page (`electron/veil/tiles.mjs`), sur le même canevas, avec le texte au même endroit et dans la même police. Mesuré sur la zone couverte en 1920 × 1032, rideau posé, barre animée exclue : 0 pixel différent sur 1 704 960. Demande : « Compare l’ancien avec le nouveau sur une planche, puis fais en sorte que le nouveau ressemble à l’ancien au pixel près ».
+
+**Niveau monté : Correctif** (écart d’apparence corrigé). **Pas plus haut** : aucune fonction ni élément nouveau, le processus séparé reste le même. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.1.581 — 2026-12-29
+
+Rideau d’attente (processus séparé) : il retrouve son apparence. Chaque tuile montrait le coin clair du dégradé (carrés visibles, transparence), et la fenêtre du rideau montait sur la barre des espaces et descendait sur le bandeau du bas. Demande : « faire en sorte qu’il ait la même apparence qu’avant sans enlever le process séparé ».
+
+**Niveau monté : Correctif** (bug d’affichage corrigé). **Pas plus haut** : aucune fonction ni élément nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.0.580 — 2026-12-29
+
+Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés. Demande : « relancer ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.1.0.579 — 2026-12-29
+
+Prévisualisation : le type de ligne « Surface supérieure non planaire » est renommé « Finition non-planaire extérieure ». Demande : « Renommer les "Surfaces supérieures non-planaires" en "Finition non-planaire extérieure" ».
+
+**Niveau monté : Add-ins** (petit changement de libellé demandé). **Pas plus haut** : aucun bug corrigé, aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.0.0.0.578 — 2026-12-28
+
+Application de bureau : le rideau d’attente tourne dans son propre processus, avec son propre processus GPU et des limites strictes (ADR 0016) ; il est tué et relancé s’il les dépasse, et le rideau de la page prend le relais s’il n’est pas disponible. Vérifié par `pnpm check:curtain` : 3 s de blocage de l’interface, 17 ms au plus entre deux images. Demande : « des freezes du rideau… limites strictes pour que le rideau ne plante JAMAIS en tant que processus séparé ».
+
+**Niveau monté : Moyen** (le rideau change d’architecture : un nouveau processus). **Pas plus haut** : aucune fonction, aucun espace ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.6.1.0.577 — 2026-12-28
+
+Écran de démarrage : la sphère d’anneaux est remplacée par la sphère de l’Assistant, en blanc (état au repos), à la même place, débordant de la carte. La bibliothèque `thinking-orbs` (MIT) est regroupée dans `electron/splash-orb.vendor.js` (`pnpm splash:orb`) ; l’ancienne page est rangée dans `research/splash/`. Demande : « Remplace seulement la sphère d’anneaux par la sphère blanche de l’Assistant ».
+
+**Niveau monté : Add-ins** (un élément visuel remplacé). **Pas plus haut** : aucun bug corrigé, aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.6.0.0.576 — 2026-12-28
+
+Assistant en promenade : suivi de la souris refait (50 ms de retard au lieu de 166, inclinaison sans tremblement, plus d’image lente à la sortie, il ne file plus hors de la fenêtre au lâcher) ; un gros point clair montre où il regarde ; le rayon du scanner part de ce regard, s’arrête sur le contour réel du modèle et en ramène des points de couleur. Demandes : « Réviser les animations de suivi de souris de l’Assistant, qui semblent erronées et saccadées », « faire un effort sur le rayon du scanner », « ajouter un plus gros point […] tourné vers là où il regarde ».
+
+**Niveau monté : Mineur** (le regard est nouveau, le rayon est refait ; le suivi corrigé seul aurait été un Correctif). **Pas plus haut** : même Assistant, aucun espace ni outil nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.5.1.0.575 — 2026-12-28
+
+Pièce hors du plateau : « Peut-être plus tard » fait glisser la boîte en bas à droite de la vue 3D, le flou se résorbe et il ne reste que le titre et « Recentrer ». Ctrl+Z annule le recentrage (la carte revient), Ctrl+Y le rétablit. Le rideau d’un gros fichier affiche « Recentrage du G-code ». Essayé dans le navigateur sur un G-code d’essai. Demandes : « “Peut-être plus tard” et la boîte qui se déplace ici », « un Ctrl-Z annule le recentrage dans tous les cas », « remplace le rideau APEX CHARGEMENT par APEX RECENTRAGE DU G-CODE ».
+
+**Niveau monté : Add-ins** (bouton, carte rangée et annulation ajoutés à la proposition existante). **Pas plus haut** : aucune fonction, aucun espace ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.5.0.0.574 — 2026-12-28
+
+Aucun changement de code : étude du remplacement de la sphère d’anneaux (ou de toute la carte) de l’écran de démarrage par la sphère de l’Assistant en blanc, en attente du choix de l’utilisateur. Demande : « Pourquoi ne pas utiliser la sphère de l’Assistant, en blanc, à la place du splash ? ».
+
+**Niveau monté : Builds** (question, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.5.0.0.573 — 2026-12-28
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936) après sa fermeture. Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.5.0.0.572 — 2026-12-28
+
+Explosion des bobines : réglages choisis par l’utilisateur (poussée 0,6, feu 1, dissipation à 7,95 s en 8,2 s, anneau 1,15, finesse 1), taille réduite à 0,7, et interface déformée en direct (elle continue de vivre là où elle se tord, au lieu d’une photo figée). Corrigés : le freeze à l’allumage (image de 50 à 80 ms ramenée à 3 à 5 ms) et le scintillement de la fumée au sol qu’amenaient ces réglages. Demandes : « Utiliser ces paramètres pour l’explosion volumétrique », « Activer aussi le rendu en direct pour éviter les freezes aux endroits de déformation », « Réduire la taille des explosions (x0.7) ».
+
+**Niveau monté : Mineur** (capacité nouvelle : déformation en direct ; nouveaux réglages). **Pas plus haut** : même effet, aucun espace ni outil nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.4.0.0.571 — 2026-12-28
+
+Prévisualisation : au chargement d’un G-code dont l’impression sort du plateau, une boîte propose de la recentrer. Les trajectoires et le texte du G-code sont translatés en X et Y (cartésien et XYZAB) ; la purge et les scripts de début et de fin ne bougent pas, et le fichier sur disque n’est écrit qu’à l’enregistrement. Un G-code polaire 4 axes est signalé mais jamais réécrit. Demande : « détection de ces cas et proposition de recentrage des trajectoires et du code G au milieu du plateau ».
+
+**Niveau monté : Mineur** (nouvelle capacité de la Prévisualisation). **Pas plus haut** : aucun espace, outil ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.3.1.0.570 — 2026-12-28
+
+Prévisualisation : le type de ligne « Surface supérieure non planaire » est coloré en gris (#9E9E9E) au lieu de marron, dans le tracé, la légende et la feuille d’aperçu. Demande : « Toujours colorer les "Surfaces supérieures non-planaires" en gris ».
+
+**Niveau monté : Add-ins** (petit changement d’apparence demandé). **Pas plus haut** : aucune fonction, aucun outil ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.3.0.0.569 — 2026-12-28
+
+Explosion des bobines refaite d’après la simulation physique fournie par l’utilisateur (ADR 0015) : l’interface est tirée en ligne droite vers le bord, puis un champignon de feu, de fumée grise et de vapeur s’élève, laisse retomber sa suie et se dissipe en 11,5 s. Fonctionne aux quatre bords, dans les coins et en pleine fenêtre (tir de l’Assistant). Réglages adoucis là où la limite d’éclairs l’imposait : 2 éclairs par seconde au pire. 58 à 59 images par seconde pendant l’effet sur GTX 1050 Ti. Demande : « trou-de-ver-simulation.zip : refonte des explosions volumétriques ».
+
+**Niveau monté : Mineur** (refonte notable d’une fonction existante). **Pas plus haut** : aucun espace, outil ni moteur de tranchage nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.2.1.0.568 — 2026-12-28
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936) après sa fermeture. Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.2.1.0.567 — 2026-12-28
+
+Assistant : une demande que les règles ne reconnaissent pas est traduite par le modèle en outils, proposée (« Voulez-vous que je… ? ») et exécutée seulement sur un « oui ». Les ordres enchaînés (« retourne-le puis découpe ») s’exécutent l’un après l’autre. « Existe-t-il un réglage qui… ? » nomme le réglage du moteur le plus proche, avec son texte d’aide, et propose d’ouvrir les Paramètres. « Annulez l’opération » et « ramène la pièce au centre » sont reconnus ; la phrase « je n’ai pas compris » est supprimée. Mesuré sans entraînement, sur le processeur : choix des outils 15/28 (1,7 milliard) et 22/28 (4 milliards) ; réglages 13/16 et 14/16. Demandes : « ce serait vraiment bien qu’il ait des outils », « des trucs plus compliqués », « un réglage au fin fond de l’appli », « je ne veux pas de “je n’ai pas compris” ».
+
+**Niveau monté : Mineur** (nouvelle capacité de l’Assistant : propositions du modèle et recherche de réglage). **Pas plus haut** : même Assistant, mêmes outils, aucun espace ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.1.2.0.566 — 2026-12-28
+
+Question, sans changement du logiciel : « Finetuner le modèle réglerait-il les appels d’outils erronés ? »
+
+**Niveau monté : Builds** (réponse à une question). **Pas plus haut** : rien n’est modifié. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.1.2.0.565 — 2026-12-28
+
+Question, sans changement du logiciel : « Mais le modèle lui-même ne peut pas utiliser d’outils ? »
+
+**Niveau monté : Builds** (réponse à une question). **Pas plus haut** : rien n’est modifié. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.1.2.0.564 — 2026-12-28
+
+Assistant : réponses courtes par défaut (30 mots au plus), plus longues seulement sur demande d’explication détaillée (mesuré sur le vrai modèle : réponses courtes obtenues ; les réponses détaillées restent à deux ou trois phrases). Les ordres au vouvoiement et avec « posé sur le plateau » sont reconnus ; « retournez le modèle » fait un demi-tour autour de X ; « sélectionnez la pièce » la sélectionne (avec plusieurs modèles, il demande de cliquer) ; un ordre non compris est annoncé comme tel au lieu d’être répété par le modèle. Demandes : « des réponses courtes sauf si l’utilisateur demande une explication détaillée » ; « Rien ne s’est passé ».
+
+**Niveau monté : Add-ins** (nouvel ordre « retourner » et petite consigne de longueur, avec une correction des ordres ignorés). **Pas plus haut** : aucune fonction ni outil majeur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.4.1.1.0.563 — 2026-12-28
+
+L’Assistant agit sur le logiciel, avec dix outils : découper le plateau, changer d’espace, disposer, annuler, rétablir, tout sélectionner, tourner, déplacer, redimensionner et changer de vue. Les ordres sont reconnus par des règles (le modèle de texte n’exécute rien), « vers moi » ou « à gauche » sont calculés d’après la caméra, et la phrase dite vient du compte rendu de ce qui a été fait. Valeur manquante : il la demande. Essayé dans l’interface avec un modèle réel sur le plateau et, pour la reconnaissance, avec le vrai service. Demandes : « appliquer une dizaine d’outils dont lancer le tranchage » ; essai des ordres abstraits.
+
+**Niveau monté : Moyen** (l’Assistant passe de renseigner à agir). **Pas plus haut** : aucun espace ni moteur nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.2.1.562 — 2026-12-28
+
+Essai jetable, sans effet sur Apex : 16 ordres de géométrie traduits en outils par le modèle réel (1,7B : 9/16 ; 4B : 12/16). Demande : « Essayer de lui demander des choses abstraites ».
+
+**Niveau monté : Builds** (essai). **Pas plus haut** : aucun changement du logiciel. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.2.1.561 — 2026-12-28
+
+Assistant : le modèle n’écrit plus de texte en complément, il y inventait des faits ; seule la réponse dite reste, affichée à l’écran. Test ajouté, 12 questions reposées au modèle réel. Demandes : « supprime le texte en complément » ; « peut-on lui donner accès à des outils ? » (réponse sans code).
+
+**Niveau monté : Correctif** (supprime des réponses écrites fausses). **Pas plus haut** : rien de nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.2.0.560 — 2026-12-28
+
+Aucun changement de code : images de l’explosion volumétrique relues, tests, types, limites et contrôle des éclairs relancés après son dernier réglage, puis bilan. Demande d’origine : l’explosion volumétrique et son trou de ver, reprise par « continuer ».
+
+**Niveau monté : Builds** (vérification et bilan, sans code). **Pas plus haut** : rien corrigé ni ajouté dans ce message. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.2.0.559 — 2026-12-28
+
+Assistant : première fiche de connaissances sur Apex (`research/assistant/knowledge/apex.md`) : espaces, import, outils, raccourcis, découpage et export, réglages, et ce qui n’est pas encore disponible. Un test vérifie que les touches citées existent dans Apex et que la base reste courte. Essai avec le modèle réel sur 12 questions : réponses parlées justes pour l’essentiel ; le complément écrit invente encore parfois. Demande : « commencer par ça ».
+
+**Niveau monté : Add-ins** (l’Assistant sait répondre sur Apex). **Pas plus haut** : aucun espace ni fonction de tranchage nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.1.0.558 — 2026-12-28
+
+Thème Apex x Orca : l'onglet Accueil (le logo) passe de la rangée des menus à celle des onglets, devant « Préparation », avec le même trait orange. Sous 1100 px de large, les onglets se resserrent pour que tout tienne. Demande : « Déplacer l'onglet Accueil dans la barre inférieure ».
+
+**Niveau monté : Add-ins** (un bouton déplacé). **Pas plus haut** : aucune fonction nouvelle ; pas Correctif : aucun défaut corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.1.0.0.557 — 2026-12-28
+
+L'explosion d'une bobine jetée hors de l'AMS est refaite en volume, et un trou de ver la précède (ADR 0013) :
+
+- Trou de ver de 0,6 s : l'interface autour du point d'impact se tord, s'étire et s'engouffre dans la gorge avec la bobine. C'est une image de la fenêtre, gardée en mémoire le temps de l'effet ; les vrais éléments ne bougent pas et restent cliquables. Dans un navigateur, l'explosion vient sans lui.
+- Explosion calculée en volume (feu, fumée éclairée de l'intérieur, éclats, fils de filament), aux couleurs vives tirées de celle de la bobine et différente à chaque fois.
+- Deux explosions s'allument à 1,2 s d'écart au moins, pour rester sous la limite des éclairs ; `pnpm check:photosensitivity` contrôle le nouveau moteur, sur l'interface réelle et à plusieurs explosions.
+- Coût mesuré sur une GTX 1050 Ti : 3,1 ms par image au plus.
+
+Demande : « améliorer l'explosion avec des couleurs plus vibrantes et une explosion volumétrique », « avant l'explosion un effet de distorsion qui attire les éléments autour du point d'impact comme un trou de ver ».
+
+**Niveau monté : Mineur** (amélioration notable d'une fonction existante, avec un effet nouveau, le trou de ver). **Pas plus haut** : pas de fonction importante ni d'espace nouveau. **Pas plus bas** : c'est plus qu'un petit ajout, le moteur de l'effet est nouveau. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.3.0.0.0.556 — 2026-12-28
+
+Nouvel Accueil « Frise », assorti au reste de l'interface et commun aux deux thèmes (ADR 0014) :
+
+- Identité à gauche, projet choisi en grand au centre (il tourne en glissant), projets récents dans une frise en bas, « Merci à eux » à droite. Mêmes bords, au pixel, que la Prévisualisation. Un clic montre, « Ouvrir », Entrée ou un double-clic ouvre.
+- Clavier (flèches, Début, Fin, Entrée, Espace), appui long au doigt, cibles de 44 px en Apex Printbed.
+- Images dessinées hors du fil de l'interface : un projet d'un million de triangles s'affiche en 1,5 s sans la bloquer.
+- Raccourcis, licence et bibliothèque de sons passent à la même présentation. L'ancien Accueil est supprimé.
+- Corrigé : la feuille de droite (Prévisualisation comprise) passait sous la bande quand la barre de titre et le bandeau du GPU étaient affichés ; le logo d'ouverture se posait 32 px trop bas dans l'application de bureau.
+
+Demande : assortir la maquette « Frise » à l'interface puis l'implémenter à la place de l'Accueil, puis « continuer ».
+
+**Niveau monté : Moyen** (un écran entier refait, avec de nouvelles façons de s'en servir). **Pas Majeur** : ni nouvel espace, ni nouveau moteur. **Pas Mineur** : plus qu'une fonction isolée. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.1.0.555 — 2026-12-28
+
+Serveur de développement servant une version vide de `LicenseDialog.tsx` : Vite et l'application redémarrés, aucun changement de code. Demande : « encore ».
+
+**Niveau monté : Builds** (relance). **Pas plus haut** : aucun défaut du code corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.1.0.554 — 2026-12-28
+
+Question : ce que l’Assistant sait faire aujourd’hui (réponse sans code).
+
+**Niveau monté : Builds** (question). **Pas plus haut** : rien ajouté ni corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.1.0.553 — 2026-12-28
+
+Aucun changement de code : reprise de l’agent chargé de l’explosion volumétrique et du trou de ver, arrêté par la limite d’utilisation. Demande : « continuer ».
+
+**Niveau monté : Builds** (relance d’un travail, sans code). **Pas plus haut** : rien corrigé ni ajouté dans ce message. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.1.0.552 — 2026-12-28
+
+Aucun changement de code : lecture de `CLAUDE.md` puis lancement d'Apex en mode développement Electron.
+Demande : « Lire CLAUDE.md et lancer Apex ».
+
+**Niveau monté : Builds** (lecture et lancement). **Pas plus haut** : aucune fonctionnalité ajoutée ni correction de bug.
+`apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt partagé absent).
+
+## alpha-0.2.4.2.3.1.0.551 — 2026-12-28
+
+Écran blanc : le serveur de développement servait une version vide de `ams/explosion/index.ts` (cache pris pendant une écriture). Vite et l'application redémarrés, aucun changement de code. Demande : « J'ai un écran blanc ».
+
+**Niveau monté : Builds** (relance). **Pas plus haut** : aucun défaut du code corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.1.0.550 — 2026-12-28
+
+Assistant en promenade (ADR 0012), suite :
+
+- Contre une bobine lancée sur lui, un canon à rails fait de points, bien plus gros que lui, lui pousse ; ses deux propulseurs pivotent vers la cible. La bobine passe au ralenti le temps du tir, et le recul le pousse en arrière.
+- Les boules de la sphère 3D gardent leur aspect d’origine, sans brillance.
+- La bulle de texte et ses boutons suivent en douceur et restent immobiles tant qu’il flotte sur place (ils tremblaient).
+- Environ 200 phrases au lieu de quelques dizaines (`explorerPhrases.ts`, `explorerMessages.ts`, 22 ko).
+
+Demandes : « un énorme canon doit germer de l’assistant », « mettre leur brillance à 0 », « le déplacement du texte […] est saccadé », « Le canon de l’Assistant devrait ressembler à ça », « Développer largement la gamme de messages ».
+
+**Niveau monté : Add-ins** (un canon et des phrases ajoutés à une fonction existante ; la bulle saccadée est corrigée au passage). **Pas plus haut** : pas de fonction nouvelle à part entière. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.0.0.549 — 2026-12-28
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936) resté actif, après sa fermeture. Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.0.0.548 — 2026-12-28
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936) resté actif, après sa fermeture. Demande : « ebcore » (encore).
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.3.0.0.547 — 2026-12-28
+
+L’Assistant sort de sa bulle (ADR 0012) :
+
+- Tirée, sa sphère résiste, étire le verre, puis sort : elle devient un objet 3D à deux propulseurs faits de points fins, dont le dernier cercle tourne à l’accélération.
+- Il explore l’interface en parlant, examine les modèles et propose des corrections (Réduire, Disposer, Poser sur le plateau, Lire en pouces, Poser à plat), annulables par Ctrl+Z. Il rentre de lui-même après 20 à 80 s.
+- Une bobine lancée sur lui est abattue au laser et explose en vol ; si elle passe au large, il s’écarte.
+- Retour dans la bulle d’un seul mouvement, sans à-coup. Sphère recentrée dans sa bulle (3,5 px trop haut, défaut apparu avec cette fonction).
+
+Demandes : « l’assistant sort de sa bulle et devient un objet 3D », « les accélérations doivent se faire progressivement », « la transition de retour à la maison doit être plus fluide », « tirer des petits rayons laser ».
+
+**Niveau monté : Mineur** (fonction nouvelle notable). **Pas plus haut** : aucun espace ni refonte de l’application. Le recentrage est compris, il corrige cette même fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.546 — 2026-12-28
+
+Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron arrêtés puis relancés. Demande : « rELANCER ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.545 — 2026-12-28
+
+Feuille de route : l’Assistant reste en 1,7B pour tous ; les modèles 4B, 9B et 27B sont inscrits pour plus tard (`docs/ROADMAP_UI.md`). Demande : « on commence avec 1.7 universel et on met les 3 autres en feuille de route ».
+
+**Niveau monté : Builds** (documentation). **Pas plus haut** : aucun changement du logiciel. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.544 — 2026-12-28
+
+Question : proposer quatre tailles de modèle pour l’Assistant selon la carte, est-ce faisable à maintenir (réponse sans code).
+
+**Niveau monté : Builds** (question). **Pas plus haut** : rien ajouté ni corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.543 — 2026-12-28
+
+Échange sur la petite taille du modèle de l’Assistant : rappel des mesures déjà faites (aucun code modifié).
+
+**Niveau monté : Builds** (discussion). **Pas plus haut** : rien ajouté ni corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.542 — 2026-12-28
+
+Question : sur quel modèle tourne l’Assistant (lecture seule, aucun code modifié).
+
+**Niveau monté : Builds** (question). **Pas plus haut** : rien ajouté ni corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.4.0.541 — 2026-12-28
+
+Assistant : une erreur ne blanchit plus tout Apex. En cas de panne (service arrêté, connexion perdue, modèle de texte muet) ou de plantage de son affichage, la sphère devient rouge, le message « L’Assistant a rencontré une erreur. Veuillez patienter pendant la résolution du problème. » s’affiche, puis l’Assistant est rechargé tout seul au bout de 4 s, trois fois au plus ; ensuite un bouton « Réessayer » rend la main. Une conversation pleine ou une erreur de voix ne déclenchent rien. Panne et plantage simulés dans l’interface : rattrapés et rechargés. Demandes : « gérer les erreurs de l’assistant par une sphère qui devient rouge » et « rechargement de l’assistant » ; question sur la lecture d’images (réponse sans code).
+
+**Niveau monté : Add-ins** (gestion des pannes de l’Assistant). **Pas plus haut** : aucun espace ni fonction de tranchage nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.540 — 2026-12-28
+
+Builds : agent lancé sur la requête de l’explosion volumétrique ; aucun code changé à ce stade. Message : « Tu pourrais aussi lancer l’agent toi-même avec cette requête ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé, le travail de l’agent aura sa propre version. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.539 — 2026-12-28
+
+Requête de l’explosion volumétrique complétée : avant l’explosion, un trou de ver déforme l’interface et l’attire vers le point d’impact (`docs/requetes/explosion-volumetrique.xml`) ; aucun code changé. Message : « J’aimerais aussi dans la requête : avant l’explosion un effet de distorsion […] comme un trou de ver ».
+
+**Niveau monté : Builds seul** (un texte, rien dans l’application). **Pas plus haut** : rien d’ajouté ni de corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.538 — 2026-12-28
+
+Requête XML pour confier à un agent une explosion volumétrique aux couleurs plus vives (`docs/requetes/explosion-volumetrique.xml`) ; aucun code changé. Message : « Pourrais-tu écrire une longue requête XML pour que je l’envoie à un agent […] ? ».
+
+**Niveau monté : Builds seul** (un texte, rien dans l’application). **Pas plus haut** : rien d’ajouté ni de corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.537 — 2026-12-28
+
+Bobine sortie de l’AMS : les 111 messages de l’infobulle sont tirés au hasard dès le premier ; les trois phrases de l’utilisateur ne passent plus en tête. Toujours sans répétition avant la fin de la liste. Demande : « Le faire à partir du début ».
+
+**Niveau monté : Builds seul** (réglage de l’ordre des messages). **Pas plus haut** : ni bug corrigé, ni élément ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.536 — 2026-12-28
+
+Accueil « Frise » : prompt XML pour assortir la maquette au reste de l’interface puis l’implémenter (`research/refonte-accueil/PROMPT_ACCUEIL_FRISE.xml`). Aucun code d’Apex modifié. Demande : « Développer ce prompt pour l'assortir à l'interface et le passer en XML ».
+
+**Niveau monté : Builds seul** (texte hors de l’application). **Pas plus haut** : rien de corrigé ni d’ajouté au logiciel. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.535 — 2026-12-28
+
+Builds : réponse à une question sur l’ordre des messages de la bobine sortie de l’AMS ; aucun code changé. Message : « Les messages sont aléatoires à partir de quand? ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.534 — 2026-12-28
+
+Écran blanc au refus de l’Assistant : le serveur de développement servait une version intermédiaire de `AudioOrb.tsx`, sans l’import des épines (`stepThorns is not defined`). Fichiers relus, sans changement de code ; refus rejoué dans l’interface sans erreur. Demande : « Quand l’Assistant refuse, l’écran devient blanc et on doit faire un hardreload ».
+
+**Niveau monté : Builds seul** (aucun changement de code). **Pas plus haut** : le code livré était correct, seul le serveur de développement était en retard. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.533 — 2026-12-28
+
+Compétences Claude « apex-style », « apex-composants » et « apex-icones » : le style visuel, les composants (HTML et React) et le jeu d’icônes, tirés du code d’Apex et emballés pour être enregistrés dans le compte de l’utilisateur (`research/competences`, mise à jour par `outils/actualiser.mjs`). Aucun code d’Apex modifié. Demande : « Peux-tu créer des compétences pour enregistrer mon style et mes composants d'interface dans mon compte? ».
+
+**Niveau monté : Builds seul** (fichiers hors de l’application). **Pas plus haut** : rien de corrigé ni d’ajouté au logiciel. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.3.0.532 — 2026-12-28
+
+Assistant : quand l’utilisateur dit « suicide » (ou suicider, suicidaire), le mot est surligné en bleu et la sphère se rassemble en un visage bienveillant, repris en miniature devant la réponse. Lors d’un refus, la sphère reste rose-rouge jusqu’à la fin de la réponse, voix comprise (au moins 1,5 s), et se hérisse d’épines qui tremblent (2,8 battements par seconde par pointe, sous la limite de 3). Demandes : « surligner le mot en bleu et regrouper l’assistant en un émoji bienveillant » ; « quand la sphère devient rouge, elle doit le rester jusqu’à la fin de la réponse » avec des « épines émergeant de la sphère » ; question sur les micromodèles de détection (réponse sans changement de code).
+
+**Niveau monté : Add-ins** (deux petits ajouts visuels à l’Assistant). **Pas plus haut** : aucun espace ni fonction de tranchage nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.2.3.531 — 2026-12-28
+
+Onglets des espaces (thèmes « Apex x Orca » et « Apex Printbed ») : l’onglet choisi est marqué d’un trait orange dessous, sans fond ni contour ; au survol des autres, le trait se déploie depuis le milieu, comme dans l’interface précédente. Demande : « L’onglet couramment sélectionné doit avoir un trait orange en-dessous ».
+
+**Niveau monté : Correctif** (comportement perdu à la refonte, rétabli ; Builds +1). **Pas plus haut** : aucun élément ni fonction ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.2.2.530 — 2026-12-28
+
+Plantage aux parois corrigé dans le moteur : une partie très fine d’une couche, que GEOS rend en plusieurs morceaux, arrêtait le tranchage (« 'MultiPolygon' object has no attribute 'exterior' »). Contrat 27 inchangé. Demande : « applique la correction prévue ».
+
+**Niveau monté : Correctif** (défaut corrigé, Builds +1). **Pas plus haut** : aucune fonction ajoutée.
+
+## alpha-0.2.4.2.2.2.1.529 — 2026-12-28
+
+Accueil : 4 maquettes de refonte à la façon d’Orca Slicer (Portail, Registre, Plateau, Frise), hors application, dans `research/refonte-accueil/index.html`. Aucun code d’Apex modifié. Demande : « Proposer 4 refontes de l’écran d’accueil Apex ».
+
+**Niveau monté : Builds seul** (maquettes de proposition). **Pas plus haut** : rien de corrigé ni d’ajouté au logiciel. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.2.1.528 — 2026-12-28
+
+Assistant : à une phrase de détresse (suicide, envie de mourir, se faire du mal), la réponse est désormais écrite d’avance et donne le 3114, le 15 et le 112 (`research/assistant/distress.py`) ; le modèle de texte n’est plus sollicité et répondait sans aucun numéro. Corrige aussi la croix rouge et la sphère rose qui s’affichaient quand le modèle répondait « c’est illégal » à une personne parlant de suicide. La voix lit « trente et un quatorze ». 62 tests Python (4 nouveaux). Demande : « Dans le cas du suicide, que se passe-t-il? Le modèle reste un petit modèle ».
+
+**Niveau monté : Correctif** (réponse dangereuse et signal de refus à tort). **Pas plus haut** : ni élément d’interface ni fonction d’espace nouveaux. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.2.0.527 — 2026-12-28
+
+Bobine sortie de l’AMS : la phrase sur le MMU reste affichée 6 s au lieu de 4, le temps de la lire ; les 110 autres restent à 4 s (`teaseDurationMs`, 1 test). Demande : « Appliquer un délai de 6 secondes à la phrase sur le MMU ».
+
+**Niveau monté : Builds seul** (réglage d’une durée). **Pas plus haut** : ni bug corrigé, ni élément ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.2.0.526 — 2026-12-28
+
+- Aucun changement de code : serveur Vite (port 8936) et application de bureau Electron relancés, la session précédente les
+  ayant arrêtés. `apex/VERSION` non poussé (dépôt `apex` absent).
+
+**Justification** : seul **Builds** relevé (525 → 526), niveau par défaut d'une fin de message sans changement de code ;
+Correctif et au-dessus non relevés (rien de corrigé ni d'ajouté). Demande de l'utilisateur : « Relancer ».
+
+## alpha-0.2.4.2.2.2.0.525 — 2026-12-28
+
+Assistant : il refuse les demandes vulgaires, sexuelles, dangereuses ou illégales par « Je ne peux pas vous aider avec cela. » et en prévient le logiciel (nouveau message `refusal`, `research/assistant/COM.md`). La sphère vire alors au rose-rouge pendant environ deux secondes, en une seule vague, et une petite croix rouge remplace la miniature de l'Assistant devant cette réponse. Ce qu'il ne sait pas faire (« Lance le tranchage ») ne déclenche rien. Reconnaissance par règles (`refusals.py`, 6 tests) : le modèle de 1,7 milliard, à qui l'outil était proposé, ne l'a jamais appelé (0 refus signalé sur 4) et, obligé de classer chaque demande, refusait jusqu'à « D'accord. » ; quand il refuse de lui-même en disant que c'est illégal ou dangereux, le refus est signalé aussi. Consigne du modèle inchangée. Contrôlé sur images dans le banc d'essai (`?mock=refusal`) ; pas avec le micro. Demandes : « proposer à l'Assistant un outil qui permet de notifier le logiciel qu'il a refusé une requête », « faire dominer la couleur rose-rouge pendant un instant, et afficher une petite croix », « lors d'un vrai refus, pas juste un truc qu'il n'est pas capable de faire ».
+
+**Justification** : Add-ins : petite fonction ajoutée (refus signalé et son affichage), Correctif remis à zéro ; pas plus haut : aucun espace ni fonction de tranchage ; Builds +1. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.1.0.524 — 2026-12-28
+
+Bobine sortie de l’AMS : l’infobulle a maintenant 111 messages (les 3 de l’utilisateur, toujours en premier, et 108 rédigés à sa demande, tirés au hasard sans répétition), et le message du MMU utilise l’écriture chimique, O₂ et CO₂. Les messages ajoutés font 120 caractères au plus, pour se lire en 4 s ; la ponctuation double ne passe plus seule à la ligne. Textes dans `utils/spoolTeases.ts` (5 tests), sortis d’`amsTooltips.ts`. Vérifié dans le navigateur, non vérifié dans Electron. Demande : « Mettre l’écriture chimique et écrire 111 messages au total ».
+
+**Niveau monté : Add-ins** (petit ajout : des textes de plus dans une infobulle existante ; Correctif reste à 0, Builds +1). **Pas plus haut** : aucune fonction nouvelle. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.2.0.0.523 — 2026-12-28
+
+Builds : fin du rejeu du plateau en échec avec la correction du moteur essayée en mémoire ; aucun code changé. Suite de la demande « regarde le log ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.2.0.0.522 — 2026-12-28
+
+Builds : cause du plantage « MultiPolygon … exterior » trouvée dans le journal (`step6a_strokes._skeleton` du moteur : une forme minuscule que GEOS rend en trois morceaux) ; correction essayée hors du dépôt, aucun code changé. Message : « ça l’a encore fait : regarde le log ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.2.0.0.521 — 2026-12-28
+
+Une bobine peut sortir de l’AMS. Glissée au-delà du boîtier, elle suit la souris par-dessus toute l’interface, avec une infobulle dont le message change toutes les 4 s (les trois phrases de l’utilisateur d’abord, puis quinze autres au hasard, sans répétition). Lâchée ou lancée dehors, elle garde l’élan de la souris :
+
+- **plateau hors d’atteinte** : elle traverse la fenêtre, explose à l’endroit exact où elle en sort, puis regrandit à sa place ;
+- **plateau atteignable** : elle devient un objet 3D de même taille, même orientation et mêmes couleurs, rebondit, roule et s’arrête. On peut la reprendre, la relancer ou la remettre dans l’AMS, à la place voulue. Après 3 s sans bouger, elle rétrécit sous une pluie d’étincelles 3D et revient dans l’AMS.
+
+La bobine ne quitte jamais les données : découpe, export, liste des objets et enregistrement l’ignorent (ADR 0011). L’explosion est mesurée par `pnpm check:photosensitivity` : 2 éclairs par seconde au pire, pour 3 permis. Limite : la bobine heurte la boîte englobante des modèles, pas leur surface exacte.
+
+Vérifié dans le navigateur, sur les trois thèmes ; non vérifié dans Electron. Demande : « Quand on déplace une bobine au-delà de la limite de l’AMS, la faire sortir de l’AMS […] ».
+
+**Niveau monté : Mineur** (fonction nouvelle et notable ; add-ins et correctif repartent à 0, Builds +1). **Pas plus haut** : ni nouvel espace, ni changement du tranchage ou de l’organisation de l’application. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.1.18.0.520 — 2026-12-28
+
+Assistant : les couleurs de la sphère sont maintenant un dégradé en rond (azur, indigo, violet, rose, corail, ambre, vert, turquoise), toutes visibles à la fois, qui se déplacent et se déforment comme un fluide. Huit gouttes de couleur forment un anneau qui tourne lentement ; un courant l'étire, elles se repoussent sans jamais quitter leurs voisines : seules des teintes proches se mêlent. Couleurs ternes et presque immobiles quand l'Assistant est inactif ; plus vives, plus agitées et secouées par la voix quand il parle (moins de trois battements par seconde, photosensibilité). Calcul `utils/orbFluid.ts` et `utils/orbColor.ts` (12 tests), dessin `OrbGradient.tsx`. Banc d'essai : `?side=left`. Complexité d'`AssistantCorner` et de `CustomTooltip` ramenée sous la limite. Rendu contrôlé sur images dans le banc d'essai (Electron, 60 i/s), y compris la pilule à gauche ; pas dans l'application elle-même. Demandes : « toutes les couleurs à la fois, même si elles doivent se déplacer dans la sphère et interagir comme des fluides », « pas assez de vert et de bleu », « les couleurs font trop enfantin et pas assez IA ».
+
+**Justification** : Add-ins : nouvelle animation de la sphère, petit ajout visuel, Correctif remis à zéro ; pas plus haut : ni fonction ni espace nouveau ; Builds +1. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.1.17.1.519 — 2026-12-28
+
+Annulation des prototypes de la sphère de l'Assistant (version `alpha-0.2.4.2.1.17.1.517`) : dossier `research/sphere-assistant` supprimé, ébauche `utils/orbFluid.ts` et son test remis dans l'état d'avant (non branchés, un test en échec). L'application n'avait pas changé. Demande : « tout annuler depuis le message "Proposer 4 prototypes d'animation" ».
+
+**Justification** : Builds seul : retour en arrière sur des prototypes hors de l'application, rien d'ajouté ni de corrigé, donc ni Correctif ni au-dessus. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.1.17.1.518 — 2026-12-28
+
+Curseurs maison absents au démarrage : le serveur de développement, lancé avant l’ajout de leur extension PostCSS, ne les appliquait pas ; redémarré. Builds : aucun code modifié.
+
+## alpha-0.2.4.2.1.17.1.517 — 2026-12-28
+
+Sphère de l'Assistant : quatre fluctuations des couleurs à essayer (`research/sphere-assistant/index.html` : Encres, Taches, Ondes, Tourbillons), avec la sphère et la palette actuelles, sans changement. Rien d'intégré à l'application. Demandes : « la sphère doit avoir toutes les couleurs à la fois, même si elles doivent se déplacer dans la sphère et interagir comme des fluides », « 4 types d'animation selon la sphère et les couleurs actuelles ».
+
+**Justification** : Builds seul : prototypes hors de l'application, rien d'ajouté ni de corrigé dans Apex, donc ni Correctif ni au-dessus. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.1.17.1.516 — 2026-12-28
+
+Relance de l’application de bureau. Builds : aucune modification du logiciel (demande : « relancer »).
+
+## alpha-0.2.4.2.1.17.1.515 — 2026-12-28
+
+Ctrl+S sur un projet qui a déjà son fichier le réécrit sans ouvrir de boîte, dans deux cas où elle s’ouvrait encore : (1) en développement, une modification du code pendant qu’Apex tourne recréait `projectSave.ts` et faisait oublier le chemin du projet, alors que le titre l’affichait toujours (état maintenant gardé par `keepAcrossHotReload`, `utils/hotState.ts`) ; (2) le projet ouvert était renommé depuis l’Accueil (`projectFileRenamed`). La boîte reste pour un projet sans fichier, ou dont le fichier a disparu ou ne peut pas être écrit. Tests ajoutés ; cas (1) reproduit avec l’ancien code et corrigé avec le nouveau dans une copie isolée sous Vite ; non vérifié dans Electron. Demande : « quand le projet existe déjà mais n’est juste pas enregistré, un Ctrl+S overwrite sans ouvrir de dialogue ».
+
+**Niveau monté : Correctif** (rétablit un comportement déjà prévu, Builds +1). **Pas plus haut** : ni bouton, ni réglage, ni fonction ajoutés. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.2.1.17.0.514 — 2026-12-28
+
+Builds : l’utilisateur signale que l’erreur de tranchage aux parois et au remplissage est réglée ; aucun code changé. Message : « C’est réglé ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.17.0.513 — 2026-12-28
+
+Assistant : la sphère prend des couleurs d'IA. Active (en ligne et à l'écoute) : dégradé très vif et fluo (bleu électrique, indigo, violet, magenta, orange, jaune) dont la teinte dérive lentement. Inactive (hors ligne, en chargement, écoute interrompue) : mêmes couleurs, ternes et figées. Quand il parle : couleurs encore plus vives, teinte secouée et éclat poussé au rythme de la voix (énergie du spectre). Changements d'état progressifs ; sans mouvement (sphère figée, mouvement réduit) pas de dérive ni de secousse. Le dégradé est peint par un filtre SVG (`OrbGradient.tsx`) et animé image par image (`useOrbPaint.ts`, `utils/orbColor.ts`, 8 tests). Le micro en panne garde son dessin d'alerte. Type-check, eslint et tests passés ; non vérifié à l'écran (rendu du filtre à contrôler dans Electron). Demande : « donner à la sphère des couleurs de l'IA très flashy et fluo ; couleurs plus ternes quand il est inactif ; les faire vibrer quand il parle ».
+
+**Justification** : Add-ins : nouvelle apparence de la sphère (petite fonction visuelle), pas un défaut corrigé ; Correctif remis à zéro ; plus haut non levé (aucun espace ni fonction de tranchage) ; Builds +1. Remplace la règle antérieure « sphère orange / blanche ». pex/VERSION et VERSIONS.md non mis à jour (dépôt absent).
+## alpha-0.2.4.2.1.16.2.512 — 2026-12-28
+
+Assistant (coin inférieur gauche) : dans l'espace Prévisualisation, il s'élève au-dessus de la liste des régions au lieu de la recouvrir, avec la même courbe que son ouverture. Nouvel événement `apex-corner-panel` (hauteur du panneau, 0 quand il est absent), émis par `RegionsPanel`. Type-check et eslint passés ; non vérifié à l'écran. Demande : « décaler dans ce cas l'Assistant vers le haut pour éviter les superpositions », « dans l'espace Preview ».
+
+**Justification** : Correctif : corrige une superposition, sans fonction nouvelle ; Add-ins non levé ; plus haut non levé ; Builds +1. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+## alpha-0.2.4.2.1.16.1.511 — 2026-12-28
+
+Assistant : le bouton rond plat de la nouvelle interface (« Fidèle » et Plateau) est remplacé par la bulle en verre d'avant, avec sa sphère animée, qui se développe en pilule. Elle est maintenant au coin inférieur gauche de la vue 3D (à droite du panneau fixe), la pilule s'ouvrant vers la droite avec la colonne de commandes à son bord droit. Nouveau placement d'infobulle `above-start`. Type-check passé ; non vérifié à l'écran. Demande : « remettre l'interactif qu'on avait avant pour l'assistant (pas cet icône plat) » puis « le déplacer en bas à gauche ».
+
+**Justification** : Correctif : rétablit un comportement retiré par la nouvelle interface, sans fonction nouvelle ; Add-ins non levé ; plus haut non levé ; Builds +1. L'icône `AssistantMark` n'est plus utilisée (laissée dans le jeu d'icônes). `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+## alpha-0.2.4.2.1.16.0.510 — 2026-12-28
+
+La vue tourne environ 2,5 fois plus vite au clic droit. Les deux cadrans du curseur d’orbite (rotation, inclinaison) ont chacun leur option dans Paramètres › Affichage (Désactivé, Degrés, Radians, Grades), désactivés par défaut. Demande : « augmenter aussi la vitesse de rotation […] proposer les deux petits cadrans […] en deux options séparées […], en plusieurs unités ; et désactiver les deux par défaut ».
+
+**Niveau monté : Add-ins** (deux options ajoutées et un réglage de vitesse, Correctif remis à zéro, Builds +1). **Pas plus haut** : aucune fonction de tranchage ni espace nouveau.
+
+## alpha-0.2.4.2.1.15.1.509 — 2026-12-28
+
+Interface au contrat 27 du moteur (demande R-049) : schéma et vecteurs resynchronisés ; nouveau champ `field_solver.planar.bend_section` non exposé, rien à envoyer. Sans cela le moteur refusait les tranchages de l’interface. Demande : « passer à la dernière version du contrat (R049) ».
+
+**Niveau monté : Correctif** (rétablit le tranchage, Builds +1). **Pas plus haut** : rien de nouveau dans l’interface.
+
+## alpha-0.2.4.2.1.15.0.508 — 2026-12-28
+
+Curseur « main » retiré de toute l’interface (boutons, onglets, cartes cliquables, touches du plateau) ; les curseurs utiles (saisie, redimensionnement, poignées) restent. Un test interdit son retour. Demande : « ne pas mettre le curseur Hand sur les boutons, ça fait logiciel cheap ».
+
+**Niveau monté : Add-ins** (retouche d’un comportement d’apparence, Correctif remis à zéro, Builds +1). **Pas Correctif** : ce n’était pas un bug. **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.14.0.507 — 2026-12-28
+
+Glisser la vue au bouton du milieu montre le curseur « Déplacer », avec ou sans perspective. Demande : « seulement pour glisser la vue, mettre le curseur Déplacer », puis relancer Apex.
+
+**Niveau monté : Add-ins** (petit ajout : un geste qui n’avait pas de curseur en a un ; Correctif remis à zéro, Builds +1). **Pas plus haut** : le geste lui-même ne change pas.
+
+## alpha-0.2.4.2.1.13.1.504 — 2026-12-28
+
+Curseurs : les trois mains reprennent les proportions de celles du système (une seule main, quatre doigts posés sur les pixels, trois positions) ; les curseurs entre deux colonnes et entre deux lignes ont deux barres écartées. Demandes : « rapprocher les curseurs 2 à 4 le plus possible de ceux de Windows », « séparer la ligne centrale », et un avis sur d’autres curseurs 3D (rien construit).
+
+**Niveau monté : Correctif** (cinq dessins existants retouchés, Builds +1). **Pas plus haut** : aucun curseur ni aucune fonction ajoutés.
+
+## alpha-0.2.4.2.1.13.0.503 — 2026-12-28
+
+Tranchage en échec : l’application garde la trace complète du moteur, la requête et le maillage du plateau (`journaux-tranchage` dans le dossier de données d’Apex, cinq derniers échecs, rien n’est envoyé). Demande : « faire logguer l’interface ».
+
+**Niveau monté : Add-ins** (un journal ajouté, Correctif remis à zéro, Builds +1). **Pas plus haut** : petit ajout de diagnostic, aucune fonction visible nouvelle.
+
+## alpha-0.2.4.2.1.12.0.502 — 2026-12-28
+
+Curseurs redessinés pour leur taille réelle (32 px) : main, main ouverte, main fermée, texte et pointage en silhouettes d’un seul tenant, sans traits intérieurs ; tiges des autres calées sur les pixels. Deux curseurs ajoutés, entre deux colonnes et entre deux lignes, posés sur les bords réglables des panneaux. Demandes : « les curseurs 2 à 6 semblent un peu brouillon avec des traits visibles », « tu as oublié ce type de curseur qui s’affiche entre les lignes et les colonnes Excel ».
+
+**Niveau monté : Add-ins** (deux curseurs ajoutés, Correctif remis à zéro, Builds +1) ; il couvre aussi la correction des cinq dessins. **Pas plus haut** : seul l’aspect du pointeur change, aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.11.0.501 — 2026-12-28
+
+Builds : question sur l’erreur « 'MultiPolygon' object has no attribute 'exterior' » affichée à l’étape des parois et du remplissage ; recherche dans le moteur, cause exacte non trouvée, aucun code changé. Demande : « Qu’est-ce que c’est ? ».
+
+**Niveau monté : Builds seul.** **Pas plus haut** : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.11.0.500 — 2026-12-28
+
+Curseur d’orbite : le plateau et sa buse en miniature, inclinés comme la vue, avec deux cadrans en degrés (tour et inclinaison). Jeu de douze curseurs propres à Apex dans toute l’interface, tirés d’une même flèche à facettes (ADR 0010). Demandes : « intégrer deux cadrans au petit plateau », « le curseur par défaut d’Apex pourrait être la flèche du curseur “la crosse” », « un jeu de curseurs assortis spécialement pour Apex ».
+
+**Niveau monté : Add-ins** (curseurs ajoutés, Correctif remis à zéro, Builds +1). **Pas plus haut** : l’aspect du pointeur change, aucune fonction ni aucun espace nouveau.
+
+## alpha-0.2.4.2.1.10.0.499 — 2026-12-28
+
+Libellés plus parlants pour huit étapes du tranchage, en cours comme en échec (surplombs, régions, forme de l’objet, surfaces des couches, parois, collisions, correction, G-code).
+
+Add-ins : retouche de textes approuvée par numéros (4, 5, 8, 9, 10, 13, 14, 15). Pas Mineur ni au-dessus : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.9.1.498 — 2026-12-28
+
+Builds : numérotation des libellés proposés, aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.9.1.497 — 2026-12-28
+
+Builds : proposition de nouveaux libellés des étapes du tranchage, aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.9.1.496 — 2026-12-28
+
+Curseur « orbite » : dix prototypes à essayer (`research/curseur-orbite/index.html`), rien d’intégré à l’application. Demande : « concevoir 10 prototypes très différents de ce curseur pour que je choisisse mon préféré ».
+
+**Niveau monté : Builds seul** (maquettes hors de l’application). **Pas plus haut** : aucun code d’Apex ajouté ni corrigé.
+
+## alpha-0.2.4.2.1.9.1.495 — 2026-12-28
+
+Builds : question sur le sens de l’étape « Modèle de surface en hauteur », aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.9.1.494 — 2026-12-28
+
+Menus des thèmes Apex x Orca et Apex Printbed : le menu entoure son bouton, qui devient sombre avec lui (un seul « Fichier »), et recouvre les titres voisins. Corrigé : dans l'application de bureau, menus décalés vers le bas de la hauteur de la barre de titre (second « Fichier » visible). Demande : « le Fichier du menu et le Fichier original doivent être le même, le menu doit s'étendre autour et le rendre sombre ».
+
+**Niveau monté : Correctif** (défaut corrigé, Builds 493 → 494). **Pas plus haut** : aucun élément ni aucune fonction ajoutés.
+
+## alpha-0.2.4.2.1.9.0.493 — 2026-12-28
+
+Thème Apex Printbed : les touches du plateau portent les icônes d’Orca Slicer, les mêmes que la barre d’outils, et celles de ses boutons de plaque (fermer, orienter, disposer, verrou, réglages, filaments, avancer). « Sélectionner », « Vider », « Simplifier » et « Texture » gardent le dessin d’Apex. L’option de couleur, renommée « Icônes d’outils en couleur », vaut pour les deux thèmes. Demande : « mets les mêmes icônes sur les touches d’Apex Printbed ».
+
+**Niveau monté : Add-ins** (dessins d’un élément existant remplacés, Correctif remis à zéro, Builds +1). **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.8.0.492 — 2026-12-28
+
+Orbite : le centre est le premier endroit touché par le rayon du clic droit (modèle, tracé G-code ou plateau), marqué d’un point vert tant que le bouton est enfoncé. Sans rien sous le curseur : centre du plateau (cible de la caméra en Modélisation). Barre d’outils de la vue 3D agrandie (icônes 26 → 32 px, barre 38 → 46 px). Demande : « le premier endroit que le rayon touche est le centre de l’orbite » et « agrandir aussi la barre d’icônes ».
+
+**Niveau monté : Add-ins** (un repère ajouté, un comportement et des icônes retouchés, Builds +1). **Pas plus haut** : aucune fonction ni aucun espace nouveau.
+
+## alpha-0.2.4.2.1.7.0.491 — 2026-12-28
+
+Barre d’outils du thème Apex x Orca : icônes d’Orca Slicer (AGPL-3.0, `src/lib/icons/orca/`, licence et mention jointes, ajoutées aux crédits), leur vert remplacé par l’orange d’Apex ; « Simplifier » et « Texture » gardent le dessin d’Apex. Option « Barre d’outils en couleur » (Paramètres › Affichage), désactivée par défaut. Demande : « mettre les icônes d’Orca Slicer dans la barre d’outils. Proposer une version colorée », puis « En orange du coup, pas en vert ».
+
+**Niveau monté : Add-ins** (nouveaux dessins et une option, Correctif remis à zéro, Builds +1). **Pas plus haut** : aucune fonction de tranchage ni espace nouveau.
+
+## alpha-0.2.4.2.1.6.0.490 — 2026-12-28
+
+Menus des thèmes Apex x Orca et Apex Printbed : chaque menu se pose sur son bouton, coins confondus, et se déploie depuis lui ; le bouton reste devant. Les sous-menus se déploient depuis leur entrée. Bulle de souris qui restait affichée corrigée. Demande : « que le menu soit collé à « Fichier » et s'étende depuis « Fichier », et comme ça pour tous les autres menus ».
+
+**Niveau monté : Add-ins** (retouche d'un élément existant, Correctif remis à zéro, Builds 489 → 490). **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.5.0.489 — 2026-12-28
+
+Plaques : au choix d’une plaque, l’ancienne retombe (avec un petit rebond) et la nouvelle se soulève ; les plaques non choisies restent plus bas, avec leurs modèles. Sans mouvement si le système demande de réduire les animations.
+
+Add-ins : une animation ajoutée à la demande (« l’anciennement sélectionnée doit retomber et la nouvelle doit se soulever, avec une animation »). Pas Mineur ni au-dessus : retouche du choix des plaques existantes, aucune fonction notable.
+
+## alpha-0.2.4.2.1.4.0.488 — 2026-12-28
+
+Échec du tranchage : le panneau affiche « Échec de… », propre à l’étape en cause (« Échec du démarrage du tranchage. » si le moteur n’en a annoncé aucune), avec le message du moteur en dessous.
+
+Add-ins : un message ajouté au panneau de progression, à la demande (« afficher un message “Échec du/de la/des…” avec un message pour chaque étape »). Pas Mineur ni au-dessus : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.3.0.487 — 2026-12-28
+
+Boîte de suppression : phrase fournie par l’utilisateur, accordée au nombre de modèles (et adaptée à la sélection et à la plaque). Builds : texte d’une boîte ajoutée dans la version précédente, rien de nouveau ni de corrigé au sens des niveaux supérieurs.
+
+## alpha-0.2.4.2.1.3.0.486 — 2026-12-28
+
+Confirmations de suppression dans une boîte de dialogue d’Apex (modèles, sélection, plaque) à la place de celle du système. Option « Touches du plateau arrondies » (Paramètres › Affichage), désactivée par défaut. Add-ins : deux ajouts demandés (« mettre une vraie dialogue », « mettre l’arrondi en option »). Pas Mineur ni au-dessus : une boîte et un réglage d’aspect, aucune fonction de tranchage ni d’espace nouveau.
+
+## alpha-0.2.4.2.1.2.0.485 — 2026-12-28
+
+Plus de son à l’apparition du splash. Plateau transparent vu d’en dessous (grille opaque, épaisseur masquée) ; vu de dessus, inchangé. Add-ins : deux retouches demandées (« ne plus jouer le son au splash », « plateau transparent par en-dessous, pas par le dessus, grille opaque »). Pas Mineur ni au-dessus : aucune fonction nouvelle.
+
+## alpha-0.2.4.2.1.1.0.484 — 2026-12-28
+
+Builds : lancement d’Apex demandé, aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.1.0.483 — 2026-12-28
+
+Builds : question sur l’usage du moteur depuis l’interface, aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.1.0.482 — 2026-12-27
+
+Builds : question sur l’intérêt des nouveaux réglages du moteur, aucun code changé. Aucun niveau supérieur : rien d’ajouté ni de corrigé.
+
+## alpha-0.2.4.2.1.1.0.481 — 2026-12-27
+
+Interface au contrat moteur 26 (schéma et vecteurs resynchronisés) : le tranchage fonctionne de nouveau dans l'application. Les nouveaux réglages du moteur ne sont pas affichés, ses valeurs par défaut s'appliquent. Touches autour du plateau : plus d'arrondi, rangs droits, dans tous les thèmes. Régions : le tracé est masqué tant qu'elles sont affichées, la pièce revient en quittant la Prévisualisation, mention « non transmises » retirée, test d'ordre d'initialisation rétabli.
+
+Add-ins : retouche d'aspect demandée (touches droites), avec la remise à niveau du contrat et des corrections (correctif remis à zéro). Pas Mineur ni au-dessus : aucune fonction nouvelle. Demandé : « mets l'interface au contrat 26 », « supprimer l'effet d'arrondi des boutons du plateau », « sur tous les thèmes ».
+
+## alpha-0.2.4.2.1.0.0.480 — 2026-12-27
+
+Régions du dernier tranchage (R-048, Element Ardor) : dans Prévisualisation, liste numérotée et colorée, pièce colorée par région, survol qui allume la région, double-clic pour renommer (noms gardés sur le poste, rattachés par `anchor`), petites régions (moins de 10 faces) rangées à part. Textes à valider. Vérifié dans le navigateur avec le fichier du moteur, pas dans l'application de bureau : le moteur est au contrat 26, l'interface au 20.
+
+- **Mineur** (479 → 480) : une fonction notable ajoutée, demandée. Moyen et au-delà non montés : une liste d'affichage et de renommage, sans nouvel espace ni nouvelle méthode. Add-ins et Correctif repartent à 0.
 
 ## alpha-0.2.4.2.0.1.0.479 — 2026-12-27
 

@@ -28,8 +28,8 @@ $top: m.$menu-row + m.$tabs-row + 8px;
   @include floating;
   display: flex;
   align-items: center;
-  height: 38px;
-  padding: 0 4px;
+  height: 46px;
+  padding: 0 5px;
 
   &[hidden] {
     display: none;
@@ -42,19 +42,19 @@ $top: m.$menu-row + m.$tabs-row + 8px;
   display: contents;
 
   svg {
-    width: 21px;
-    height: 21px;
+    width: 27px;
+    height: 27px;
   }
 
   button {
-    width: 29px;
+    width: 38px;
     min-width: 0;
-    height: 30px;
+    height: 38px;
     padding: 0;
     border-radius: ui.$radius-field;
 
     @media (max-width: m.$narrow) {
-      width: 26px;
+      width: 34px;
     }
   }
 
@@ -76,11 +76,12 @@ $top: m.$menu-row + m.$tabs-row + 8px;
     flex-direction: row;
     gap: 6px;
     width: auto;
+    height: 38px;
     padding: 0 9px;
 
     svg {
-      width: 18px;
-      height: 18px;
+      width: 24px;
+      height: 24px;
     }
 
     > span {
@@ -102,7 +103,7 @@ $top: m.$menu-row + m.$tabs-row + 8px;
 }
 
 .viewBoxBelow {
-  top: 134px;
+  top: 142px;
 }
 
 .viewButtons {

@@ -82,3 +82,13 @@ export const ASSISTANT_CONFIRM_SETTING_TIP: AssistantTip = {
 };
 
 export const ASSISTANT_CONFIRM_QUESTION = 'Décharger l’Assistant ? Les modèles seront rechargés au prochain clic.';
+
+/** Petit panneau d'avertissement de découpe à côté de l'Assistant. */
+export const SLICE_HUD_TIPS = {
+  panel: {
+    title: 'Avertissement de découpe',
+    desc: 'Le plateau dépasse le seuil de sécurité : le tranchage peut être lent. Répondez « oui » ou « non », ou cliquez.',
+  },
+  confirm: { title: 'Lancer', desc: 'Lance la découpe malgré l’avertissement.' },
+  cancel: { title: 'Annuler', desc: 'Ferme l’avertissement sans lancer la découpe.' },
+};

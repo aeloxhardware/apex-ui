@@ -7,8 +7,8 @@ export function isSaveShortcut(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaK
 }
 
 /**
- * Ctrl+S : boîte « Enregistrer sous » du projet, depuis n'importe quel espace. Le raccourci du navigateur
- * (« enregistrer la page ») est toujours neutralisé ; la répétition de touche ne relance rien.
+ * Ctrl+S, depuis n'importe quel espace : le projet qui a déjà un fichier est réécrit sans boîte, sinon la boîte
+ * « Enregistrer sous » s'ouvre. Le raccourci du navigateur (« enregistrer la page ») est toujours neutralisé ; la répétition de touche ne relance rien.
  */
 export function useSaveShortcut() {
   useEffect(() => {

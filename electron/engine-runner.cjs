@@ -6,6 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { spawn, execFile } = require('node:child_process');
+const { saveSliceFailure } = require('./slice-log.cjs');
 
 /** Dossier du moteur : APEX_ENGINE_DIR, sinon le dépôt voisin `slicer_engine` (développement) : à côté du
  * dossier du projet (`slicer_ux/`) ou dans celui-ci, selon l'agencement du poste. */
@@ -156,10 +157,11 @@ function forwardField(event, dir, onEvent) {
 /**
  * Tranche un maillage.
  * @param request { contract, stl: Uint8Array, params?, gcode_params?, name? }
- * @param options { packagedExe, onEvent(event) }  `onEvent` reçoit les lignes {type:'step'|'log',…} du moteur.
+ * @param options { packagedExe, onEvent(event), logRoot }  `onEvent` reçoit les lignes {type:'step'|'log',…} du moteur ;
+ *   `logRoot` : dossier où garder la trace d'un tranchage en échec (voir slice-log.cjs).
  * @returns { result, gcodeText }  `result` : objet résultat du moteur (status 'ok' ou refus/erreur typés).
  */
-async function runSlice(request, { packagedExe, onEvent }) {
+async function runSlice(request, { packagedExe, onEvent, logRoot }) {
   if (current) throw new Error('Un tranchage est déjà en cours.');
   const { contract, stl, params, gcode_params: gcodeParams, name, algorithm } = request ?? {};
   if (!Number.isInteger(contract) || !(stl instanceof Uint8Array) || stl.byteLength === 0) {
@@ -186,17 +188,19 @@ async function runSlice(request, { packagedExe, onEvent }) {
       params: params ?? {}, ...(aeolis ? {} : { gcode_params: gcodeParams ?? {} }),
     }), 'utf8');
 
-    const { stdout, code, tail } = await new Promise((resolve, reject) => {
+    const { stdout, stderr, code, tail } = await new Promise((resolve, reject) => {
       // stdin fermé : le moteur n'a rien à demander (exécution entièrement automatique).
       const child = spawn(command, [...args, 'slice', '--request', requestFile], {
         cwd, env: childEnv(cwd), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
       });
       state.child = child;
       let out = '';
+      let err = '';
       let rest = '';
       const tailLines = [];
       child.stdout.setEncoding('utf8').on('data', (chunk) => { out += chunk; });
       child.stderr.setEncoding('utf8').on('data', (chunk) => {
+        err += chunk;
         const lines = (rest + chunk).split(/\r?\n/);
         rest = lines.pop();
         for (const line of lines) {
@@ -210,7 +214,7 @@ async function runSlice(request, { packagedExe, onEvent }) {
         }
       });
       child.on('error', reject);
-      child.on('close', (exit) => resolve({ stdout: out, code: exit, tail: tailLines }));
+      child.on('close', (exit) => resolve({ stdout: out, stderr: err, code: exit, tail: tailLines }));
     });
 
     if (state.cancelled) return { result: { status: 'cancelled', message: 'Tranchage annulé.' }, gcodeText: null };
@@ -220,9 +224,13 @@ async function runSlice(request, { packagedExe, onEvent }) {
       result = { status: 'error', message: `Le moteur s'est arrêté sans résultat (code ${code}).`, log: tail.join('\n') };
     }
     result.exit_code = code;
+    if (logRoot && result.status !== 'ok') result.log_file = saveSliceFailure({ root: logRoot, workDir: dir, stderr, result });
     let gcodeText = null;
     if (result.status === 'ok' && result.gcode) gcodeText = await fs.promises.readFile(result.gcode, 'utf8');
-    return { result, gcodeText };
+    // Régions (R-048), facultatif : lu avant que le dossier de travail soit effacé ; un fichier illisible n'échoue pas le tranchage.
+    let regionsText = null;
+    if (result.status === 'ok' && result.regions_file) regionsText = await fs.promises.readFile(result.regions_file, 'utf8').catch(() => null);
+    return { result, gcodeText, regionsText };
   } finally {
     current = null;
     fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});

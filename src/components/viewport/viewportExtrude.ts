@@ -367,7 +367,7 @@ function setupUpdateExtrudeHover(st: ViewportState) {
     if (isFaceBrowseMode()) {
       const edge = edgeAt(e.clientX, e.clientY);
       if (edge) {
-        canvas.style.cursor = 'pointer';
+        canvas.style.cursor = '';
         if (st.browseEdge?.key === edge.key) { clearExtrudeHover(); return; }
         if (edge.key !== st.browseEdgeHoverKey) {
           clearExtrudeHover();

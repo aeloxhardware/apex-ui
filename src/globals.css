@@ -151,6 +151,9 @@
   }
 }
 
+/* Jeu de curseurs d'Apex (ADR 0010) : dessins et règles injectés par scripts/cursors/postcssApexCursors.mjs. */
+@apex-cursors;
+
 /* Zone de l'interface au-dessus du bandeau GPU (GpuWarningFrame) : les hauteurs « plein écran » valent la zone, pas la fenêtre. */
 .apex-gpu-frame .h-screen { height: 100%; }
 .apex-gpu-frame .w-screen { width: 100%; }
@@ -158,7 +161,7 @@
 
 /* Boutons d'action du plateau (arc d'icônes) : la main l'emporte sur tout `canvas.style.cursor` écrit ailleurs. */
 [data-apex-plate-action-hover] {
-  cursor: pointer !important;
+  cursor: default !important;
 }
 
 /* Bascule Préparation ↔ Prévisualisation : le rideau masque déjà le changement, l'interface se pose d'un coup
@@ -168,4 +171,43 @@ html[data-apex-instant-switch='1'] :is(*, *::before, *::after):not([data-veil-ro
   animation-delay: 0s !important;
   transition-duration: 0s !important;
   transition-delay: 0s !important;
+}
+
+/* Orbite en cours : le curseur d'orbite (viewport/orbitOverlay.ts) remplace la flèche. `!important` : le survol de la vue
+   écrit `canvas.style.cursor` à chaque mouvement. */
+canvas[data-apex-orbiting] {
+  cursor: none !important;
+}
+
+/* Vue glissée au bouton du milieu (viewport/panCursor.ts). */
+canvas[data-apex-panning] {
+  cursor: move !important;
+}
+
+/* Bobine de l'AMS tombée sur le plateau (viewport/viewportSpool.ts) : elle se saisit. */
+canvas[data-apex-spool='hover'] {
+  cursor: grab !important;
+}
+
+canvas[data-apex-spool='held'] {
+  cursor: grabbing !important;
+}
+
+/* Jamais de curseur « main » (décision de l’utilisateur, 2026-12-28 : « ça fait logiciel cheap ») : ceci annule celui que
+   le socle Tailwind pose sur les boutons. */
+button,
+[role='button'],
+summary {
+  cursor: default;
+}
+
+/* Élément pas encore disponible (« Arrive bientôt ») : hachures grises. Un seul repère pour tous : poser
+   `data-apex-soon`. Un élément seulement désactivé dans le contexte du moment ne le porte pas. Valeur « motion » :
+   élément animé par framer-motion, dont l'opacité ne doit pas être imposée. */
+[data-apex-soon] {
+  background-image: repeating-linear-gradient(45deg, rgba(160, 160, 165, 0.34) 0 3px, transparent 3px 7px) !important;
+}
+
+[data-apex-soon]:not([data-apex-soon='motion']) {
+  opacity: 0.75 !important;
 }

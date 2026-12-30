@@ -58,7 +58,7 @@ export const ShutdownSequence: React.FC = () => {
           onClick={() => window.apexDesktop?.shutdownForce?.()}
           style={{
             position: 'fixed', right: 24, bottom: 24, zIndex: 2147483001, padding: '8px 16px',
-            font: '14px system-ui, sans-serif', cursor: 'pointer', color: '#fff',
+            font: '14px system-ui, sans-serif', cursor: 'default', color: '#fff',
             background: 'rgba(255,255,255,0.12)', border: '1px solid #fff',
             borderRadius: 10, backdropFilter: 'blur(8px)',
           }}

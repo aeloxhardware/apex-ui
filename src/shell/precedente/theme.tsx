@@ -19,8 +19,11 @@ import { TopRightMenu } from '@/components/TopRightMenu';
 import { ViewCube } from '@/components/ViewCube';
 import { onApex } from '@/events/apexEvents';
 import { useResumeCategory } from '@/hooks/use-resume-category';
+import { useRecentProjects } from '@/components/useRecentProjects';
 import { exportReason } from '../exportReason';
+import { HomeSpace } from '../home/HomeSpace';
 import { SHELL_CONTRACT, type ActiveTab, type PrinterChoice, type ShellProps, type SpaceChangeListener } from '../shellTypes';
+import { useWindowSize } from '../useWindowSize';
 
 type ModelingMorph = { direction: 'enter' | 'exit'; fromPreview: boolean } | null;
 type GCodePreviewState = ShellProps['preview'];
@@ -240,6 +243,18 @@ function useActiveCategory(activeTab: ActiveTab, isPreviewActive: boolean, isPri
   return { activeCategory, setActiveCategory, resumeCategory };
 }
 
+/** Rangées du ruban ; à gauche et en bas, les cotes du thème par défaut. */
+const HOME_PLACE = { top: 124, right: 0, bottom: 184, left: 336 };
+
+/** L'Accueil commun aux thèmes, sous le ruban. */
+const LegacyHome: React.FC = () => {
+  const recent = useRecentProjects();
+  const { width } = useWindowSize();
+  const [folded, setFolded] = useState(false);
+  const place = { ...HOME_PLACE, bottom: folded ? 44 : HOME_PLACE.bottom };
+  return <HomeSpace recent={recent} place={place} viewWidth={width} band={{ folded, toggle: () => setFolded((f) => !f) }} active />;
+};
+
 /**
  * Interface d'avant la refonte, gardée telle quelle le temps que le thème Fidèle soit validé par l'utilisateur
  * (ADR 0009) : chargée à part, choisie dans Paramètres › Affichage.
@@ -292,6 +307,7 @@ const LegacyShell: React.FC<ShellProps> = ({ nav, printer, preview, onSlice, onS
   return (
     <>
       <Sidebar nav={nav} file={file} />
+      {activeTab === 'home' && <LegacyHome />}
       {/* Accueil et Paramètres : panneaux montés mais invisibles, retrouvés tels quels au retour. */}
       <div className={isParams ? 'contents invisible' : 'contents'}>
         <TopRightMenu />

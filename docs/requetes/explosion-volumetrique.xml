@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<requete>
+  <mission>
+    <resume>
+      Remplacer l'explosion 2D d'une bobine de filament, dans l'interface d'Apex, par une vraie explosion volumétrique
+      calculée sur le GPU : couleurs vibrantes, volume éclairé, fumée qui a de l'épaisseur. Juste avant, un trou de ver s'ouvre au
+      point d'impact et attire vers lui l'interface qui l'entoure. Le critère premier est la beauté.
+      Un résultat correct mais quelconque est un échec.
+    </resume>
+    <depot>R:\APEX_NEW_VERSION\slicer_ux\apex-ui</depot>
+    <livrable>Le système en place dans l'application, testé, mesuré et comparé en images à l'ancien. Pas un prototype à part.</livrable>
+    <langue>Réponses, commentaires de code et documentation en français.</langue>
+  </mission>
+
+  <contexte>
+    <application>
+      Apex est un logiciel de découpe pour impression 3D : React 19, TypeScript strict, SCSS modules, Babylon.js 9.15 pour la vue
+      3D, Electron 44. La machine de référence de l'utilisateur a une GTX 1050 Ti.
+    </application>
+    <moment>
+      On peut sortir une bobine de l'AMS et la lancer. Si elle n'atteint pas le plateau, elle traverse la fenêtre et explose là
+      où elle en sort, puis réapparaît dans l'AMS. L'explosion passe devant toute l'interface et a donc souvent lieu sur un bord
+      de la fenêtre : une moitié est alors hors champ. C'est un moment d'humour, spectaculaire et bref, pas une scène de guerre.
+    </moment>
+    <existant>
+      <fichier chemin="src/components/ams/spoolExplosionArt.ts">
+        Le dessin, en canvas 2D : fonction pure du temps et d'une graine. 30 volutes en dégradés radiaux, une lueur, une onde de
+        choc, 16 brins de filament à la couleur de la bobine, 9 morceaux de joue gris, 34 étincelles.
+        EXPLOSION_S = 1.4 s, EXPLOSION_MAX_PX = 150 (rayon de la boule de feu), EXPLOSION_REACH = 3 (demi-côté du calque, en
+        rayons), soit un calque de 900 px de côté au plus.
+      </fichier>
+      <fichier chemin="src/components/ams/spoolExplosion.ts">
+        playSpoolExplosion(at, spool) crée le calque, le joue, puis le retire. at = { x, y, inX, inY } : le point de la fenêtre et
+        la direction de l'intérieur, (0, 0) loin des bords. spool = { color, height }. Densité de pixels plafonnée à 1.5.
+      </fichier>
+      <fichier chemin="src/components/ams/spoolExplosionArt.test.ts">Tests : palette, déterminisme, direction, extinction.</fichier>
+      <fichier chemin="scripts/check-photosensitivity.cjs">
+        Rejoue l'explosion image par image dans Electron et compte ses éclairs. Il transpile spoolExplosionArt.ts et lit ses
+        constantes : il est à adapter au nouveau rendu.
+      </fichier>
+      <appelants>src/components/ams/spoolMotions.ts et src/components/ams/SpoolOutLayer.tsx</appelants>
+      <a_lire>
+        CLAUDE.md (en entier, ses règles priment), docs/ARCHITECTURE.md, docs/adr/0011-bobine-hors-de-l-ams.md,
+        src/utils/photosensitivity.ts, et src/components/digitalStormEngine.ts comme exemple de moteur WebGL du dépôt.
+      </a_lire>
+    </existant>
+    <defauts_a_corriger>
+      <defaut>Les volutes sont des disques : aucun volume, aucune ombre propre, aucune profondeur entre feu et fumée.</defaut>
+      <defaut>La palette vire vite au brun et au gris : l'ensemble est terne.</defaut>
+      <defaut>La couleur de la bobine n'apparaît que dans quelques éclats, jamais dans le feu ni dans la fumée.</defaut>
+      <defaut>La matière glisse et s'efface au lieu de rouler, se déchirer et se dissiper.</defaut>
+    </defauts_a_corriger>
+  </contexte>
+
+  <direction_artistique>
+    <intention>
+      Une explosion stylisée et généreuse, entre le cinéma d'animation et un pigment qu'on ferait détoner : un cœur lumineux, des
+      volutes charnues sculptées par la lumière, puis un nuage coloré qui se déchire en filaments.
+    </intention>
+    <couleur>
+      <regle>La couleur de la bobine est la vedette : elle teinte les flammes extérieures et surtout la fumée. Une bobine bleue et une
+        bobine verte doivent donner deux explosions reconnaissables d'un coup d'œil.</regle>
+      <regle>Cœur blanc chaud, puis or, ambre et corail, puis la couleur de la bobine, puis une fumée colorée plus profonde.</regle>
+      <regle>Les ombres de la fumée tirent vers une teinte froide ou complémentaire, jamais vers le gris neutre ni le noir.</regle>
+      <regle>Mélanger les teintes dans un espace perceptuel (OKLab, par exemple) pour ne pas passer par du gris ou du brun.</regle>
+      <regle>Garder les teintes vives dans les hautes lumières : un traitement des tons qui délave tout en blanc est refusé.</regle>
+      <cas_particulier>Bobine noire, blanche, grise ou translucide : prévoir une palette riche tout de même, avec des accents
+        chauds et froids, au lieu d'une fumée sans couleur.</cas_particulier>
+      <cas_particulier>Bobine rouge : décaler vers le corail, l'orange ou le magenta, à cause de la limite sur le rouge saturé
+        (voir la section photosensibilite).</cas_particulier>
+    </couleur>
+    <trou_de_ver>
+      <intention>
+        Avant l'explosion, l'espace se creuse au point d'impact. Tout ce qui est affiché autour (panneaux, boutons, textes, vue
+        3D) est étiré, courbé et aspiré vers ce point, comme par un trou de ver. Puis tout s'effondre et l'explosion en jaillit.
+      </intention>
+      <regle>L'aspiration doit déformer la vraie interface, lisible et reconnaissable dans la courbure. Un tourbillon dessiné
+        par-dessus une interface immobile est refusé.</regle>
+      <regle>La déformation est forte près du centre et s'annule en douceur au loin : aucun bord ni raccord visible.</regle>
+      <regle>Mouvement : étirement radial vers le centre, légère torsion en spirale qui s'accentue, courbure de lentille gravitationnelle
+        en anneau. Dispersion des couleurs discrète, seulement là où l'image est très étirée.</regle>
+      <regle>Centre : une gorge profonde et colorée, avec de la perspective, teintée par la couleur de la bobine. Pas un disque noir
+        plat. Un anneau de lumière fin en souligne le bord.</regle>
+      <regle>La bobine elle-même est étirée en spirale et avalée la première. De petites poussières lumineuses la suivent.</regle>
+      <regle>Au moment de l'explosion, l'interface est relâchée : elle reprend sa forme avec l'onde de choc, avec un seul léger
+        dépassement élastique, et redevient exactement nette et à sa place.</regle>
+      <regle>Près d'un bord ou dans un coin, l'aspiration tire vers ce bord. Aucune zone vide, transparente ou étirée en traînées
+        n'apparaît quand la déformation va chercher des pixels hors de la fenêtre.</regle>
+    </trou_de_ver>
+    <deroule note="Durées indicatives, à ajuster à l'œil. L'instant 0 est l'allumage ; l'aspiration le précède. L'explosion seule dure entre 1,4 et 2,2 s.">
+      <phase nom="Aspiration" de="-0,6 s" a="-0,1 s">Départ presque imperceptible, puis accélération continue. L'interface plonge vers le point.</phase>
+      <phase nom="Effondrement" de="-0,1 s" a="0">Tout se referme sur le point ; un très court suspens, sans éclair.</phase>
+      <phase nom="Allumage" de="0" a="0,08 s">Un point très lumineux qui gonfle ; fines aiguilles de lumière.</phase>
+      <phase nom="Expansion" de="0,08" a="0,3 s">Le front avance très vite puis freine net. Surface bosselée, cœur visible par les fissures.</phase>
+      <phase nom="Roulement" de="0,3" a="0,8 s">Les volutes s'enroulent sur elles-mêmes, la fumée colorée gagne de l'extérieur vers le
+        cœur, des braises l'éclairent encore de l'intérieur.</phase>
+      <phase nom="Dissipation" de="0,8 s" a="fin">Le nuage monte, se troue, s'effiloche en lambeaux. Aucune coupure visible à la fin.</phase>
+    </deroule>
+    <accompagnement>
+      <element>Éclats de la bobine en vraie 3D : brins de filament torsadés à sa couleur, morceaux de joue sombres, qui tournent, sont
+        éclairés par le feu, passent derrière et dans la fumée.</element>
+      <element>Étincelles étirées selon leur vitesse, qui retombent et refroidissent.</element>
+      <element>Onde de choc fine et brève, en anneau ou en coque, jamais un cercle dessiné au trait.</element>
+      <element>Halo lumineux doux autour du cœur, pour que l'explosion semble éclairer l'interface.</element>
+    </accompagnement>
+    <a_eviter>
+      <point>Une boule floue, un nuage de coton uniforme ou un bruit qui défile sans mouvement propre.</point>
+      <point>Des bandes ou des anneaux de pas de calcul, un grain qui scintille, un bord de calque visible.</point>
+      <point>Un disque parfait au début, une symétrie visible, la même silhouette à chaque fois.</point>
+      <point>Un halo qui noie les détails, ou un aspect de feu réaliste brun et sale.</point>
+    </a_eviter>
+  </direction_artistique>
+
+  <technique>
+    <approche_recommandee>
+      <etape nom="Volume">
+        Lancer de rayons dans un volume, en WebGL2, avec une caméra virtuelle en perspective. Densité : une ou plusieurs
+        enveloppes qui s'étendent, déformées par un bruit 3D à plusieurs échelles et par un champ tourbillonnaire sans divergence.
+        La déformation suit le déplacement de la matière : elle ne défile pas sur place.
+      </etape>
+      <etape nom="Température">
+        Un champ distinct de la densité. Il pilote l'émission et refroidit depuis l'extérieur et depuis les zones minces.
+      </etape>
+      <etape nom="Lumière">
+        Absorption de Beer-Lambert, diffusion vers l'avant, ombre propre par quelques échantillons vers la lumière, éclairage de
+        l'intérieur par le cœur, faible lumière d'appoint froide venue du haut. C'est l'ombre propre qui donne le volume : ne pas
+        la sacrifier en premier.
+      </etape>
+      <etape nom="Éclats">
+        Géométrie instanciée rendue d'abord avec sa profondeur ; les rayons s'arrêtent dessus. Ainsi la fumée les recouvre vraiment.
+      </etape>
+      <etape nom="Finition">
+        Calcul en lumière linéaire et haute dynamique, halo par flous successifs à résolution réduite, traitement des tons qui garde
+        les teintes, conversion sRGB, puis tramage fixe contre les bandes.
+      </etape>
+    </approche_recommandee>
+    <distorsion_de_l_interface>
+      <probleme>
+        L'interface est faite d'éléments HTML et d'un canvas Babylon. Un shader ne peut pas lire directement ces pixels : c'est la
+        difficulté principale de cette partie. Fabriquer un essai de chaque piste ci-dessous avant de choisir, et comparer en images.
+      </probleme>
+      <piste nom="A. Image de la fenêtre dans le shader">
+        Capturer la zone autour du point d'impact et la déformer en WebGL avec une interpolation propre : meilleure qualité, et le
+        même moteur que l'explosion. electron/main.cjs appelle déjà capturePage : étudier ce canal et ses contrôles, et le réutiliser
+        s'il convient. La capture prend du temps, mais la trajectoire est connue dès le lancer (leaveTime et tossAt dans
+        spoolMotions.ts) : la demander en avance. À résoudre : la bobine en vol ne doit pas apparaître deux fois, l'image est figée
+        pendant l'effet, et cette voie n'existe pas dans un simple navigateur.
+      </piste>
+      <piste nom="B. Filtre de déplacement sur le fond">
+        Un calque avec backdrop-filter et un filtre SVG feDisplacementMap : l'interface reste vivante et tout marche aussi dans le
+        navigateur. Défaut connu et mesuré dans ce dépôt (voir l'en-tête de src/components/edit-node/liquidGlass.ts) : Chromium lit le
+        fond au plus proche voisin, d'où une pixellisation là où l'image est agrandie. Vérifier aussi le coût et les bandes dues aux
+        8 bits de la carte de déplacement.
+      </piste>
+      <choix>Retenir la plus belle dans Electron, l'application réelle. L'autre peut servir de repli dans le navigateur si son code reste
+        petit. Justifier dans l'ADR, images à l'appui.</choix>
+      <regle>Ne jamais déplacer, transformer ni modifier les vrais éléments de l'interface : clics, défilement, saisie et mise en page
+        continuent de fonctionner pendant l'effet.</regle>
+      <regle>L'image capturée reste en mémoire, le temps de l'effet : jamais enregistrée, jamais envoyée, libérée à la fin.</regle>
+      <regle>Si la distorsion est impossible ou arrive en retard, jouer l'explosion seule, sans attente ni erreur.</regle>
+      <regle>Les deux déclencheurs doivent l'avoir : le lancer hors de la fenêtre (throwSpool) et la chute depuis le plateau
+        (apex-spool-gone dans SpoolOutLayer.tsx). Dans le second cas, prévoir comment obtenir l'image à temps.</regle>
+      <regle>Le retour de la bobine est programmé par AFTER_BURST_MS et AFTER_FALL_MS à partir du déclenchement : ajouter la durée de
+        l'aspiration, pour qu'elle ne réapparaisse pas avant d'avoir explosé.</regle>
+      <regle>Changer d'espace, créer un projet ou redimensionner la fenêtre pendant l'aspiration l'interrompt proprement.</regle>
+    </distorsion_de_l_interface>
+    <liberte>
+      Cette approche est une recommandation. Une autre est acceptée si elle est plus belle au même coût, et si le choix est
+      justifié dans l'ADR. Pas de vidéo ni de suite d'images préenregistrée : la couleur, la graine et la direction varient.
+    </liberte>
+    <contraintes>
+      <contrainte id="T1">L'image dépend seulement de l'interface affichée, du temps, de la graine, de la taille, de la couleur et de la direction. Pas de
+        simulation qui dépende de l'image précédente : le contrôle des éclairs doit pouvoir rejouer n'importe quel instant.</contrainte>
+      <contrainte id="T2">Garder la signature de playSpoolExplosion et ses deux appelants. Avant de changer la durée, vérifier dans ces
+        appelants ce qui en dépend, comme le retour de la bobine.</contrainte>
+      <contrainte id="T3">Près d'un bord, la matière part vers l'intérieur de la fenêtre (inX, inY) et l'explosion reste belle quand son
+        centre est exactement sur le bord ou dans un coin.</contrainte>
+      <contrainte id="T4">Calque transparent, en alpha prémultiplié correct : ni liseré sombre, ni liseré clair, sur fond clair comme sur
+        fond sombre. Il ne capte jamais la souris.</contrainte>
+      <contrainte id="T5">Un seul contexte WebGL pour l'explosion, créé au besoin et réutilisé, même si plusieurs bobines explosent en même
+        temps. Le navigateur limite le nombre de contextes, et la vue 3D ne doit jamais perdre le sien.</contrainte>
+      <contrainte id="T6">Aucun à-coup au déclenchement : compiler les shaders et préparer les textures plus tôt, par exemple quand la bobine
+        est prise en main, sans bloquer l'interface.</contrainte>
+      <contrainte id="T7">Si WebGL2 manque ou si le contexte est perdu : pas d'explosion, la bobine revient quand même à sa place et rien ne
+        plante. Ne pas conserver l'ancien dessin 2D en double.</contrainte>
+      <contrainte id="T8">« Réduire les animations » (réglage du système) : comportement actuel inchangé, donc pas d'explosion.</contrainte>
+      <contrainte id="T9">Rien ne tourne et rien ne s'accumule en mémoire quand aucune explosion n'est en cours.</contrainte>
+      <contrainte id="T10">Pas de nouvelle dépendance sans accord de l'utilisateur.</contrainte>
+      <contrainte id="T11">Écrire les shaders soi-même. Ne copier aucun code trouvé en ligne : beaucoup de shaders publics ont une licence
+        incompatible avec celle d'Apex (AGPL-3.0).</contrainte>
+    </contraintes>
+    <performance>
+      <objectif>Aspiration comprise : 60 images par seconde en 1920 x 1080 sur une GTX 1050 Ti, vue 3D affichée. Viser 5 ms de GPU par image au plus pour l'explosion.</objectif>
+      <moyens>
+        Volume calculé à résolution réduite puis agrandi en respectant les contours, bruit 3D précalculé en texture, sortie anticipée
+        quand le rayon est opaque ou hors du volume, saut des zones vides, nombre de pas adapté à la taille.
+      </moyens>
+      <mesure>
+        Mesurer le temps GPU réel quand l'extension de chronométrage est disponible, sinon la durée des images. Donner le matériel, la
+        taille et les chiffres. Si la mesure n'a pas été faite sur une GTX 1050 Ti, le dire au lieu d'extrapoler.
+      </mesure>
+    </performance>
+  </technique>
+
+  <photosensibilite priorite="absolue">
+    <regle>Jamais plus de 3 éclairs par seconde au sens des WCAG 2.3.1. Viser 2 au plus, comme l'explosion actuelle.</regle>
+    <regle>Une seule montée de lumière, puis une seule extinction douce. Pas de vacillement, de stroboscope ni de flash plein écran.</regle>
+    <regle>Attention aux zones qui s'éclairent quand le cœur s'éteint déjà, et aux éclats sombres qui passent devant le feu : le
+      compteur y voit des éclairs. L'explosion actuelle a connu ces deux défauts.</regle>
+    <regle>L'aspiration compte aussi : des textes clairs et des bords contrastés qui balaient l'écran font varier la lumière. Un seul sens
+      de mouvement, pas de va-et-vient ni de rotation rapide, puis un seul retour en place.</regle>
+    <regle>Le rouge saturé (isSaturatedRed dans src/utils/photosensitivity.ts) reste sous le seuil de surface, quelle que soit la bobine.</regle>
+    <mesure>
+      Adapter scripts/check-photosensitivity.cjs pour rendre le vrai shader, à la plus grande taille, sur le gris de l'interface et sur
+      un fond noir, avec au moins une bobine rouge, une blanche et une bleue et plusieurs graines. Ajouter deux explosions décalées
+      dans le temps qui se chevauchent. Mesurer la séquence entière, aspiration, explosion et retour en place, sur une capture de
+      l'interface réelle et sur une mire très contrastée (lignes de texte claires sur fond sombre). Le contrôle des deux autres animations reste intact.
+    </mesure>
+    <interdit>Assouplir un seuil, réduire la taille mesurée ou exclure un cas pour faire passer le contrôle.</interdit>
+  </photosensibilite>
+
+  <regles_du_depot>
+    <regle>Fichier : 800 lignes au plus. Fonction : 80 lignes au plus, 8 paramètres au plus, complexité cyclomatique 10 au plus.</regle>
+    <regle>TypeScript strict : ni any, ni « ! », ni @ts-ignore. Fichiers nouveaux formatés par Prettier. Aucun code mort (knip).</regle>
+    <regle>Séparer la logique pure et testée (palette, courbes de temps, éclats, graine) du code WebGL.</regle>
+    <regle>Remplacer ce qui est remplacé : supprimer l'ancien dessin et ses tests devenus sans objet.</regle>
+    <regle>Écrire un ADR d'une page dans docs/adr/, au prochain numéro libre, et mettre à jour l'ADR 0011 et docs/ARCHITECTURE.md.</regle>
+    <regle>Changer la version dans package.json et RELEASES.md, avec justification, selon CLAUDE.md. Relire le numéro juste avant :
+      d'autres sessions le modifient.</regle>
+    <regle>Ne citer aucun logiciel propriétaire dans le code, les textes ou la documentation.</regle>
+  </regles_du_depot>
+
+  <securite_du_travail>
+    <regle>Le dépôt contient le travail non enregistré d'autres sessions. Aucun git checkout, restore, reset, stash ou clean. Relire un
+      fichier juste avant de le modifier et ne toucher qu'aux lignes utiles.</regle>
+    <regle>Ni commit ni push sans demande de l'utilisateur.</regle>
+    <regle>Le port 8080 est celui de l'utilisateur : lancer son propre serveur sur un autre port et n'arrêter que celui-là.</regle>
+  </securite_du_travail>
+
+  <methode>
+    <etape n="1">Lire les fichiers cités. Capturer l'explosion actuelle en planche d'images : c'est la référence « avant ».</etape>
+    <etape n="2">Monter un banc d'essai qui affiche une planche de l'explosion à -0,5 / -0,3 / -0,1 / 0,03 / 0,08 / 0,15 / 0,3 / 0,5 / 0,8 / 1,1 s et à la fin.
+      Le garder hors du code livré.</etape>
+    <etape n="3">Essayer les deux pistes de distorsion et choisir. Puis régler dans l'ordre : aspiration, silhouette et mouvement, puis lumière et ombre propre, puis couleur, puis éclats, puis finition.</etape>
+    <etape n="4">À chaque passe, regarder vraiment les images, à taille réelle et agrandies. Noter ce qui est laid, corriger,
+      recommencer. Faire au moins cinq passes complètes, et continuer tant qu'un défaut de la grille subsiste.</etape>
+    <etape n="5">Contrôler les éclairs et le coût dès la troisième passe, pas à la fin : ils limitent les choix artistiques.</etape>
+    <etape n="6">Intégrer, puis essayer en vrai : lancer des bobines à la souris vers chaque bord et dans un coin.</etape>
+    <etape n="7">Lancer toutes les vérifications, écrire la documentation, puis rendre compte.</etape>
+  </methode>
+
+  <grille_de_beaute note="Noter chaque point sur 5, images à l'appui. Livrer quand tous sont à 4 ou plus.">
+    <critere>Trou de ver : l'interface semble vraiment aspirée, sans pixellisation, raccord ni bord visible.</critere>
+    <critere>Enchaînement : aspiration, effondrement, explosion et relâchement forment un seul geste.</critere>
+    <critere>Volume : on devine l'avant, l'arrière et l'épaisseur sur une image fixe.</critere>
+    <critere>Vibrance : l'image reste colorée à chaque phase, fumée comprise.</critere>
+    <critere>Identité : la couleur de la bobine se reconnaît sans la connaître d'avance.</critere>
+    <critere>Mouvement : départ brutal, freinage, roulement et dissipation se sentent.</critere>
+    <critere>Détail : de grandes formes lisibles et une matière fine, sans bouillie.</critere>
+    <critere>Variété : dix graines donnent dix silhouettes différentes, toutes belles.</critere>
+    <critere>Intégration : crédible sur les trois thèmes de l'interface, au centre, sur un bord et dans un coin.</critere>
+    <critere>Fin : la disparition est aussi soignée que le départ.</critere>
+  </grille_de_beaute>
+
+  <verification>
+    <cas>Bobines bleue, verte, jaune, rouge, rose, blanche, noire et grise ; petite et grande taille.</cas>
+    <cas>Centre, quatre bords, un coin ; fond clair et fond sombre ; densité d'écran 1 et 1,5.</cas>
+    <cas>Trois explosions en même temps ; vingt à la suite, sans hausse durable de la mémoire ni perte de la vue 3D.</cas>
+    <cas>Aspiration sur des panneaux chargés de texte, sur la vue 3D et à cheval sur les deux ; interface identique au pixel près une
+      fois l'effet terminé, et utilisable pendant.</cas>
+    <cas>Fenêtre redimensionnée pendant l'explosion ; WebGL2 indisponible ; contexte perdu ; animations réduites.</cas>
+    <commande>pnpm test, depuis R:\ dans PowerShell (la casse du lecteur compte pour vitest)</commande>
+    <commande>pnpm check:photosensitivity</commande>
+    <commande>pnpm verify. Des échecs existaient avant, dont src/components/orcaRotateGizmo.test.ts et la longueur de
+      useThumbnailOrbit : relever l'état au départ et prouver qu'aucun échec nouveau ne vient de ce travail.</commande>
+    <commande>Un essai dans Electron, pas seulement dans le navigateur. S'il n'a pas pu être fait, le dire.</commande>
+  </verification>
+
+  <compte_rendu>
+    <point>Planche avant / après, planche de l'aspiration, et une planche de plusieurs couleurs de bobine.</point>
+    <point>Grille de beauté notée honnêtement, avec le point le plus faible.</point>
+    <point>Éclairs par seconde et surface de rouge, pour chaque cas mesuré.</point>
+    <point>Coût par image, avec le matériel utilisé.</point>
+    <point>Résultat des vérifications, ce qui n'a pas été essayé, et la version avec sa justification.</point>
+    <consigne>Rester bref et commencer par le résultat. Ne présenter comme vérifié que ce qui l'a été.</consigne>
+  </compte_rendu>
+</requete>

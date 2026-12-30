@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 20.
+// Contrat C1, version 33.
 
-export const SCHEMA_CONTRACT_VERSION = 20;
+export const SCHEMA_CONTRACT_VERSION = 33;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {
@@ -71,12 +71,13 @@ export interface ColorMap {
   per_face_color?: Record<string, unknown>;
 }
 
-/** ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0, flat_min_width: 'float' = 1.0, flush_tolerance: 'float' = 0.25) */
+/** ConformParams(depth: 'float' = 10.0, tilt_min_deg: 'float' = 2.0, tilt_max_deg: 'float' = 45.0, min_width: 'float' = 5.0, ratio: 'float' = 0.5, surface_reach: 'float' = 0.75, sample_spacing: 'float' = 0.4, ceiling_tilt_deg: 'float' = 135.0, flat_min_width: 'float' = 1.0, flush_tolerance: 'float' = 0.25, max_fill_error: 'float' = 0.3) */
 export interface ConformParams {
   ceiling_tilt_deg?: number;
   depth?: number;
   flat_min_width?: number;
   flush_tolerance?: number;
+  max_fill_error?: number;
   min_width?: number;
   ratio?: number;
   sample_spacing?: number;
@@ -137,12 +138,13 @@ export interface HoleCostModel {
   reheat_penalty?: number;
 }
 
-/** LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True, align_levels: 'bool' = True) */
+/** LayerParams(layer_height_base: 'float' = 0.2, weld_tolerance_factor: 'float' = 1e-06, split_disjoint_clusters: 'Optional[float]' = None, isovalue_order: 'bool' = True, align_levels: 'bool' = True, split_folded: 'bool' = True) */
 export interface LayerParams {
   align_levels?: boolean;
   isovalue_order?: boolean;
   layer_height_base?: number;
   split_disjoint_clusters?: number | null;
+  split_folded?: boolean;
   weld_tolerance_factor?: number;
 }
 
@@ -210,18 +212,22 @@ export interface PipelineParams {
   skin_projection?: SkinProjectionParams | null;
   support_check?: SupportCheckParams | null;
   tetranet_feature_angle_deg?: number;
+  tetranet_max_cell_ratio?: number;
   tetranet_refuse_ratio?: number;
   toolpath2d?: Step6Params;
   travel_routing?: TravelRoutingParams | null;
 }
 
-/** PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, lean_deg: 'float' = 30.0, conform: 'Optional[ConformParams]' = <factory>) */
+/** PlanarParams(overhang_deg: 'float' = 60.0, ceiling_deg: 'float' = 80.0, lip: 'float' = 1.5, slope_reach: 'float' = 2.0, bridge_span: 'float' = 25.0, min_patch_area: 'float' = 4.0, core: 'float' = 2.0, ramp: 'float' = 8.0, flat_height: 'float' = 0.6, smooth_iterations: 'int' = 20, lean_deg: 'float' = 30.0, bend_section: 'float' = 40.0, hang_drop: 'float' = 10.0, float_depth: 'float' = 0.2, through_matter: 'bool' = True, conform: 'Optional[ConformParams]' = <factory>) */
 export interface PlanarParams {
+  bend_section?: number;
   bridge_span?: number;
   ceiling_deg?: number;
   conform?: ConformParams | null;
   core?: number;
   flat_height?: number;
+  float_depth?: number;
+  hang_drop?: number;
   lean_deg?: number;
   lip?: number;
   min_patch_area?: number;
@@ -229,9 +235,10 @@ export interface PlanarParams {
   ramp?: number;
   slope_reach?: number;
   smooth_iterations?: number;
+  through_matter?: boolean;
 }
 
-/** PlanarSectionParams(angle_tol_deg: 'float' = 0.5, flat_tol: 'float' = 0.05, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, close_tol: 'float' = 0.001, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, neighbourhood: 'float' = 2.0, surface_levels: 'Optional[SurfaceLevelParams]' = <factory>) */
+/** PlanarSectionParams(angle_tol_deg: 'float' = 0.5, flat_tol: 'float' = 0.05, match_tol: 'float' = 0.5, loose_match_tol: 'float' = 1.0, ambiguity_ratio: 'float' = 2.5, close_tol: 'float' = 0.001, sample_step: 'float' = 0.05, simplify_tol: 'float' = 0.01, neighbourhood: 'float' = 2.0, surface_levels: 'Optional[SurfaceLevelParams]' = <factory>, whole_sections: 'bool' = True) */
 export interface PlanarSectionParams {
   ambiguity_ratio?: number;
   angle_tol_deg?: number;
@@ -243,6 +250,7 @@ export interface PlanarSectionParams {
   sample_step?: number;
   simplify_tol?: number;
   surface_levels?: SurfaceLevelParams | null;
+  whole_sections?: boolean;
 }
 
 /** Cout d'une purge classique (contrat UI : SchedulingParams.purge_cost_model). */
@@ -289,26 +297,31 @@ export interface SegmentationParams {
   up_vector?: number[];
 }
 
-/** SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'auto', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 5.0, workers: 'Optional[int]' = None, stair_min_deg: 'Optional[float]' = 2.0, stair_max_deg: 'Optional[float]' = 80.0, proxy_loop: 'bool' = True, latest_band: 'bool' = True, body_margin: */
+/** SkinParams(thickness: 'float' = 0.2, pattern: 'str' = 'auto', head_tolerance_deg: 'float' = 45.0, trim_radius: 'float' = 2.0, max_iter: 'int' = 8, loop_sampling: 'float' = 2.0, exclusion_rounds: 'int' = 3, final_trims: 'int' = 2, plate_radius: 'Optional[float]' = None, face_sample: 'Optional[int]' = None, head_sample_spacing: 'float' = 2.0, workers: 'Optional[int]' = None, stair_min_deg: 'Optional[float]' = 2.0, stair_max_deg: 'Optional[float]' = 80.0, proxy_loop: 'bool' = True, latest_band: 'bo */
 export interface SkinParams {
   body_margin?: boolean;
   conform_clearance?: number;
   contact_deg?: number | null;
   exclusion_rounds?: number;
   face_sample?: number | null;
+  final_trims?: number;
   head_sample_spacing?: number;
   head_tolerance_deg?: number;
   island_area?: number;
   latest_band?: boolean;
   loop_sampling?: number;
   max_iter?: number;
+  min_coverage?: number;
   pattern?: string;
   plate_radius?: number | null;
   proxy_loop?: boolean;
+  retry_below?: number;
+  retry_contact_deg?: number | null;
   stair_max_deg?: number | null;
   stair_min_deg?: number | null;
   thickness?: number;
   trim_radius?: number;
+  whole_share?: number | null;
   workers?: number | null;
 }
 
@@ -347,6 +360,7 @@ export interface Step6Params {
   nozzle_width?: number;
   on_layer?: boolean;
   out_of_plane_interpolation_power?: number | null;
+  outer_wall_inset?: number;
   run_split_min_amplitude?: number;
   run_split_min_slope_deg?: number;
   solid_bottom_layers?: number;

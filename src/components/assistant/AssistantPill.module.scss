@@ -32,6 +32,17 @@
   padding-left: 12px;
 }
 
+// Assistant au coin gauche : la colonne de commandes passe à droite du fil de discussion.
+:global([data-assistant-side='left']) {
+  .layout {
+    flex-direction: row-reverse;
+  }
+
+  .beside {
+    padding: 8px 12px 8px 14px;
+  }
+}
+
 .failure,
 .confirm {
   justify-content: center;

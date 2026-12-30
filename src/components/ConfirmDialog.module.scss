@@ -1,0 +1,44 @@
+@use '../styles/apex-ui' as ui;
+
+.card {
+  @include ui.glass-surface;
+  width: min(420px, calc(100vw - 48px));
+  padding: 20px 22px 16px;
+  border-radius: ui.$radius-panel;
+  background: rgba(22, 27, 38, 0.92);
+  color: ui.$ink-strong;
+  animation: rise 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.message {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: ui.$ink;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+
+  button {
+    padding: 0 14px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

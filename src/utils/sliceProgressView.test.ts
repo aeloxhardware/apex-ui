@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sliceStepStatuses, stepMarkTooltip, stepPercent, stepTitle } from './sliceProgressView';
+import { panelText, sliceStepStatuses, stepMarkTooltip, stepPercent, stepTitle } from './sliceProgressView';
 
 const steps = [
   { slug: 'a', label: 'A' },
@@ -17,6 +17,32 @@ describe('sliceStepStatuses', () => {
   it("signale l'étape en échec, pas celle d'une annulation", () => {
     expect(sliceStepStatuses({ phase: 'failed', steps, stepIndex: 1 })).toEqual(['done', 'error', 'pending']);
     expect(sliceStepStatuses({ phase: 'cancelled', steps, stepIndex: 1 })).toEqual(['done', 'pending', 'pending']);
+  });
+});
+
+describe('panelText en échec', () => {
+  const failed = { phase: 'failed' as const, stepIndex: 1, stepStarted: true, fraction: 0.4, message: 'Cause.' };
+  const engineSteps = [
+    { slug: 'import', label: 'Import' },
+    { slug: 'field', label: 'Calcul du champ de couches' },
+  ];
+
+  it("nomme l'étape en échec et garde la cause du moteur", () => {
+    expect(panelText({ ...failed, steps: engineSteps })).toEqual({
+      label: 'Échec du calcul du champ de couches.',
+      detail: 'Cause.',
+      percent: 0,
+    });
+  });
+  it('nomme aussi une étape inconnue', () => {
+    expect(panelText({ ...failed, steps }).label).toBe('Échec de l’étape « B ».');
+  });
+  it("sans étape annoncée par le moteur, c'est le démarrage qui a échoué", () => {
+    expect(panelText({ ...failed, stepStarted: false, stepIndex: 0, steps: engineSteps }).label).toBe('Échec du démarrage du tranchage.');
+    expect(panelText({ ...failed, stepStarted: false, stepIndex: 0, steps: [] }).label).toBe('Échec du démarrage du tranchage.');
+  });
+  it("une annulation n'est pas un échec", () => {
+    expect(panelText({ ...failed, phase: 'cancelled', steps: engineSteps })).toEqual({ label: 'Cause.', detail: null, percent: 0 });
   });
 });
 

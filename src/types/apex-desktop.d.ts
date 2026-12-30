@@ -78,6 +78,8 @@ declare global {
     | { type: 'field'; samples: Float32Array; start: [number, number, number] };
 
   interface ApexSliceResult {
+    /** Régions de la segmentation (R-048, Element Ardor) : chemin de `<nom>.regions.json`. */
+    regions_file?: string;
     /** 'ok' | 'invalid_request' | 'model_refused' | 'surface_inconsistent' | 'export_refused' | 'error' | 'cancelled' */
     status: string;
     message?: string;
@@ -88,6 +90,11 @@ declare global {
   }
 
   interface ApexDesktopBridge {
+  /** Rideau d'attente dans son propre processus (electron/curtain.cjs). */
+  curtain?: {
+    play(request: { label: string; textDelay: number; top: number; bottom: number; offset: number }): Promise<boolean>;
+    out(): void;
+  };
     /** GPU moins puissant qu'une RTX 3080 (variable low_gpu_pwr=1) : animations coûteuses remplacées par du statique. */
     lowGpuPower?: boolean;
     /** Nom de l'OS (« Windows 11 », « macOS », « Linux ») pour les messages de fermeture. */
@@ -110,13 +117,17 @@ declare global {
     /** Étapes du moteur ; `algorithm` (« element-aeolis »…) : celles de cet algorithme, sinon le chemin par défaut. */
     sliceSteps?(algorithm?: string): Promise<{ contract: number; algorithm?: string; steps: { slug: string; label: string }[] }>;
     /** Tranche un maillage STL par le moteur (sous-processus). Le résultat `status` vaut 'ok' ou un refus typé. */
-    slice?(request: ApexSliceRequest): Promise<{ result: ApexSliceResult; gcodeText: string | null }>;
+    slice?(request: ApexSliceRequest): Promise<{ result: ApexSliceResult; gcodeText: string | null; regionsText?: string | null }>;
     /** Arrête le tranchage en cours (et ses sous-processus). */
     cancelSlice?(): Promise<boolean>;
     /** Lignes de progression du moteur ({type:'step',slug,fraction} ou {type:'log',…}). */
     onSliceProgress?(callback: (event: ApexSliceEvent) => void): () => void;
     saveImage(request: { name: string; png: string; webp: string }): Promise<{ saved: boolean; path?: string }>;
     captureUi(rect: { x: number; y: number; width: number; height: number }): Promise<string>;
+    /** Fenêtre en points bruts (bleu, vert, rouge, opacité), entière ou réduite à `box` (points de l'écran). Rien n'est enregistré. */
+    captureUiPixels?(
+      box: { left: number; top: number; width: number; height: number } | null,
+    ): Promise<{ left: number; top: number; width: number; height: number; pixels: Uint8Array }>;
     /** Boîte d'export du G-code (case « Chiffrage multiniveau des headers » dans la boîte Windows). Le texte s'écrit ensuite par `commitGCodeExport`, au seul chemin choisi. */
     beginGCodeExport(request: { name: string }): Promise<{ canceled: true } | { canceled: false; path: string; encryptHeader: boolean }>;
     commitGCodeExport(request: { text: string }): Promise<{ saved: boolean; path?: string }>;
@@ -162,6 +173,7 @@ declare global {
     assistant?: {
       start(): Promise<{ ok: true; port: number } | { ok: false; error: string }>;
       stop(): Promise<void>;
+      openModelPicker?: () => Promise<unknown>;
     };
     /** Zoom natif de la fenêtre (échelle de l'interface, cf. utils/uiScalePrefs.ts). */
     setZoomFactor?(factor: number): void;

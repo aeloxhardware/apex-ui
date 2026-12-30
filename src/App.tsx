@@ -7,6 +7,7 @@ import { useUiSounds } from '@/hooks/use-ui-sounds';
 import { useSaveShortcut } from '@/hooks/use-save-shortcut';
 import { GpuWarningFrame } from '@/components/GpuWarningFrame';
 import { ShutdownSequence } from '@/components/ShutdownSequence';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 
 // Page principale chargée à la demande (panneaux de verre, rideaux, framer-motion…).
 const Index = lazy(() => import('./pages/Index'));
@@ -15,7 +16,7 @@ function LiquidApp() {
   // Sons de survol/clic sur les éléments interactifs de toute l'interface
   // (voir src/hooks/use-ui-sounds.ts) - monté une seule fois ici.
   useUiSounds();
-  // Ctrl+S : enregistrement du projet par la boîte « Enregistrer sous ».
+  // Ctrl+S : réécrit le fichier du projet, ou demande où l'enregistrer s'il n'en a pas encore.
   useSaveShortcut();
 
   return (
@@ -34,6 +35,7 @@ function App() {
         <LiquidApp />
       </Suspense>
       <ShutdownSequence />
+      <ConfirmDialog />
     </GpuWarningFrame>
   );
 }

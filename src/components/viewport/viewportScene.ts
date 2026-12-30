@@ -1,5 +1,7 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { pickOrbitPoint } from './orbitPivot';
+import { findZoomAnchor, focusZoomOn, surfaceRadiusFloor } from './zoomFocus';
 import { framingRadius } from './cameraAngles';
 import { HOME_VIEW } from './plateGeometry';
 import { OrbitViewGizmo } from '../orbitViewGizmo';
@@ -197,7 +199,7 @@ function setupPendingZoomLog(st: ViewportState) {
 const FLAT_ZOOM = 1.6;
 
 function setupOnCanvasWheel(st: ViewportState) {
-  const { ZOOM_LOG_PER_WHEEL_UNIT, ZOOM_MAX_ANCHOR_DISTANCE_RADII, ZOOM_MM_PER_WHEEL_UNIT, camera, canvas, scene } = st;
+  const { ZOOM_LOG_PER_WHEEL_UNIT, ZOOM_MM_PER_WHEEL_UNIT, camera, canvas } = st;
   st.gridStandardPlane = 'XZ';
   // Vue qui fait correspondre les axes de la grille à ceux de l'écran : x de la grille à
   // droite, z (le « Y » de l'écran) en haut. Babylon est main gauche : caméra en -Z pour que +X
@@ -211,19 +213,16 @@ function setupOnCanvasWheel(st: ViewportState) {
   const gridTmpLocal = new BABYLON.Vector3();
   const onCanvasWheel = (event: WheelEvent) => {
     event.preventDefault();
+    st.zoomPoint = null;
     const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 100 : 1; // lignes / pages
     // Vue orthographique : l'échelle de l'image change d'un même pourcentage par cran, comme en
     // Modélisation (un pas en mm n'a pas de sens sans perspective : la distance ne change rien).
     if (st.modelingActive || st.orthoActive) st.pendingZoomLog += event.deltaY * unit * ZOOM_LOG_PER_WHEEL_UNIT;
     else {
-      // Distance caméra → point visé sous le curseur (plan horizontal de la cible, comme l'ancre
-      // du zoom) ; à défaut, le rayon de la caméra.
-      let distance = camera.radius;
-      const ray = scene.createPickingRay(scene.pointerX, scene.pointerY, BABYLON.Matrix.Identity(), camera);
-      if (Math.abs(ray.direction.y) > 1e-9) {
-        const t = (camera.target.y - ray.origin.y) / ray.direction.y;
-        if (t > 0 && t <= camera.radius * ZOOM_MAX_ANCHOR_DISTANCE_RADII) distance = t;
-      }
+      // Ce qui est sous le curseur (modèle, tracé, plateau) devient la butée du zoom ; dans le vide, le rayon.
+      st.zoomPoint = pickOrbitPoint(st, event.offsetX, event.offsetY);
+      if (st.zoomPoint) focusZoomOn(camera, st.zoomPoint);
+      const distance = camera.radius;
       st.pendingZoomMm += event.deltaY * unit * (st.flatPlate ? FLAT_ZOOM : 1) * ZOOM_MM_PER_WHEEL_UNIT * previewZoomStepFactor(distance);
     }
   };
@@ -232,7 +231,7 @@ function setupOnCanvasWheel(st: ViewportState) {
 }
 
 function setupZoomTowardCursorObserver(st: ViewportState) {
-  const { TARGET_LIMIT_XZ_MM, TARGET_LIMIT_Y_MM, ZOOM_MAX_ANCHOR_DISTANCE_RADII, ZOOM_SMOOTHING_PER_FRAME, camera, engine, gridNormal, scene, zoomAnchor } = st;
+  const { TARGET_LIMIT_XZ_MM, TARGET_LIMIT_Y_MM, ZOOM_SMOOTHING_PER_FRAME, camera, engine, scene, zoomAnchor } = st;
   const zoomTowardCursorObserver = scene.onBeforeRenderObservable.add(() => {
     if (st.pendingZoomLog === 0 && st.pendingZoomMm === 0) return;
     const frames = engine.getDeltaTime() / (1000 / 60);
@@ -244,28 +243,14 @@ function setupZoomTowardCursorObserver(st: ViewportState) {
 
     // Respect des butées : on écrête le facteur plutôt que de laisser Babylon ramener le rayon
     // (ce qui décalerait le point visé).
-    const minR = camera.lowerRadiusLimit ?? 0;
+    const lower = camera.lowerRadiusLimit ?? 0;
+    const minR = st.zoomPoint ? surfaceRadiusFloor(camera.radius, lower) : lower;
     const maxR = camera.upperRadiusLimit ?? Number.POSITIVE_INFINITY;
     const targetR = Math.min(Math.max(camera.radius * Math.exp(stepLog) + stepMm, minR), maxR);
     if (targetR === camera.radius) { st.pendingZoomLog = 0; st.pendingZoomMm = 0; return; }
     const factor = targetR / camera.radius;
 
-    // Point visé : intersection du rayon souris avec le plan de travail passant par la cible
-    // (horizontal hors Modélisation ; plan de la grille en Modélisation).
-    zoomAnchor.copyFrom(camera.target);
-    const ray = scene.createPickingRay(scene.pointerX, scene.pointerY, BABYLON.Matrix.Identity(), camera);
-    // Orthographique hors Modélisation : plan perpendiculaire à l'axe de vue, sans quoi une vue de
-    // côté (plan horizontal rasant) ne pourrait plus viser le curseur.
-    const planeN = st.modelingActive ? gridNormal : st.orthoActive ? ray.direction : BABYLON.Vector3.Up();
-    const denom = BABYLON.Vector3.Dot(ray.direction, planeN);
-    if (Math.abs(denom) > 1e-9) {
-      const t = BABYLON.Vector3.Dot(camera.target.subtract(ray.origin), planeN) / denom;
-      // Orthographique : l'origine du rayon est sur le plan proche (derrière la caméra) et il n'y
-      // a pas d'horizon, donc ni borne de distance ni risque de projeter loin.
-      if (t > 0 && (st.orthoActive || t <= camera.radius * ZOOM_MAX_ANCHOR_DISTANCE_RADII)) {
-        ray.origin.addToRef(ray.direction.scale(t), zoomAnchor);
-      }
-    }
+    findZoomAnchor(st, zoomAnchor);
     // Homothétie de centre `zoomAnchor` : cible et caméra (via le rayon) se rapprochent de lui
     // du même facteur, orientation inchangée — le point visé reste donc fixe à l'écran.
     const newTarget = zoomAnchor.add(camera.target.subtract(zoomAnchor).scale(factor));
@@ -296,8 +281,9 @@ function setupRenderPipeline(st: ViewportState) {
   // Les verres DOM (GlassPanelBackdrop) se dessinent en fin d'image (post-traitements du pipeline inclus : plus tôt, le canevas n'a pas encore l'image finale).
   engine.onEndFrameObservable.add(() => window.dispatchEvent(new Event('apex-scene-rendered')));
 
-  camera.angularSensibilityX = 3500;
-  camera.angularSensibilityY = 3500;
+  // Pixels par radian : plus petit, la vue tourne plus vite (3500 donnait une impression de ralenti).
+  camera.angularSensibilityX = 1400;
+  camera.angularSensibilityY = 1400;
   // Recalculée à chaque image (cf. observer plus bas) : le pan doit suivre l'échelle du zoom.
   camera.panningSensibility = 40;
   camera.maxZ = 10000;

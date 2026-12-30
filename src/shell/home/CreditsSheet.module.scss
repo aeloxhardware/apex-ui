@@ -1,0 +1,82 @@
+@use '../../styles/apex-ui' as ui;
+@use '../fidele/metrics' as m;
+@use '../fidele/surfaces' as s;
+
+.sheet {
+  position: fixed;
+  top: calc(var(--home-top) + #{m.$sheet-gap});
+  right: m.$sheet-gap;
+  z-index: 1000;
+  max-height: calc(100% - var(--home-top) - var(--view-bottom) - 76px); // même bord du bas que la feuille de Prévisualisation
+
+  @include s.sheet;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.group {
+  @include s.group-title;
+}
+
+.note {
+  margin: 0;
+  color: ui.$ink;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.entry {
+  margin-top: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.license {
+  margin-left: 6px;
+  color: ui.$ink-strong;
+}
+
+.link {
+  margin-top: 2px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.flag {
+  margin-right: 5px;
+  font-family: 'Twemoji Country Flags', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  text-decoration: none;
+  cursor: default;
+
+  &:focus-visible {
+    outline: none;
+    border-radius: 3px;
+    box-shadow: ui.$focus-ring;
+  }
+}
+
+// Au doigt : la zone sensible déborde du drapeau, le texte ne bouge pas.
+.touch .flag {
+  position: relative;
+  margin: 0 -12px 0 -17px;
+  padding: 15px 17px;
+}
+
+.last {
+  margin-top: 14px;
+}

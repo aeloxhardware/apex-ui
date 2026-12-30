@@ -45,7 +45,7 @@
   border-radius: 6px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
+  cursor: default;
   user-select: none;
   transition: background-color 0.15s ease;
 
@@ -117,7 +117,7 @@
   border-radius: 5px;
   border: none;
   background: rgba(255, 255, 255, 0.08);
-  cursor: pointer;
+  cursor: default;
   position: relative;
   transition: all 0.15s ease;
 
@@ -164,7 +164,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: pointer;
+  cursor: default;
   transition: background-color 0.15s ease;
 
   &:hover {
@@ -446,7 +446,7 @@
   font-size: 11px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.7);
-  cursor: pointer;
+  cursor: default;
   user-select: none;
 
   &:hover {
@@ -494,7 +494,7 @@
 .precisionTrack {
   position: relative;
   height: 16px;
-  cursor: pointer;
+  cursor: default;
   touch-action: none;
   outline: none;
 

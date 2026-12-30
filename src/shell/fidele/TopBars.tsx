@@ -9,14 +9,13 @@ import styles from './TopBars.module.scss';
 
 export const MENUS = ['b.fichier', 'b.edition', 'b.affichage', 'b.calib', 'b.plus', 'b.aide'] as const;
 
-/** Rangée des menus : logo (Accueil), menus, actions rapides, nom du projet, sons. */
+/** Rangée des menus : menus, actions rapides, nom du projet, sons. */
 export const MenuRow: React.FC = () => {
   const { actions } = useCommands();
   const project = projectTitle(useProjectPath(), useProjectDirty());
   const muted = !actions['b.sons']?.active;
   return (
     <div className={styles.menuRow} data-apex-chrome-panel data-apex-tooltip="Menus d'Apex, actions rapides et nom du projet.">
-      <FnButton id="o.accueil" iconSize={18} />
       {MENUS.map((id) => (
         <FnButton key={id} id={id} text icon={false} look="menu" unmarked />
       ))}
@@ -51,13 +50,14 @@ export const TAB_GROUPS: readonly (readonly [id: string, space: string | null][]
 ];
 export const offered = (space: string | null) => space === null || TABS.some((tab) => tab.key === space);
 
-/** Rangée des espaces, avec les actions principales à droite : celle de l'espace courant est mise en valeur. */
+/** Rangée des espaces, Accueil (le logo) en tête, avec les actions principales à droite : celle de l'espace courant est mise en valeur. */
 export const TabsRow: React.FC<{ inPreview: boolean }> = ({ inPreview }) => (
   <div
     className={styles.tabsRow}
     data-apex-chrome-panel
     data-apex-tooltip="Barre d'onglets des espaces de travail d'Apex : cliquez un onglet pour changer d'espace."
   >
+    <FnButton id="o.accueil" iconSize={18} look="tab" />
     {TAB_GROUPS.map((group, index) => (
       <React.Fragment key={index}>
         {index > 0 && <Separator />}

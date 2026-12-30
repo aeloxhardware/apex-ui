@@ -5,24 +5,24 @@ import { FILAMENT_CHANGED_EVENT, getSelectedFilamentKey } from '@/utils/filament
 import { ModelHoverTooltip } from '@/components/ModelHoverTooltip';
 import { TextureEditorModal } from '@/components/TextureEditorModal';
 import { SliceModal } from '@/components/SliceModal';
-import { getSlicingMode, triangleSafetyThreshold } from '@/utils/slicingMode';
 import { SlicingProgressPanel } from '@/components/SlicingProgressPanel';
 import { sliceController } from '@/utils/sliceController';
 import { Viewport3D } from '@/components/Viewport3D';
 import { SpaceTransitionOverlay } from '@/components/SpaceTransitionOverlay';
 import { ParamsPanel } from '@/components/ParamsPanel';
-import { HomePanel } from '@/components/HomePanel';
 import { GCodePreview } from '@/components/GCodePreview';
 import { DitherOverlay } from '@/components/DitherOverlay';
 import { UnlayeredDetectedDialog } from '@/components/UnlayeredDetectedDialog';
 import { useGCodePreview } from '@/hooks/use-gcode-preview';
 import { AmsPanel } from '@/components/ams/AmsPanel';
+import { SpoolOutLayer } from '@/components/ams/SpoolOutLayer';
 import { markProjectDirty, saveProjectInteractive } from '@/utils/projectSave';
 import { setModelingSpace } from '@/utils/modelingSpace';
 import { readProfile } from '@/utils/printerProfiles';
 import { setActivePrinterNozzle } from '@/utils/aeolisNozzle';
 import { DEFAULT_PRINTER_NAME, DEFAULT_PRINTER_PROFILE, profileAxes } from '@/utils/machineProfile';
 import { emitApex, onApex } from '@/events/apexEvents';
+import { overThreshold, readPlate, useAssistantSlice } from '@/hooks/useAssistantSlice';
 import { ProjectOpenProgress } from '@/components/ProjectOpenProgress';
 import type { TabName } from '@/components/sidebarHooks';
 import { ShellHost } from '@/shell/ShellHost';
@@ -77,12 +77,11 @@ function useSliceFlow() {
     void sliceController.start();
   };
 
+  const assistantSlice = useAssistantSlice(handleConfirmSlice);
+
   const handleSlice = () => {
-    let triangles = 0;
-    const stop = onApex('apex-slice-models', (d) => { triangles = d.triangles ?? 0; });
-    emitApex('apex-request-slice-models'); // réponse synchrone de Viewport3D
-    stop();
-    if (triangles > triangleSafetyThreshold(getSlicingMode())) setIsSliceModalOpen(true);
+    assistantSlice.dismissWarning();
+    if (overThreshold(readPlate().triangles)) setIsSliceModalOpen(true);
     else handleConfirmSlice();
   };
 
@@ -98,7 +97,7 @@ function useSliceFlow() {
 
   return {
     isSliceModalOpen, setIsSliceModalOpen, isSlicingProgressOpen, setIsSlicingProgressOpen,
-    handleSlice, handleConfirmSlice, handleSlicingFinished,
+    dismissWarning: assistantSlice.dismissWarning, handleSlice, handleConfirmSlice, handleSlicingFinished,
   };
 }
 
@@ -178,6 +177,7 @@ const Index = () => {
     setActiveTab(tab === 'box' ? '3d-view' : tab);
     if (tab === 'params' || tab === 'home') {
       slice.setIsSliceModalOpen(false);
+      slice.dismissWarning();
       slice.setIsSlicingProgressOpen(false);
     }
   };
@@ -224,8 +224,8 @@ const Index = () => {
       </div>
 
       {activeTab === 'params' && <ParamsPanel />}
-      {activeTab === 'home' && <HomePanel />}
       {isDev && <AmsPanel />}
+      <SpoolOutLayer />
 
       {/* Rideau plein écran commun à tous les changements d'espace : monté en permanence, sinon il disparaîtrait
           pendant la transition qu'il est justement censé masquer. */}

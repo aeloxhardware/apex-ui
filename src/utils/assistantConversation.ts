@@ -21,6 +21,8 @@ export interface AssistantTurn {
   done: boolean;
   /** Message d'échec de cette réponse (`''` si elle a réussi). */
   failed: string;
+  /** L'Assistant a refusé cette demande par nature (vulgaire, dangereuse…). */
+  refused: boolean;
 }
 
 /** Place occupée par la conversation dans la fenêtre du modèle (en jetons) : pleine, elle ne peut plus être continuée. */
@@ -37,6 +39,8 @@ export interface AssistantState {
   step: AssistantLoadingStep | null;
   /** Raison de l'erreur quand `phase === 'error'`. */
   error: string;
+  /** Panne du modèle de texte signalée par le service (`''` sans panne) : le service tourne encore, mais ne répond plus. */
+  fault: string;
   mic: { level: number; paused: boolean; problem: string };
   /** Texte provisoire de l'utilisateur pendant qu'il parle. */
   partial: string;
@@ -60,6 +64,7 @@ export const initialAssistantState: AssistantState = {
   phase: 'off',
   step: null,
   error: '',
+  fault: '',
   mic: { level: 0, paused: false, problem: '' },
   partial: '',
   turns: [],
@@ -92,6 +97,10 @@ function applyReply(state: AssistantState, message: AssistantServerMessage): Ass
       return updateTurn(state, message.id, (t) => ({ ...t, display: t.display + message.text }));
     case 'reply_display':
       return updateTurn(state, message.id, (t) => ({ ...t, display: message.text }));
+    case 'error':
+      return message.where === 'llm' ? { ...state, fault: message.message } : state;
+    case 'refusal':
+      return updateTurn(state, message.id, (t) => ({ ...t, refused: true }));
     case 'reply_done':
       return updateTurn(state, message.id, (t) => ({ ...t, done: true, failed: message.error }));
     default:
@@ -113,7 +122,7 @@ function applyServer(state: AssistantState, message: AssistantServerMessage): As
         partial: '',
         turns: [
           ...state.turns,
-          { id: message.id, user: message.text, speech: '', speechDone: false, display: '', done: false, failed: '' },
+          { id: message.id, user: message.text, speech: '', speechDone: false, display: '', done: false, failed: '', refused: false },
         ],
       };
     case 'thinking':
@@ -165,6 +174,17 @@ export function assistantOrbLook(state: AssistantState): AssistantOrbLook {
   const last = state.turns[state.turns.length - 1];
   if (state.thinking || (last && !last.done)) return { kind: 'orb', state: 'reasoning' };
   return { kind: 'orb', state: 'idle' };
+}
+
+/** Réponse dont le dernier refus signale la sphère (elle vire au rose-rouge un instant quand il change), ou null. */
+export function lastRefusal(state: AssistantState): number | null {
+  const last = state.turns[state.turns.length - 1];
+  return last?.refused ? last.id : null;
+}
+
+/** L'Assistant est en panne : service arrêté, injoignable, ou modèle de texte qui ne répond plus. */
+export function assistantBroken(state: AssistantState): boolean {
+  return state.phase === 'error' || state.fault !== '';
 }
 
 /** Une conversation est affichée (au moins une prise de parole, ou une phrase en cours). */

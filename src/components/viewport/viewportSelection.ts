@@ -1,5 +1,6 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { askConfirm, deletionMessage } from '@/utils/confirmDialog';
 import * as BABYLON from 'babylonjs';
 import type { InspectableMaterial } from './viewportTypes';
 import { attachGizmoForTool, clearSelection, describeSubMeshes } from './viewportSelectionActions';
@@ -117,14 +118,13 @@ function setupPasteClipboard(st: ViewportState) {
 
 function setupDeleteSelection(st: ViewportState) {
   const { selectedMeshesRef } = st;
-  const deleteSelection = () => {
+  const deleteSelection = async () => {
     const selection = selectedMeshesRef.current;
     if (selection.size === 0) return;
-    let confirmed = true;
     if (selection.size > 1) {
-      confirmed = window.confirm(`Voulez-vous vraiment supprimer les ${selection.size} modèles sélectionnés ?`);
+      const message = deletionMessage(`les ${selection.size} modèles sélectionnés`);
+      if (!(await askConfirm({ title: 'Supprimer la sélection', message, confirmLabel: 'Supprimer' }))) return;
     }
-    if (!confirmed) return;
     removeModels(st, Array.from(selection));
   };
   Object.assign(st, { deleteSelection });

@@ -1,0 +1,27 @@
+@use '../../styles/apex-ui' as ui;
+
+// Texte des boutons aux mesures du thème : 12 px, encre claire. L'action principale est teintée comme « Découper le plateau »,
+// sans halo.
+.button.button {
+  color: ui.$ink-strong;
+  font-size: 12px;
+}
+
+.main.main {
+  &,
+  &:hover:not(:disabled) {
+    color: ui.$amber;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    box-shadow: ui.$focus-ring;
+  }
+}
+
+.danger.danger {
+  &,
+  &:hover:not(:disabled) {
+    color: #fb8a8a;
+  }
+}

@@ -2,7 +2,7 @@ import { openProjectOnPlate, PROJECT_FILE_EXT } from './projectOpen';
 import { singleFlight } from './singleFlight';
 
 /** Pose un projet sur le plateau ; un échec est écrit dans la console, jamais levé. */
-export async function openProjectBytes(bytes: Uint8Array, fileName: string, filePath: string | null) {
+async function openProjectBytes(bytes: Uint8Array, fileName: string, filePath: string | null) {
   try {
     const count = await openProjectOnPlate(bytes, fileName, filePath);
     if (count === 0) console.warn(`Aucun modèle dans « ${fileName} ».`);
@@ -13,7 +13,14 @@ export async function openProjectBytes(bytes: Uint8Array, fileName: string, file
 }
 
 /** Verrou unique : dès qu'un projet est en cours d'ouverture, tous les autres clics (carte, menu, import) sont ignorés. */
-export const projectGuard = singleFlight((job: () => Promise<void>) => job());
+const projectGuard = singleFlight((job: () => Promise<void>) => job());
+
+/** Ouvre un projet récent ; un fichier disparu entre-temps est signalé dans la console. */
+export const openRecentProject = (project: { name: string; path: string }) =>
+  void projectGuard(async () => {
+    const bytes = await window.apexDesktop?.readProject?.(project.path).catch(() => console.error('Projet introuvable.'));
+    if (bytes) await openProjectBytes(bytes, project.name, project.path);
+  });
 
 async function openPicked(file: File) {
   if (!PROJECT_FILE_EXT.test(file.name)) return console.warn('Choisissez un fichier .3mf.');

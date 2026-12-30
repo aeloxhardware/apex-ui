@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useAssistant, type AssistantControls } from '@/hooks/useAssistant';
 import { confirmUnloadPref, unloadOnClosePref } from '@/utils/assistantPrefs';
+import { useAssistantRecovery } from './useAssistantRecovery';
 
 export interface AssistantPanel {
   assistant: AssistantControls;
@@ -13,6 +14,8 @@ export interface AssistantPanel {
   unload: () => void;
   /** Ferme en gardant les modèles en mémoire (l'écoute est alors mise en pause). */
   keepLoaded: () => void;
+  /** En panne et sur le point d'être rechargé. */
+  recovering?: boolean;
 }
 
 /**
@@ -66,5 +69,7 @@ export function useAssistantPanel(): AssistantPanel {
     else openPanel();
   };
 
-  return { assistant, open, confirming, toggle, unload, keepLoaded };
+  const recovering = useAssistantRecovery(assistant, open);
+
+  return { assistant, open, confirming, toggle, unload, keepLoaded, recovering };
 }

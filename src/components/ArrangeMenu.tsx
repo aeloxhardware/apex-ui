@@ -86,6 +86,8 @@ const ArrangeMenuBody: React.FC<{ hasSelection: boolean; onRun: () => void }> = 
 
 /** Bouton « Auto-disposition » du ruban (Sidebar) et son menu, qui s'ouvre en dessous (« Menu Barre »). */
 interface ArrangeMenuProps {
+  /** Dessin qui remplace l'icône du bouton. */
+  art?: React.ReactNode;
   /** Le menu est ouvert : l'état vit dans la Sidebar, où le bouton est un outil exclusif comme les autres. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -94,7 +96,7 @@ interface ArrangeMenuProps {
 /** Écart entre le bas de la barre d'outils et le menu : le même que la boîte Déplacer / Pivoter / Échelle. */
 const MENU_GAP = 8;
 
-export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange }) => {
+export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange, art }) => {
   const portalRoot = usePortalRoot();
   const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -146,7 +148,7 @@ export const ArrangeMenu: React.FC<ArrangeMenuProps> = ({ open, onOpenChange }) 
         aria-label="Auto-disposition"
         {...tip(ARRANGE_BUTTON_TIP)}
       >
-        <RibbonIcon name="arrange" />
+        {art ?? <RibbonIcon name="arrange" />}
         <span>Disposer</span>
       </ApexButton>
       {open &&

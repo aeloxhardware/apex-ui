@@ -61,7 +61,7 @@ export const AmsAddSlot: React.FC<{
   /** Une bobine est en train d'être glissée : le « + » devient une poubelle (`near` : la bobine en est assez proche pour être attirée). */
   dragging: boolean;
   near: boolean;
-  buttonRef: React.RefObject<HTMLButtonElement>;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
 }> = ({ layout, onAdd, dragging, near, buttonRef }) => (
   <motion.div
     className={styles.addSlot}
@@ -73,6 +73,7 @@ export const AmsAddSlot: React.FC<{
     <button
       ref={buttonRef}
       type="button"
+      data-ams-trash=""
       className={clsx(styles.addSlotButton, dragging && styles.trash, near && styles.trashNear)}
       aria-label={dragging ? 'Retirer la bobine' : 'Ajouter un matériau'}
       {...(dragging ? bottomTip('Retirer', REMOVE_MATERIAL_TIP) : bottomTip('Ajouter un matériau', ADD_MATERIAL_TIP))}

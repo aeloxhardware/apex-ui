@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createLevels, type Levels } from '@/utils/assistantLevels';
 import { OrbModel } from './orbModel';
+import { stepThorns, thornPath } from './thorns';
 
 interface AudioOrbProps {
   size: number;
@@ -8,6 +9,8 @@ interface AudioOrbProps {
   getLevels: () => Levels;
   /** Sphère figée : dessinée une fois, sans rotation ni réaction à la voix (l'Assistant ne parle pas). */
   still?: boolean;
+  /** Demande refusée : la sphère se hérisse d'épines. */
+  thorny?: boolean;
 }
 
 /** Un écart de temps plus grand (fenêtre en arrière-plan) ne fait pas sauter l'animation. */
@@ -32,10 +35,12 @@ function paint(circles: SVGCircleElement[], hidden: Uint8Array, frame: Float32Ar
  * texte (CSS `color`), qui se déforme au rythme de la voix. Une boucle d'animation par sphère affichée ; en mouvement
  * réduit elle ne tourne pas mais réagit toujours à la voix.
  */
-export const AudioOrb: React.FC<AudioOrbProps> = ({ size, getLevels, still = false }) => {
+export const AudioOrb: React.FC<AudioOrbProps> = ({ size, getLevels, still = false, thorny = false }) => {
   const svg = useRef<SVGSVGElement>(null);
   const levels = useRef(getLevels);
   levels.current = getLevels;
+  const bristling = useRef(thorny);
+  bristling.current = thorny;
 
   useEffect(() => {
     const root = svg.current;
@@ -49,13 +54,18 @@ export const AudioOrb: React.FC<AudioOrbProps> = ({ size, getLevels, still = fal
       paint(circles, hidden, model.frame);
       return () => root.replaceChildren();
     }
+    const spikes = root.appendChild(document.createElementNS(SVG_NS, 'path'));
     let last = performance.now();
     let frame = 0;
     const tick = (now: number) => {
       const dt = Math.min(Math.max(now - last, 0), MAX_GAP_MS);
       last = now;
-      model.step(dt, levels.current());
+      const heard = levels.current();
+      model.thorns = stepThorns(model.thorns, bristling.current, dt);
+      model.step(dt, heard);
       paint(circles, hidden, model.frame);
+      const timeS = reduced ? 0 : now / 1000;
+      spikes.setAttribute('d', thornPath({ frame: model.frame, centre: size / 2, strength: model.thorns, timeS, energy: heard.energy }));
       frame = requestAnimationFrame(tick);
     };
     tick(last);

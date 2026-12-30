@@ -51,6 +51,9 @@ export function updateAmsEntries(update: (list: AmsEntry[]) => AmsEntry[]): void
   listeners.forEach((l) => l(entries));
 }
 
+/** Identifiants des bobines, dans l'ordre de leurs numéros. */
+export const amsOrder = (): string[] => entries.map((e) => e.id);
+
 export function useAmsEntries(): AmsEntry[] {
   const [list, setList] = useState(entries);
   useEffect(() => {

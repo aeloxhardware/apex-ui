@@ -1,19 +1,23 @@
 // Issu de la découpe de l'ancien useLayoutEffect de Viewport3D.tsx : le texte des instructions est
 // conservé ; les variables partagées entre morceaux passent par `st` (viewportState.ts).
+import { onApex } from '@/events/apexEvents';
 import { markViewportReady } from '@/utils/viewportReadiness';
 import { setupViewportModelStash } from './viewportModelStash';
 import { setupViewportHeatField } from './viewportHeatField';
 import { setupViewportSliceZoom } from './viewportSliceZoom';
+import { setupViewportRegions } from './viewportRegions';
+import { setupViewportScan } from './viewportScan';
+import { setupViewportSpool } from './viewportSpool';
 import { setupViewportTetPreview } from './viewportTetPreview';
 import type { ViewportState } from './viewportState';
 
 function setupOnRenderPause(st: ViewportState) {
   const { canvas, engine, scene } = st;
   st.renderPaused = false;
-  const onRenderPause = (e: Event) => {
-    st.renderPaused = !!(e as CustomEvent<{ paused: boolean }>).detail?.paused;
-  };
-  window.addEventListener('apex-render-pause', onRenderPause);
+  const offRenderPause = onApex('apex-render-pause', ({ paused }) => {
+    st.renderPaused = paused;
+  });
+  scene.onDisposeObservable.addOnce(offRenderPause);
 
   const handleResize = () => {
     engine.resize();
@@ -30,7 +34,7 @@ function setupOnRenderPause(st: ViewportState) {
   resizeObserver.observe(canvas);
   if (canvas.parentElement) resizeObserver.observe(canvas.parentElement);
 
-  Object.assign(st, { onRenderPause, handleResize, resizeObserver });
+  Object.assign(st, { handleResize, resizeObserver });
 }
 
 function setupOnShutdown3d(st: ViewportState) {
@@ -101,6 +105,9 @@ export function setupViewportLifecycle(st: ViewportState) {
   setupViewportTetPreview(st); // animation du maillage tétraédrique pendant le tranchage
   setupViewportSliceZoom(st); // zoom cinématique au lancement du tranchage
   setupViewportHeatField(st); // diffusion de la chaleur sur la surface des modèles (étape « field »)
+  setupViewportRegions(st); // régions colorées du dernier tranchage
+  setupViewportSpool(st); // bobine de l'AMS lancée sur le plateau
+  setupViewportScan(st); // modèles examinés par l'Assistant en promenade
   // Dernier : les modèles du plateau mis en réserve par le montage précédent reviennent sur une scène complète.
   setupViewportModelStash(st);
 }

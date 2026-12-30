@@ -1,0 +1,150 @@
+@use '../../styles/apex-ui' as ui;
+
+// Avertissement de découpe : une case de plus en haut de la fenêtre de l'Assistant, avec le fond et l'ombre de ses
+// commandes latérales (SideControls). Rien ne clignote : une onde et un reflet lents (WCAG 2.3.1).
+
+$inset: 6px;
+$arc: 47.5px - $inset; // arc intérieur de la pilule (cf. SideControls.module.scss)
+
+.extension {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin: $inset $inset 0;
+  border-radius: $arc $arc 4px 4px;
+  background: ui.$surface;
+  box-shadow: ui.$element-shadow;
+}
+
+.body {
+  padding: 10px 20px;
+  color: ui.$ink-strong;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// Anneau de visée : un arc ambre qui tourne autour du triangle, et un second en sens inverse.
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: ui.$amber;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    border-top-color: ui.$amber;
+    border-bottom-color: rgba(245, 158, 11, 0.35);
+    animation: spin 2.8s cubic-bezier(0.6, 0.15, 0.4, 0.85) infinite;
+  }
+
+  &::after {
+    inset: 4px;
+    border-top-color: ui.$ink-faint;
+    border-bottom-color: transparent;
+    animation: spin 4.2s linear infinite reverse;
+  }
+}
+
+.title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: ui.$amber;
+}
+
+.facts {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: ui.$ink;
+}
+
+.gauge {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0;
+
+  span {
+    flex: 1;
+    height: 4px;
+    border-radius: 1px;
+    background: ui.$surface-hover;
+    // Une onde parcourt la jauge de gauche à droite.
+    animation: wave 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 30ms);
+  }
+
+  span[data-over='true'] {
+    background: ui.$amber;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  }
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.question {
+  flex: 1;
+  font-size: 12.5px;
+}
+
+// Trait de lumière qui parcourt le bas de la case, à la jonction avec la conversation.
+.beam {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, ui.$amber 45%, #fff 50%, ui.$amber 55%, transparent);
+  animation: travel 2.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wave {
+  0%,
+  30%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  15% {
+    transform: scaleY(2.1);
+  }
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring::before,
+  .ring::after,
+  .gauge span,
+  .beam {
+    animation: none;
+  }
+}

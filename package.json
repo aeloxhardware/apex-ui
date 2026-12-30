@@ -1,7 +1,7 @@
 {
   "name": "vite_react_shadcn_ts",
   "version": "0.2.4",
-  "apexVersion": "alpha-0.2.4.2.0.1.0.479",
+  "apexVersion": "alpha-0.2.4.5.0.4.3.603",
   "packageManager": "pnpm@10.28.0",
   "apexUpdate": {
     "repo": "aeloxhardware/apex",
@@ -40,6 +40,8 @@
     "quality:update": "node scripts/check-quality.cjs --update",
     "quality:report": "node scripts/check-quality.cjs --report",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "splash:orb": "node scripts/bundle-splash-orb.cjs",
+    "check:curtain": "node scripts/run-electron.cjs scripts/check-curtain.cjs",
     "check:photosensitivity": "electron scripts/check-photosensitivity.cjs"
   },
   "dependencies": {

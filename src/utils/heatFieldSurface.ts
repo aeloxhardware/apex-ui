@@ -1,7 +1,7 @@
 // Champ de chaleur (Element Ardor, étape « field ») reporté sur la surface des modèles (viewport/viewportHeatField.ts) :
-// à chaque sommet, l'ordre d'impression (valeur du champ normalisée) et la direction de diffusion (gradient), interpolés
-// depuis l'échantillon du moteur. Le shader de surface en tire les flèches : aucune géométrie ajoutée. Logique pure,
-// testée sans Babylon. Repère : (x, y, z)_moteur → (x, z + dy, y)_scène, comme les tétraèdres.
+// en un point, l'ordre d'impression (valeur du champ normalisée) et la direction de diffusion (gradient), interpolés
+// depuis l'échantillon du moteur. heatArrows.ts en tire les flèches du shader de surface. Logique pure, testée sans
+// Babylon. Repère : (x, y, z)_moteur → (x, z + dy, y)_scène, comme les tétraèdres.
 
 type Vec3 = [number, number, number];
 
@@ -45,6 +45,9 @@ interface GridShape {
   dims: Vec3;
 }
 
+/** Cellules par échantillon, au plus : un échantillon plat (volume nul) donnait des cellules minuscules et 6 Go. */
+const MAX_CELLS_PER_SAMPLE = 8;
+
 /** Grille couvrant les points : cellule de ~1,5 fois l'espacement moyen des échantillons. */
 function gridShape(pos: Float32Array): GridShape {
   const count = pos.length / 3;
@@ -56,8 +59,10 @@ function gridShape(pos: Float32Array): GridShape {
     max[i % 3] = Math.max(max[i % 3] ?? 0, at(pos, i));
   }
   const volume = Math.max(1e-9, (max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2]));
-  const cell = Math.max(1e-3, Math.cbrt(volume / count) * 1.5);
-  const dims = [0, 1, 2].map((a) => Math.floor(((max[a] ?? 0) - (min[a] ?? 0)) / cell) + 1) as Vec3;
+  let cell = Math.max(1e-3, Math.cbrt(volume / count) * 1.5);
+  const dimsFor = (size: number) => [0, 1, 2].map((a) => Math.floor(((max[a] ?? 0) - (min[a] ?? 0)) / size) + 1) as Vec3;
+  let dims = dimsFor(cell);
+  while (dims[0] * dims[1] * dims[2] > Math.max(MAX_CELLS_PER_SAMPLE * count, MAX_CELLS_PER_SAMPLE)) dims = dimsFor((cell *= 1.5));
   return { cell, origin: min, dims };
 }
 
@@ -91,8 +96,9 @@ interface Accumulator {
 }
 
 /**
- * Index spatial de l'échantillon : grille dense (indices rangés à plat par cellule), interpolation par inverse du carré
- * de la distance sur les cellules voisines. Tableaux typés seulement : des centaines de milliers de sommets en environ
+ * Index spatial de l'échantillon : grille dense (indices rangés à plat par cellule), interpolation par inverse de la
+ * distance à la puissance 4 sur les cellules voisines (au carré, trop étalée, les flèches s'écartaient deux fois plus du
+ * champ du moteur). Tableaux typés seulement : des centaines de milliers de sommets en environ
  * une seconde (Benchy, 677 000 sommets : 1,4 s).
  */
 export class HeatFieldIndex {
@@ -139,7 +145,7 @@ export class HeatFieldIndex {
       const dx = at(this.pos, k) - p[0];
       const dy = at(this.pos, k + 1) - p[1];
       const dz = at(this.pos, k + 2) - p[2];
-      const weight = 1 / (dx * dx + dy * dy + dz * dz + 1e-6);
+      const weight = 1 / ((dx * dx + dy * dy + dz * dz) ** 2 + 1e-6);
       acc.weight += weight;
       acc.value += at(this.value, k / 3) * weight;
       acc.grad[0] += at(this.grad, k) * weight;
@@ -156,17 +162,14 @@ export class HeatFieldIndex {
     const len = Math.hypot(...acc.grad) || 1;
     return { order: (acc.value / acc.weight - this.low) / this.span, grad: [acc.grad[0] / len, acc.grad[1] / len, acc.grad[2] / len] };
   }
-}
 
-/** Attributs par sommet d'une surface (positions scène, xyz) : ordre d'impression et direction de diffusion unitaire. */
-export function heatSurfaceAttributes(positions: Float32Array, field: HeatFieldIndex): { order: Float32Array; grad: Float32Array } {
-  const count = Math.floor(positions.length / 3);
-  const order = new Float32Array(count);
-  const grad = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const hit = field.at([positions[i * 3] ?? 0, positions[i * 3 + 1] ?? 0, positions[i * 3 + 2] ?? 0]);
-    order[i] = hit ? Math.min(1, Math.max(0, hit.order)) : 1;
-    if (hit) grad.set(hit.grad, i * 3);
+  /** Ordre d'impression (0 à 1) de chaque point (positions scène, xyz) ; hors champ : imprimé en dernier. */
+  orders(positions: Float32Array): Float32Array {
+    const out = new Float32Array(Math.floor(positions.length / 3));
+    for (let i = 0; i < out.length; i++) {
+      const hit = this.at([at(positions, i * 3), at(positions, i * 3 + 1), at(positions, i * 3 + 2)]);
+      out[i] = hit ? Math.min(1, Math.max(0, hit.order)) : 1;
+    }
+    return out;
   }
-  return { order, grad };
 }

@@ -1,5 +1,6 @@
 @use '../../styles/apex-ui' as ui;
 @use './metrics' as m;
+@use './surfaces' as s;
 
 .dock {
   position: fixed;
@@ -7,16 +8,8 @@
   left: 0;
   bottom: var(--view-bottom);
   z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  width: var(--dock-width);
-  background: m.$dock;
-  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.35);
-  color: ui.$ink-strong;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  pointer-events: auto;
+
+  @include s.dock;
 }
 
 .section {

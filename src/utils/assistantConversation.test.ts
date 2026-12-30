@@ -9,6 +9,7 @@ import {
   contextWindow,
   conversationStarted,
   initialAssistantState,
+  lastRefusal,
   loadingLabel,
   type AssistantAction,
   type AssistantState,
@@ -55,6 +56,17 @@ describe('assistantReducer : démarrage', () => {
 });
 
 describe('assistantReducer : une réponse', () => {
+  it('un refus marque sa réponse, et seulement tant qu’elle est la dernière pour la sphère', () => {
+    const asked = run([...READY, server({ type: 'transcript_final', id: 1, text: 'a' })]);
+    expect(lastRefusal(asked)).toBeNull();
+    const refused = run([server({ type: 'refusal', id: 1 })], asked);
+    expect(refused.turns[0]?.refused).toBe(true);
+    expect(lastRefusal(refused)).toBe(1);
+    const next = run([server({ type: 'transcript_final', id: 2, text: 'b' })], refused);
+    expect(next.turns.map((t) => t.refused)).toEqual([true, false]);
+    expect(lastRefusal(next)).toBeNull();
+  });
+
   it('construit un tour : question, phrase dite, texte écrit en morceaux, fin', () => {
     const s = run([
       ...READY,
@@ -78,6 +90,7 @@ describe('assistantReducer : une réponse', () => {
         display: 'Aelox Hardware.',
         done: true,
         failed: '',
+        refused: false,
       },
     ]);
   });

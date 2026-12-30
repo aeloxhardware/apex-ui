@@ -62,13 +62,13 @@ function buildCard() {
   close.type = 'button';
   close.textContent = '×';
   close.setAttribute('aria-label', 'Masquer');
-  close.style.cssText = 'position:absolute;z-index:1;top:2px;right:6px;border:0;background:none;color:#fff;font-size:16px;cursor:pointer;';
+  close.style.cssText = 'position:absolute;z-index:1;top:2px;right:6px;border:0;background:none;color:#fff;font-size:16px;cursor: default;';
   const remove = document.createElement('button');
   remove.type = 'button';
   remove.textContent = "Supprimer les contours en l'air";
   remove.setAttribute('data-apex-tooltip', "Retire du G-code les contours imprimés dans l'air et affiche le résultat ; le fichier d'origine n'est pas modifié, une copie est enregistrée à l'export.");
   remove.style.cssText = [
-    'position:relative;display:block;width:100%;margin-top:10px;padding:7px 10px;cursor:pointer;color:#fff;font:inherit;font-weight:600;',
+    'position:relative;display:block;width:100%;margin-top:10px;padding:7px 10px;cursor: default;color:#fff;font:inherit;font-weight:600;',
     'background:rgba(255,255,255,0.14);border:0;border-radius:9px;',
   ].join('');
   remove.addEventListener('click', () => window.dispatchEvent(new CustomEvent(AIR_CONTOURS_REMOVE_EVENT)));

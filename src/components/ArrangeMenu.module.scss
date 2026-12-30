@@ -21,7 +21,7 @@
   font-size: 13px; // texte agrandi (10,7 px dans le style commun)
   justify-content: space-between;
   gap: 12px;
-  cursor: pointer;
+  cursor: default;
 }
 
 // Bouton « Organiser », en bas du menu (même style que le bouton d'action de Paramètres).
@@ -34,7 +34,7 @@
   background: rgba(245, 158, 11, 0.18);
   border: none;
   border-radius: 10px;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s;
 
   &:hover {
@@ -61,7 +61,7 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: transparent;
-  cursor: pointer;
+  cursor: default;
   transition: background 0.15s ease, border-color 0.15s ease;
 
   &:checked {

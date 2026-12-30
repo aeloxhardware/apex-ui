@@ -1,5 +1,6 @@
 import * as BABYLON from 'babylonjs';
 import { describe, expect, it } from 'vitest';
+import { SPOOL_MESH_PREFIX } from './spoolMesh';
 import { uiPickPredicate } from './viewportPointer';
 import type { ViewportState } from './viewportState';
 
@@ -40,6 +41,13 @@ describe('uiPickPredicate', () => {
   it('ne prend pas le plateau du thème Fidèle pour un modèle', () => {
     const { engine, model, pickCenter } = setup();
     model.name = 'flatPlate';
+    expect(pickCenter()?.hit).toBe(false);
+    engine.dispose();
+  });
+
+  it('ne prend pas une bobine tombée de l’AMS pour un modèle', () => {
+    const { engine, model, pickCenter } = setup();
+    model.name = `${SPOOL_MESH_PREFIX}-ams-1`;
     expect(pickCenter()?.hit).toBe(false);
     engine.dispose();
   });

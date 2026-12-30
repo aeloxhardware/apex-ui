@@ -74,7 +74,7 @@ $glass-bg-home: rgba(214, 226, 255, 0.3); // filtre clair dans l'Accueil (data-a
   font-size: 10.7px;
   text-align: left;
   color: rgba(255, 255, 255, 0.85);
-  cursor: pointer;
+  cursor: default;
   user-select: none;
   box-shadow: none;
   // Retour au repos lent et amorti : balayer le menu à la souris laisse une traîne fluide.

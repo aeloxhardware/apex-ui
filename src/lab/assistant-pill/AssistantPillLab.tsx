@@ -10,6 +10,7 @@ import { SCENARIOS, toAction, type ScenarioName } from './scenarios';
 /**
  * Banc d'essai de la pilule de l'Assistant : fond neutre + le vrai composant du coin.
  *  - `?mock=ready|conversation|loading|micoff|error|confirm|closed` : scénario simulé, rejoué à l'ouverture de la page ;
+ *  - `?side=left` : au coin inférieur gauche, comme dans l'application ;
  *  - `?live` : branché sur le vrai service (à lancer à la main : `assistant_service.py`, port 8765) ; un clic sur la sphère ouvre.
  */
 const noop = () => undefined;
@@ -25,7 +26,7 @@ function fakeSpectrum(speaking: boolean): readonly number[] {
   });
 }
 
-function MockCorner({ scenario }: { scenario: ScenarioName }) {
+function MockCorner({ scenario, side }: { scenario: ScenarioName; side: 'left' | 'right' }) {
   const def = SCENARIOS[scenario];
   const [state, dispatch] = useReducer(assistantReducer, initialAssistantState);
   useEffect(() => {
@@ -56,21 +57,27 @@ function MockCorner({ scenario }: { scenario: ScenarioName }) {
     }),
     [state, def],
   );
-  return <AssistantCorner panel={panel} />;
+  return <AssistantCorner panel={panel} side={side} />;
 }
 
 export default function AssistantPillLab() {
   const params = new URLSearchParams(window.location.search);
   const box = Number(params.get('box'));
-  // `?box=<px>` : simule la boîte de tranchage dont le bas est à cette ordonnée (l'Assistant doit se réduire).
+  // `?box=<px>` : simule la boîte de tranchage dont le bas est à cette ordonnée (l'Assistant doit se ranger à côté).
   useEffect(() => {
-    if (box > 0) emitApex('apex-slicing-box', { bottom: box, viewport: window.innerHeight });
+    if (box > 0)
+      emitApex('apex-slicing-box', {
+        bottom: box,
+        left: window.innerWidth - 400,
+        viewport: window.innerHeight,
+        screenWidth: window.innerWidth,
+      });
   }, [box]);
   const mock = params.get('mock');
   const scenario = mock && mock in SCENARIOS ? (mock as ScenarioName) : null;
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse at 30% 20%, #2a3550 0%, #0e1422 60%, #070a12 100%)' }}>
-      {scenario ? <MockCorner scenario={scenario} /> : <CornerGlassCircle />}
+      {scenario ? <MockCorner scenario={scenario} side={params.get('side') === 'left' ? 'left' : 'right'} /> : <CornerGlassCircle />}
     </div>
   );
 }

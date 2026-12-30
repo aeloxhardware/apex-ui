@@ -1,0 +1,42 @@
+@use '../../styles/apex-ui' as ui;
+
+// Secours de l'Assistant quand il a planté, au même coin que lui.
+
+.crashed {
+  position: fixed;
+  z-index: 1000;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 448px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 48px;
+  background: rgba(14, 18, 30, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  &[data-side='left'] {
+    left: 12px;
+  }
+
+  &[data-side='right'] {
+    right: 12px;
+  }
+}
+
+// Sphère rouge : dégradé simple, immobile.
+.sphere {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9bb0, #ff2558 45%, #6b0a22);
+  box-shadow: 0 0 18px rgba(255, 37, 88, 0.55);
+}
+
+.text {
+  margin: 0;
+  color: ui.$ink-strong;
+  font-size: 12.5px;
+  line-height: 1.4;
+}

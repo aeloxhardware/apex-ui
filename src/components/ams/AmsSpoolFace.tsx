@@ -15,7 +15,7 @@ export interface GhostSpool {
 export const AmsSpoolFace: React.FC<GhostSpool> = ({ entry, profile }) => (
   <>
     <AmsSpool color={entry.color} finish={profile?.finish ?? null} />
-    <span className={styles.material} style={{ color: labelColor(entry.color) }}>
+    <span className={styles.material} data-ams-label="" style={{ color: labelColor(entry.color) }}>
       {profile?.type ?? ''}
     </span>
   </>

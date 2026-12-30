@@ -30,7 +30,7 @@ function format(value: number, digits: number) {
 }
 
 /** Remplace (ou ajoute) le mot `letter` dans la partie commande d'une ligne, commentaire préservé. */
-function setWord(line: string, letter: string, value: string) {
+export function setWord(line: string, letter: string, value: string) {
   const semi = line.indexOf(';');
   let code = semi >= 0 ? line.slice(0, semi) : line;
   const comment = semi >= 0 ? line.slice(semi) : '';

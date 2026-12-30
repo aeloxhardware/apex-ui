@@ -11,19 +11,79 @@
 
 .menu {
   position: fixed;
+  display: flex;
+  flex-direction: column;
   min-width: 220px;
   max-width: 360px;
   max-height: calc(100vh - 16px);
-  padding: 6px;
-  overflow-y: auto;
-  scrollbar-width: thin;
   color: ui.$ink-strong;
   font-size: 12px;
   font-weight: 500;
-  background: m.$menu;
+  background: rgb(24, 28, 37); // opaque : il recouvre les titres des rangées du haut
   border-radius: ui.$radius-control;
   box-shadow: ui.$glass-shadow;
   pointer-events: auto;
+}
+
+// Place du bouton d'origine, en tête du panneau (en pied quand le menu monte).
+.titleRoom {
+  flex: none;
+}
+
+.up {
+  flex-direction: column-reverse;
+}
+
+.list {
+  min-height: 0;
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+// Le menu se déploie depuis son accroche (retraits `--from-*` posés par MenuHost) ; la marge négative finale laisse
+// passer l'ombre portée. Un simple découpage qui s'ouvre : aucun flash.
+.unfold {
+  animation: unfold 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes unfold {
+  from {
+    clip-path: inset(var(--from-top) var(--from-right) var(--from-bottom) var(--from-left) round 6px);
+  }
+
+  to {
+    clip-path: inset(-48px round 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unfold {
+    animation: none;
+  }
+}
+
+.title {
+  position: fixed;
+  display: flex;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: auto;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  // Ni surbrillance ni contour : le bouton prend la couleur sombre du menu qui l'entoure.
+  @at-root .title.title.title > button[aria-label] {
+    background: transparent;
+    border-color: transparent;
+    outline: 0;
+    box-shadow: none;
+  }
 }
 
 .item {
@@ -40,7 +100,7 @@
   border: 0;
   border-radius: 6px;
   outline: 0;
-  cursor: pointer;
+  cursor: default;
 
   &:hover,
   &:focus-visible {

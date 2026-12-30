@@ -60,14 +60,17 @@ $fade-length: 56px;
 .overflowing {
   --apex-fade: #{$fade-length};
 
-  &:hover {
+  // `.open` : une bobine est sortie, son emplacement reste visible.
+  &:hover,
+  &.open {
     width: var(--w-expanded);
     --apex-fade: 0px;
   }
 }
 
 // Plus de 12 filaments : le bout reste estompé même au survol (la partie basse ouvre tous les filaments).
-.overflowing.truncated:hover {
+.overflowing.truncated:hover,
+.overflowing.truncated.open {
   --apex-fade: #{$fade-length};
 }
 
@@ -87,7 +90,7 @@ $fade-length: 56px;
   min-width: 0;
   background: rgba(0, 0, 0, 0.28);
   border-top: 1px solid rgba(255, 255, 255, 0.16);
-  cursor: pointer;
+  cursor: default;
   transition: background 0.2s;
 
   &:hover {
@@ -135,7 +138,7 @@ $fade-length: 56px;
   justify-content: center;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 12px;
+  font-size: var(--ams-label, 12px); // réglée par SpoolOutLayer sur la bobine qu'on tient
   font-weight: 700;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -167,6 +170,18 @@ $fade-length: 56px;
 
   &:active {
     cursor: grabbing;
+  }
+}
+
+// La bobine reparaît dans son emplacement (durée : RETURN_MS, spoolTrips.ts).
+.returning {
+  animation: spoolReturn 0.42s $ease both;
+}
+
+@keyframes spoolReturn {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
   }
 }
 
@@ -263,7 +278,7 @@ $fade-length: 56px;
   outline: none;
   background: transparent;
   color: #fff;
-  cursor: pointer;
+  cursor: default;
   opacity: 0.85;
   transition: opacity 0.15s, transform 0.15s;
 
@@ -313,7 +328,7 @@ $fade-length: 56px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   outline: none;
   color: #fff;
-  cursor: pointer;
+  cursor: default;
   transition: opacity 0.15s, transform 0.15s;
 
   svg {

@@ -1,26 +1,15 @@
 @use '../../styles/apex-ui' as ui;
 @use './metrics' as m;
+@use './surfaces' as s;
 
 .sheet {
   position: fixed;
   top: calc(#{m.$menu-row} + #{m.$tabs-row} + 10px);
   right: m.$sheet-gap;
   z-index: 1000;
-  width: m.$sheet-width;
-  max-height: calc(100vh - #{m.$menu-row} - #{m.$tabs-row} - var(--view-bottom) - 76px); // l'Assistant garde le coin du bas
-  padding: 10px 12px;
-  overflow: hidden auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  color: ui.$ink-strong;
-  font-size: 12px;
-  font-weight: 500;
-  background: m.$sheet;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: ui.$radius-control;
-  box-shadow: ui.$element-shadow;
-  pointer-events: auto;
+  max-height: calc(100% - #{m.$menu-row} - #{m.$tabs-row} - var(--view-bottom) - 76px); // l’Assistant garde le coin du bas ; 100 % : la zone sans barre de titre ni bandeau
+
+  @include s.sheet;
 }
 
 // L'Édition a des rangées de quatre champs : elle ne tient pas dans la largeur de la légende.
@@ -77,7 +66,7 @@
   gap: 8px;
   align-items: center;
   height: 22px;
-  cursor: pointer;
+  cursor: default;
 }
 
 .typeName {
@@ -93,19 +82,7 @@
 }
 
 .group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px 0 4px;
-  font-size: 12px;
-  font-weight: 600;
-
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.14);
-  }
+  @include s.group-title;
 }
 
 .waiting {

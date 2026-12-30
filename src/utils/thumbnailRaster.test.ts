@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { rasterTriangles } from './thumbnailRaster';
-import type { FlatTriangle } from './threeMfThumbnail';
+import { rasterTriangles, type FlatTriangle } from './thumbnailRaster';
 
 const tri = (points: FlatTriangle['points'], z: number, shade: number): FlatTriangle => ({
   points,
   shade,
-  depth: z,
   z: [z, z, z],
 });
 const alphaAt = (px: Uint8ClampedArray, w: number, x: number, y: number) => px[(y * w + x) * 4 + 3];

@@ -57,6 +57,8 @@ export interface ViewportState {
   gridStandardPlane: GridStandardPlane | null;
   GRID_ALIGNED_VIEW: Record<"XZ" | "XY" | "YZ", { alpha: number; beta: number; }>;
   gridTmpLocal: BABYLON.Vector3;
+  /** Point sous le curseur que vise le zoom molette en cours (perspective). */
+  zoomPoint: BABYLON.Vector3 | null;
   onCanvasWheel: (event: WheelEvent) => void;
   modelingActive: boolean;
   zoomTowardCursorObserver: BABYLON.Observer<BABYLON.Scene>;
@@ -447,6 +449,7 @@ export interface ViewportState {
   offArrange: () => void;
   offNewProject: () => void;
   offCut: () => void;
+  offAssistant: () => void;
   offTetPreview: () => void;
   /** Début (performance.now) de l'animation des tétraèdres en cours, null sans animation. */
   tetPreviewStart: number | null;
@@ -457,14 +460,18 @@ export interface ViewportState {
   /** Plateau à la forme du profil (thème Fidèle) au lieu du disque de verre, cf. viewportFlatPlate.ts. */
   flatPlate: boolean;
   onPlateModeChanged: (modeling: boolean) => void;
+  /** Hauteur (mm) où un plateau est dessiné par rapport au plateau actif au repos, cf. plateLift.ts. */
+  plateHeightOf: (slot: number) => number;
+  /** Bobines de l'AMS tombées sur le plateau, cf. viewportSpool.ts : un décor, absent de `modelsRef`. */
+  droppedSpools: Set<BABYLON.AbstractMesh>;
   updatePlateActionVisibility: () => void;
   /** Le pointeur est sur le maillage animé (le bandeau du bas porte son texte). */
   tetPreviewHovered: boolean;
   offHeatField: () => void;
   offSliceZoom: () => void;
+  offRegions: () => void;
   offModelStash: () => void;
   renderPaused: boolean;
-  onRenderPause: (e: Event) => void;
   handleResize: () => void;
   resizeFrame: number;
   resizeObserver: ResizeObserver;
@@ -477,5 +484,5 @@ export type ViewportHost = Pick<ViewportState, 'canvas' | 'engineRef' | 'sceneRe
 
 /** État partagé entre les morceaux d'initialisation : l'hôte au départ, le reste rempli au fil des morceaux. */
 export function createViewportState(host: ViewportHost): ViewportState {
-  return { ...host } as ViewportState;
+  return { ...host, droppedSpools: new Set() } as unknown as ViewportState;
 }

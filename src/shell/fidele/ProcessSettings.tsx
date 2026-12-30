@@ -16,6 +16,7 @@ import {
   type EngineSetting,
 } from '@/utils/engineSettings';
 import { activeCountText, pageAtLevel, settingOf, stateNote, type Level, type Setting, type SettingsPage } from './catalogue';
+import { soonMark } from './FnButton';
 import { groupKey, useFoldedGroups } from './foldedGroups';
 import styles from './ProcessSettings.module.scss';
 
@@ -97,7 +98,10 @@ const SettingRow: React.FC<{ id: string; onOpenPatterns: () => void }> = ({ id, 
   const help = engine ? tooltipOf(engine).desc : [setting.help, stateNote(setting)].filter(Boolean).join(' · ');
   return (
     <CustomTooltip content={setting.name} description={help}>
-      <div className={clsx(styles.row, engine ? styles.acting : styles.waiting, setting.kind === 'block' && styles.block)}>
+      <div
+        data-apex-soon={soonMark(setting, !engine)}
+        className={clsx(styles.row, engine ? styles.acting : styles.waiting, setting.kind === 'block' && styles.block)}
+      >
         <span className={styles.label}>{setting.name}</span>
         {engine ? (
           <EngineControl setting={engine} label={setting.name} onOpenPatterns={onOpenPatterns} />

@@ -60,3 +60,7 @@ export function amsLayout(count: number, m: AmsMetrics): AmsLayout {
     overflowing,
   };
 }
+
+/** Emplacement le plus proche de `x`, d'après les centres des emplacements ; 0 s'il n'y en a aucun. */
+export const nearestSlot = (centers: readonly number[], x: number): number =>
+  centers.reduce((best, c, i) => (Math.abs(c - x) < Math.abs((centers[best] ?? Infinity) - x) ? i : best), 0);

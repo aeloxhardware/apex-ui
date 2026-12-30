@@ -17,6 +17,17 @@ describe('cotes du thème Fidèle', () => {
     expect(fideleInsets('developer', { width: 1440, height: 900 }, false)).toEqual({ top: 78, right: 0, bottom: 28, left: 0 });
   });
 
+  it('garde les mêmes bords à l’Accueil et en Prévisualisation', () => {
+    for (const [width, height] of [
+      [1440, 900],
+      [1280, 720],
+    ] as const) {
+      for (const folded of [false, true]) {
+        expect(fideleInsets('home', { width, height }, folded)).toEqual(fideleInsets('layers', { width, height }, folded));
+      }
+    }
+  });
+
   it('suit les tailles choisies à la souris', () => {
     const view = { width: 1440, height: 900 };
     expect(fideleInsets('layers', view, false, { dock: 420, band: 300 })).toMatchObject({ bottom: 328, left: 420 });

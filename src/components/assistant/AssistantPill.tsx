@@ -10,6 +10,7 @@ import {
   ASSISTANT_UNLOAD_NO_TIP,
   ASSISTANT_UNLOAD_YES_TIP,
 } from '@/utils/assistantTooltips';
+import { ASSISTANT_FAULT_TEXT } from '@/utils/assistantRecovery';
 import { AssistantComposer } from './AssistantComposer';
 import { AssistantConversation } from './AssistantConversation';
 import { SideControls } from './SideControls';
@@ -21,7 +22,17 @@ interface AssistantPillProps {
   confirming: boolean;
   onUnload: () => void;
   onKeepLoaded: () => void;
+  /** En panne et sur le point d'être rechargé : on demande de patienter. */
+  recovering?: boolean | undefined;
 }
+
+const Recovering: React.FC = () => (
+  <div className={styles.failure}>
+    <p className={styles.error} role="alert">
+      {ASSISTANT_FAULT_TEXT}
+    </p>
+  </div>
+);
 
 const Loading: React.FC<{ label: string }> = ({ label }) => (
   <div className={styles.centered}>
@@ -66,9 +77,10 @@ const Confirmation: React.FC<{ onUnload: () => void; onKeep: () => void }> = ({ 
  * Contenu de la pilule de l'Assistant (à gauche de la sphère) : chargement des modèles, erreur, confirmation du
  * déchargement, ou la conversation avec ses commandes. « Micro en panne » s'affiche en rouge au-dessus des commandes.
  */
-export const AssistantPill: React.FC<AssistantPillProps> = ({ assistant, confirming, onUnload, onKeepLoaded }) => {
+export const AssistantPill: React.FC<AssistantPillProps> = ({ assistant, confirming, onUnload, onKeepLoaded, recovering = false }) => {
   const { state } = assistant;
   if (confirming) return <Confirmation onUnload={onUnload} onKeep={onKeepLoaded} />;
+  if (recovering) return <Recovering />;
   if (state.phase === 'error') return <Failure message={state.error} onRetry={() => void assistant.start()} />;
   if (state.phase !== 'ready') return <Loading label={loadingLabel(state.step)} />;
   const started = conversationStarted(state);

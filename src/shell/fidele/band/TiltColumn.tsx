@@ -28,7 +28,6 @@ export const TiltColumn = memo(({ model, seek }: { model: BandModel; seek: (inde
         </li>
       ))}
     </ul>
-    <p className={styles.note}>Régions du moteur : non transmises pour l'instant.</p>
   </section>
 ));
 TiltColumn.displayName = 'TiltColumn';

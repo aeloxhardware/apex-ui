@@ -17,7 +17,7 @@ export const METRICS = {
   narrow: 1300,
 } as const;
 
-/** Place prise à la vue 3D par les panneaux fixes, selon l'espace. Dev n'a que les rangées et la barre d'aide. */
+/** Place prise par les panneaux fixes, selon l'espace. L'Accueil a une bande en bas, comme la Prévisualisation ; Dev n'a que les rangées et la barre d'aide. */
 export function fideleInsets(
   tab: WorkspaceTab,
   view: { width: number; height: number },
@@ -32,7 +32,7 @@ export function fideleInsets(
   return {
     top,
     right: 0,
-    bottom: METRICS.helpRow + (tab === 'layers' ? band : 0),
+    bottom: METRICS.helpRow + (tab === 'layers' || tab === 'home' ? band : 0),
     left: clampPanelSize('dock', sizes.dock ?? dock, view.width),
   };
 }

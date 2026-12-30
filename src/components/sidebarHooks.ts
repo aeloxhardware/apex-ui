@@ -1,6 +1,6 @@
 import type React from 'react';
 import { useEffect } from 'react';
-import { MODEL_FILE_EXT, importModelsOneByOne } from '@/utils/importModels';
+import { MODEL_FILE_EXT, importModelsOneByOne, pickAndImportModels } from '@/utils/importModels';
 import { GCODE_FILE_EXT } from '@/hooks/use-gcode-preview';
 import { getStartPage } from '@/utils/startPagePrefs';
 
@@ -131,6 +131,20 @@ function useFileDropRouting({ activeTab, isPreviewActive, isModeling, enterPrevi
   }, [isPreviewActive, isModeling, activeTab]);
 }
 
+/** Ouvre l'espace demandé par l'Assistant et rend la phrase à dire. */
+function openSpace(o: StartEvents, space: string): string {
+  if (space === 'preview') {
+    if (!o.isPreviewActive) o.enterPreview();
+    return 'J’ouvre la Prévisualisation.';
+  }
+  if (space === 'modeling') {
+    o.handleTopTabClick('settings');
+    return 'J’ouvre la Modélisation.';
+  }
+  o.handleTopTabClick(space === 'settings' ? 'params' : 'box');
+  return space === 'settings' ? 'J’ouvre les Paramètres.' : 'J’ouvre la Préparation.';
+}
+
 /** Événements qui déclenchent une bascule : page de démarrage, G-code produit par le moteur, fichier déposé. */
 export function useSpaceEntryEvents(o: StartEvents) {
   useStartPage(o);
@@ -147,5 +161,10 @@ export function useSpaceEntryEvents(o: StartEvents) {
   });
   // Accueil : « Nouveau projet » et l'import d'un projet ouvrent Préparation par le même chemin que son onglet.
   useEffect(() => onApex('apex-go-prepare', () => o.handleTopTabClick('box')));
+  // L'Assistant change d'espace comme un clic sur l'onglet.
+  useEffect(() =>
+    onApex('apex-assistant-space', ({ space, reply }) => reply(openSpace(o, space))),
+  );
+  useEffect(() => onApex('apex-pick-models', pickAndImportModels), []);
   useFileDropRouting(o);
 }

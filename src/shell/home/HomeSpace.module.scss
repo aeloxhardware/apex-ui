@@ -1,0 +1,53 @@
+@use '../fidele/surfaces' as s;
+
+// L'Accueil occupe les mêmes places que la Prévisualisation : panneau de gauche, bande du bas, feuille de droite. Le thème donne
+// `--home-top`, `--dock-width` et `--view-bottom` ; le projet choisi prend ce qui reste.
+// `data-intro` : `waiting` (le logo joue son animation, seul à l'écran), `flying` (il rejoint sa place), `done`.
+.home {
+  display: contents;
+}
+
+// Pendant l'intro, tout est déjà à sa place (l'emplacement du logo s'y mesure), mais invisible jusqu'à l'envol du logo.
+.piece {
+  transition: opacity 0.45s ease;
+
+  .home[data-intro='waiting'] & {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.band {
+  @include s.band-place;
+}
+
+// Fond animé : plein écran pendant l'intro, puis au centre seulement, à la place de la vue 3D.
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  .home[data-intro='done'] & {
+    clip-path: inset(var(--home-top) 0 var(--view-bottom) var(--dock-width));
+  }
+}
+
+.shift {
+  position: absolute;
+  inset: 0;
+
+  .home:not([data-intro='waiting']) & {
+    transform: translate(var(--shift-x), var(--shift-y));
+  }
+
+  .home[data-intro='flying'] & {
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    transition: none;
+  }
+}

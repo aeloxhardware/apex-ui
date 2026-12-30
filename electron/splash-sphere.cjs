@@ -1,6 +1,6 @@
 'use strict';
-// Sphère d'anneaux de l'écran de démarrage : une fenêtre transparente, sans souris, posée par-dessus le splash
-// (splash-rings.html) pour qu'elle déborde entière de la carte, qui la couperait.
+// Sphère de l'Assistant sur l'écran de démarrage : une fenêtre transparente, sans souris, posée par-dessus le splash
+// (splash-orb.html) pour qu'elle déborde entière de la carte, qui la couperait.
 // Elle suit le splash (glisser), n'apparaît qu'avec lui et se ferme avec lui.
 const path = require('path');
 const { BrowserWindow } = require('electron');
@@ -30,7 +30,7 @@ function createSphere(splash, { protect = true } = {}) {
   win.setIgnoreMouseEvents(true);
   // Exclue de la capture du bureau, comme le splash : sinon le verre réfracterait la sphère par-dessus lui.
   if (protect) win.setContentProtection(true);
-  win.loadFile(path.join(__dirname, 'splash-rings.html'));
+  win.loadFile(path.join(__dirname, 'splash-orb.html'));
   const follow = () => { if (!win.isDestroyed()) win.setBounds(place()); };
   splash.on('move', follow);
   splash.once('closed', () => { if (!win.isDestroyed()) win.close(); });

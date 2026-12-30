@@ -1,0 +1,77 @@
+// Matières des panneaux fixes du thème, partagées par Préparation, Prévisualisation et l'Accueil : une seule écriture, donc
+// les mêmes bords et le même aspect d'un espace à l'autre. Chaque panneau ajoute sa place (`position`, `top`…).
+@use '../../styles/apex-ui' as ui;
+@use './metrics' as m;
+
+/// Panneau fixe de gauche : il va jusqu'aux bords, une ombre d'un pixel le sépare de la vue.
+@mixin dock {
+  display: flex;
+  flex-direction: column;
+  width: var(--dock-width);
+  background: m.$dock;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.35);
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: auto;
+}
+
+/// Feuille posée sur la vue, à droite.
+@mixin sheet {
+  width: m.$sheet-width;
+  padding: 10px 12px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  background: m.$sheet;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$element-shadow;
+  pointer-events: auto;
+}
+
+/// Bande du bas, sur toute la largeur.
+@mixin band-place {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: m.$help-row;
+  height: calc(var(--view-bottom) - #{m.$help-row});
+  z-index: 1001;
+  box-shadow: 0 -1px 0 m.$line;
+  pointer-events: auto;
+}
+
+@mixin band {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 8px 14px;
+  background: #22262e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: ui.$ink-strong;
+}
+
+/// Titre de groupe suivi d'un trait.
+@mixin group-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
