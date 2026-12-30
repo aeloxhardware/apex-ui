@@ -17,6 +17,10 @@ const SOUND_FILES = {
   cancelAbort: './sounds/cancel-abort.mp3',
   // Musique jouee une fois le logo de demarrage passe (voir startIntroMusic).
   introMusic: './sounds/intro-music.m4a',
+  // Syntheses vocales : chacune lue une fois, a l'arrivee sur son ecran (voir playVoice).
+  voiceWelcome: './sounds/voice-welcome.mp3',
+  voiceOptions: './sounds/voice-options.mp3',
+  voiceProgress: './sounds/voice-progress.mp3',
 };
 
 // Suivi des sons actuellement en train de jouer, pour pouvoir laisser le
@@ -42,7 +46,7 @@ function playSound(name) {
   // Toujours defini : audio.play().catch(stopTracking) plus bas en depend.
   let stopTracking = () => {};
   // La musique (~2 min) est EXCLUE du blocage de fermeture : seuls les sons d'interface courts doivent finir.
-  if (name !== 'introMusic') {
+  if (name !== 'introMusic' && !name.startsWith('voice')) {
     activeSounds.add(audio);
     stopTracking = () => activeSounds.delete(audio);
     audio.addEventListener('ended', stopTracking, { once: true });
@@ -93,7 +97,31 @@ function primeScreenAnimations(screen) {
   });
 }
 
+const SCREEN_VOICES = { welcome: 'voiceWelcome', options: 'voiceOptions', progress: 'voiceProgress' };
+const MUSIC_DUCKED_VOLUME = 0.25;
+const playedVoices = new Set();
+let voiceAudio = null;
+
+// La musique baisse le temps de la voix, pour qu'on l'entende.
+function setMusicVolume(volume) {
+  if (introMusicAudio) introMusicAudio.volume = volume;
+}
+
+function playVoice(screenName) {
+  const name = SCREEN_VOICES[screenName];
+  if (!name || playedVoices.has(name)) return;
+  playedVoices.add(name);
+  voiceAudio?.pause();
+  const audio = playSound(name);
+  voiceAudio = audio;
+  setMusicVolume(MUSIC_DUCKED_VOLUME);
+  audio.addEventListener('ended', () => {
+    if (voiceAudio === audio) setMusicVolume(1);
+  });
+}
+
 function showScreen(name) {
+  playVoice(name);
   for (const screen of screens) {
     const isTarget = screen.dataset.screen === name;
     screen.dataset.active = String(isTarget);
@@ -153,6 +181,8 @@ function playIntro() {
   // Rejouer depuis le debut (bouton dev) ne doit pas superposer deux musiques.
   introTimers.forEach(clearTimeout);
   introMusicAudio?.pause();
+  voiceAudio?.pause();
+  playedVoices.clear();
   showScreen('intro');
   introTimers = [
     setTimeout(startIntroMusic, SCREEN_INTRO_DURATION_MS - MUSIC_LEAD_MS),

@@ -97,21 +97,36 @@ if (container) {
   // rendu interne - sans ca, ni l'animation continue du mesh ni les
   // mises a jour d'uniforms (setUniforms plus bas, pilotees par le son)
   // n'ont d'effet visible puisque rien ne se redessine.
-  const mount = new ShaderMount(
-    container,
-    meshGradientFragmentShader,
-    {
-      u_colors: colors,
-      u_colorsCount: colors.length,
-      u_distortion: 0.35,
-      u_swirl: 0.25,
-      u_grainMixer: 0,
-      u_grainOverlay: 0,
-      u_scale: 1,
-    },
-    undefined,
-    0.5,
-  );
+  // Sans WebGL (machine virtuelle, pilote absent ou bloque), ShaderMount leve APRES avoir pose son canevas et avant
+  // de le dimensionner : il restait un bloc blanc de 300 x 150. On le retire et le fond uni de .windowSurface suffit.
+  const removeCanvas = () => container.replaceChildren();
+  let mount;
+  try {
+    mount = new ShaderMount(
+      container,
+      meshGradientFragmentShader,
+      {
+        u_colors: colors,
+        u_colorsCount: colors.length,
+        u_distortion: 0.35,
+        u_swirl: 0.25,
+        u_grainMixer: 0,
+        u_grainOverlay: 0,
+        u_scale: 1,
+      },
+      undefined,
+      0.5,
+    );
+  } catch (error) {
+    console.warn('[apex] fond anime indisponible :', error.message);
+    removeCanvas();
+  }
+  // Contexte perdu en cours de route (GPU reinitialise) : meme repli.
+  let lost = false;
+  container.querySelector('canvas')?.addEventListener('webglcontextlost', () => {
+    lost = true;
+    removeCanvas();
+  });
 
   // Boucle qui remonte les niveaux audio vers les uniforms du shader : la
   // musique/les sons UI modulent la distorsion organique (u_distortion) et
@@ -120,6 +135,7 @@ if (container) {
   // desormais l'intensite de cette distorsion de facon plus marquee (voir
   // les plages elargies ci-dessous).
   function updateFromAudio() {
+    if (lost) return;
     // Verre natif actif : le fond meshique est masque, inutile de le calculer (WebGL + analyse audio) : on le demonte.
     if (document.documentElement.classList.contains('glass')) {
       mount.dispose?.();
@@ -133,5 +149,5 @@ if (container) {
     });
     requestAnimationFrame(updateFromAudio);
   }
-  requestAnimationFrame(updateFromAudio);
+  if (mount) requestAnimationFrame(updateFromAudio);
 }

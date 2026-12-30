@@ -2,9 +2,21 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.5.1.1.1.626`**
+**Version actuelle : `alpha-0.2.4.5.1.1.1.628`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.5.1.1.1.628 — 2026-12-30
+
+Aucun changement de code : commit et push du travail resté non commité (moteur Python embarqué dans l’application Windows alpha, voix de l’installateur, versions 617 à 627). Demande : « Commit et push tout ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
+
+## alpha-0.2.4.5.1.1.1.627 — 2026-12-30
+
+Aucun changement de code : application de bureau Electron relancée sur le serveur Vite (port 8936). Demande : « encore ».
+
+**Niveau monté : Builds** (relance, sans code). **Pas plus haut** : rien corrigé ni ajouté. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
 
 ## alpha-0.2.4.5.1.1.1.626 — 2026-12-30
 

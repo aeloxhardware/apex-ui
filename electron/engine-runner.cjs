@@ -19,12 +19,24 @@ function engineDir() {
   return candidates.find((dir) => fs.existsSync(path.join(dir, 'main.py'))) ?? candidates[1];
 }
 
+/** Moteur empaqueté sous Windows (ADR 0009) : `resources/engine/` avec son Python embarqué et ses sources. Le dossier de
+ * travail est le dossier temporaire : le moteur y écrit (TetGen) et l'application peut être en lecture seule. */
+function bundledCommand(packagedExe) {
+  if (!packagedExe) return null;
+  const root = path.dirname(packagedExe);
+  const python = path.join(root, 'python', 'python.exe');
+  if (!fs.existsSync(python)) return null;
+  return { command: python, args: ['-B', '-u', '-X', 'utf8', path.join(root, 'main.py')], cwd: os.tmpdir(), root };
+}
+
 /**
  * Commande du moteur. Aujourd'hui `python main.py` (environnement `.venv` du moteur s'il existe) ;
  * dans une version publiée ce sera un exécutable natif sans Python (RULES §5.1) : seul cet endroit changera.
  */
 function engineCommand(packagedExe) {
   if (packagedExe && fs.existsSync(packagedExe)) return { command: packagedExe, args: [], cwd: path.dirname(packagedExe) };
+  const bundled = bundledCommand(packagedExe);
+  if (bundled) return bundled;
   const dir = engineDir();
   const venv = process.platform === 'win32'
     ? path.join(dir, '.venv', 'Scripts', 'python.exe')
@@ -46,9 +58,9 @@ function nativeLibDir(dir) {
 }
 
 /** Le moteur est toujours lancé avec son noyau C++ (décision de l'utilisateur, 2026-10-27). */
-function childEnv(cwd) {
+function childEnv(root) {
   const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', APEX_USE_CPP: '1' };
-  const lib = cwd ? nativeLibDir(cwd) : null;
+  const lib = root ? nativeLibDir(root) : null;
   if (lib) env.APEX_CPP_LIB_DIR = lib;
   return env;
 }
@@ -59,13 +71,13 @@ let nativeChecked = null;
  * Vérifie une fois que le noyau natif est bien chargé ET activé dans le moteur. Sans cela, le moteur
  * tranche en Python sans le dire : on refuse plutôt que de produire un résultat par un autre chemin.
  */
-function requireNative({ command, args, cwd }) {
+function requireNative({ command, args, cwd, root = cwd }) {
   if (nativeChecked) return nativeChecked;
   nativeChecked = new Promise((resolve, reject) => {
     const code = "import sys; sys.path.insert(0, '.'); from core import _cpp; print('NATIVE' if _cpp.available() else 'OFF:' + str(_cpp.load_error()))";
     const py = args.length ? [command, ['-c', code]] : null;  // exécutable natif livré : le noyau y est intégré
     if (!py) return resolve(true);
-    execFile(py[0], py[1], { cwd, env: childEnv(cwd), windowsHide: true }, (err, stdout, stderr) => {
+    execFile(py[0], py[1], { cwd, env: childEnv(root), windowsHide: true }, (err, stdout, stderr) => {
       const out = String(stdout).trim();
       if (!err && out === 'NATIVE') return resolve(true);
       nativeChecked = null;  // on réessaie au prochain tranchage (le module a pu être construit entre-temps)
@@ -91,13 +103,13 @@ function killTree(child) {
  * celles d'un autre algorithme que le chemin par défaut (R-026) ; la réponse porte alors `algorithm`.
  */
 function listSteps(packagedExe, algorithm) {
-  const { command, args, cwd } = engineCommand(packagedExe);
+  const { command, args, cwd, root = cwd } = engineCommand(packagedExe);
   if (algorithm !== undefined && algorithm !== null && !/^[a-z0-9-]+$/.test(String(algorithm))) {
     return Promise.reject(new Error('Algorithme invalide.'));
   }
   const extra = algorithm ? ['--algorithm', String(algorithm)] : [];
   return new Promise((resolve, reject) => {
-    execFile(command, [...args, 'steps', ...extra], { cwd, env: childEnv(cwd), windowsHide: true, maxBuffer: 1 << 20 }, (err, stdout) => {
+    execFile(command, [...args, 'steps', ...extra], { cwd, env: childEnv(root), windowsHide: true, maxBuffer: 1 << 20 }, (err, stdout) => {
       if (err) return reject(new Error(`Le moteur n'a pas pu lister ses étapes : ${err.message}`));
       try { resolve(JSON.parse(stdout.trim().split(/\r?\n/).pop())); } catch { reject(new Error('Liste des étapes illisible.')); }
     });
@@ -168,7 +180,7 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
     throw new Error('Requête de tranchage invalide.');
   }
   const engine = engineCommand(packagedExe);
-  const { command, args, cwd } = engine;
+  const { command, args, cwd, root = cwd } = engine;
   await requireNative(engine);
   const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'apex-slice-'));
   const state = { child: null, cancelled: false };
@@ -191,7 +203,7 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
     const { stdout, stderr, code, tail } = await new Promise((resolve, reject) => {
       // stdin fermé : le moteur n'a rien à demander (exécution entièrement automatique).
       const child = spawn(command, [...args, 'slice', '--request', requestFile], {
-        cwd, env: childEnv(cwd), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+        cwd, env: childEnv(root), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
       });
       state.child = child;
       let out = '';
@@ -237,4 +249,4 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
   }
 }
 
-module.exports = { runSlice, cancelSlice, listSteps };
+module.exports = { runSlice, cancelSlice, listSteps, bundledCommand };
