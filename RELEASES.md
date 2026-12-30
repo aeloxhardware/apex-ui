@@ -2,9 +2,15 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.5.0.4.3.603`**
+**Version actuelle : `alpha-0.2.4.5.0.4.3.604`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.5.0.4.3.604 — 2026-12-30
+
+Aucun changement de code : commit et push de tout le travail de l’interface resté non commité (versions 480 à 603, contrats 21 à 33 du moteur). Le commit `aa4ea29` porte le numéro 602 dans son titre, son contenu est la version 603. Demande : « commit et push tout ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction. `apex/VERSION` et `VERSIONS.md` non mis à jour (dépôt absent).
 
 ## alpha-0.2.4.5.0.4.3.603 — 2026-12-30
 
