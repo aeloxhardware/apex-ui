@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ApexButton } from '@/components/apex-ui';
+import clsx from 'clsx';
+import { ApexButton, ApexCheckbox, ApexTextField } from '@/components/apex-ui';
+import { bottomTip } from '@/components/edit-node/bottomTooltip';
 import { emitApex, onApex } from '@/events/apexEvents';
 import { LayoutGrid, SpaceModel } from '@/lib/icons';
-import { FnButton } from './FnButton';
-import { stateNote } from './catalogue';
+import { fnOf, stateNote } from './catalogue';
 import styles from './SettingsDock.module.scss';
 import { usePlates } from '@/utils/plates';
+import { useUnprintable } from './useModelState';
 
 /** Modèles du plateau et sélection, tenus à jour par la vue 3D. */
 export function usePlateObjects() {
@@ -28,31 +30,58 @@ export function usePlateObjects() {
   return { names, selected };
 }
 
+const search = fnOf('l.cherche');
+const printableFn = fnOf('l.imprimable');
+
+const ObjectRow: React.FC<{ name: string; selected: boolean; printable: boolean }> = ({ name, selected, printable }) => (
+  <div className={styles.line}>
+    <ApexButton
+      className={clsx(styles.object, !printable && styles.excluded)}
+      aria-pressed={selected}
+      onClick={(e) => emitApex('apex-select-model', { name, additive: e.ctrlKey })}
+      {...bottomTip(name, 'Sélectionne l’objet ; avec Ctrl, l’ajoute à la sélection ou l’en retire.')}
+    >
+      <SpaceModel size={16} aria-hidden />
+      <span>{name}</span>
+    </ApexButton>
+    <span className={styles.printable} {...bottomTip(printableFn.name, printableFn.help)}>
+      <ApexCheckbox
+        checked={printable}
+        aria-label={`${printableFn.name} : ${name}`}
+        onChange={(e) => emitApex('apex-set-printable', { name, printable: e.target.checked })}
+      />
+    </span>
+  </div>
+);
+
 /** Réglages « Par objet » : liste des objets du plateau ; leurs réglages propres attendent le moteur. */
 export const ObjectList: React.FC<ReturnType<typeof usePlateObjects>> = ({ names, selected }) => {
   const plates = usePlates();
+  const unprintable = useUnprintable();
+  const [query, setQuery] = useState('');
+  const wanted = query.trim().toLocaleLowerCase('fr');
+  const shown = names.filter((name) => name.toLocaleLowerCase('fr').includes(wanted));
+  const note =
+    names.length === 0 ? 'Aucun objet sur le plateau.' : `Les objets suivent les réglages globaux. ${stateNote({ state: 'I' })}.`;
   return (
     <>
       <div className={styles.line}>
         <span className={styles.treeRoot}>
           <LayoutGrid size={16} aria-hidden /> Plaque {plates.slots.indexOf(plates.active) + 1}
         </span>
-        <FnButton id="l.cherche" />
       </div>
-      {names.map((name) => (
-        <ApexButton
-          key={name}
-          className={styles.object}
-          aria-pressed={selected.includes(name)}
-          onClick={(e) => emitApex('apex-select-model', { name, additive: e.ctrlKey })}
-        >
-          <SpaceModel size={16} aria-hidden />
-          <span>{name}</span>
-        </ApexButton>
+      <ApexTextField
+        className={styles.search}
+        value={query}
+        placeholder={search.name}
+        aria-label={search.name}
+        onChange={(e) => setQuery(e.target.value)}
+        {...bottomTip(search.name, search.help)}
+      />
+      {shown.map((name) => (
+        <ObjectRow key={name} name={name} selected={selected.includes(name)} printable={!unprintable.includes(name)} />
       ))}
-      <p className={styles.note}>
-        {names.length === 0 ? 'Aucun objet sur le plateau.' : `Les objets suivent les réglages globaux. ${stateNote({ state: 'I' })}.`}
-      </p>
+      <p className={styles.note}>{names.length > 0 && shown.length === 0 ? 'Aucun objet de ce nom.' : note}</p>
     </>
   );
 };

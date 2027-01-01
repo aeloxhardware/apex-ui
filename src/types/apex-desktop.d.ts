@@ -153,6 +153,8 @@ declare global {
     readProject?(path: string): Promise<Uint8Array>;
     /** Actions sur un projet de la liste (refusent tout chemin hors du répertoire dédié). */
     revealProject?(path: string): Promise<void>;
+    /** Ouvre le dossier des réglages d'Apex dans l'explorateur. */
+    openConfigFolder?(): Promise<string>;
     /** Met le projet à la corbeille du système (récupérable). */
     trashProject?(path: string): Promise<void>;
     duplicateProject?(path: string): Promise<{ path: string }>;

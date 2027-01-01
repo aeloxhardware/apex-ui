@@ -279,7 +279,7 @@ ipcMain.handle('apex:convert-gcode', (event, request) =>
 
 // Tranchage par le moteur (contrat C2/C3) : sous-processus, voir electron/engine-runner.cjs. L'exécutable
 // natif du moteur sera livré dans les ressources (resources/engine/apex-engine.exe) ; en développement,
-// `python main.py` du dépôt voisin `slicer_engine`.
+// `python main.py` du dépôt voisin `apex-engine`.
 const packagedEngineExe = () =>
   app.isPackaged ? path.join(process.resourcesPath, 'engine', `apex-engine${process.platform === 'win32' ? '.exe' : ''}`) : null;
 ipcMain.handle('apex:slice-steps', (_event, algorithm) => engineRunner.listSteps(packagedEngineExe(), algorithm));
@@ -379,6 +379,8 @@ const STAMPED = /^(.*?)(_\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2})?\.3mf$/i;
 const safeBase = (name) => String(name ?? '').replace(/[^\p{L}\p{N} _.-]/gu, '_').trim().slice(0, 80);
 const nowStamp = () => new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
 ipcMain.handle('apex:project-reveal', (_event, file) => shell.showItemInFolder(projectFile(file)));
+// « Afficher le dossier de configuration » : celui d'apex-settings.json.
+ipcMain.handle('apex:config-folder', () => shell.openPath(app.getPath('userData')));
 // Corbeille du système (récupérable) ; si elle est indisponible, suppression directe : le projet doit disparaître.
 ipcMain.handle('apex:project-trash', async (_event, file) => {
   const target = projectFile(file);

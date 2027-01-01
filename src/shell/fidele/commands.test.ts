@@ -5,7 +5,11 @@ import type { CommandContext } from './commands';
 vi.stubGlobal('window', Object.assign(new EventTarget(), {}));
 vi.stubGlobal('__APEX_VERSION__', 'alpha-test');
 vi.mock('@/utils/openProjectFile', () => ({ pickAndOpenProject: vi.fn() }));
-vi.mock('@/utils/importModels', () => ({ pickAndImportModels: vi.fn() }));
+vi.mock('@/utils/importModels', () => ({
+  pickAndImportModels: vi.fn(),
+  pickAndImportOtherFormats: vi.fn(),
+  pickAndImportArchive: vi.fn(),
+}));
 const { buildActions } = await import('./commands');
 const { fnOf, FUNCTIONS } = await import('./catalogue');
 
@@ -31,11 +35,14 @@ const context = (current: WorkspaceTab, over: Partial<CommandContext> = {}): Com
   previewTab: { current: 'coloration', set: vi.fn() },
   openPrinters: vi.fn(),
   removeLastFilament: null,
+  dialogs: { open: null, show: vi.fn() },
+  layout: { leftOpen: true, toggleLeft: vi.fn(), reset: vi.fn(), showSettings: vi.fn() },
+  models: { selected: ['a.stl'], unprintable: [], layingFace: false, viewModes: new Set() },
   ...over,
 });
 
 /** Commandes portées par un autre élément qu'un bouton du catalogue (AMS, gizmo, bande de lecture, légende, arbre). */
-const ELSEWHERE = /^(s\.(ams|filplus)|w\.cube|z\.|y\.(mode|conf|angle|long)|l\.|b\.assistant|f\.recent1)/;
+const ELSEWHERE = /^(s\.(ams|filplus)|w\.cube|z\.|y\.(mode|conf|angle|long|inter)|l\.|b\.assistant|f\.recent1)/;
 
 describe('commandes du thème Fidèle', () => {
   it('donne un effet, un menu ou une raison à chaque commande annoncée comme active', () => {
@@ -62,6 +69,20 @@ describe('commandes du thème Fidèle', () => {
     const actions = buildActions(context('box', { exportBlocked: 'Aucun G-code', hasModels: false }));
     expect(actions['a.export']?.off).toBe('Aucun G-code');
     expect(actions['a.trancher']?.off).toMatch(/Importez/);
+  });
+
+  it('les outils d’objet demandent une sélection, dans Préparation', () => {
+    const none = { selected: [], unprintable: [], layingFace: false, viewModes: new Set<never>() };
+    expect(buildActions(context('box', { models: none }))['t.divobj']?.off).toMatch(/Sélectionnez/);
+    expect(buildActions(context('layers'))['t.divobj']?.off).toMatch(/Préparation/);
+    expect(buildActions(context('box'))['t.divobj']?.off).toBeNull();
+  });
+
+  it('« Imprimable » est allumé tant qu’un modèle choisi est tranché', () => {
+    const models = { selected: ['a.stl', 'b.stl'], unprintable: ['a.stl'], layingFace: false, viewModes: new Set<never>() };
+    expect(buildActions(context('box', { models }))['l.imprimable']?.active).toBe(true);
+    const all = { ...models, unprintable: ['a.stl', 'b.stl'] };
+    expect(buildActions(context('box', { models: all }))['l.imprimable']?.active).toBe(false);
   });
 
   it('un onglet ferme la page du thème, et seul l’affiché est allumé', () => {

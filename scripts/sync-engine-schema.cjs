@@ -6,9 +6,10 @@
 // Le moteur reste la source : `src/generated/` ne s'édite jamais à la main.
 const fs = require('node:fs');
 const path = require('node:path');
+const { engineDir } = require('../electron/engine-dir.cjs');
 
 const root = path.join(__dirname, '..');
-const engineSchema = path.join(process.env.APEX_ENGINE_DIR || path.join(root, '..', 'slicer_engine'), 'config', 'params.schema.json');
+const engineSchema = path.join(engineDir(), 'config', 'params.schema.json');
 const outDir = path.join(root, 'src', 'generated');
 const schemaCopy = path.join(outDir, 'params.schema.json');
 const typesFile = path.join(outDir, 'params.schema.ts');

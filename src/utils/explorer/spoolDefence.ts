@@ -14,14 +14,14 @@ const HASTE_S = 0.12;
 const STEP_S = 1 / 120;
 
 /** Instant où il l'abat, ou `null` si elle ne le menace pas d'ici `until` : elle passe au large, ou elle s'éloigne déjà. */
-export function interceptTime(toss: Toss, me: Point, until: number): number | null {
+export function interceptTime(toss: Toss, me: Point, until: number, { danger, safe } = { danger: DANGER, safe: SAFE }): number | null {
   const far = (t: number) => ((p) => Math.hypot(p.x - me.x, p.y - me.y))(tossAt(toss, t));
   let reached = Infinity;
   let coming = false;
   for (let t = 0; t <= until; t += STEP_S) {
     const d = far(t);
-    if (d < SAFE) reached = Math.min(reached, t);
-    if (t > 0 && d < DANGER && d < far(t - STEP_S)) coming = true;
+    if (d < safe) reached = Math.min(reached, t);
+    if (t > 0 && d < danger && d < far(t - STEP_S)) coming = true;
   }
   return coming ? Math.min(until, Math.max(HASTE_S, reached)) : null;
 }

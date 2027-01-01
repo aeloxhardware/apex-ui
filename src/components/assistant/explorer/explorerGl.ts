@@ -1,34 +1,60 @@
 /** Rendu WebGL2 de l'Assistant sorti de sa bulle, dans un petit calque qui le suit. Un seul passage, sans texture. */
 import { ORB_DROPS } from '@/utils/orbFluid';
+import { BANDS, type Band, type Puff } from '@/utils/explorer/engineAgony';
+import { fleshAt, type HumanFrame } from '@/utils/explorer/human/human';
+import type { Ribbon } from '@/utils/explorer/rainbowJet';
+import type { Coin } from '@/utils/explorer/coinShower';
+import type { Loose } from '@/utils/explorer/jettison';
+import type { Teardown } from '@/utils/explorer/engineTeardown';
 import type { Vec3 } from '@/utils/explorer/explorerGaze';
 import { CANNON_LEAN, CANNON_TILT, cannonDots, sprout } from './explorerCannon';
-import { DOTS_FRAGMENT, DOTS_VERTEX, FLAME_FRAGMENT, PART_DOTS_FRAGMENT, PART_DOTS_VERTEX, PART_VERTEX } from './explorerShaders';
+import { createCoinPainter } from './explorerCoins';
+import { jetDots } from './explorerJet';
+import { linkProgram, upload, type Gl, type Program } from './explorerProgram';
+import { createHumanPainter } from './explorerHumanGl';
+import { createRainbowPainter } from './explorerRainbow';
+import { createPuffPainter } from './explorerPuffs';
+import { createShieldPainter, type ShieldFrame } from './explorerShield';
 import {
+  DOTS_FRAGMENT,
+  DOTS_VERTEX,
+  FLAME_FRAGMENT,
+  JET_VERTEX,
+  PART_DOTS_FRAGMENT,
+  PART_DOTS_VERTEX,
+  PART_VERTEX,
+} from './explorerShaders';
+import {
+  ASIDE,
   flameProfile,
+  LEAN,
   NOZZLE_R,
   NOZZLE_Y,
   ORB_DOTS,
   ORB_RADIUS,
   PUPIL_AT,
   revolve,
+  SAG,
   spherePoints,
+  SPLAY,
+  THRUSTER,
   thrusterDonors,
   thrusterDots,
   type Surface,
 } from './explorerShape';
 
-/** Côté du calque (px), et le même quand le canon est sorti. */
+/** Côté du calque (px), et le même quand le canon est sorti, ou qu'il laisse un arc-en-ciel ou des pièces derrière lui. */
 const BOX = 260;
 const CANNON_BOX = 1100;
+/** Et le temps que se dissipent les bouffées d'un propulseur en panne, qui restent derrière lui. */
+const PUFF_BOX = 760;
 /** Diamètre des points (px) : ceux des propulseurs sont bien plus fins. */
 const DOT_PX = 3.6;
 /** Le gros point du regard. */
 const PUPIL_PX = 17;
 const CANNON_DOT_PX = 4;
 const THRUSTER_DOT_PX = 1.9;
-/** Propulseurs : taille et distance au centre, en rayons de sphère. */
-const THRUSTER = 0.3;
-const ASIDE = 1.46;
+const JET_DOT_PX = 2.1;
 
 export interface ExplorerFrame {
   time: number;
@@ -40,6 +66,25 @@ export interface ExplorerFrame {
   /** Propulseurs sortis : 0 rentrés, 1 en place. */
   gear: number;
   thrust: readonly [number, number];
+  /** Propulseurs allumés (1) ou en panne (0). */
+  power: readonly [number, number];
+  /** Bandes d'anneaux de chaque propulseur, du sommet à la tuyère, et son écart sur son bras (rayons de sphère) ; 0 : en place. */
+  works: readonly [readonly Band[], readonly Band[]];
+  arms: readonly [number, number];
+  /** Réacteur démonté en vue éclatée ; `null` : un propulseur ordinaire. */
+  jets: readonly [Teardown | null, Teardown | null];
+  /** Ce que crache un propulseur en panne, et le centre de l'Assistant, dans la fenêtre (px). */
+  puffs: readonly Puff[];
+  coins: readonly Coin[];
+  /** Jets arc-en-ciel. */
+  ribbons: readonly Ribbon[];
+  /** Son corps d'humain, à la place de la sphère ; `null` : il ne l'est pas. */
+  human: HumanFrame | null;
+  /** Ses réacteurs éjectés, dans la fenêtre ; `null` : ils sont en place, ou celui-là a explosé. */
+  loose: readonly [Loose | null, Loose | null] | null;
+  /** Le bouclier qu'il tend. */
+  shield: ShieldFrame | null;
+  at: { x: number; y: number };
   /** Angle du dernier cercle de points de chaque propulseur (rad). */
   wheels: readonly [number, number];
   /** Balayage en cours (0 à 1). */
@@ -62,56 +107,6 @@ export function rotation(x: number, y: number, z: number): Mat3 {
 
 const COLORS = new Float32Array(ORB_DROPS.flatMap(({ color }) => [1, 3, 5].map((k) => parseInt(color.slice(k, k + 2), 16) / 255)));
 
-type Gl = WebGL2RenderingContext;
-
-function link(gl: Gl, vertex: string, fragment: string, attributes: readonly string[]) {
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  attributes.forEach((name, i) => gl.bindAttribLocation(program, i, name));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.warn('Assistant en 3D indisponible :', gl.getProgramInfoLog(program));
-    return null;
-  }
-  const places = new Map<string, WebGLUniformLocation | null>();
-  const at = (name: string) => {
-    if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name));
-    return places.get(name) ?? null;
-  };
-  return { program, at };
-}
-type Program = NonNullable<ReturnType<typeof link>>;
-
-/** Envoie des sommets ; `widths` : composantes de chaque attribut. */
-function upload(gl: Gl, data: Float32Array, widths: readonly number[], indices?: Uint16Array) {
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-  const stride = 4 * widths.reduce((a, b) => a + b, 0);
-  let offset = 0;
-  widths.forEach((width, i) => {
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, width, gl.FLOAT, false, stride, offset);
-    offset += 4 * width;
-  });
-  if (indices) {
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
-  }
-  gl.bindVertexArray(null);
-  return { vao, indexed: indices !== undefined, count: indices ? indices.length : data.length / (stride / 4) };
-}
 type Uploaded = ReturnType<typeof upload>;
 
 interface Part {
@@ -138,6 +133,9 @@ const smooth = (k: number) => {
   return t * t * (3 - 2 * t);
 };
 
+const STILL = new Float32Array(3 * BANDS);
+const CLOSED = { size: THRUSTER, away: 0, tilt: 0 };
+
 /** Place des deux propulseurs ; leurs points s'y rendent depuis la sphère à mesure que `gear` monte. */
 function thrustersOf(f: ExplorerFrame) {
   // Canon sorti : ils pivotent autour de la sphère et pointent vers l'avant, de part et d'autre.
@@ -145,20 +143,40 @@ function thrustersOf(f: ExplorerFrame) {
   const swing = k * f.arm.angle;
   return f.thrust.map((thrust, i) => {
     const side = i === 0 ? -1 : 1;
-    const aside = side * ASIDE;
+    const jet = f.jets[i] ?? null;
+    const { size, away, tilt } = jet ?? CLOSED;
+    const aside = side * (ASIDE + (f.arms[i] ?? 0) + away);
     return {
       side,
       thrust,
+      jet,
       wheel: f.wheels[i] ?? 0,
-      size: THRUSTER,
-      turn: rotation(-0.6 * f.pitch, 0, swing + (1 - k) * (-0.55 * f.roll + side * 0.1)),
-      place: [aside * Math.cos(swing), aside * Math.sin(swing) - 0.06, 0] as const,
+      bands: (i === 0 ? f.works[0] : f.works[1]).flat(),
+      size,
+      turn: rotation(tilt - 0.6 * f.pitch, 0, swing + (1 - k) * (side * SPLAY - LEAN * f.roll)),
+      place: [aside * Math.cos(swing), aside * Math.sin(swing) + SAG, 0] as const,
       /** La flamme attend que la tuyère soit là. Tournés vers la cible, ils ne poussent plus. */
-      burn: smooth((f.gear - 0.75) / 0.25) * (1 - k),
+      burn: smooth((f.gear - 0.75) / 0.25) * (1 - k) * (f.power[i] ?? 1),
     };
   });
 }
 type Thruster = ReturnType<typeof thrustersOf>[number];
+
+/** Éjectés, ils ne suivent plus le corps : la rotation de celui-ci (`body`) est défaite. */
+function looseThrusters({ loose, at }: ExplorerFrame, body: Mat3): Thruster[] {
+  const undo = (x: number, y: number) => [0, 3, 6].map((c) => (body[c] ?? 0) * x + (body[c + 1] ?? 0) * y);
+  return (loose ?? []).flatMap((engine, i) => {
+    if (!engine) return [];
+    const [x = 0, y = 0] = undo((engine.x - at.x) / ORB_RADIUS, (at.y - engine.y) / ORB_RADIUS);
+    const [c, s] = [Math.cos(engine.turn), Math.sin(engine.turn)];
+    const turn = new Float32Array([...undo(c, s), ...undo(-s, c), ...[2, 5, 8].map((k) => body[k] ?? 0)]);
+    const { thrust } = engine;
+    const side = i === 0 ? -1 : 1;
+    return [
+      { side, thrust, jet: null, wheel: 9 * thrust, bands: [...STILL], size: THRUSTER, turn, place: [x, y, 0] as const, burn: thrust },
+    ];
+  });
+}
 
 function ink(gl: Gl, { at }: Program, { time }: ExplorerFrame) {
   gl.uniform1f(at('uTime'), time);
@@ -169,17 +187,36 @@ function drawThrusters(gl: Gl, tools: Tools, f: ExplorerFrame, thrusters: readon
   const { shell, thruster } = tools;
   ink(gl, shell, f);
   gl.uniformMatrix3fv(shell.at('uSpin'), false, rotation(0, f.spin, 0));
-  gl.uniform1f(shell.at('uEmerge'), f.gear);
+  gl.uniform1f(shell.at('uEmerge'), f.loose ? 1 : f.gear);
   gl.uniform1f(shell.at('uDotFrom'), DOT_PX * density);
   gl.uniform1f(shell.at('uFlow'), 0);
   gl.uniform4f(shell.at('uPaint'), 0.8, 0.87, 1, 0.35);
   gl.uniform3f(shell.at('uGlow'), 0.75, 0.95, 1);
   gl.uniform1f(shell.at('uShade'), 0);
   gl.uniform1f(shell.at('uDot'), THRUSTER_DOT_PX * density);
-  for (const { side, thrust, wheel, size, turn, place } of thrusters) {
+  for (const { side, thrust, wheel, bands, size, turn, place, jet } of thrusters) {
+    if (jet) continue;
     gl.uniform1f(shell.at('uHeat'), thrust);
     gl.uniform1f(shell.at('uWheel'), wheel);
+    gl.uniform3fv(shell.at('uBands'), bands);
     drawPart(gl, shell, { mesh: side < 0 ? thruster.left.mesh : thruster.right.mesh, place, size: [size, size, size], turn });
+  }
+}
+
+/** Le réacteur démonté : bien plus de points, et tout son intérieur. */
+function drawJets(gl: Gl, { jet: program, inside }: Tools, f: ExplorerFrame, thrusters: readonly Thruster[], density: number) {
+  ink(gl, program, f);
+  gl.uniform1f(program.at('uFlow'), 0.35);
+  gl.uniform4f(program.at('uPaint'), 0.8, 0.87, 1, 0.35);
+  gl.uniform3f(program.at('uGlow'), 1, 0.5, 0.16);
+  gl.uniform1f(program.at('uShade'), 0.7);
+  gl.uniform1f(program.at('uDot'), JET_DOT_PX * density);
+  gl.uniform1f(program.at('uHeat'), 0.6 + 0.2 * Math.sin(2.5 * f.time));
+  for (const { jet, size, turn, place } of thrusters) {
+    if (!jet) continue;
+    gl.uniform1f(program.at('uOpen'), jet.open);
+    gl.uniform3fv(program.at('uParts'), jet.parts);
+    drawPart(gl, program, { mesh: inside, place, size: [size, size, size], turn });
   }
 }
 
@@ -197,6 +234,7 @@ function drawCannon(gl: Gl, { shell, cannon }: Tools, f: ExplorerFrame, density:
   gl.uniform1f(shell.at('uDot'), CANNON_DOT_PX * density);
   gl.uniform1f(shell.at('uHeat'), k);
   gl.uniform1f(shell.at('uWheel'), 5 * f.time);
+  gl.uniform3fv(shell.at('uBands'), STILL);
   drawPart(gl, shell, {
     mesh: cannon,
     place: [-kick * Math.sin(angle), kick * Math.cos(angle), 0],
@@ -219,12 +257,15 @@ function drawFlames(gl: Gl, { flame, plume }: Tools, f: ExplorerFrame, thrusters
 }
 
 function drawDots(gl: Gl, { dots, points }: Tools, f: ExplorerFrame, density: number) {
+  // Devenu humain, ses points fondent à mesure que le corps prend leur place.
+  const left = f.human ? 1 - fleshAt(f.human.grown) : 1;
+  if (left <= 0) return;
   gl.uniformMatrix3fv(dots.at('uSpin'), false, rotation(0, f.spin, 0));
   gl.uniform1f(dots.at('uScan'), f.scan);
-  gl.uniform1f(dots.at('uDot'), DOT_PX * density);
+  gl.uniform1f(dots.at('uDot'), DOT_PX * density * left);
   // Il s'ouvre avec les propulseurs : dans la bulle, la sphère n'a pas de regard.
   gl.uniform4f(dots.at('uPupil'), ...f.gaze, Math.max(0, gearOut(f.gear)));
-  gl.uniform2f(dots.at('uPupilDot'), PUPIL_AT, PUPIL_PX * density);
+  gl.uniform2f(dots.at('uPupilDot'), PUPIL_AT, PUPIL_PX * density * left);
   ink(gl, dots, f);
   gl.bindVertexArray(points.vao);
   gl.drawArrays(gl.POINTS, 0, points.count);
@@ -247,11 +288,20 @@ function createThruster(gl: Gl, dots: Float32Array, sphere: Float32Array, side: 
   return { mesh, seed };
 }
 
+/** Ce qui ne sert que de temps en temps. */
+function createExtras(gl: Gl) {
+  const [puffs, coins, rainbow] = [createPuffPainter(gl), createCoinPainter(gl), createRainbowPainter(gl)];
+  const [human, shield] = [createHumanPainter(gl), createShieldPainter(gl, COLORS)];
+  return puffs && coins && rainbow && human && shield ? { puffs, coins, rainbow, human, shield } : null;
+}
+
 function createTools(gl: Gl) {
-  const dots = link(gl, DOTS_VERTEX, DOTS_FRAGMENT, ['aPoint']);
-  const shell = link(gl, PART_DOTS_VERTEX, PART_DOTS_FRAGMENT, ['aPosition', 'aNormal', 'aKind', 'aSource']);
-  const flame = link(gl, PART_VERTEX, FLAME_FRAGMENT, ['aPosition', 'aNormal']);
-  if (!dots || !shell || !flame) return null;
+  const dots = linkProgram(gl, DOTS_VERTEX, DOTS_FRAGMENT, ['aPoint']);
+  const shell = linkProgram(gl, PART_DOTS_VERTEX, PART_DOTS_FRAGMENT, ['aPosition', 'aNormal', 'aKind', 'aSource']);
+  const flame = linkProgram(gl, PART_VERTEX, FLAME_FRAGMENT, ['aPosition', 'aNormal']);
+  const jet = linkProgram(gl, JET_VERTEX, PART_DOTS_FRAGMENT, ['aPosition', 'aNormal', 'aPart']);
+  const extras = createExtras(gl);
+  if (!jet || !dots || !shell || !flame || !extras) return null;
   const solid = ({ vertices, indices }: Surface) => upload(gl, vertices, [3, 3], indices);
   const sphere = spherePoints(ORB_DOTS);
   const around = thrusterDots();
@@ -259,6 +309,9 @@ function createTools(gl: Gl) {
     dots,
     shell,
     flame,
+    jet,
+    ...extras,
+    inside: upload(gl, jetDots(), [3, 3, 3]),
     // Le dernier point est celui du regard ; le shader le place.
     points: upload(gl, new Float32Array([...sphere, 0, 0, 0]), [3]),
     thruster: { left: createThruster(gl, around, sphere, -1), right: createThruster(gl, around, sphere, 1) },
@@ -303,10 +356,28 @@ function pose(gl: Gl, { program, at }: Program, body: Mat3, box: number) {
   gl.uniform1f(at('uScale'), ORB_RADIUS / (box / 2));
 }
 
+const isWide = ({ arm, ribbons, coins, loose }: ExplorerFrame) => arm.k > 0 || loose !== null || coins.length > 0 || ribbons.length > 0;
+const boxFor = (frame: ExplorerFrame) => {
+  if (isWide(frame)) return CANNON_BOX;
+  return frame.human || frame.puffs.length > 0 || frame.jets.some(Boolean) ? PUFF_BOX : BOX;
+};
+
+function thrustersToDraw(frame: ExplorerFrame, body: Mat3): Thruster[] {
+  if (frame.loose) return looseThrusters(frame, body);
+  return frame.gear > 0 ? thrustersOf(frame) : [];
+}
+
+/** Ce qu'il laisse dans l'air. */
+function drawAir(tools: Tools, { puffs, coins, ribbons, at, time }: ExplorerFrame, box: number) {
+  if (puffs.length > 0) tools.puffs(puffs, at, { time, box });
+  if (ribbons.length > 0) tools.rainbow(ribbons, at, { time, box });
+  if (coins.length > 0) tools.coins(coins, at, box);
+}
+
 /** Prépare le rendu dans ce canevas ; `null` si la carte graphique ne le permet pas. */
 function createExplorerPainter(canvas: HTMLCanvasElement): ExplorerPainter | null {
   const density = Math.min(2, window.devicePixelRatio || 1);
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false });
+  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
   const tools = gl && createTools(gl);
   if (!gl || !tools) return null;
   gl.enable(gl.BLEND);
@@ -322,7 +393,7 @@ function createExplorerPainter(canvas: HTMLCanvasElement): ExplorerPainter | nul
     }
     gear = next.gear;
   };
-  /** Le calque ne s'agrandit que le temps du canon. */
+  /** Le calque ne s'agrandit que le temps du canon ou d'une panne. */
   const fit = (side: number) => {
     if (side === box) return;
     box = side;
@@ -332,18 +403,28 @@ function createExplorerPainter(canvas: HTMLCanvasElement): ExplorerPainter | nul
   };
   return {
     draw: (frame) => {
-      fit(frame.arm.k > 0 ? CANNON_BOX : BOX);
+      fit(boxFor(frame));
       reseed(frame);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const body = rotation(frame.pitch, 0, -frame.roll);
-      const thrusters = frame.gear > 0 ? thrustersOf(frame) : [];
+      const thrusters = thrustersToDraw(frame, body);
+      // Tant que son corps n'est pas lu, la sphère reste.
+      const human = tools.human.ready() ? frame.human : null;
+      // Derrière lui : sa sphère reste nette.
+      drawAir(tools, frame, box);
       pose(gl, tools.flame, body, box);
       drawFlames(gl, tools, frame, thrusters);
       pose(gl, tools.shell, body, box);
       if (frame.arm.k > 0) drawCannon(gl, tools, frame, density);
       drawThrusters(gl, tools, frame, thrusters, density);
+      if (frame.jets.some(Boolean)) {
+        pose(gl, tools.jet, body, box);
+        drawJets(gl, tools, frame, thrusters, density);
+      }
       pose(gl, tools.dots, body, box);
-      drawDots(gl, tools, frame, density);
+      drawDots(gl, tools, human ? frame : { ...frame, human: null }, density);
+      if (human) tools.human.draw(human, { time: frame.time, box, density });
+      if (frame.shield) tools.shield(frame.shield, { time: frame.time, box, density });
     },
     dispose: () => gl.getExtension('WEBGL_lose_context')?.loseContext(),
   };

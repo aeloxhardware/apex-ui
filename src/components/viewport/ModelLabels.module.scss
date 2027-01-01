@@ -1,0 +1,20 @@
+@use '../../styles/apex-ui' as ui;
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: ui.$radius-small;
+  background: rgba(22, 27, 38, 0.82);
+  color: ui.$ink-strong;
+  font-size: 11px;
+  white-space: nowrap;
+}

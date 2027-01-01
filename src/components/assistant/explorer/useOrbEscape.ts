@@ -8,6 +8,12 @@ export interface EscapePoint {
   pointerId: number;
   /** Centre de la sphère quand la bulle cède : elle rejoint la souris depuis là. */
   orb: { x: number; y: number };
+  /** Sorti par le panneau de développeur, sans pointeur : les propulseurs (gauche, droite) qui lâcheront. */
+  dead?: readonly [boolean, boolean];
+  /** Et la panne doit finir en métamorphose (ADR 0022). */
+  human?: boolean | undefined;
+  /** Et chances qu'un seul propulseur éteint se démonte (0 à 1). */
+  rebuild?: number | undefined;
 }
 
 interface EscapeOptions {

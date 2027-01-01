@@ -15,7 +15,7 @@ import { describeSubMeshes } from './viewportSelectionActions';
 import type { ViewportState } from './viewportState';
 
 import { emitApex } from '@/events/apexEvents';
-import { activeOrigin, activePlateModels } from './plateModels';
+import { activeOrigin, activePlateModels, isPrintable, printableModels } from './plateModels';
 function setupFinishUnitTween(st: ViewportState) {
   const { scene } = st;
   // Unité d'un modèle : « Pouces » = le fichier est lu en pouces (×25,4 par rapport aux
@@ -300,7 +300,7 @@ function setupOnSelectAll(st: ViewportState) {
   window.addEventListener('apex-select-all-models', onSelectAll);
 
   const onRequestSliceModels = () => {
-    const models = activePlateModels(st);
+    const models = printableModels(st);
     const names = models.map((mesh) => mesh.name);
     // Triangles réels du plateau (fenêtre « Lancer la découpe », seuil de sécurité), hiérarchie comprise.
     let triangles = 0;
@@ -311,10 +311,11 @@ function setupOnSelectAll(st: ViewportState) {
       }
     }
     emitApex('apex-slice-models', { names, triangles });
+    emitApex('apex-unprintable-models', { names: Array.from(st.modelsRef.current).filter((m) => !isPrintable(m)).map((m) => m.name) });
   };
 
   const onSliceAllModels = () => {
-    const allModels = activePlateModels(st);
+    const allModels = printableModels(st);
     if (allModels.length === 0) return;
 
     selectedMeshesRef.current = new Set(allModels);
@@ -334,7 +335,7 @@ function setupOnExportPlateStl(st: ViewportState) {
       const parts: PlatePart[] = [];
       // Le moteur travaille autour de (0, 0) : le plateau actif y est ramené.
       const origin = activeOrigin();
-      activePlateModels(st).forEach((root) => {
+      printableModels(st).forEach((root) => {
         if (root.isDisposed()) return;
         for (const mesh of [root, ...root.getChildMeshes(false)]) {
           if (!mesh.isVisible || mesh.getTotalVertices() === 0) continue;

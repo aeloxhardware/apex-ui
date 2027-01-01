@@ -3,6 +3,10 @@
 import { askConfirm, deletionMessage } from '@/utils/confirmDialog';
 import * as BABYLON from 'babylonjs';
 import type { InspectableMaterial } from './viewportTypes';
+import { copyModelName } from './modelNaming';
+import { clearSpot } from './freeSpot';
+import { PLATE_SIZE } from './plateDims';
+import { activeOrigin } from './plateModels';
 import { attachGizmoForTool, clearSelection, describeSubMeshes } from './viewportSelectionActions';
 import { recordCreatedModels, removeModels } from './viewportHistory';
 import type { ViewportState } from './viewportState';
@@ -16,14 +20,7 @@ function setupCloneModelToPlate(st: ViewportState) {
   // briques que `onImportModel` (findFreeSpot, PLATE_SURFACE_Y, construction de subMeshesList)
   // pour qu'un modèle collé se comporte à l'identique d'un modèle importé.
   const cloneModelToPlate = (source: BABYLON.AbstractMesh): BABYLON.AbstractMesh | null => {
-    const existingNames = new Set(Array.from(modelsRef.current).map((m) => m.name));
-    const baseName = source.name.replace(/ \(copie(?: \d+)?\)$/, '');
-    let uniqueName = `${baseName} (copie)`;
-    let copyIndex = 2;
-    while (existingNames.has(uniqueName)) {
-      uniqueName = `${baseName} (copie ${copyIndex})`;
-      copyIndex++;
-    }
+    const uniqueName = copyModelName(source.name, new Set(Array.from(modelsRef.current).map((m) => m.name)));
 
     const clone = source.clone(uniqueName, null, false);
     if (!clone) return null;
@@ -33,13 +30,24 @@ function setupCloneModelToPlate(st: ViewportState) {
     const boundingInfo = clone.getHierarchyBoundingVectors(true);
     const center = boundingInfo.min.add(boundingInfo.max).scale(0.5);
     const footprintRadius = Math.max(boundingInfo.max.x - boundingInfo.min.x, boundingInfo.max.z - boundingInfo.min.z) / 2;
-    const spot = st.findFreeSpot(footprintRadius);
+    const spot = freeSpotOnPlate(st, boundingInfo, st.findFreeSpot(footprintRadius));
     clone.position.addInPlace(new BABYLON.Vector3(spot.x - center.x, PLATE_SURFACE_Y - boundingInfo.min.y, spot.z - center.z));
 
     modelsRef.current.add(clone);
     return clone;
   };
   Object.assign(st, { cloneModelToPlate });
+}
+
+/** Place d'une copie sur le plateau actif, sans recouvrir un modèle tant qu'il reste de la place. */
+function freeSpotOnPlate(st: ViewportState, { min, max }: { min: BABYLON.Vector3; max: BABYLON.Vector3 }, spot: { x: number; z: number }) {
+  const o = activeOrigin();
+  const others = Array.from(st.modelsRef.current, (m) => {
+    const b = m.getHierarchyBoundingVectors(true);
+    return { x: (b.min.x + b.max.x) / 2 - o.x, z: (b.min.z + b.max.z) / 2 - o.z, w: b.max.x - b.min.x, d: b.max.z - b.min.z };
+  });
+  const found = clearSpot(others, { w: max.x - min.x, d: max.z - min.z }, PLATE_SIZE, { x: spot.x - o.x, z: spot.z - o.z });
+  return { x: found.x + o.x, z: found.z + o.z };
 }
 
 function setupPasteClipboard(st: ViewportState) {

@@ -9,6 +9,8 @@ import { setupViewportRegions } from './viewportRegions';
 import { setupViewportScan } from './viewportScan';
 import { setupViewportSpool } from './viewportSpool';
 import { setupViewportTetPreview } from './viewportTetPreview';
+import { setupViewportModelTools } from './viewportModelTools';
+import { setupViewportViewModes } from './viewportViewModes';
 import type { ViewportState } from './viewportState';
 
 function setupOnRenderPause(st: ViewportState) {
@@ -108,6 +110,8 @@ export function setupViewportLifecycle(st: ViewportState) {
   setupViewportRegions(st); // régions colorées du dernier tranchage
   setupViewportSpool(st); // bobine de l'AMS lancée sur le plateau
   setupViewportScan(st); // modèles examinés par l'Assistant en promenade
+  setupViewportModelTools(st); // diviser, orienter, poser sur une face, cloner, dupliquer la plaque, cadrer
+  setupViewportViewModes(st); // rayons X, surplombs, fil de fer, étiquettes…
   // Dernier : les modèles du plateau mis en réserve par le montage précédent reviennent sur une scène complète.
   setupViewportModelStash(st);
 }

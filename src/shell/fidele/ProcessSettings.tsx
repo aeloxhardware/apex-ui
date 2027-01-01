@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { ApexButton, ApexCheckbox, ApexNumberField, ApexSelect } from '@/components/apex-ui';
 import { CustomTooltip } from '@/components/CustomTooltip';
@@ -19,6 +19,7 @@ import { activeCountText, pageAtLevel, settingOf, stateNote, type Level, type Se
 import { soonMark } from './FnButton';
 import { groupKey, useFoldedGroups } from './foldedGroups';
 import styles from './ProcessSettings.module.scss';
+import { useSettingsTarget } from './settingsTarget';
 
 const PATTERN_PATH = 'toolpath2d.infill_pattern';
 
@@ -91,7 +92,18 @@ const InertValue: React.FC<{ setting: Setting }> = ({ setting }) => {
   );
 };
 
+/** Ligne d'un réglage ; trouvé par la recherche, il est amené à l'écran et surligné. */
+function useFoundRow(id: string) {
+  const row = useRef<HTMLDivElement>(null);
+  const found = useSettingsTarget()?.id === id;
+  useEffect(() => {
+    if (found) row.current?.scrollIntoView({ block: 'center' });
+  }, [found]);
+  return { row, found };
+}
+
 const SettingRow: React.FC<{ id: string; onOpenPatterns: () => void }> = ({ id, onOpenPatterns }) => {
+  const { row, found } = useFoundRow(id);
   const setting = settingOf(id);
   if (!setting) return null;
   const engine = setting.engine ? getEngineSetting(setting.engine) : undefined;
@@ -99,8 +111,14 @@ const SettingRow: React.FC<{ id: string; onOpenPatterns: () => void }> = ({ id, 
   return (
     <CustomTooltip content={setting.name} description={help}>
       <div
+        ref={row}
         data-apex-soon={soonMark(setting, !engine)}
-        className={clsx(styles.row, engine ? styles.acting : styles.waiting, setting.kind === 'block' && styles.block)}
+        className={clsx(
+          styles.row,
+          engine ? styles.acting : styles.waiting,
+          setting.kind === 'block' && styles.block,
+          found && styles.found,
+        )}
       >
         <span className={styles.label}>{setting.name}</span>
         {engine ? (
@@ -148,6 +166,15 @@ export const ProcessSettings: React.FC<{ page: SettingsPage; level: Level; child
   useEngineSettings();
   const { isFolded, toggle } = useFoldedGroups();
   const [patternsOpen, setPatternsOpen] = useState(false);
+  const target = useSettingsTarget();
+  // Le réglage trouvé peut être dans une catégorie repliée, ou caché par la liste des motifs.
+  useEffect(() => {
+    const group = target && page.groups.find((g) => g.settings.includes(target.id));
+    if (!group) return;
+    setPatternsOpen(false);
+    if (isFolded(groupKey(page.title, group.title))) toggle(groupKey(page.title, group.title));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ne déplie qu'au moment où un réglage est trouvé
+  }, [target, page]);
   if (patternsOpen) return <InfillPatternList onChosen={() => setPatternsOpen(false)} />;
   return (
     <>

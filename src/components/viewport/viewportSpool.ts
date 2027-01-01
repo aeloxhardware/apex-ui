@@ -15,6 +15,8 @@ import type { ViewportState } from './viewportState';
 /** Plus long pas de temps rattrapé en une image : au-delà (fenêtre en arrière-plan), la chute reprend où elle en était. */
 const MAX_STEP_S = 0.1;
 const STOW_S = 0.12;
+/** Une bobine que l'Assistant vient chercher l'attend ce temps après son dernier signe (ms). */
+const CLAIM_MS = 1500;
 
 /** Vue de la caméra à cet instant. */
 function lensOf(st: ViewportState) {
@@ -54,7 +56,7 @@ function planLaunch(st: ViewportState, spool: FlyingSpool): Pick<RunInput, 'lens
 function stow(run: SpoolRun, facing: BABYLON.Quaternion) {
   const from = run.body.turn.clone();
   let age = 0;
-  run.holdable = false;
+  run.holdable = run.rests = false;
   const stage = (dt: number) => {
     age += dt;
     const k = Math.min(1, age / STOW_S);
@@ -63,6 +65,38 @@ function stow(run: SpoolRun, facing: BABYLON.Quaternion) {
     return k < 1 ? stage : null;
   };
   run.stage = stage;
+}
+
+/** Sa place à l'écran, vue de face ; `null` derrière la caméra. */
+function boxOf({ body }: SpoolRun, lens: ReturnType<typeof lensOf>) {
+  const at = lens.toScreen(body.position);
+  const px = 2 / lens.mmPerPx(lens.depthOf(body.position));
+  return at && { x: at.x, y: at.y, width: body.half * px, height: body.radius * px };
+}
+
+/** L'Assistant devenu humain cherche une bobine à ramasser (ADR 0022) : celles qui sont posées et visibles lui sont proposées. */
+function offerSpools(st: ViewportState, runs: ReadonlySet<SpoolRun>): () => void {
+  const seen = (run: SpoolRun) => {
+    const box = run.rests && isShown(st) ? boxOf(run, lensOf(st)) : null;
+    return box && isBare(st.canvas, box.x, box.y) ? box : null;
+  };
+  const lift = (run: SpoolRun): boolean => {
+    const lens = lensOf(st);
+    const box = run.rests ? boxOf(run, lens) : null;
+    if (!box) return false;
+    const { x, y, width, height } = box;
+    stow(run, lens.facing);
+    st.droppedSpools.delete(run.mesh);
+    emitApex('apex-spool-lift', { id: run.spool.id, box: { left: x - width / 2, top: y - height / 2, width, height } });
+    return true;
+  };
+  return onApex('apex-spools-on-plate', ({ reply }) =>
+    runs.forEach((run) => {
+      if (!seen(run)) return;
+      const claim = () => (run.claimedUntil = performance.now() + CLAIM_MS);
+      reply({ id: run.spool.id, at: () => (run.rests ? boxOf(run, lensOf(st)) : null), claim, take: () => lift(run) });
+    }),
+  );
 }
 
 function setupRuns(st: ViewportState) {
@@ -138,11 +172,9 @@ function setupGrab(st: ViewportState, runs: ReadonlySet<SpoolRun>) {
     hideBottomTip();
   };
   const grab = (run: SpoolRun, event: PointerEvent) => {
-    const { body, spool } = run;
+    const { spool } = run;
     const lens = lensOf(st);
-    const at = lens.toScreen(body.position) ?? { x: event.clientX, y: event.clientY };
-    const px = 2 / lens.mmPerPx(lens.depthOf(body.position));
-    const [width, height] = [body.half * px, body.radius * px];
+    const { x, y, width, height } = boxOf(run, lens) ?? { x: event.clientX, y: event.clientY, width: spool.width, height: spool.height };
     hover(false);
     holding = event.pointerId;
     canvas.dataset.apexSpool = 'held';
@@ -153,7 +185,7 @@ function setupGrab(st: ViewportState, runs: ReadonlySet<SpoolRun>) {
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      box: { left: at.x - width / 2, top: at.y - height / 2, width, height },
+      box: { left: x - width / 2, top: y - height / 2, width, height },
       size: { width: spool.width, height: spool.height },
     });
   };
@@ -188,6 +220,12 @@ function setupGrab(st: ViewportState, runs: ReadonlySet<SpoolRun>) {
 
 export function setupViewportSpool(st: ViewportState): void {
   const { runs, clear, dispose } = setupRuns(st);
-  const offs = [dispose, setupGrab(st, runs), onApex('apex-space-changed', clear), onApex('apex-new-project', clear)];
+  const offs = [
+    dispose,
+    setupGrab(st, runs),
+    offerSpools(st, runs),
+    onApex('apex-space-changed', clear),
+    onApex('apex-new-project', clear),
+  ];
   st.scene.onDisposeObservable.addOnce(() => offs.forEach((off) => off()));
 }

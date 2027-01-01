@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { AmsWithDialogs } from '@/components/ams/AmsWithDialogs';
 import { ApexButton, ApexCheckbox, ApexNumberField } from '@/components/apex-ui';
-import { AxisChangeConfirmDialog } from '@/components/AxisChangeConfirmDialog';
 import { CustomTooltip } from '@/components/CustomTooltip';
 import { SlicingModeList } from '@/components/EngineModeSettings';
 import { SlicingLockOverlay } from '@/components/SlicingLockOverlay';
-import type { useAxisMode } from '@/components/useAxisMode';
 import { ChevronDown } from '@/lib/icons';
+import { setAeolisInterLayers, useAeolisInterLayers } from '@/utils/aeolisInterLayers';
 import { AEOLIS_NOZZLE_BOUNDS, setAeolisNozzle, useAeolisNozzle } from '@/utils/aeolisNozzle';
 import { setArdorSkinEnabled, useArdorSkinEnabled } from '@/utils/ardorSkin';
 import { ENGINE_ALGORITHM, SLICING_MODE_LOGOS, useSlicingMode } from '@/utils/slicingMode';
@@ -18,6 +17,7 @@ import { ObjectList, usePlateObjects } from './ObjectList';
 import { ProcessSettings } from './ProcessSettings';
 import rows from './ProcessSettings.module.scss';
 import styles from './SettingsDock.module.scss';
+import { showSetting, useSettingsTarget } from './settingsTarget';
 
 const FILAMENT_TOOLS: readonly [id: string, text?: string][] = [
   ['s.filmoins'],
@@ -68,10 +68,11 @@ const ModeRow: React.FC<{ id: string; unit?: string; children: React.ReactNode }
   </CustomTooltip>
 );
 
-/** Réglages propres au mode choisi : lissage des surfaces (Ardor), forme de la buse (Aeolis). */
+/** Réglages propres au mode choisi : lissage des surfaces (Ardor), forme de la buse et inter-couches (Aeolis). */
 const ModeExtras: React.FC<{ algorithm: string | null | undefined }> = ({ algorithm }) => {
   const nozzle = useAeolisNozzle();
   const skin = useArdorSkinEnabled();
+  const interLayers = useAeolisInterLayers();
   if (algorithm === 'element-ardor') {
     return (
       <ModeRow id="y.conf">
@@ -101,6 +102,11 @@ const ModeExtras: React.FC<{ algorithm: string | null | undefined }> = ({ algori
           {...AEOLIS_NOZZLE_BOUNDS.reachMm}
           ariaLabel={fnOf('y.long').name}
         />
+      </ModeRow>
+      <ModeRow id="y.inter">
+        <span className={rows.box}>
+          <ApexCheckbox checked={interLayers} onChange={(e) => setAeolisInterLayers(e.target.checked)} aria-label={fnOf('y.inter').name} />
+        </span>
       </ModeRow>
     </>
   );
@@ -134,8 +140,24 @@ export const SlicingMode: React.FC = () => {
 /** Dernière page du catalogue : la seule qui porte le mode de tranchage. */
 const MULTI_AXIS_PAGE = SETTINGS_PAGES.length - 1;
 
-export const ProcessSection: React.FC<{ scope: 'global' | 'object'; level: Level }> = ({ scope, level }) => {
+/** Durée pendant laquelle le réglage trouvé reste surligné. */
+const FOUND_MS = 2500;
+
+/** Page affichée ; un réglage choisi dans la recherche ouvre la sienne. */
+function useSettingsPage() {
   const [pageIndex, setPageIndex] = useState(0);
+  const target = useSettingsTarget();
+  useEffect(() => {
+    if (!target) return undefined;
+    setPageIndex(target.page);
+    const timer = window.setTimeout(() => showSetting(null), FOUND_MS);
+    return () => window.clearTimeout(timer);
+  }, [target]);
+  return { pageIndex, setPageIndex };
+}
+
+export const ProcessSection: React.FC<{ scope: 'global' | 'object'; level: Level }> = ({ scope, level }) => {
+  const { pageIndex, setPageIndex } = useSettingsPage();
   const objects = usePlateObjects();
   const page = SETTINGS_PAGES[pageIndex];
   return (
@@ -187,17 +209,15 @@ export const ProcessSection: React.FC<{ scope: 'global' | 'object'; level: Level
 };
 
 interface SettingsDockProps {
-  axis: ReturnType<typeof useAxisMode>;
   scope: 'global' | 'object';
   level: Level;
 }
 
 /** Panneau de gauche de Préparation et Prévisualisation, toujours ouvert : imprimante, filaments, réglages. */
-export const SettingsDock: React.FC<SettingsDockProps> = ({ axis, scope, level }) => (
+export const SettingsDock: React.FC<SettingsDockProps> = ({ scope, level }) => (
   <aside className={styles.dock} data-apex-chrome-panel data-apex-tooltip="Imprimante, filaments et réglages de découpe.">
     <PrinterSection />
     <FilamentSection />
     <ProcessSection scope={scope} level={level} />
-    <AxisChangeConfirmDialog from={axis.axisMode} to={axis.pendingMode} onConfirm={axis.confirmPending} onCancel={axis.cancelPending} />
   </aside>
 );

@@ -1,7 +1,9 @@
 // Scène des explosions : un seul canevas et un seul contexte WebGL2 par-dessus l'interface, créés au premier besoin et partagés par
 // toutes. Au repos, plus rien ne tourne et le canevas quitte la page.
+import { emitApex } from '@/events/apexEvents';
 import type { Capture } from './shotPatch';
 import { simulateBlast } from './blastSimulation';
+import { airFor, watchAir, type Cloud } from './explosionAir';
 import { liveFilm } from './interfaceFilm';
 import { createExplosionRenderer, type ExplosionRenderer, type ExplosionView } from './explosionRenderer';
 import {
@@ -21,6 +23,9 @@ import { paintSpool, SPRITE_MARGIN, type SpoolLook } from './spoolSprite';
 
 /** Attente maximale de l'image de la fenêtre : l'aspiration, d'abord imperceptible, a déjà commencé (s). */
 const PATIENCE_S = 0.15;
+
+/** Portée du feu, en hauteurs de champignon. */
+const REACH = 0.35;
 
 interface Stage {
   canvas: HTMLCanvasElement;
@@ -55,6 +60,8 @@ interface Play {
 let stage: Stage | null = null;
 let plays: Play[] = [];
 let frame = 0;
+/** Souris et Assistant, suivis tant qu'une explosion est à l'écran. */
+let around: ReturnType<typeof watchAir> | null = null;
 
 function createStage(): Stage | null {
   const canvas = document.createElement('canvas');
@@ -118,6 +125,8 @@ function spoolOf({ sprite, at }: Play, t: number): ExplosionView['spool'] {
   return { image: sprite.image, box, angle: angle + spin * (t + PULL_S) };
 }
 
+const presenceOf = ({ hurried }: Play, now: number) => (hurried === null ? 1 : 1 - clamp01((now - hurried) / 1000 / HURRY_S));
+
 function viewOf(play: Play, now: number, view: { width: number; height: number }): ExplosionView {
   const t = (now - play.ignition) / 1000;
   return {
@@ -130,7 +139,7 @@ function viewOf(play: Play, now: number, view: { width: number; height: number }
     shot: play.shot,
     spool: spoolOf(play, t),
     blast: play.blast,
-    presence: play.hurried === null ? 1 : 1 - clamp01((now - play.hurried) / 1000 / HURRY_S),
+    presence: presenceOf(play, now),
   };
 }
 
@@ -156,6 +165,8 @@ function skipLatePull(play: Play, now: number) {
 }
 
 function rest({ canvas }: Stage) {
+  around?.stop();
+  around = null;
   canvas.remove();
   canvas.width = canvas.height = 1;
   window.removeEventListener('resize', onResize);
@@ -195,11 +206,20 @@ function step() {
   const [width, height] = [Math.round(view.width * density), Math.round(view.height * density)];
   const { canvas, renderer } = current;
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+  const air = around?.step(now) ?? { mouse: null, orb: null };
   renderer.draw(
-    plays.map((play) => viewOf(play, now, view)),
+    plays.map((play) => ({ ...viewOf(play, now, view), air: airFor(air, play.at, play.frame.scale) })),
     density,
   );
   frame = requestAnimationFrame(step);
+}
+
+/** Les explosions allumées, pour qui demande s'il est dans leur fumée. */
+function clouds(): Cloud[] {
+  const now = performance.now();
+  return plays
+    .filter((play) => play.ignition <= now)
+    .map((play) => ({ puffs: play.blast.simulation.puffs, at: play.at, scale: play.frame.scale, presence: presenceOf(play, now) }));
 }
 
 const hurry = (play: Play, now: number) => (play.hurried ??= now);
@@ -213,9 +233,12 @@ function add(play: Play, now: number) {
   );
   lasting.filter((p) => ending.includes(p.ignition / 1000)).forEach((p) => hurry(p, now));
   plays = [...plays, play];
+  const { at, frame: place, ignition } = play;
+  emitApex('apex-blast', { x: at.x, y: at.y, reach: REACH * place.scale, seconds: Math.max(0, ignition - now) / 1000 });
   if (!idle || !stage) return;
   document.documentElement.append(stage.canvas); // hors de `body`, seul filmé
   window.addEventListener('resize', onResize);
+  around ??= watchAir(clouds);
   cancelAnimationFrame(frame);
   step();
 }

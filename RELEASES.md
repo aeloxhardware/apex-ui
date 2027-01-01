@@ -2,9 +2,176 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.5.1.1.1.628`**
+**Version actuelle : `alpha-0.2.4.6.1.1.0.662`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.6.1.1.0.662 — 2027-01-01
+
+L’Assistant devenu humain réagit aux bobines : il suit des yeux celle qu’on tient près de lui et tend les bras, attrape à deux mains celle qu’on lui lance (bouclier si elle est trop rapide), ramasse celle qui est posée sur le plateau, la garde un moment, puis la rend à l’AMS ; on peut la lui reprendre à tout instant (ADR 0022 et 0011). Une capture de mouvement de plus (se baisser pour ramasser, base CMU). Premier commit de tout le travail des versions 629 à 662, interface et moteur. Demandes : « Que le petit humain réagisse aux bobines et puisse les prendre dans les mains », « commit et push tout le travail réalisé », « Push aussi le moteur ».
+
+**Niveau monté : Add-ins** (0 → 1, Correctif à 0, Builds 661 → 662) : une interaction de plus pour l’Assistant humain, qui existe déjà. **Pas plus haut** : ni fonction autonome, ni nouvel espace ; le commit et le push ne montent que Builds.
+
+## alpha-0.2.4.6.1.0.0.660 — 2026-12-31
+
+L’Assistant peut devenir humain (ADR 0022) : une fois sur dix quand ses deux réacteurs sont morts, ou par un bouton du panneau de développeur, il les éjecte (l’un explose au loin, l’autre revient sur lui) et devient un jeune homme réaliste en points de couleur, jusqu’à la fermeture de l’application. Mouvements captés (base CMU, citée dans les crédits) : il marche, court, plonge, s’accroche au plateau, s’y assied, s’y laisse poser, rentre en sautant dans sa bulle, et tape dans le poing que devient la souris laissée 0,6 s devant lui. Un bouclier de points, qui s’ouvre en éventail sur son bras, arrête les explosions et les bobines ; dans la fumée, il tousse et s’en va. Le jet arc-en-ciel est un ruban continu. Demandes : « il devient une forme humaine très réaliste », « Trouver des animations open-source de mocap », « Qu’on puisse le déposer sur le plateau », « qu’il coure vers la sphère, saute », « curseur spécial check », « sauter haut et à plat », « qu’il éjecte d’abord ses réacteurs […] bouclier en points », « ressemblent trop à de petits nuages ».
+
+**Niveau monté : Mineur** (0 → 1, Add-ins et Correctif remis à 0, Builds 659 → 660) : une fonction nouvelle et visible, avec son corps, ses mouvements et ses interactions. **Pas plus haut** : elle reste dans l’Assistant existant, sans nouvel espace ni nouveau moteur.
+
+## alpha-0.2.4.6.0.2.0.658 — 2026-12-31
+
+Le panneau de développeur (Ctrl + Alt + D) a un curseur qui règle les chances qu’un réacteur éteint se démonte. La valeur normale passe de 40 % à 75 %, pour les pannes naturelles aussi ; les deux réacteurs éteints restent à 10 % (ADR 0020). Demandes : « mettre un curseur des probabilités pour [l]e démontage d’un propulseur », « la passer définitivement à 75 ».
+
+**Niveau monté : Add-ins** (1 → 2, Correctif remis à 0, Builds 657 → 658) : un curseur de plus dans un panneau existant, et une valeur changée. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.6.0.1.0.656 — 2026-12-31
+
+Aucun changement de code : application de bureau Electron relancée. Demande : « encore ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.6.0.1.0.655 — 2026-12-31
+
+Un réacteur remonté après un démontage crache un jet de flammes volumétriques arc-en-ciel, avec six phrases à lui (accordées à un ou deux réacteurs) ; quand il parle de trésor, des pièces d’or jaillissent six fois sur dix. Démontage plus fréquent avec un seul réacteur éteint, 40 % au lieu de 29 %, et moins avec les deux, 10 % au lieu de 14 % (ADR 0020). Demande : « panne d’un seul réacteur 40%, les deux 10% […] cracher un jet de flammes volumétrique arc-en-ciel […] animation de petites pièces ».
+
+**Niveau monté : Add-ins** (0 → 1, Correctif remis à 0, Builds 654 → 655) : une petite animation et des phrases de plus dans une panne existante. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.6.0.0.0.654 — 2026-12-31
+
+Aucun changement de code : réponse sur la probabilité d’un démontage de réacteur. Demande : « probabilité d’un démontage ? ».
+
+**Niveau monté : Builds** (653 → 654) : niveau par défaut, simple question. **Pas plus haut** : rien corrigé ni ajouté.
+
+## alpha-0.2.4.6.0.0.0.653 — 2026-12-31
+
+31 commandes grisées de l’interface agissent, d’après OrcaSlicer et sans le moteur : import OBJ, AMF, 3MF et Zip ; export en un STL, un STL par objet ou 3MF générique ; diviser en objets, orienter, poser sur une face, cloner, dupliquer et verrouiller une plaque, objet non imprimable ; étiquettes, surplombs, fil de fer, rayons X, focus, centre de masse, perspective automatique, cadrages ; accès rapide, recherche d’un réglage ou d’un objet, coût de la matière, panneau repliable, dossier de configuration (ADR 0021). Une copie ne se pose plus sur un modèle s’il reste de la place, et la liste des objets ne vide plus la sélection affichée. Demandes : « Quelles fonctions grisées de l'UI peux-tu faire marcher en se basant sur Orca Slicer, qui ne touchent pas au moteur (sauf mini correction)? », « Ensuite, ma foi, t'y mettre parce qu'il faut bien ».
+
+**Niveau monté : Moyen** (5 → 6, niveaux inférieurs remis à 0, Builds 652 → 653) : un ensemble de fonctions nouvelles assez importantes. **Pas plus haut** : ni nouvel espace, ni nouveau moteur.
+
+## alpha-0.2.4.5.2.6.0.652 — 2026-12-31
+
+Ctrl + Alt + D affiche ou masque un panneau de développeur : schéma de l’Assistant volant et trois boutons reliés à ses réacteurs (gauche, droit, les deux) qui les mettent en panne ; dans sa bulle, l’Assistant sort d’abord seul. Absent de l’application livrée (ADR 0020). Demande : « Ctrl-Alt-D engage l’affichage d’un panneau de développeur avec une représentation de l’Assistant volant et trois boutons […] ».
+
+**Niveau monté : Add-ins** (5 → 6, Correctif remis à 0, Builds 651 → 652) : un petit panneau et son raccourci, pour déclencher des pannes qui existent déjà. **Pas plus haut** : outil de développement, aucune fonction nouvelle pour l’utilisateur de l’application.
+
+## alpha-0.2.4.5.2.5.0.651 — 2026-12-31
+
+Avant de démonter un réacteur, l’Assistant monte en haut de la fenêtre sur celui qui reste ; il en baisse ensuite la poussée et tombe pendant tout le démontage et le remontage, puis repart avant le bas (ADR 0020). Six répliques de plus. Demande : « pendant le démontage-remontage d’un propulseur, l’Assistant tombe […], donc faire qu’il doive monter en haut de la fenêtre ».
+
+**Niveau monté : Add-ins** (4 → 5, Correctif remis à 0, Builds 650 → 651) : une étape de plus dans une panne existante. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.5.2.4.0.649 — 2026-12-31
+
+Un réacteur qui lâche avale d’abord de la fumée, sa flamme bleue clignote, il recrache des flammes, puis il meurt et ne fait plus que fumer. Au bas de la fenêtre, l’Assistant rebondit au lieu de ralentir. Double panne moins fréquente : 25 % au lieu de 75 % en recouvrement complet, et moins souvent aussi ailleurs (ADR 0020). Demandes : « Le réacteur doit d’abord avaler de la fumée […] », « il crache de la fumée et ne redémarre pas », « qu’il rebondisse plutôt que de ralentir », « Diminuer la probabilité de deux réacteurs en panne ».
+
+**Niveau monté : Add-ins** (3 → 4, Correctif remis à 0, Builds 648 → 649) : de nouvelles étapes et des rebonds dans les pannes existantes. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.5.2.3.1.648 — 2026-12-31
+
+Entièrement recouvert de fumée, l’Assistant tombe en panne neuf fois sur dix, et des deux réacteurs trois fois sur quatre (70 % en fumée partielle, inchangé). Demande : « Si l’Assistant est entièrement recouvert de fumée, 90% de proba d’un réacteur en panne et 75% de proba des deux ».
+
+**Niveau monté : Correctif** (0 → 1, Builds 647 → 648) : réglage d’une probabilité existante. **Pas plus haut** : ni élément ni fonction ajoutés.
+
+## alpha-0.2.4.5.2.3.0.647 — 2026-12-31
+
+En panne, l’Assistant peut démonter son réacteur : il s’éloigne, grossit, s’ouvre en vue éclatée (40 pièces : capots, carter, soufflante, étages de compresseur, chambre, turbines, postcombustion, tuyère, tuyauterie, accessoires), se remonte et repart. Démonté, il ne pousse plus : l’Assistant penche et perd de la hauteur. Il a aussi du répondant : 26 répliques de plus, dont celles de l’utilisateur (ADR 0020). Demandes : « des fois le réacteur s’éloigne de l’Assistant et se démonte et remonte automatiquement, un peu comme un éclaté […] », « L’Assistant n’est pas une IA esclave […] », « Plus compliqué encore avec plus de composants (×3) », « Quand il est démonté, il doit ne plus fournir de poussée ».
+
+**Niveau monté : Add-ins** (2 → 3, Correctif remis à 0, Builds 646 → 647) : une façon de plus de se sortir d’une panne, et des répliques. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.5.2.2.0.645 — 2026-12-31
+
+Pris dans la fumée, l’Assistant se sauve par la sortie la plus proche et ne tombe en panne que dehors, où on le voit tomber ; la chute est plus franche. L’arrêt d’un propulseur devient spectaculaire : bandes d’anneaux qui s’ouvrent, tournent d’un cran et se referment comme une machine, propulseur qui s’écarte parfois sur un bras, fumée crachée, flammes orange volumétriques. Un simple raté hoquette aussi (ADR 0020). Demandes : « l’Assistant doit dégager pour se sauver (et surtout pour qu’on le voie se crasher […]) », « Rendre plus spectaculaire l’arrêt d’un propulseur […] », « les animations d’anneaux […] plus mécaniques, et le propulseur peut parfois s’écarter ».
+
+**Niveau monté : Add-ins** (1 → 2, Correctif remis à 0, Builds 644 → 645) : une réaction et des effets de plus sur les pannes existantes. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.5.2.1.2.644 — 2026-12-31
+
+Aucun changement de code : application de bureau Electron relancée. Demande : « relancer ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.5.2.1.2.642 — 2026-12-31
+
+Ponctuation de deux messages de panne de l’Assistant corrigée (« Theu ! », « aaaaAAAA-CHAH ! »). Demande : « Corrige les deux détails de ponctuation ».
+
+**Niveau monté : Correctif** (1 → 2, Builds 641 → 642) : deux fautes de ponctuation dans des textes affichés, rien n’est ajouté. **Pas plus haut** : ni nouvel élément, ni nouvelle fonction.
+
+## alpha-0.2.4.5.2.1.1.641 — 2026-12-31
+
+Messages de panne de l’Assistant retouchés par l’utilisateur (éternuements, « Enfin, j’imagine », « pas très réceptif », arrivée ouverte « davantage »…) ; deux fautes de frappe qui empêchaient le fichier de compiler corrigées. Demande : « J’ai modifié et sauvé ».
+
+**Niveau monté : Correctif** (0 → 1, Builds 640 → 641) : des textes affichés sont corrigés, rien n’est ajouté. **Pas plus haut** : ni nouvel élément, ni nouvelle fonction.
+
+## alpha-0.2.4.5.2.1.0.640 — 2026-12-31
+
+Fichier des messages de panne de l’Assistant ouvert dans l’éditeur pour que l’utilisateur le modifie ; deux exports inutiles retirés. Demande : « me montrer le fichier pour que je puisse le modifier ».
+
+**Niveau monté : Builds** (639 → 640) : niveau par défaut, rien ne change pour l’utilisateur de l’application. **Pas plus haut** : ni bug corrigé, ni ajout.
+
+## alpha-0.2.4.5.2.1.0.639 — 2026-12-31
+
+Des particules fusent des explosions (ADR 0019) : 48 par explosion, de l’étincelle au gros éclat, plus ou moins chaudes (du blanc à l’ambre), chacune avec sa traînée de fumée ; en l’air, dans toutes les directions, et à un bord, vers l’intérieur de la fenêtre. Demandes : « Ajouter des particules qui fusent aux explosions volumétriques, avec une traînée de fumée, de différentes tailles et chaleurs », « Et dans toutes les directions pour l’explosion en l’air ».
+
+**Niveau monté : Add-ins** (0 → 1, Builds 638 → 639) : un effet de plus sur l’explosion existante. **Pas plus haut** : ni fonction nouvelle à elle seule, ni espace.
+
+## alpha-0.2.4.5.2.0.0.638 — 2026-12-31
+
+L’Assistant peut tomber en panne d’un ou de deux propulseurs (ADR 0020) : 70 % de risque à chaque passage dans la fumée, rare ailleurs. Le propulseur clignote puis s’éteint ; avec un seul il part dans tous les sens, sans aucun il tombe. Relances ratées, six façons de s’en sortir, environ 140 phrases, sauvetage possible à la souris ; il ne passe jamais sous la fenêtre. Demandes : « Ajouter une mécanique et une probabilité de panne avec des dialogues », « 70% dans la fumée », « le réacteur devrait clignoter, s’éteindre […] », « Afficher les différents messages ».
+
+**Niveau monté : Mineur** (1 → 2, Add-ins et Correctif remis à 0, Builds 637 → 638) : une nouvelle fonction notable de l’Assistant. **Pas plus haut** : ni espace ni moteur nouveau.
+
+## alpha-0.2.4.5.1.4.0.637 — 2026-12-31
+
+La fumée des explosions réagit à l’Assistant et à la souris qui la traversent (ADR 0018) : un passage se creuse et se referme, des lambeaux suivent, le nuage reste en place. L’Assistant n’émet pas de fumée et sa sphère ne se déforme pas. Demandes : « Faire accrocher la fumée […], réagir à la souris aussi », « comme un avion qui sort d’un nuage noir », « ne pas déformer la sphère de points ».
+
+**Niveau monté : Add-ins** (3 → 4, Correctif remis à 0, Builds 636 → 637) : un effet de plus sur l’explosion existante. **Pas plus haut** : pas de fonction nouvelle à elle seule.
+
+## alpha-0.2.4.5.1.3.1.636 — 2026-12-31
+
+Aucun changement de code : application de bureau Electron relancée, pour charger la correction du chemin du moteur. Demande : « relancer ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.5.1.3.1.635 — 2026-12-31
+
+Tranchage rebranché : l’application ne cherchait le moteur que dans un dossier `slicer_engine`, alors que le dépôt cloné s’appelle `apex-engine` (« Moteur de tranchage introuvable »). La recherche est maintenant dans un seul module, `electron/engine-dir.cjs` (testé), utilisé aussi par `schema:sync`, `vectors:sync` et l’empaquetage Windows ; l’ancien nom et `APEX_ENGINE_DIR` restent acceptés. Vérifié en tranchant un cube avec le vrai moteur. Demande : « Un petit branchement ne ferait pas de mal ».
+
+**Niveau monté : Correctif** (et Builds) : un défaut corrigé. **Pas plus haut** : aucune fonction ajoutée.
+
+## alpha-0.2.4.5.1.3.0.634 — 2026-12-31
+
+- **Inter-couches** (R-024) : le mode Element Aeolis a un réglage pour couper les couches locales ajoutées là où l’écart dépasse l’épaisseur maximale. Actif par défaut, comme dans le moteur.
+- **Surface incohérente** (R-016) : le message de refus est composé par l’interface depuis les nombres du moteur, donc traduisible ; texte inchangé.
+- Variable `APEX_USE_CPP`, que le moteur ne lit plus, retirée du lanceur (R-032).
+- Demandes : 11 fermées après des tranchages réels avec Ardor et Aeolis, R-051 ouverte (G-code hors des courses accepté).
+
+Demande : « ferme les 11 demandes après le tranchage réel, et compléter les requêtes pouvant être complétées sans gros chantier ».
+
+**Niveau monté : Add-ins** (2 → 3, Correctif à 0, Builds 633 → 634) : un petit réglage ajouté. **Pas plus haut** : aucune fonction marquante, le moteur savait déjà le faire.
+
+## alpha-0.2.4.5.1.2.0.632 — 2026-12-31
+
+Explosion sans base quand une bobine explose en l’air (ADR 0017), abattue par l’Assistant ou tombée du plateau en restant visible : une boule de feu autour du point d’impact, ceinte de son anneau de vapeur, dont la fumée se dissipe en suspension, au lieu d’un champignon avec son pied et ses braises au sol. Les explosions aux bords de la fenêtre sont inchangées. Demande : « Créer une version sans base des explosions volumétriques pour quand une bobine explose en l’air ».
+
+**Niveau monté : Add-ins** (1 → 2, Correctif remis à 0, Builds 631 → 632) : une variante d’un effet existant. **Pas plus haut** : ni espace, ni fonction marquante, l’explosion existait déjà.
+
+## alpha-0.2.4.5.1.1.1.631 — 2026-12-31
+
+Aucun changement de code : application de bureau Electron lancée avec le serveur Vite. Demande : « Lancer Apex ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.5.1.1.1.630 — 2026-12-31
+
+Aucun changement de code : lecture des demandes ouvertes de `apex/integration/REQUESTS.md` et comparaison avec le code des deux dépôts. Demande : « Quelles requêtes reste-t-il? ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : simple lecture, rien de corrigé ni d’ajouté.
+
+## alpha-0.2.4.5.1.1.1.629 — 2026-12-31
+
+Aucun changement de code : clonage des dépôts, installation, compilation des modules natifs, lancement et relance d’Apex, puis session désignée session interface et lecture de `CLAUDE.md`. `apex/VERSION`, vide depuis `apex` @ d34922e, est rempli de nouveau. Demande : « relancer », puis « Définir cette session comme la session interface et lire le CLAUDE.md de l’interface ».
+
+**Niveau monté : Builds** (niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
 
 ## alpha-0.2.4.5.1.1.1.628 — 2026-12-30
 

@@ -49,6 +49,10 @@ export const SPOOL_HELD_TIP = {
   title: 'Bobine',
   desc: "Reposez la bobine dans l'AMS, ou lâchez-la hors de l'AMS à vos risques et périls.",
 };
+export const SPOOL_CARRIED_TIP = {
+  title: 'Bobine',
+  desc: "L'Assistant tient cette bobine. Maintenez-la pour la lui reprendre ; sinon, il la rendra à l'AMS.",
+};
 export const SPOOL_ON_PLATE_TIP = {
   title: 'Bobine',
   desc: "Bobine tombée de l'AMS. Maintenez-la pour la reprendre, la relancer ou la remettre dans l'AMS.",

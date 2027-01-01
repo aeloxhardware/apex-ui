@@ -20,11 +20,11 @@ precision highp int;
 precision highp sampler3D;
 `;
 
-/** Lance la compilation, sans l'attendre : `isBuilt` dit quand elle est finie. */
-export function beginProgram(gl: Gl, fragment: string): WebGLProgram {
+/** Lance la compilation, sans l'attendre : `isBuilt` dit quand elle est finie. Sans `vertex`, le programme couvre toute l'image. */
+export function beginProgram(gl: Gl, fragment: string, vertex = VERTEX): WebGLProgram {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
+    [gl.VERTEX_SHADER, vertex],
     [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);

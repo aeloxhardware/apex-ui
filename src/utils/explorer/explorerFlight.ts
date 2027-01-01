@@ -22,6 +22,8 @@ interface FlightPace {
 }
 
 export const STROLL: FlightPace = { cruise: 340, grip: 1.7, ease: 0.32 };
+/** Il se sauve. */
+export const RUSH: FlightPace = { cruise: 640, grip: 3, ease: 0.16 };
 
 const MAX_STEP_S = 1 / 60;
 

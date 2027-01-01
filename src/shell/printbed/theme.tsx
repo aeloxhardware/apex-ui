@@ -9,7 +9,8 @@ import { useViewCube } from '@/components/useViewCube';
 import { AssistantButton } from '../fidele/AssistantButton';
 import { RegionsPanel } from '@/components/RegionsPanel';
 import { PreviewBand } from '../fidele/band/PreviewBand';
-import { buildActions, type CommandContext, type FidelePage } from '../fidele/commands';
+import { buildActions, type CommandContext, type FidelePage, type PanelLayout } from '../fidele/commands';
+import { CommandDialogs } from '../fidele/CommandDialogs';
 import { HelpBand } from '../fidele/HelpBand';
 import { MenuHost } from '../fidele/MenuHost';
 import { Page } from '../fidele/Pages';
@@ -105,9 +106,20 @@ function usePrintbedState(shell: ShellProps) {
     setPrintersOpen(false);
     setPage(null);
   }, [space]);
+  const layout: PanelLayout = {
+    leftOpen: open !== null,
+    toggleLeft: () => setOpen((now) => (now === null ? 'settings' : null)),
+    reset: () => {
+      setOpen(null);
+      setFolded(true);
+      setHomeFolded(false);
+    },
+    showSettings: () => setOpen('settings'),
+  };
   return {
     page,
     setPage,
+    layout,
     drawer: { open, toggle: (id: DrawerId) => setOpen((now) => (now === id ? null : id)), close: () => setOpen(null) },
     printers: { open: printersOpen, close: () => setPrintersOpen(false) },
     openPrinters: () => setPrintersOpen((shown) => !shown),
@@ -145,6 +157,7 @@ const PrintbedShell: React.FC<ShellProps> = (shell) => {
     page: state.page,
     setPage: state.setPage,
     openPrinters: state.openPrinters,
+    layout: state.layout,
   });
   const actions = buildActions(context);
   usePlateKeys(nav.current, actions, printbedPlate);
@@ -180,6 +193,7 @@ const PrintbedShell: React.FC<ShellProps> = (shell) => {
         <AxisChangeConfirmDialog from={axis.axisMode} to={axis.pendingMode} onConfirm={axis.confirmPending} onCancel={axis.cancelPending} />
       </div>
       {dialog}
+      <CommandDialogs context={context} />
     </MenuHost>
   );
 };

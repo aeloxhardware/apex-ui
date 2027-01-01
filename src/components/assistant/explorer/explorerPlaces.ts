@@ -85,6 +85,13 @@ export function followModel(id: number): Spot | null {
   return seen ? watchModel(seen) : null;
 }
 
+/** Fumée d'explosion en ce point de la fenêtre (0 à 1). */
+export function smokeAround({ x, y }: { x: number; y: number }): number {
+  let found = 0;
+  emitApex('apex-smoke-probe', { x, y, reply: (thickness) => (found = thickness) });
+  return found;
+}
+
 /** Tout ce qui mérite un détour en ce moment. */
 export function lookAround(): Sight<Spot>[] {
   const scene = document.querySelector('canvas')?.getBoundingClientRect();

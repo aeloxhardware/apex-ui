@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cameraAnglesFacing } from './cameraAngles';
-import { findFreeSpotAmong, type Disc } from './freeSpot';
+import { clearSpot, findFreeSpotAmong, type Disc } from './freeSpot';
+import { copyModelName } from './modelNaming';
 import { isLabelVisible, labelDecimation } from './gridLabelLogic';
 import { cutPartName, uniqueModelName } from './modelNaming';
 
@@ -94,6 +95,35 @@ describe('étiquettes de la grille', () => {
     expect(isLabelVisible(15, 10)).toBe(false);
     expect(isLabelVisible(0, 100)).toBe(true);
     expect(isLabelVisible(5, undefined)).toBe(false);
+  });
+});
+
+describe('clearSpot', () => {
+  const plate = { width: 200, depth: 200 };
+  const long = { w: 60, d: 90 };
+  const centre = { x: 0, z: 0 };
+
+  it('garde la place proposée si elle est libre', () => {
+    expect(clearSpot([], long, plate, centre)).toBe(centre);
+  });
+
+  it('pose une pièce longue à côté de sa jumelle au lieu de la recouvrir', () => {
+    const spot = clearSpot([{ x: -25, z: -11, w: 60, d: 90 }], long, plate, centre);
+    expect(Math.abs(spot.x + 25) >= 60 || Math.abs(spot.z + 11) >= 90).toBe(true);
+    expect(Math.abs(spot.x)).toBeLessThanOrEqual(70);
+    expect(Math.abs(spot.z)).toBeLessThanOrEqual(55);
+  });
+
+  it('plateau plein : rend la place proposée', () => {
+    expect(clearSpot([{ x: 0, z: 0, w: 200, d: 200 }], long, plate, centre)).toBe(centre);
+  });
+});
+
+describe('copyModelName', () => {
+  it('numérote les copies à partir de la deuxième', () => {
+    const first = copyModelName('pièce', new Set(['pièce']));
+    const second = copyModelName('pièce', new Set(['pièce', first]));
+    expect([first, second]).toEqual(['pièce (copie)', 'pièce (copie 2)']);
   });
 });
 

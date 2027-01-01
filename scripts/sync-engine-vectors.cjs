@@ -4,9 +4,10 @@
 //   node scripts/sync-engine-vectors.cjs --check    échoue si la copie est en retard sur le moteur
 const fs = require('node:fs');
 const path = require('node:path');
+const { engineDir } = require('../electron/engine-dir.cjs');
 
 const root = path.join(__dirname, '..');
-const source = path.join(process.env.APEX_ENGINE_DIR || path.join(root, '..', 'slicer_engine'), 'tests', 'vectors', 'kinematics_vectors.json');
+const source = path.join(engineDir(), 'tests', 'vectors', 'kinematics_vectors.json');
 const copy = path.join(root, 'src', 'generated', 'kinematics_vectors.json');
 const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const fail = (msg) => { console.error(`sync-engine-vectors : ${msg}`); process.exit(1); };

@@ -13,11 +13,32 @@ export function eyeAt(at: { x: number; y: number }, [x, y, z]: readonly [number,
   return { x: at.x + x * reach, y: at.y - y * reach };
 }
 
+/** Bouche du propulseur du côté `side` (-1 ou 1) à l'écran, et la direction où il souffle, pour une sphère en `at` inclinée de `roll` ; `arm` : son écart. */
+export function nozzleAt(at: { x: number; y: number }, roll: number, side: number, arm = 0) {
+  const [body, own] = [-roll, side * SPLAY - LEAN * roll];
+  const [dx, dy] = [Math.sin(body + own), Math.cos(body + own)];
+  const [px, py] = [side * (ASIDE + arm), SAG];
+  const reach = -NOZZLE_Y * THRUSTER;
+  return {
+    x: at.x + ORB_RADIUS * (px * Math.cos(body) - py * Math.sin(body) + reach * dx),
+    y: at.y - ORB_RADIUS * (px * Math.sin(body) + py * Math.cos(body) - reach * dy),
+    dx,
+    dy,
+  };
+}
+
 export interface Surface {
   /** Par sommet : position (3) puis normale (3). */
   vertices: Float32Array;
   indices: Uint16Array;
 }
+
+/** Propulseurs : taille, distance au centre et hauteur, en rayons de sphère ; écartement, et part du roulis qu'ils ajoutent (rad). */
+export const THRUSTER = 0.3;
+export const ASIDE = 1.46;
+export const SAG = -0.06;
+export const SPLAY = 0.1;
+export const LEAN = 0.55;
 
 const TAU = 2 * Math.PI;
 

@@ -18,6 +18,8 @@ export interface PlatesState {
   /** Emplacements occupés, dans l'ordre : le plateau n° i + 1 est à `slots[i]`. */
   slots: number[];
   active: number;
+  /** Plateaux verrouillés : la disposition automatique n'y touche pas. */
+  locked?: readonly number[];
 }
 
 /** Emplacements par carrés croissants : 0 au coin arrière gauche, puis 1 à droite, 2 et 3 devant, 4 à droite, etc. */
@@ -74,7 +76,14 @@ export function withoutPlate(state: PlatesState, slot: number): PlatesState {
   if (index < 0 || state.slots.length === 1) return state;
   const slots = state.slots.filter((s) => s !== slot);
   const active = state.active === slot ? (slots[Math.max(0, index - 1)] ?? 0) : state.active;
-  return { slots, active };
+  const next = { ...state, slots, active };
+  return state.locked ? { ...next, locked: state.locked.filter((s) => s !== slot) } : next;
+}
+
+/** Verrouille un plateau, ou le déverrouille. */
+export function withLockToggled(state: PlatesState, slot: number): PlatesState {
+  const locked = state.locked ?? [];
+  return { ...state, locked: locked.includes(slot) ? locked.filter((s) => s !== slot) : [...locked, slot] };
 }
 
 let current = FIRST;
@@ -96,6 +105,9 @@ function set(next: PlatesState) {
 export const addPlate = () => set(withNewPlate(current));
 export const removePlate = (slot: number) => set(withoutPlate(current, slot));
 export const ensurePlate = (slot: number) => set(withPlate(current, slot));
+export const togglePlateLock = () => set(withLockToggled(current, current.active));
+/** Le plateau actif est-il verrouillé ? */
+export const isPlateLocked = () => current.locked?.includes(current.active) ?? false;
 export const resetPlates = () => set(FIRST);
 export function selectPlate(slot: number) {
   if (slot !== current.active && current.slots.includes(slot)) set({ ...current, active: slot });

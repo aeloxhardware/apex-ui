@@ -9,7 +9,10 @@ import { LINE_TYPES } from '@/components/gcodeLineTypes';
 import { GCodeConversionCard } from '@/components/GCodeConversionCard';
 import { GCodeInfoPanel } from '@/components/GCodeInfoPanel';
 import { GCodeLineTypeLegend } from '@/components/GCodeLineTypeLegend';
+import { useFilamentIndex } from '@/components/ams/amsSamples';
 import { PreviewUpperTabs, usePreviewTab } from '@/components/PreviewUpperTabs';
+import { getSelectedFilamentKey } from '@/utils/filamentCatalog';
+import { filamentCost, formatCost, massOf } from '@/utils/filamentCost';
 import type { ShellProps } from '../shellTypes';
 import { fnOf, isSoon, stateNote, zoneOf } from './catalogue';
 import { FnButton, StateMark } from './FnButton';
@@ -86,6 +89,20 @@ const Coloration: React.FC<{ preview: Preview }> = ({ preview }) => (
   </>
 );
 
+/** Prix de la matière du G-code affiché, au prix au kilo du filament actif. */
+const Cost: React.FC<{ fileInfo: NonNullable<Preview['fileInfo']> }> = ({ fileInfo }) => {
+  const profile = useFilamentIndex().get(getSelectedFilamentKey());
+  const fn = fnOf('z.cout');
+  const known = filamentCost(massOf(fileInfo.lineStats), profile?.cost);
+  const text = known === null ? 'Prix du filament inconnu' : formatCost(known);
+  return (
+    <div className={styles.waiting} {...bottomTip(fn.name, profile ? `${fn.help} Filament : ${profile.name}.` : fn.help)}>
+      <span>{fn.name}</span>
+      <span>{text}</span>
+    </div>
+  );
+};
+
 const NoFile: React.FC<{ onOpen: () => void }> = ({ onOpen }) => (
   <>
     <p className={styles.note}>Aucun G-code chargé : découpez le plateau, ou ouvrez un fichier.</p>
@@ -119,7 +136,7 @@ export const PreviewSheet: React.FC<Pick<ShellProps, 'preview' | 'printer'> & { 
         <>
           <h4 className={styles.group}>Fichier</h4>
           {preview.fileInfo ? <GCodeInfoPanel fileInfo={preview.fileInfo} /> : <NoFile onOpen={preview.openFilePicker} />}
-          <Waiting id="z.cout" />
+          {preview.fileInfo && <Cost fileInfo={preview.fileInfo} />}
           <Waiting id="z.toutes" />
         </>
       )}

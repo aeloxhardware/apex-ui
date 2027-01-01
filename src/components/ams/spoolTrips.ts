@@ -8,10 +8,10 @@ import { updateAmsEntries } from './amsStore';
 export interface SpoolTrip {
   id: string;
   /**
-   * `held` en main ; `thrown` lâchée hors de l'AMS ; `away` sur le plateau, ou le temps d'une explosion ; `docking` elle
+   * `held` en main ; `thrown` lâchée hors de l'AMS ; `carried` dans les mains de l'Assistant devenu humain (ADR 0022) ; `away` sur le plateau, ou le temps d'une explosion ; `docking` elle
    * rejoint son emplacement ; `returning` elle y regrandit.
    */
-  phase: 'held' | 'thrown' | 'away' | 'docking' | 'returning';
+  phase: 'held' | 'thrown' | 'carried' | 'away' | 'docking' | 'returning';
   /** Où elle était à l'écran quand on l'a saisie. */
   box: ScreenBox;
   /** Sa taille en main, celle de l'AMS, et celle du matériau écrit dessus (px). */

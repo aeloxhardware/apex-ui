@@ -9,8 +9,8 @@ import { useFilamentIndex } from './amsSamples';
 import type { AmsEntry } from './amsSpoolsState';
 import { amsOrder, useAmsEntries } from './amsStore';
 import { endExplosions, forgetInterface, playSpoolExplosion } from './spoolExplosion';
-import { applyPose, dockSpool, holdSpool, poseIn, throwSpool, type SpoolPose } from './spoolMotions';
-import { bringSpoolBack, clearSpoolTrips, getSpoolTrips, takeSpoolOut, useSpoolTrips, type SpoolTrip } from './spoolTrips';
+import { applyPose, carrySpool, dockSpool, holdSpool, poseIn, throwSpool, type SpoolPose } from './spoolMotions';
+import { bringSpoolBack, clearSpoolTrips, getSpoolTrips, takeSpoolOut, updateSpoolTrip, useSpoolTrips, type SpoolTrip } from './spoolTrips';
 import styles from './SpoolOutLayer.module.scss';
 
 /** Taille du matériau écrit sur une bobine dont on ne sait plus rien (px). */
@@ -27,6 +27,7 @@ const OutSpool: React.FC<{ trip: SpoolTrip; self: GhostSpool }> = ({ trip, self 
     if (!el) return undefined;
     applyPose(el, pose.current, size);
     if (phase === 'held') return holdSpool(el, pose.current, trip);
+    if (phase === 'carried') return carrySpool(el, pose.current, trip);
     if (phase === 'docking') return dockSpool(el, pose.current, trip);
     const { entry, profile } = self;
     return throwSpool(el, pose.current, trip, { color: entry.color, finish: profile?.finish ?? null, label: profile?.type ?? '' });
@@ -35,7 +36,7 @@ const OutSpool: React.FC<{ trip: SpoolTrip; self: GhostSpool }> = ({ trip, self 
   }, [phase]);
   const vars = { ...size, '--ams-label': `${trip.labelPx}px` } as React.CSSProperties;
   return (
-    <div ref={box} className={styles.spool} style={vars}>
+    <div ref={box} className={clsx(styles.spool, phase === 'carried' && styles.carried)} style={vars}>
       <AmsSpoolFace {...self} />
     </div>
   );
@@ -59,6 +60,7 @@ function useTripEvents(entries: readonly AmsEntry[]) {
         const labelPx = getSpoolTrips().find((t) => t.id === id)?.labelPx ?? LABEL_PX;
         takeSpoolOut({ id, box, size, labelPx, pointer: { id: pointerId, x, y }, home: amsOrder() });
       }),
+      onApex('apex-spool-lift', ({ id, box }) => updateSpoolTrip(id, { phase: 'carried', box })),
       onApex('apex-spool-gone', ({ id, fell }) => {
         const height = getSpoolTrips().find((t) => t.id === id)?.size.height;
         const color = colors.current.get(id);
@@ -81,7 +83,7 @@ function getStage(): HTMLElement {
   return stage;
 }
 
-const DRAWN: readonly SpoolTrip['phase'][] = ['held', 'thrown', 'docking'];
+const DRAWN: readonly SpoolTrip['phase'][] = ['held', 'thrown', 'carried', 'docking'];
 
 /**
  * Bobines sorties de l'AMS (ADR 0011). Monté une seule fois, hors des thèmes : une bobine en main ou en vol survit à un
@@ -92,10 +94,11 @@ export const SpoolOutLayer: React.FC = () => {
   const entries = useAmsEntries();
   const profiles = useFilamentIndex();
   useTripEvents(entries);
-  const anyOut = trips.length > 0;
+  // Portée par l'Assistant, elle ne va pas exploser : inutile de filmer la fenêtre.
+  const mayBurst = trips.some(({ phase }) => phase !== 'carried');
   useEffect(() => {
-    if (!anyOut) forgetInterface();
-  }, [anyOut]);
+    if (!mayBurst) forgetInterface();
+  }, [mayBurst]);
   const shown = trips.flatMap((trip) => {
     const entry = DRAWN.includes(trip.phase) ? entries.find((e) => e.id === trip.id) : undefined;
     return entry ? [{ trip, self: { entry, profile: profiles.get(entry.key) } }] : [];

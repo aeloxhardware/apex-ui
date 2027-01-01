@@ -12,7 +12,8 @@ import { isProjectDirty } from '@/utils/projectSave';
 import { exportReason } from '../exportReason';
 import type { ShellProps } from '../shellTypes';
 import type { Level } from './catalogue';
-import type { CommandContext, FidelePage } from './commands';
+import type { CommandContext, CommandDialog, FidelePage, PanelLayout } from './commands';
+import { useModelState } from './useModelState';
 
 const LEVEL_KEY = 'apex-settings-level';
 const LEVELS: readonly Level[] = ['simple', 'advanced', 'expert'];
@@ -40,6 +41,7 @@ interface Parts {
   page: FidelePage | null;
   setPage: (page: FidelePage | null) => void;
   openPrinters: () => void;
+  layout: PanelLayout;
 }
 
 /** Rassemble l'état dont dépendent les commandes du thème. `refresh` : à appeler quand un menu s'ouvre. */
@@ -49,6 +51,7 @@ export function useCommandContext(parts: Parts) {
   // « Enregistrer » n'a de sens que si le projet a changé : lu à l'ouverture d'un menu.
   const [canSave, setCanSave] = useState(false);
   const [muted, toggleMuted] = useUiSoundMuted();
+  const [open, show] = useState<CommandDialog | null>(null);
   const newProject = useNewProject();
   const filaments = useAmsEntries();
   useSaveShortcuts(onSaveProject);
@@ -64,6 +67,8 @@ export function useCommandContext(parts: Parts) {
     settings: useSettingsView(),
     previewTab: { current: usePreviewTab(), set: setPreviewTab },
     removeLastFilament: filaments.length > 1 ? () => updateAmsEntries((list) => list.slice(0, -1)) : null,
+    dialogs: { open, show },
+    models: useModelState(),
   };
   return { context, dialog: newProject.dialog, refresh: () => setCanSave(isProjectDirty()) };
 }

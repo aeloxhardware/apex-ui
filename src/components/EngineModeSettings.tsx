@@ -1,6 +1,7 @@
 import React from 'react';
 import clsx from 'clsx';
 import { Check, ChevronDown } from '@/lib/icons';
+import { setAeolisInterLayers, useAeolisInterLayers } from '@/utils/aeolisInterLayers';
 import { AEOLIS_NOZZLE_BOUNDS, setAeolisNozzle, useAeolisNozzle } from '@/utils/aeolisNozzle';
 import { setArdorSkinEnabled, useArdorSkinEnabled } from '@/utils/ardorSkin';
 import { ENGINE_ALGORITHM, SLICING_MODES, SLICING_MODE_LOGOS, isSlicingModeAvailable, useSlicingMode } from '@/utils/slicingMode';
@@ -54,6 +55,7 @@ export const SlicingModeExtras: React.FC = () => {
   const { mode } = useSlicingMode();
   const nozzle = useAeolisNozzle();
   const skinOn = useArdorSkinEnabled();
+  const interLayers = useAeolisInterLayers();
   const isAeolis = ENGINE_ALGORITHM[mode] === 'element-aeolis';
   const isArdor = ENGINE_ALGORITHM[mode] === 'element-ardor';
   return (
@@ -105,6 +107,15 @@ export const SlicingModeExtras: React.FC = () => {
                 suffix="mm"
                 ariaLabel="Longueur de la buse"
               />
+            </div>
+          </CustomTooltip>
+          <CustomTooltip
+            content="Inter-couches"
+            description="Ajoute des couches locales là où l'écart entre deux couches dépasse l'épaisseur maximale. Désactivé, le nombre de couches est fixé par la partie la plus haute de la pièce."
+          >
+            <div className={styles.settingRow}>
+              <span className={styles.selectorLabel}>Inter-couches</span>
+              <ApexToggle checked={interLayers} onChange={setAeolisInterLayers} aria-label="Inter-couches" />
             </div>
           </CustomTooltip>
         </>

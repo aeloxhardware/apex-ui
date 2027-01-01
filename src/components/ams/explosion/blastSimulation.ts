@@ -1,6 +1,9 @@
 // Physique de l'explosion : 67 bouffées de gaz chaud soumises au souffle, à la portance de la chaleur, au poids de la suie, au
 // frottement de l'air et au contact du bord et du sol. Formules de la simulation fournie par l'utilisateur, à ne pas retoucher, et
-// réglages qu'il a choisis (ADR 0015). Repère : origine au point d'impact, x à droite, y vers le haut, z vers l'écran ; 1 = hauteur du champignon.
+// réglages qu'il a choisis (ADR 0015). Seul ajout d'Apex : la boule sans base des explosions en plein air (ADR 0017), le sillage de ce qui traverse la fumée (`blastWake.ts`) et le bouclier qui l'arrête (`blastShield.ts`). Repère : origine au point d'impact, x à droite, y vers le haut, z vers l'écran ; 1 = hauteur du champignon.
+import { throwSparks, type Spark } from './blastSparks';
+import { stopPuff } from './blastShield';
+import { createWake, type BlastAir } from './blastWake';
 
 /** Instant où la fumée commence à se dissiper, et temps qu'elle met à disparaître (s). */
 const FADE_FROM_S = 7.95;
@@ -48,7 +51,7 @@ export interface BlastPlace {
   axis: readonly [number, number];
   /** Distance du point d'impact au bas de la fenêtre, qui sert de sol. */
   ground: number;
-  /** Vrai si le jet part d'un bord de la fenêtre, que la matière ne traverse pas. */
+  /** Vrai si le jet part d'un bord de la fenêtre, que la matière ne traverse pas ; faux en plein air : une boule, sans pied ni base. */
   wall: boolean;
 }
 
@@ -67,39 +70,70 @@ const RINGS = [
 /** Bouffées du chapeau, qui portent l'anneau de vortex. */
 const CAP = [4, 21] as const;
 
+/** En plein air, des couches autour du point d'impact : nombre, distance au centre, rayon, refroidissement (s), part qui s'élève. */
+const SHELLS = [
+  [5, 0.05, 0.085, 2.6, 1], // cœur
+  [18, 0.14, 0.068, 1.9, 0.95],
+  [40, 0.225, 0.054, 1.35, 0.85], // croûte
+] as const;
+/** Rien ne la retient au sol : la suie d'une boule reste en suspension et se dissipe avant de s'y étaler. */
+const AIR_FALL = 0.12;
+/** Force de l'anneau de vortex : entier, il pincerait le bas de la boule et lui ferait un pied. */
+const AIR_SWIRL = 0;
+
 const smooth = (from: number, to: number, v: number) => {
   const t = Math.min(Math.max((v - from) / (to - from), 0), 1);
   return t * t * (3 - 2 * t);
 };
 
+const about = (k: number, random: () => number) => 1 + k * (random() * 2 - 1);
+
+/** Bouffée soufflée vers le point (X, Y, Z), qu'elle atteindrait en 1,25 s par le seul souffle. */
+function puffTo(
+  [X, Y, Z]: readonly [number, number, number],
+  [radius, tau, floats]: readonly [number, number, number],
+  random: () => number,
+): Puff {
+  const v = BLOW / LOG_BLOW;
+  return {
+    ...{ x: X * 0.05, y: Y * 0.05, z: Z * 0.05 },
+    ...{ vx: X * v, vy: Y * v, vz: Z * v },
+    ...{ x0: X * 0.4 + random() * 0.02, y0: Y * 0.4, z0: Z * 0.4 },
+    drag: LOG_BLOW / Math.hypot(X, Y, Z),
+    fullRadius: radius * about(0.16, random),
+    radius: 0,
+    heat: 1,
+    firstHeat: tau > 5 ? 0.55 : 1,
+    cooling: tau * about(0.18, random) * HEAT,
+    density: 1,
+    delay: random(),
+    floats,
+  };
+}
+
 function ringOf(ring: (typeof RINGS)[number], [ax, ay]: BlastPlace['axis'], random: () => number): Puff[] {
-  const [count, height, distance, radius, tau, floats] = ring;
-  const about = (k: number) => 1 + k * (random() * 2 - 1);
+  const [count, height, distance, ...gas] = ring;
   const phase = random() * 6.283;
   return Array.from({ length: count }, (_, i) => {
     const angle = phase + ((i + 0.35 * (random() - 0.5)) / count) * 6.283;
-    const d = distance * about(0.14);
-    const e = height * about(0.1);
+    const d = distance * about(0.14, random);
+    const e = height * about(0.1, random);
     const side = Math.cos(angle) * d;
-    // Point que la bouffée atteindrait en 1,25 s par le seul souffle.
-    const X = ax * e - ay * side;
-    const Y = ay * e + ax * side;
-    const Z = Math.sin(angle) * d;
-    const v = BLOW / LOG_BLOW;
-    return {
-      ...{ x: X * 0.05, y: Y * 0.05, z: Z * 0.05 },
-      ...{ vx: X * v, vy: Y * v, vz: Z * v },
-      ...{ x0: X * 0.4 + random() * 0.02, y0: Y * 0.4, z0: Z * 0.4 },
-      drag: LOG_BLOW / Math.hypot(X, Y, Z),
-      fullRadius: radius * about(0.16),
-      radius: 0,
-      heat: 1,
-      firstHeat: tau > 5 ? 0.55 : 1,
-      cooling: tau * about(0.18) * HEAT,
-      density: 1,
-      delay: random(),
-      floats,
-    };
+    return puffTo([ax * e - ay * side, ay * e + ax * side, Math.sin(angle) * d], gas, random);
+  });
+}
+
+/** Angle d'or : des points successifs couvrent la sphère sans s'aligner. */
+const GOLDEN = 2.39996;
+
+function shellOf([count, distance, ...gas]: (typeof SHELLS)[number], random: () => number): Puff[] {
+  const phase = random() * 6.283;
+  return Array.from({ length: count }, (_, i) => {
+    const up = 1 - (2 * i + 1) / count;
+    const angle = phase + GOLDEN * i + 0.3 * (random() - 0.5);
+    const d = distance * about(0.16, random);
+    const side = Math.sqrt(1 - up * up) * d;
+    return puffTo([Math.cos(angle) * side, up * d, Math.sin(angle) * side], gas, random);
   });
 }
 
@@ -108,12 +142,12 @@ interface Vortex {
   y: number;
   z: number;
   radius: number;
+  strength: number;
 }
 
 /** Anneau de vortex : il enroule le chapeau du champignon sur lui-même. */
-function vortexOf(puffs: readonly Puff[], [ax, ay]: BlastPlace['axis']): Vortex {
-  const cap = puffs.slice(...CAP);
-  const vortex = { x: 0, y: 0, z: 0, radius: 0 };
+function vortexOf(cap: readonly Puff[], [ax, ay]: BlastPlace['axis'], strength: number): Vortex {
+  const vortex = { x: 0, y: 0, z: 0, radius: 0, strength };
   for (const p of cap) {
     vortex.x += p.x;
     vortex.y += p.y;
@@ -135,7 +169,7 @@ function windAt(b: Puff, vortex: Vortex, [ax, ay]: BlastPlace['axis'], t: number
   const h = (b.x - vortex.x) * ax + (b.y - vortex.y) * ay;
   const [lx, ly, lz] = [b.x - vortex.x - h * ax, b.y - vortex.y - h * ay, b.z - vortex.z];
   const rho = Math.hypot(lx, ly, lz) + 1e-4;
-  const swirl = 0.02 * smooth(0.2, 1, t) * Math.exp(-t / 2.2);
+  const swirl = 0.02 * vortex.strength * smooth(0.2, 1, t) * Math.exp(-t / 2.2);
   const q = swirl / ((rho - vortex.radius) ** 2 + h * h + 0.012);
   const [out, along] = [q * h, -q * (rho - vortex.radius)];
   const k = 0.02 * smooth(0.8, 3, t);
@@ -146,12 +180,12 @@ function windAt(b: Puff, vortex: Vortex, [ax, ay]: BlastPlace['axis'], t: number
   ];
 }
 
-/** Chaud, le gaz monte ; froid, la suie retombe. L'air le freine et l'entraîne. */
-function drive(b: Puff, [ux, uy, uz]: readonly [number, number, number], t: number) {
+/** Chaud, le gaz monte ; froid, la suie retombe (`weight` : son poids). L'air le freine et l'entraîne. */
+function drive(b: Puff, [ux, uy, uz]: readonly [number, number, number], t: number, weight: number) {
   const hot = Math.exp(-t / Math.min(b.cooling, 1.45 * HEAT));
   b.heat = b.firstHeat * Math.exp(-Math.pow(t / (1.12 * b.cooling), 1.5));
   const rise = 0.55 * LIFT * b.floats * hot * smooth(0.4, 1.4, t);
-  const fall = 0.34 * (1 - smooth(0, LIFT_THRESHOLD, hot)) * (0.75 + 0.5 * b.delay);
+  const fall = 0.34 * weight * (1 - smooth(0, LIFT_THRESHOLD, hot)) * (0.75 + 0.5 * b.delay);
   const speed = Math.hypot(b.vx, b.vy, b.vz);
   const brake = b.drag * speed * Math.exp(-t * 0.8) + FRICTION * smooth(0.3, 1.5, t);
   const f = 1 / (1 + brake * STEP_S);
@@ -221,32 +255,44 @@ function grow(b: Puff, t: number) {
 
 export interface BlastSimulation {
   puffs: readonly Puff[];
-  /** Avance jusqu'à `t` secondes après l'allumage, par pas fixes : le même tirage redonne toujours la même explosion. */
-  advanceTo: (t: number) => void;
+  /** Lambeaux arrachés au nuage, et passages creusés. */
+  wake: Pick<ReturnType<typeof createWake>, 'scraps' | 'holes'>;
+  /** Particules projetées, tirées après les bouffées : celles-ci n'en dépendent pas (ADR 0019). */
+  sparks: readonly Spark[];
+  /** Avance jusqu'à `t` secondes après l'allumage, par pas fixes : le même tirage redonne toujours la même explosion. `air` : ce qui traverse la fumée. */
+  advanceTo: (t: number, air?: BlastAir | null) => void;
 }
 
-export function simulateBlast({ axis, ground, wall }: BlastPlace, random: () => number): BlastSimulation {
-  const puffs = RINGS.flatMap((ring) => ringOf(ring, axis, random));
+export function simulateBlast(place: BlastPlace, random: () => number): BlastSimulation {
+  const { axis, ground, wall } = place;
+  const puffs = wall ? RINGS.flatMap((ring) => ringOf(ring, axis, random)) : SHELLS.flatMap((shell) => shellOf(shell, random));
+  const cap = wall ? puffs.slice(...CAP) : puffs;
+  const [weight, strength] = wall ? [1, 1] : [AIR_FALL, AIR_SWIRL];
+  const wake = createWake();
   let [steps, t] = [0, 0];
-  const step = () => {
+  const step = (air: BlastAir | null) => {
     steps++;
     t += STEP_S;
-    const vortex = vortexOf(puffs, axis);
-    for (const b of puffs) drive(b, windAt(b, vortex, axis, t), t);
+    const vortex = vortexOf(cap, axis, strength);
+    for (const b of puffs) drive(b, windAt(b, vortex, axis, t), t, weight);
     if (t >= 1) repelAll(puffs);
+    wake.step(puffs, air, STEP_S);
     for (const b of puffs) {
       b.x += b.vx * STEP_S;
       b.y += b.vy * STEP_S;
       b.z += b.vz * STEP_S;
       landOn(b, ground, vortex);
+      if (air?.wall) stopPuff(b, air.wall, STEP_S);
       if (wall) keepInside(b, axis);
       grow(b, t);
     }
   };
   return {
     puffs,
-    advanceTo: (goal) => {
-      while (steps < Math.floor(Math.min(goal, BLAST_S) / STEP_S + 1e-6)) step();
+    sparks: throwSparks(place, random),
+    wake,
+    advanceTo: (goal, air = null) => {
+      while (steps < Math.floor(Math.min(goal, BLAST_S) / STEP_S + 1e-6)) step(air);
     },
   };
 }

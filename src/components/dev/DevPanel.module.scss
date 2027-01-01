@@ -1,0 +1,94 @@
+@use '../../styles/apex-ui' as ui;
+
+// Panneau de développeur (Ctrl + Alt + D) : au-dessus de l'interface, sous l'Assistant en vol (100003).
+.panel {
+  top: 110px;
+  right: 24px;
+  z-index: 100000;
+  width: 472px;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.schema {
+  display: block;
+  width: 440px;
+  height: 190px;
+}
+
+.dots {
+  fill: none;
+  stroke: ui.$ink-strong;
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+}
+
+.pupil {
+  fill: ui.$ink-hover;
+}
+
+.flame {
+  fill: ui.$ink-faint;
+  transition: opacity 0.15s ease;
+}
+
+.lead {
+  color: ui.$ink-faint;
+  transition: color 0.15s ease;
+
+  path {
+    fill: none;
+    stroke: currentColor;
+  }
+
+  circle {
+    fill: currentColor;
+  }
+}
+
+.aimed {
+  color: ui.$amber;
+}
+
+.out {
+  .dots {
+    stroke: ui.$amber;
+  }
+
+  .flame {
+    opacity: 0;
+  }
+}
+
+// Mêmes colonnes que les départs des traits : 80, 220 et 360 sur 440.
+.buttons {
+  display: grid;
+  grid-template-columns: 160px 120px 160px;
+  justify-items: center;
+}
+
+.human {
+  display: grid;
+  justify-items: center;
+  margin-top: 8px;
+}
+
+.note {
+  min-height: 16px;
+  margin: 0;
+  color: ui.$ink;
+  font-size: 11px;
+  text-align: center;
+}

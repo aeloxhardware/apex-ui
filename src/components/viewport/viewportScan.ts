@@ -3,9 +3,11 @@
 // par l'historique (Ctrl+Z).
 import * as BABYLON from 'babylonjs';
 import { emitApex, onApex } from '@/events/apexEvents';
+import type { PlateView } from '@/utils/explorer/human/plateGround';
 import { examineModel, type FixKind, type ModelReport, type PlateRoom } from '@/utils/explorer/modelReport';
 import { facing, outlineOf, sliceAt, type Outline } from '@/utils/explorer/scanOutline';
 import { PLATE_SIZE } from './plateDims';
+import { activeOrigin } from './plateModels';
 import { plateTops } from './spoolWorld';
 import { commitTransforms } from './viewportHistory';
 import type { ViewportState } from './viewportState';
@@ -76,6 +78,24 @@ function screenBox(st: ViewportState, mesh: BABYLON.AbstractMesh) {
   const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
   const inside = cx > view.left && cx < view.right && cy > view.top && cy < view.bottom;
   return inside ? box : null;
+}
+
+/** Le plateau actif à l'écran : les coins du carré qui le contient ; `null` s'il passe derrière la caméra. */
+function plateView(st: ViewportState): PlateView | null {
+  const active = activeOrigin();
+  const tops = plateTops(st);
+  const top = tops.find(({ x, z }) => Math.hypot(x - active.x, z - active.z) < 1) ?? tops[0];
+  if (!top) return null;
+  const view = st.canvas.getBoundingClientRect();
+  const viewport = new BABYLON.Viewport(0, 0, view.width, view.height);
+  const matrix = st.scene.getTransformMatrix();
+  const corner = (u: number, v: number) => {
+    const at = new BABYLON.Vector3(top.x + u * top.halfW, top.y, top.z + v * top.halfD);
+    const { x, y, z } = BABYLON.Vector3.Project(at, BABYLON.Matrix.IdentityReadOnly, matrix, viewport);
+    return { x: view.left + x, y: view.top + y, z };
+  };
+  const corners = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)] as const;
+  return corners.some(({ z }) => z < 0 || z > 1) ? null : { corners, round: top.round };
 }
 
 /** Plateau sous le modèle (le plus proche de son centre). */
@@ -265,6 +285,10 @@ export function setupViewportScan(st: ViewportState) {
       if (!isShown(st)) return;
       const models = [...st.modelsRef.current].filter((m) => !m.isDisposed() && m.isEnabled());
       reply(models.flatMap((m) => ((box) => (box ? [{ id: m.uniqueId, box }] : []))(screenBox(st, m))));
+    }),
+    onApex('apex-explorer-plate', ({ reply }) => {
+      const plate = isShown(st) ? plateView(st) : null;
+      if (plate) reply(plate);
     }),
     onApex('apex-explorer-scan', ({ id, seconds, trace, done }) => {
       const model = isShown(st) ? modelOf(st, id) : undefined;

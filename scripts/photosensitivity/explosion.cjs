@@ -32,7 +32,7 @@ async function bundle(entry, name) {
 }
 
 function cases(interfaceImage) {
-  const { bas, gauche, haut } = SPOTS;
+  const { bas, gauche, haut, 'pleine fenêtre': air } = SPOTS;
   const plain = [
     { label: "bas, gris de l'interface", ground: '#33373f', spots: [bas], seed: 1 },
     { label: 'gauche, fond noir', ground: '#000000', spots: [gauche], seed: 2 },
@@ -45,6 +45,8 @@ function cases(interfaceImage) {
   const series = [
     { label: 'trois à la suite au plus vite, interface réelle', ground: interfaceImage, spots: [bas, gauche, haut], seed: 31 },
     { label: 'trois à la suite au plus vite, même endroit', ground: interfaceImage, spots: [bas, { ...bas, x: 1150 }, bas], seed: 32 },
+    { label: 'trois à la suite au plus vite, pleine fenêtre', ground: interfaceImage, spots: [air, { ...air, x: 1150 }, air], seed: 35 },
+    { label: 'pleine fenêtre, fumée traversée', ground: interfaceImage, spots: [air], seed: 36, crossed: true },
     { label: 'gauche, image en retard, mire de texte', ground: 'text', spots: [gauche], seed: 34, late: 0.14 },
     { label: 'bas, gris, sans déformation', ground: '#33373f', spots: [bas], seed: 33, still: true },
   ];

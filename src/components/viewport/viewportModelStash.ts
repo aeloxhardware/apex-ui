@@ -102,12 +102,18 @@ function restoreShaderMaterials(st: ViewportState, root: BABYLON.AbstractMesh) {
   });
 }
 
-/** Annonce les modèles à l'interface (arborescence, bouton SLICE) : un événement par modèle, sans sélection. */
+/** Annonce les modèles à l'interface (arborescence, bouton SLICE) : un événement par modèle, puis la sélection telle qu'elle est. */
 function announceModels(st: ViewportState) {
   st.modelsRef.current.forEach((mesh) => {
     if (!mesh.isDisposed()) emitApex('apex-mesh-selected', { name: mesh.name, subMeshes: describeSubMeshes(mesh) });
   });
-  emitApex('apex-mesh-selected', { name: null, names: [], subMeshes: [] });
+  const selected = Array.from(st.selectedMeshesRef.current).filter((mesh) => st.modelsRef.current.has(mesh));
+  const last = selected[selected.length - 1];
+  emitApex('apex-mesh-selected', {
+    name: last?.name ?? null,
+    names: selected.map((mesh) => mesh.name),
+    subMeshes: last ? describeSubMeshes(last) : [],
+  });
   emitApex('apex-request-slice-models');
 }
 

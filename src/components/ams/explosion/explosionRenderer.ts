@@ -4,9 +4,14 @@ import FINAL from './blastFinal.glsl?raw';
 import SETTLE from './blastSettle.glsl?raw';
 import VOLUME from './blastVolume.glsl?raw';
 import PULL from './pull.glsl?raw';
+import SPARK from './sparkFragment.glsl?raw';
+import SPARK_VERTEX from './sparkVertex.glsl?raw';
 import { createBlastGrid, GRID, LIGHT, type BlastGrid } from './blastGrid';
 import { createNoise, NOISE_SIDE } from './blastNoise';
 import type { BlastSimulation, Puff } from './blastSimulation';
+import { hideBehind } from './blastShield';
+import { SPARK_STRIDE, SPARK_VEIL, sparkMarks } from './blastSparks';
+import type { BlastAir } from './blastWake';
 import { calmAt, clamp01, gripAt, haloAt, lingerAt, pullAt, vaporAt, type BlastFrame } from './explosionTimeline';
 import {
   beginProgram,
@@ -19,6 +24,7 @@ import {
   type Program,
   type Target,
 } from './glTools';
+import { createSparkPainter, type SparkPainter } from './sparkGl';
 
 type Gl = WebGL2RenderingContext;
 
@@ -54,6 +60,8 @@ export interface ExplosionView {
   shot: { image: WebGLTexture; filmed: boolean } | null;
   spool: SpoolSprite | null;
   blast: Blast;
+  /** Souris et Assistant, qui traversent la fumée. */
+  air?: BlastAir;
   /** 1 ; descend à 0 quand l'explosion est abrégée. */
   presence: number;
 }
@@ -74,6 +82,7 @@ interface Engine {
   volume: Program;
   settle: Program;
   final: Program;
+  paintSparks: SparkPainter;
   grid: BlastGrid;
   matter: WebGLTexture;
   drift: WebGLTexture;
@@ -154,8 +163,9 @@ function settle({ gl, settle: program }: Engine, { t, blast }: ExplosionView, { 
 
 function drawVolume(engine: Engine, view: ExplosionView, target: Target) {
   const { gl, volume: program, grid, matter, drift, noise } = engine;
-  view.blast.simulation.advanceTo(view.t);
-  grid.fill(view.blast.simulation.puffs);
+  const { simulation } = view.blast;
+  simulation.advanceTo(view.t, view.air);
+  grid.fill([...simulation.puffs, ...simulation.wake.scraps()], simulation.wake.holes());
   gl.useProgram(program.handle);
   bindImages(gl, program, [
     ['uMatiere', gl.TEXTURE_3D, matter],
@@ -191,7 +201,7 @@ function drawFinal({ gl, final: program, noise }: Engine, view: ExplosionView) {
   ]);
   gl.uniform3f(program.at('uLumiere'), ...LIGHT);
   gl.uniform2f(program.at('uAxe'), ...frame.axis);
-  gl.uniform4f(program.at('uAnneau'), ...vaporAt(t));
+  gl.uniform4f(program.at('uAnneau'), ...vaporAt(t, frame.wall));
   gl.uniform1f(program.at('uReflet'), 0.75 * Math.exp(-2.2 * t));
   gl.uniform4f(program.at('uVue'), ...sightOf(view));
   gl.uniform1f(program.at('uHalo'), haloAt(t));
@@ -202,6 +212,13 @@ function drawFinal({ gl, final: program, noise }: Engine, view: ExplosionView) {
   gl.disable(gl.BLEND);
 }
 
+/** Particules parties vers le fond (`front` faux), à dessiner avant l'explosion, ou vers l'écran, à dessiner après. */
+function drawSparks({ paintSparks, noise }: Engine, view: ExplosionView, front: boolean) {
+  const marks = sparkMarks(view.blast.simulation.sparks, view.t, front);
+  if (view.air?.wall) hideBehind(marks, view.air.wall, SPARK_STRIDE, SPARK_VEIL);
+  paintSparks(marks, { sight: sightOf(view), presence: view.presence, noise });
+}
+
 function drawView(engine: Engine, view: ExplosionView, density: number) {
   if (view.shot && calmAt(view.t) > 0) drawPull(engine, view);
   if (view.t < 0) return;
@@ -210,7 +227,9 @@ function drawView(engine: Engine, view: ExplosionView, density: number) {
     drawVolume(engine, view, images.fresh);
     settle(engine, view, images);
   }
+  drawSparks(engine, view, false);
   drawFinal(engine, view);
+  drawSparks(engine, view, true);
 }
 
 type Picture = { pixels: Uint8Array; width: number; height: number } | HTMLCanvasElement | HTMLVideoElement;
@@ -265,17 +284,18 @@ function bakeSlowly(gl: Gl): () => WebGLTexture | null {
 /** Prépare le moteur sur ce contexte ; `null` s'il ne sait pas dessiner en haute dynamique. */
 export function createExplosionRenderer(gl: Gl): ExplosionRenderer | null {
   if (!gl.getExtension('EXT_color_buffer_float')) return null;
-  const pending = [PULL, VOLUME, SETTLE, FINAL].map((source) => beginProgram(gl, source));
+  const pending = [...[PULL, VOLUME, SETTLE, FINAL].map((source) => beginProgram(gl, source)), beginProgram(gl, SPARK, SPARK_VERTEX)];
   const bake = bakeSlowly(gl);
   let engine: Engine | null = null;
   const ready = () => {
     if (engine) return true;
     const noise = bake();
     if (!noise || !pending.every((program) => isBuilt(gl, program))) return false;
-    const [pull, volume, settle, final] = pending.map((program) => finishProgram(gl, program));
-    if (!pull || !volume || !settle || !final) return false;
+    const [pull, volume, settle, final, spark] = pending.map((program) => finishProgram(gl, program));
+    if (!pull || !volume || !settle || !final || !spark) return false;
     const cells = () => createVolume(gl, gl.RGBA16F, GRID, gl.CLAMP_TO_EDGE);
-    engine = { gl, pull, volume, settle, final, noise, grid: createBlastGrid(), matter: cells(), drift: cells() };
+    const paintSparks = createSparkPainter(gl, spark);
+    engine = { gl, pull, volume, settle, final, paintSparks, noise, grid: createBlastGrid(), matter: cells(), drift: cells() };
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     return true;
   };

@@ -20,6 +20,13 @@ export function plateSlotOf(mesh: BABYLON.AbstractMesh): number | null {
 /** Centre du plateau actif : ce que le moteur et le G-code appellent (0, 0). */
 export const activeOrigin = () => slotOrigin(getPlates().active, PLATE_SIZE);
 
+/** Faux : le modèle reste sur le plateau mais n'est pas tranché (« Imprimable » décoché). */
+export const isPrintable = (mesh: BABYLON.AbstractMesh): boolean =>
+  (mesh.metadata as { apexPrintable?: boolean } | null)?.apexPrintable !== false;
+
+/** Modèles à trancher : ceux du plateau actif, sauf les non imprimables. */
+export const printableModels = (st: ViewportState) => activePlateModels(st).filter(isPrintable);
+
 export function activePlateModels(st: ViewportState): BABYLON.AbstractMesh[] {
   return Array.from(st.modelsRef.current).filter((mesh) => {
     if (mesh.isDisposed()) return false;

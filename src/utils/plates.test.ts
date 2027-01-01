@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { onActivePlate, slotAt, slotCell, slotOrigin, withNewPlate, withoutPlate, type PlatesState } from './plates';
+import { onActivePlate, slotAt, slotCell, slotOrigin, withLockToggled, withNewPlate, withoutPlate, type PlatesState } from './plates';
 
 const PLATE = { width: 200, depth: 200 };
 const one: PlatesState = { slots: [0], active: 0 };
@@ -32,6 +32,13 @@ describe('plateaux', () => {
     expect(withNewPlate(holed)).toEqual({ slots: [0, 1, 2], active: 1 });
     expect(withoutPlate(holed, 2)).toEqual({ slots: [0], active: 0 });
     expect(withoutPlate(one, 0)).toBe(one);
+  });
+
+  it('verrouille et déverrouille ; un plateau retiré perd son verrou', () => {
+    const locked = withLockToggled(withNewPlate(one), 1);
+    expect(locked.locked).toEqual([1]);
+    expect(withLockToggled(locked, 1).locked).toEqual([]);
+    expect(withoutPlate(locked, 1).locked).toEqual([]);
   });
 
   it('avec un seul plateau tout modèle est dessus, sinon seulement ceux de son contour', () => {

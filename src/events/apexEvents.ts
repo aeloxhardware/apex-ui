@@ -1,7 +1,9 @@
 import type { AssistantReply, SliceHudWarning, SliceStep } from '@/utils/assistantSlice';
 import type { ParsedGCode } from '@/components/gcodeTypes';
 import type { CutPlaneParams, PartPlacement } from '@/utils/cutPlane';
+import type { PlateView } from '@/utils/explorer/human/plateGround';
 import type { FixKind, ModelReport } from '@/utils/explorer/modelReport';
+import type { PlatePart } from '@/utils/plateStl';
 import type { FlyingSpool, ScreenBox } from '@/utils/spoolToss';
 
 /**
@@ -11,6 +13,25 @@ import type { FlyingSpool, ScreenBox } from '@/utils/spoolToss';
  * `detail`). Ajouter un événement = l'ajouter ici ; `check-quality` refuse tout `new CustomEvent('apex-…')` ou
  * `addEventListener('apex-…')` en dehors de ce fichier (dette existante : scripts/quality-baseline.json).
  */
+
+/** La bobine que tient l'utilisateur : son centre et sa taille à l'écran (px). */
+export interface HeldSpool {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+/** Une bobine posée sur le plateau, que l'Assistant devenu humain peut ramasser (ADR 0022). */
+export interface PlateSpool {
+  id: string;
+  /** Sa place à l'écran ; `null` : cachée, partie ou reprise. */
+  at: () => { x: number; y: number; width: number; height: number } | null;
+  /** Il vient la chercher : elle l'attend encore un instant avant de disparaître. */
+  claim: () => void;
+  /** Il l'a en main ; faux si elle n'est plus là. */
+  take: () => boolean;
+}
 
 type Vec3 = { x: number; y: number; z: number };
 type SubMesh = { id: string; name: string; color: string };
@@ -25,6 +46,8 @@ export interface ApexEventMap {
   // --- Assistant en promenade (ADR 0012) : il demande à la vue 3D où sont les modèles (réponse immédiate, rien si elle est cachée), en fait
   // scanner un (`done` à la fin, null s'il a disparu), puis corriger un défaut quand l'utilisateur clique ---
   'apex-explorer-look': { reply: (models: { id: number; box: { x: number; y: number; width: number; height: number } }[]) => void };
+  /** Devenu humain, il s'accroche au plateau actif (ADR 0022) : sa place à l'écran ; pas de réponse s'il est caché. */
+  'apex-explorer-plate': { reply: (plate: PlateView) => void };
   /** `trace` : à chaque image, le contour éclairé du modèle, à l'écran, d'un bord à l'autre. */
   'apex-explorer-scan': {
     id: number;
@@ -32,6 +55,27 @@ export interface ApexEventMap {
     trace: (rim: readonly { x: number; y: number }[]) => void;
     done: (report: ModelReport | null) => void;
   };
+  /** Où il est et sa vitesse (px, px/s), à chaque image ; `null` : rentré. Il laisse un sillage dans la fumée des explosions (ADR 0018). */
+  'apex-explorer-move': {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    radius: number;
+    /** Devenu humain, le bouclier qu'il tend (ADR 0022) : sa place, sa face (unitaire), son rayon, et 1 une fois ouvert. */
+    wall?: { x: number; y: number; nx: number; ny: number; radius: number; strength: number } | null;
+  } | null;
+  /** Une explosion va s'allumer là dans `seconds` ; `reach` : portée du feu (px). */
+  'apex-blast': { x: number; y: number; reach: number; seconds: number };
+  /** Panneau de développeur : éteint ces propulseurs (gauche, droite) ; `human` : rien ne repart et il devient humain (ADR 0022) ; `rebuild` : chances de démontage d'un seul réacteur éteint (0 à 1) ; `accept` : l'Assistant est là et s'en charge. */
+  'apex-explorer-break': {
+    dead: readonly [boolean, boolean];
+    human?: boolean | undefined;
+    rebuild?: number | undefined;
+    accept: () => void;
+  };
+  /** Fumée d'explosion en ce point de la fenêtre (0 à 1) ; pas de réponse : aucune explosion. */
+  'apex-smoke-probe': { x: number; y: number; reply: (thickness: number) => void };
   'apex-explorer-fix': { id: number; fix: FixKind; done: (ok: boolean) => void };
   // --- Ordres donnés à l'Assistant : celui qui peut exécuter répond par `reply`, avec la phrase à dire (rien : personne n'écoute) ---
   'apex-assistant-slice': { step: SliceStep; reply: AssistantReply };
@@ -92,7 +136,20 @@ export interface ApexEventMap {
    */
   'apex-spool-launch': { spool: FlyingSpool; accept: (takeOver: number) => void };
   /** Juste avant, si l'Assistant est en promenade sur sa trajectoire : il l'abat à l'instant `at` du vol (s), et elle n'ira pas plus loin. */
-  'apex-spool-threat': { toss: FlyingSpool; shoot: (at: number) => void };
+  'apex-spool-threat': {
+    toss: FlyingSpool;
+    shoot: (at: number) => void;
+    /** Devenu humain, il l'attrape à cet instant du vol (ADR 0022). */
+    take: (at: number) => void;
+  };
+  /** Bobine tenue par l'utilisateur, à chaque mouvement ; `null` : lâchée. */
+  'apex-spool-held': HeldSpool | null;
+  /** Bobine dans les mains de l'Assistant devenu humain, à chaque image : son centre et son inclinaison ; `isDone` : il la rend à l'AMS. */
+  'apex-spool-carried': { id: string; x: number; y: number; tilt: number; isDone: boolean };
+  /** L'Assistant devenu humain cherche une bobine à ramasser : la vue 3D répond pour chacune de celles qui sont posées. */
+  'apex-spools-on-plate': { reply: (spool: PlateSpool) => void };
+  /** Il vient de ramasser celle-ci : `box`, sa place à l'écran. */
+  'apex-spool-lift': { id: string; box: ScreenBox };
   /** Bobine reprise à la souris sur le plateau : `box` sa place à l'écran, `size` sa taille en main (px). */
   'apex-spool-grab': { id: string; pointerId: number; x: number; y: number; box: ScreenBox; size: { width: number; height: number } };
   /** La bobine 3D n'est plus : disparue sous les étincelles, ou tombée du plateau (`fell` : où, dans la fenêtre). */
@@ -118,6 +175,24 @@ export interface ApexEventMap {
   'apex-delete-all-models': { plateOnly?: boolean } | void;
   /** Retire le plateau actif et ses modèles (après confirmation). */
   'apex-remove-plate': void;
+  /** Géométrie de tous les modèles, en coordonnées de la scène (réponse immédiate, rien si la vue 3D est absente). */
+  'apex-read-models': { reply: (models: { name: string; parts: PlatePart[] }[]) => void };
+  /** Sépare en objets distincts les pièces sans contact des modèles sélectionnés. */
+  'apex-split-models': void;
+  /** Cherche la meilleure pose des modèles sélectionnés, ou de tous ceux du plateau actif. */
+  'apex-orient-models': { plate?: boolean };
+  /** « Poser sur une face » : le prochain clic sur un modèle le pose sur la face visée ; Échap y renonce. */
+  'apex-lay-face-mode': { active: boolean };
+  /** Ajoute `count` copies de chaque modèle sélectionné. */
+  'apex-clone-models': { count: number };
+  /** Copie le plateau actif et ses modèles sur un nouveau plateau. */
+  'apex-duplicate-plate': void;
+  /** Un modèle non imprimable reste sur le plateau mais n'est pas tranché. */
+  'apex-set-printable': { name: string; printable: boolean };
+  /** Modèles non imprimables, à chaque changement de la liste. */
+  'apex-unprintable-models': { names: string[] };
+  /** Cadre le plateau actif, ou la sélection (à défaut, tous les modèles), sans changer l'angle de vue. */
+  'apex-frame-view': { target: 'plate' | 'selection' };
   'apex-select-model': { name: string; additive?: boolean };
   'apex-mesh-selected': { name: string | null; names?: string[]; subMeshes?: SubMesh[]; dimensions?: Vec3 | undefined };
   'apex-mesh-deleted': { name?: string };

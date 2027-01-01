@@ -10,6 +10,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const JSZip = require('jszip');
+const { engineDir } = require('../electron/engine-dir.cjs');
 
 const PYTHON_VERSION = '3.14.7';
 const PYTHON_SHA256 = 'd297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15';
@@ -19,7 +20,7 @@ const ENGINE_PATHS = ['main.py', 'slice_cli.py', 'LICENSE', 'core', 'element_aeo
   'element_arva', 'tetranet', 'file_io', 'config', 'res'];
 
 const root = path.join(__dirname, '..');
-const engine = path.resolve(process.argv[2] || path.join(root, '..', '..', 'slicer_engine'));
+const engine = path.resolve(process.argv[2] || engineDir());
 const out = path.join(root, 'build', 'engine-win');
 const pythonDir = path.join(out, 'python');
 const sitePackages = path.join(pythonDir, 'Lib', 'site-packages');

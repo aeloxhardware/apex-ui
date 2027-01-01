@@ -3,14 +3,14 @@
 import { realTime, slowed } from '@/utils/explorer/spoolDefence';
 import { emitApex, onApex } from '@/events/apexEvents';
 import type { FilamentFinish } from '@/utils/filamentCatalog';
-import { SPOOL_HELD_TIP } from '@/utils/amsTooltips';
+import { SPOOL_CARRIED_TIP, SPOOL_HELD_TIP } from '@/utils/amsTooltips';
 import { burstPoint, leaveTime, releaseVelocity, tossAt, tossSpin, type FlyingSpool, type PointerSample } from '@/utils/spoolToss';
 import { hideBottomTip, showBottomTip } from '../edit-node/bottomTooltip';
 import { nearestSlot } from './amsLayout';
 import { moveEntry } from './amsSpoolsState';
 import { amsOrder, updateAmsEntries } from './amsStore';
 import { aimSpoolExplosion, getReadyToExplode, playSpoolExplosion } from './spoolExplosion';
-import { bringSpoolBack, endSpoolTrip, updateSpoolTrip, type SpoolTrip } from './spoolTrips';
+import { bringSpoolBack, endSpoolTrip, takeSpoolOut, updateSpoolTrip, type SpoolTrip } from './spoolTrips';
 
 /** Distance hors du boîtier à partir de laquelle la bobine en sort ; elle y revient dès que la souris y rentre. */
 const LEAVE_PX = 12;
@@ -148,6 +148,7 @@ export function holdSpool(el: HTMLElement, pose: SpoolPose, trip: SpoolTrip): ()
     pose.y = at.y - grip.y * size.height * pose.scaleY + (first.y - startY) * k;
     pose.angle = 0;
     applyPose(el, pose, size);
+    emitApex('apex-spool-held', { id, x: pose.x, y: pose.y, ...size });
     return true;
   };
   const stopFrames = everyFrame(follow);
@@ -176,10 +177,77 @@ export function holdSpool(el: HTMLElement, pose: SpoolPose, trip: SpoolTrip): ()
   const dropTip = keepHeldTip();
   return () => {
     stopFrames();
+    emitApex('apex-spool-held', null);
     window.removeEventListener('pointermove', onMove, true);
     window.removeEventListener('pointerup', onUp, true);
     window.removeEventListener('pointercancel', onUp, true);
     dropTip();
+  };
+}
+
+/** L'Assistant devenu humain l'attrape à l'instant `at` : elle vole jusqu'à ses mains (ADR 0022). */
+function flyToHands(el: HTMLElement, pose: SpoolPose, { id, size }: SpoolTrip, { toss, at }: { toss: FlyingSpool; at: number }) {
+  const spin = tossSpin(toss);
+  return everyFrame((now) => {
+    const t = Math.min(at, (now - toss.start) / 1000);
+    Object.assign(pose, tossAt(toss, t), { angle: spin * t, scaleX: 1, scaleY: 1 });
+    applyPose(el, pose, size);
+    if (t < at) return true;
+    updateSpoolTrip(id, { phase: 'carried' });
+    return false;
+  });
+}
+
+/** Elle rejoint ses mains en ce temps (ms) ; sans nouvelles de lui aussi longtemps (s), elle rentre. */
+const SEIZE_MS = 60;
+const FORGOTTEN_S = 0.7;
+
+/** Dans les mains de l'Assistant devenu humain : elle va où il va, et on la lui reprend d'un clic. */
+export function carrySpool(el: HTMLElement, pose: SpoolPose, trip: SpoolTrip): () => void {
+  const { id, size, labelPx } = trip;
+  let at: { x: number; y: number; tilt: number } | null = null;
+  let [silence, last] = [0, performance.now()];
+  // Elle se redresse par le plus court chemin.
+  pose.angle = Math.atan2(Math.sin(pose.angle), Math.cos(pose.angle));
+  const off = onApex('apex-spool-carried', (next) => {
+    if (next.id !== id) return;
+    [at, silence] = [next, 0];
+    if (next.isDone) updateSpoolTrip(id, { phase: 'docking' });
+  });
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    hideBottomTip();
+    const box = { left: pose.x - size.width / 2, top: pose.y - size.height / 2, ...size };
+    takeSpoolOut({ id, box, size, labelPx, pointer: { id: e.pointerId, x: e.clientX, y: e.clientY }, home: amsOrder() });
+  };
+  const onEnter = () => showBottomTip(SPOOL_CARRIED_TIP);
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointerenter', onEnter);
+  el.addEventListener('pointerleave', hideBottomTip);
+  const stop = everyFrame((now) => {
+    const ms = Math.min(100, now - last);
+    [last, silence] = [now, silence + ms / 1000];
+    if (silence > FORGOTTEN_S) {
+      updateSpoolTrip(id, { phase: 'docking' });
+      return false;
+    }
+    const k = 1 - Math.exp(-ms / SEIZE_MS);
+    // Une fois saisie, elle ne traîne pas derrière ses mains.
+    const near = at && Math.hypot(at.x - pose.x, at.y - pose.y) < 6 ? 1 : k;
+    const to = (from: number, goal: number, share: number) => from + (goal - from) * share;
+    if (at) Object.assign(pose, { x: to(pose.x, at.x, near), y: to(pose.y, at.y, near), angle: to(pose.angle, at.tilt, k) });
+    Object.assign(pose, { scaleX: to(pose.scaleX, 1, k), scaleY: to(pose.scaleY, 1, k) });
+    applyPose(el, pose, size);
+    return true;
+  });
+  return () => {
+    stop();
+    off();
+    el.removeEventListener('pointerdown', onDown);
+    el.removeEventListener('pointerenter', onEnter);
+    el.removeEventListener('pointerleave', hideBottomTip);
+    hideBottomTip();
   };
 }
 
@@ -190,7 +258,9 @@ export function throwSpool(el: HTMLElement, pose: SpoolPose, trip: SpoolTrip, lo
   const spool: FlyingSpool = { id, x, y, vx, vy, ...size, ...look, start: performance.now() };
   let takeOver: number | null = null;
   let shotAt: number | null = null;
-  emitApex('apex-spool-threat', { toss: spool, shoot: (t) => (shotAt = t) });
+  let takenAt: number | null = null;
+  emitApex('apex-spool-threat', { toss: spool, shoot: (t) => (shotAt = t), take: (t) => (takenAt = t) });
+  if (takenAt !== null) return flyToHands(el, pose, trip, { toss: spool, at: takenAt });
   const shot: number | null = shotAt; // abattue en vol par l'Assistant (ADR 0012) : elle n'atteint ni le plateau ni le bord
   if (shot === null) emitApex('apex-spool-launch', { spool, accept: (t) => (takeOver = t) });
   const relay: number | null = takeOver;

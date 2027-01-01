@@ -7,7 +7,9 @@ import { APEX_CONTRACT_VERSION } from '@/utils/engineContract';
 import { buildEngineOverrides } from '@/utils/engineSettings';
 import { STEP_SUBSTEPS, stepLabel } from '@/utils/sliceStepLabels';
 import { ENGINE_ALGORITHM, RUNNABLE_ALGORITHMS, getSlicingMode } from '@/utils/slicingMode';
+import { aeolisInterLayerParams } from '@/utils/aeolisInterLayers';
 import { aeolisNozzleParams } from '@/utils/aeolisNozzle';
+import { surfaceDiagnosticMessage } from '@/utils/surfaceDiagnostic';
 import { DEFAULT_PRINTER_PROFILE, engineLayerLimits, engineMachineProfile, enginePivotToTip } from '@/utils/machineProfile';
 
 import { emitApex } from '@/events/apexEvents';
@@ -97,13 +99,13 @@ function applyProgress(event: ApexSliceEvent) {
 function buildRequest(algorithm: string | null, stl: Uint8Array): ApexSliceRequest {
   if (algorithm === 'element-aeolis') {
     // Element Aeolis (R-024) : racine de paramètres propre (`AeolisSliceParams`), seulement le plancher et le plafond
-    // d'épaisseur du profil et les deux réglages de buse du panneau (angle, longueur) ; les réglages d'Element Ardor lui sont inconnus (le moteur refuserait la requête), et
+    // d'épaisseur du profil, les deux réglages de buse et les inter-couches du panneau ; les réglages d'Element Ardor lui sont inconnus (le moteur refuserait la requête), et
     // `gcode_params` aussi (G-code cartésien, pas de pivot). Un seul modèle : le moteur le pose à z = 0.
     return {
       contract: APEX_CONTRACT_VERSION,
       stl,
       algorithm,
-      params: { ...engineLayerLimits(DEFAULT_PRINTER_PROFILE), ...aeolisNozzleParams() },
+      params: { ...engineLayerLimits(DEFAULT_PRINTER_PROFILE), ...aeolisNozzleParams(), ...aeolisInterLayerParams() },
     };
   }
   const pivot = enginePivotToTip(DEFAULT_PRINTER_PROFILE);
@@ -117,6 +119,12 @@ function buildRequest(algorithm: string | null, stl: Uint8Array): ApexSliceReque
   };
 }
 
+/** Refus du moteur (code 3) arrivé sans message. */
+const FAILURE_FALLBACKS: Record<string, string> = {
+  not_a_heightfield: "Ce modèle n'est pas une surface en hauteur : Element Aeolis ne peut pas le trancher.",
+  surface_inconsistent: 'La surface du modèle est incohérente.',
+};
+
 function warningText(w: NonNullable<ApexSliceResult['warnings']>[number]): string {
   const plural = (w.count ?? 0) > 1 ? 's' : '';
   if (w.code === 'collisions_unresolved') return `${w.count} collision${plural} de la tête non résolue${plural}`;
@@ -125,6 +133,12 @@ function warningText(w: NonNullable<ApexSliceResult['warnings']>[number]): strin
   // Element Ardor, contrat 30 : tracé impossible, la zone garde les marches de ses couches.
   if (w.code === 'skin_zones_untraced') return `${w.count} zone${plural} non lissée${plural} : tracé impossible, laissée${plural} aux couches`;
   return w.code;
+}
+
+/** Texte d'un refus ou d'un échec : composé ici pour une surface incohérente (R-016), sinon celui du moteur. */
+function failureMessage({ status, message, diagnostic }: ApexSliceResult): string {
+  const fallback = message ?? FAILURE_FALLBACKS[status] ?? `Échec du tranchage (${status}).`;
+  return status === 'surface_inconsistent' ? (surfaceDiagnosticMessage(diagnostic) ?? fallback) : fallback;
 }
 
 /** Issue du moteur → état final. */
@@ -140,14 +154,8 @@ function applyResult(result: ApexSliceResult, gcodeText: string | null) {
       warnings: (result.warnings ?? []).map(warningText),
       gcodeFile: new File([gcodeText], name, { type: 'text/plain' }),
     });
-  } else if (result.status === 'not_a_heightfield') {
-    // Refus d'Element Aeolis (code 3) : le maillage n'est pas une surface en hauteur ; le message du moteur est lisible.
-    set({
-      phase: 'failed',
-      message: result.message ?? "Ce modèle n'est pas une surface en hauteur : Element Aeolis ne peut pas le trancher.",
-    });
   } else {
-    set({ phase: 'failed', message: result.message ?? `Échec du tranchage (${result.status}).` });
+    set({ phase: 'failed', message: failureMessage(result) });
   }
 }
 

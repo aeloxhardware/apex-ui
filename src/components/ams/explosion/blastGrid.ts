@@ -1,6 +1,7 @@
 // Dépose les bouffées de l'explosion dans une petite grille 3D qui les suit, puis y calcule leurs ombres. Repris de la simulation
 // fournie par l'utilisateur (ADR 0015) : le shader lit cette grille par lancer de rayons.
 import type { Puff } from './blastSimulation';
+import type { Hole } from './blastWake';
 
 export const GRID = 48;
 /** Direction de la lumière : en haut à droite, presque de profil. */
@@ -16,7 +17,8 @@ export interface BlastGrid {
   /** Boîte couverte, dans le repère de l'explosion. */
   min: Triple;
   max: Triple;
-  fill: (puffs: readonly Puff[]) => void;
+  /** `holes` : passages creusés dans la fumée. */
+  fill: (puffs: readonly Puff[], holes?: readonly Hole[]) => void;
 }
 
 const triple = (of: (axis: 0 | 1 | 2) => number): Triple => [of(0), of(1), of(2)];
@@ -92,6 +94,27 @@ function average(m: Float32Array, o: Float32Array) {
   }
 }
 
+/** Un passage est plus profond que large : la fumée s'ouvre devant celui qui la traverse. */
+const HOLE_DEPTH = 2.4;
+
+/** Retire la matière des passages ; ils se referment avec leur `depth`. */
+function carve(m: Float32Array, { x, y, radius, depth }: Hole, min: Triple, cell: Triple) {
+  const size: Triple = [radius, radius, radius * HOLE_DEPTH];
+  const at: Triple = [x, y, 0];
+  const from = triple((a) => Math.max(0, Math.floor((at[a] - size[a] - min[a]) / cell[a])));
+  const to = triple((a) => Math.min(GRID - 1, Math.ceil((at[a] + size[a] - min[a]) / cell[a])));
+  const off = (a: 0 | 1 | 2, i: number) => ((min[a] + (i + 0.5) * cell[a] - at[a]) / size[a]) ** 2;
+  const row = (j: number, k: number) => {
+    const yz = off(1, j) + off(2, k);
+    for (let i = from[0]; i <= to[0]; i++) {
+      const u = Math.max(0, 1 - yz - off(0, i));
+      const g = ((k * GRID + j) * GRID + i) * 4;
+      m[g] = (m[g] ?? 0) * (1 - Math.min(1, 1.6 * u) * depth);
+    }
+  };
+  for (let k = from[2]; k <= to[2]; k++) for (let j = from[1]; j <= to[1]; j++) row(j, k);
+}
+
 /** Balaye la grille depuis la lumière : chaque couche reçoit ce que la précédente a laissé passer. */
 function shade(m: Float32Array, passed: Float32Array, cell: Triple) {
   const [lx, ly, lz] = LIGHT;
@@ -157,13 +180,14 @@ export function createBlastGrid(): BlastGrid {
     drift: o,
     min: [0, 0, 0],
     max: [1, 1, 1],
-    fill: (puffs) => {
+    fill: (puffs, holes = []) => {
       const alive = puffs.filter((b) => b.density > 0);
       Object.assign(grid, boxOf(alive));
       cell = triple((a) => (grid.max[a] - grid.min[a]) / GRID);
       m.fill(0);
       o.fill(0);
       for (const puff of alive) lay(brushOf(puff, grid.min, cell));
+      for (const hole of holes) carve(m, hole, grid.min, cell);
       average(m, o);
       spread(m, o);
       shade(m, passed, cell);

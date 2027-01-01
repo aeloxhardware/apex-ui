@@ -27,6 +27,10 @@ export interface SpoolRun {
   stage: Stage;
   /** Faux dès qu'elle disparaît : on ne la reprend plus. */
   holdable: boolean;
+  /** Posée, immobile. */
+  rests: boolean;
+  /** L'Assistant devenu humain vient la chercher : elle l'attend jusque-là (`performance.now()`). */
+  claimedUntil: number;
   /** Coupe ce qui lui survivrait (étincelles) quand on l'enlève d'un coup. */
   release: () => void;
 }
@@ -69,7 +73,7 @@ function vanishing(run: SpoolRun, input: RunInput, floor: number): Stage {
     floor,
     color: spool.color,
   });
-  run.holdable = false;
+  run.holdable = run.rests = false;
   run.release = () => sparks.stop();
   body.velocity.setAll(0);
   const stage: Stage = (dt) => {
@@ -87,11 +91,13 @@ function vanishing(run: SpoolRun, input: RunInput, floor: number): Stage {
 /** Posée : elle ne bouge plus, sauf si le plateau ou un modèle bouge sous elle. */
 function resting(run: SpoolRun, input: RunInput): Stage {
   const laid = worldKey(input.world());
+  run.rests = true;
   const since = performance.now(); // à l'horloge : une vue ralentie n'allonge pas l'attente
   const stage: Stage = () => {
     const world = input.world();
     if (worldKey(world) !== laid) return rolling(run, input);
-    if (performance.now() - since < REST_MS) return stage;
+    const now = performance.now();
+    if (now - since < REST_MS || now < run.claimedUntil) return stage;
     const under = world.tops.map((t) => t.y).filter((y) => y <= run.body.position.y);
     return vanishing(run, input, under.length > 0 ? Math.max(...under) : run.body.position.y - run.body.radius);
   };
@@ -117,6 +123,7 @@ function rolling(run: SpoolRun, input: RunInput): Stage {
   const { body } = run;
   let age = 0;
   let still = 0;
+  run.rests = false;
   const stage: Stage = (dt) => {
     const world = input.world();
     age += dt;
@@ -177,7 +184,7 @@ export function startRun(input: RunInput): SpoolRun {
   const zero = () => Vector3.Zero();
   const { radius, half } = approach;
   const body: SpoolBody = { position: zero(), velocity: zero(), spin: zero(), turn: lens.facing.clone(), radius, half };
-  const run: SpoolRun = { spool, mesh, body, stage: () => null, holdable: true, release: () => undefined };
+  const run: SpoolRun = { spool, mesh, body, stage: () => null, holdable: true, rests: false, claimedUntil: 0, release: () => undefined };
   run.stage = approaching(run, input);
   return run;
 }

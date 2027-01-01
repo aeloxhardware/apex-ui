@@ -66,6 +66,7 @@ contextBridge.exposeInMainWorld('apexDesktop', {
   listProjects: (limit) => ipcRenderer.invoke('apex:projects-list', limit),
   readProject: (file) => ipcRenderer.invoke('apex:projects-read', String(file)),
   revealProject: (file) => ipcRenderer.invoke('apex:project-reveal', String(file)),
+  openConfigFolder: () => ipcRenderer.invoke('apex:config-folder'),
   trashProject: (file) => ipcRenderer.invoke('apex:project-trash', String(file)),
   duplicateProject: (file) => ipcRenderer.invoke('apex:project-duplicate', String(file)),
   renameProject: (file, name) => ipcRenderer.invoke('apex:project-rename', String(file), String(name)),

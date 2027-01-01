@@ -183,3 +183,25 @@
   color: ui.$ink;
   font-size: 11px;
 }
+
+.line .object {
+  flex: 1;
+  gap: 7px;
+  justify-content: flex-start;
+  width: auto;
+  min-width: 0;
+}
+
+.settings .excluded {
+  color: ui.$ink-faint;
+}
+
+.search {
+  width: 100%;
+  margin: 2px 0 6px;
+}
+
+.printable {
+  display: inline-flex;
+  padding-right: 6px;
+}

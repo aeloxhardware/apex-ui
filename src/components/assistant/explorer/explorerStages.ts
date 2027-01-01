@@ -13,7 +13,7 @@ import { kickAt, realTime, shotsAt, type Shots } from '@/utils/explorer/spoolDef
 import { tossAt, type FlyingSpool } from '@/utils/spoolToss';
 import { cannonSize, muzzleReach } from './explorerCannon';
 import type { Body } from './explorerBody';
-import { followModel, lookAround, toolNamed, type Spot } from './explorerPlaces';
+import { followModel, lookAround, smokeAround, toolNamed, type Spot } from './explorerPlaces';
 
 export interface Offer {
   key: FixKind | 'dismiss';
@@ -44,6 +44,8 @@ export interface Stagehand {
   beam: (rim: readonly Point[] | null) => void;
   /** Il se fond dans la sphère de sa bulle : 0 dehors, 1 rentré. */
   merge: (k: number) => void;
+  /** Sous la souris, le curseur devient un poing tendu (ADR 0022). */
+  check: (on: boolean) => void;
   /** Tirs sur une bobine, ou `null` : rien. */
   fire: (shots: Shots | null) => void;
   say: (speech: Speech | null) => void;
@@ -59,6 +61,14 @@ export interface Trip {
   /** Temps qu'il lui reste à se promener (s). */
   left: number;
   chosen: Offer['key'] | null;
+  /** Il attend une réponse, examine un modèle ou rentre : pas le moment de tomber en panne. */
+  busy: boolean;
+  /** En panne : rien d'autre ne l'occupe. */
+  falling: boolean;
+  /** Il rentre dans sa bulle. */
+  homing: boolean;
+  /** Il se sauve de la fumée, vers ce point. */
+  refuge: Point | null;
   talk: ReturnType<typeof createTalk>;
   nextSight: ReturnType<typeof createItinerary>;
 }
@@ -78,12 +88,20 @@ export const createTrip = (body: Body, hand: Stagehand, left: number): Trip => (
   hand,
   left,
   chosen: null,
+  busy: false,
+  falling: false,
+  homing: false,
+  refuge: null,
   talk: createTalk(),
   nextSight: createItinerary(),
 });
 
 /** Range ce qu'il montrait. */
-export function hush({ hand, body }: Trip) {
+export function hush(trip: Trip) {
+  const { hand, body } = trip;
+  trip.busy = trip.falling = trip.homing = false;
+  trip.refuge = null;
+  body.trouble = null;
   hand.say(null);
   hand.light(null);
   hand.beam(null);
@@ -96,6 +114,7 @@ export function hush({ hand, body }: Trip) {
 export function goHome(trip: Trip, text: string | null): Stage {
   const { body, hand } = trip;
   hush(trip);
+  trip.busy = trip.homing = true;
   if (text) hand.say({ text, offers: [] });
   const start = hand.home();
   if (!start) return () => null;
@@ -203,6 +222,7 @@ function conclude(trip: Trip, id: number, report: ModelReport, at: () => Spot): 
   const box = tool?.getBoundingClientRect();
   trip.hand.light(tool);
   trip.chosen = null;
+  trip.busy = offers.length > 0;
   const long = offers.length > 0 ? OFFER_S : readingSeconds(text);
   let age = 0;
   const stage: Stage = (dt) => {
@@ -219,6 +239,7 @@ function conclude(trip: Trip, id: number, report: ModelReport, at: () => Spot): 
 
 function examine(trip: Trip, id: number, at: () => Spot): Stage {
   const { body, hand } = trip;
+  trip.busy = true;
   hand.say({ text: trip.talk(SCANNING), offers: [], side: awayFrom(at()) });
   let result: ModelReport | null | undefined;
   let age = 0;
@@ -228,6 +249,7 @@ function examine(trip: Trip, id: number, at: () => Spot): Stage {
     seconds: SCAN_S,
     done: (report) => (result = report),
     trace: (rim) => {
+      if (!trip.busy) return; // interrompu : la fumée l'a fait partir
       hand.beam(rim);
       line = rim[Math.floor(rim.length / 2)] ?? null;
     },
@@ -272,7 +294,10 @@ function visit(trip: Trip, { kind, spot }: Sight<Spot>): Stage {
 }
 
 /** Choisit la suite : un autre endroit s'il reste du temps, sinon le retour. */
-function wander(trip: Trip): Stage {
-  const sight = trip.left > 0 ? trip.nextSight(lookAround()) : null;
+export function wander(trip: Trip): Stage {
+  const sights = trip.left > 0 ? lookAround() : [];
+  // Il ne s'arrête pas dans la fumée s'il y a mieux à voir ailleurs.
+  const clear = sights.filter(({ spot }) => smokeAround(spot) < 0.1);
+  const sight = trip.nextSight(clear.length > 0 ? clear : sights);
   return sight ? visit(trip, sight) : goHome(trip, trip.talk(RETURNING));
 }

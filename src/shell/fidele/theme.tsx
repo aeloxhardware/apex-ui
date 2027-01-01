@@ -9,10 +9,12 @@ import { HomeSpace } from '../home/HomeSpace';
 import type { ShellProps } from '../shellTypes';
 import { useShellInsets } from '../useShellInsets';
 import { useWindowSize } from '../useWindowSize';
+import { AxisChangeConfirmDialog } from '@/components/AxisChangeConfirmDialog';
 import { AssistantButton } from './AssistantButton';
 import { RegionsPanel } from '@/components/RegionsPanel';
 import { PreviewBand } from './band/PreviewBand';
-import { buildActions, type CommandContext, type FidelePage } from './commands';
+import { buildActions, type CommandContext, type FidelePage, type PanelLayout } from './commands';
+import { CommandDialogs } from './CommandDialogs';
 import { HelpBand } from './HelpBand';
 import { MenuHost } from './MenuHost';
 import { fideleInsets, METRICS } from './metrics';
@@ -29,12 +31,19 @@ import { useCommandContext } from './useCommandContext';
 import { ViewBox } from './ViewBox';
 
 /** Place des panneaux, avec les tailles réglées à la souris, et les poignées qui les règlent. */
-function useDockedPanels(space: ShellProps['nav']['current'], bandFolded: boolean) {
+function useDockedPanels(space: ShellProps['nav']['current']) {
+  const [bandFolded, setBandFolded] = useState(false);
+  const [dockFolded, setDockFolded] = useState(false);
   const view = useWindowSize();
   const { sizes, setSize } = usePanelSizes();
-  const insets = fideleInsets(space, view, bandFolded, sizes);
+  // L'Accueil garde sa colonne de gauche : ce n'est pas le panneau des réglages.
+  const place = (tab: typeof space) => {
+    const insets = fideleInsets(tab, view, bandFolded, sizes);
+    return dockFolded && (tab === 'box' || tab === 'layers') ? { ...insets, left: 0 } : insets;
+  };
+  const insets = place(space);
   // L'Accueil recouvre la vue 3D : elle garde la place qu'elle a en Préparation, sinon la scène serait recalculée pour rien.
-  useShellInsets(space === 'home' ? fideleInsets('box', view, bandFolded, sizes) : insets);
+  useShellInsets(space === 'home' ? place('box') : insets);
   const resize = (panel: PanelId, size: number | null) =>
     setSize(panel, size === null ? null : clampPanelSize(panel, size, panel === 'dock' ? view.width : view.height));
   const handles = (
@@ -45,24 +54,36 @@ function useDockedPanels(space: ShellProps['nav']['current'], bandFolded: boolea
       )}
     </>
   );
-  return { insets, handles, viewWidth: view.width };
+  const layout: PanelLayout = {
+    leftOpen: !dockFolded,
+    toggleLeft: () => setDockFolded((folded) => !folded),
+    reset: () => {
+      setDockFolded(false);
+      setBandFolded(false);
+      setSize('dock', null);
+      setSize('band', null);
+    },
+    showSettings: () => setDockFolded(false),
+  };
+  const band = { folded: bandFolded, toggle: () => setBandFolded((folded) => !folded) };
+  return { insets, handles, viewWidth: view.width, layout, band };
 }
 
 interface PlatePanelsProps {
   shell: ShellProps;
-  axis: ReturnType<typeof useAxisMode>;
+  dockOpen: boolean;
   settings: CommandContext['settings'];
   printers: { open: boolean; close: () => void };
   band: { folded: boolean; toggle: () => void };
 }
 
 /** Panneaux de Préparation et Prévisualisation. Montés tant qu'on n'est pas en Modélisation ou dans Dev. */
-const PlatePanels: React.FC<PlatePanelsProps> = ({ shell, axis, settings, printers, band }) => {
+const PlatePanels: React.FC<PlatePanelsProps> = ({ shell, dockOpen, settings, printers, band }) => {
   const { nav, printer, preview } = shell;
   if (nav.activeTab === 'settings' || nav.activeTab === 'developer') return null;
   return (
     <>
-      <SettingsDock axis={axis} scope={settings.scope} level={settings.level} />
+      {dockOpen && <SettingsDock scope={settings.scope} level={settings.level} />}
       {/* Le menu Imprimante se place lui-même dans la fenêtre : cette boîte le décale au bord du panneau. */}
       <div className={styles.printerMenu}>
         <PrinterConfigSidebar
@@ -108,7 +129,7 @@ const ViewTools: React.FC<{ shell: ShellProps; cube: ReturnType<typeof useViewCu
 const FideleShell: React.FC<ShellProps> = (shell) => {
   const { nav, printer } = shell;
   const space = nav.current;
-  const [bandFolded, setBandFolded] = useState(false);
+  const { insets, handles, viewWidth, layout, band } = useDockedPanels(space);
   const [printersOpen, setPrintersOpen] = useState(false);
   const [page, setPage] = useState<FidelePage | null>(null);
   const cube = useViewCube();
@@ -121,6 +142,7 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
     page,
     setPage,
     openPrinters: () => setPrintersOpen((open) => !open),
+    layout,
   });
   const actions = buildActions(context);
   usePlateKeys(nav.current, actions);
@@ -130,8 +152,6 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
   }, [space]);
   // Accueil et Paramètres recouvrent la vue : elle garde sa dernière taille, sinon la scène serait recalculée pour rien.
   const covered = nav.activeTab === 'home' || nav.activeTab === 'params';
-  const { insets, handles, viewWidth } = useDockedPanels(nav.current, bandFolded);
-  const band = { folded: bandFolded, toggle: () => setBandFolded((folded) => !folded) };
 
   const openMenu = () => {
     refresh();
@@ -150,7 +170,7 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
         <div className={covered ? 'contents invisible' : 'contents'}>
           <PlatePanels
             shell={shell}
-            axis={axis}
+            dockOpen={layout.leftOpen}
             settings={context.settings}
             printers={{ open: printersOpen, close: () => setPrintersOpen(false) }}
             band={band}
@@ -165,8 +185,10 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
         )}
         {page && <Page page={page} printer={printer.selectedPrinter} />}
         <HelpBand />
+        <AxisChangeConfirmDialog from={axis.axisMode} to={axis.pendingMode} onConfirm={axis.confirmPending} onCancel={axis.cancelPending} />
       </div>
       {dialog}
+      <CommandDialogs context={context} />
     </MenuHost>
   );
 };

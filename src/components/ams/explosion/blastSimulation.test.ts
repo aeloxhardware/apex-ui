@@ -9,6 +9,7 @@ function randomFrom(seed: number) {
 }
 
 const floor: BlastPlace = { axis: [0, 1], ground: 0, wall: true };
+const air: BlastPlace = { axis: [0, 1], ground: 1, wall: false };
 const left: BlastPlace = { axis: [1, 0], ground: 0.6, wall: true };
 const blastAt = (place: BlastPlace, t: number, seed = 5) => {
   const blast = simulateBlast(place, randomFrom(seed));
@@ -37,6 +38,20 @@ describe('physique de l’explosion', () => {
         }
       }
     }
+  });
+
+  it('en plein air, une boule sans base : autant de matière dessous que dessus, et rien au sol', () => {
+    const early = blastAt(air, 0.4);
+    const [low, high] = [Math.min(...early.map((b) => b.y)), Math.max(...early.map((b) => b.y))];
+    expect(low).toBeLessThan(-0.1);
+    expect(high + low).toBeLessThan(0.15 * (high - low));
+    const blast = simulateBlast(air, randomFrom(3));
+    for (let t = 0.5; t < BLAST_S; t += 0.5) {
+      blast.advanceTo(t);
+      const smoke = blast.puffs.filter((b) => b.density > 0.05);
+      expect(Math.min(1, ...smoke.map((b) => b.y + air.ground - 0.35 * b.radius))).toBeGreaterThan(0.01);
+    }
+    expect(Math.max(...blastAt(air, BLAST_S).map((b) => b.density))).toBeLessThan(0.01);
   });
 
   it('le chapeau s’élève, refroidit, puis tout se dissipe', () => {

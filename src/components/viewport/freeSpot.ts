@@ -90,3 +90,27 @@ export function findFreeSpotAmong(existing: Disc[], footprintRadius: number, pla
 
   return scanPlate(existing, footprintRadius, maxReach) ?? { x: 0, z: 0 };
 }
+
+/** Emprise d'un modèle : centre, largeur (X) et profondeur (Z). */
+export interface Footprint {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+}
+
+const overlaps = (existing: Footprint[], { x, z, w, d }: Footprint, margin: number) =>
+  existing.some((e) => Math.abs(x - e.x) < (w + e.w) / 2 + margin && Math.abs(z - e.z) < (d + e.d) / 2 + margin);
+
+/**
+ * `spot` s'il ne recouvre rien, sinon la place libre la plus proche du centre pour l'emprise rectangulaire, que le cercle
+ * englobant d'une pièce longue ne trouve pas. Plateau plein : `spot`, faute de mieux.
+ */
+export function clearSpot(existing: Footprint[], size: { w: number; d: number }, plate: { width: number; depth: number }, spot: Spot): Spot {
+  if (!overlaps(existing, { ...spot, ...size }, 0)) return spot;
+  const reach = { x: (plate.width - size.w) / 2, z: (plate.depth - size.d) / 2 };
+  const spots: Spot[] = [];
+  for (let x = -reach.x; x <= reach.x; x += SCAN_STEP) for (let z = -reach.z; z <= reach.z; z += SCAN_STEP) spots.push({ x, z });
+  spots.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+  return spots.find((s) => !overlaps(existing, { ...s, ...size }, MARGIN)) ?? spot;
+}

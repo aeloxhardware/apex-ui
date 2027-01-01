@@ -64,11 +64,18 @@ function randomFrom(seed) {
   return () => (last = (last * 16807) % 2147483647) / 2147483647;
 }
 
+/** L'Assistant qui traverse la fumée de part en part, sans arrêt (ADR 0018) ; place et vitesse en hauteurs de champignon. */
+function crossingAt(t) {
+  const phase = (t / 2) % 2;
+  const way = phase < 1 ? 1 : -1;
+  return { mouse: null, orb: { x: way * (1.2 * (phase % 1) - 0.6), y: 0.1, vx: 0.6 * way, vy: 0, radius: 0.062 } };
+}
+
 /**
  * Joue une explosion entière (aspiration, feu, fumée, dissipation) à chaque point de `spots`, aussitôt que l'application le permet, et
  * donne chaque image à `see`. `late` : retard de l'image de la fenêtre (s). Comme chez elle, une explosion de trop abrège la plus ancienne (cf. explosionStage.ts).
  */
-window.playExplosions = async ({ ground, spots, seed, still, until, late = 0 }, see) => {
+window.playExplosions = async ({ ground, spots, seed, still, until, late = 0, crossed = false }, see) => {
   const { renderer, canvas } = await getEngine();
   const { PULL_S, BLAST_S, HURRY_S, IGNITION_GAP_S, SETTLED_S, outlived } = ApexExplosion;
   const under = sheet(WIDTH, HEIGHT);
@@ -101,6 +108,7 @@ window.playExplosions = async ({ ground, spots, seed, still, until, late = 0 }, 
           spool: null,
           blast,
           presence,
+          ...(crossed && { air: crossingAt(Math.max(0, t)) }),
         },
       ];
     });

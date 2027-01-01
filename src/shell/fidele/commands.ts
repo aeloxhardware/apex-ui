@@ -3,16 +3,39 @@ import type { useViewCube } from '@/components/useViewCube';
 import type { usePanPerspective } from '@/components/usePanPerspective';
 import type { PreviewTabId } from '@/components/PreviewUpperTabs';
 import { emitApex } from '@/events/apexEvents';
-import { pickAndImportModels } from '@/utils/importModels';
+import { exportEachStl, exportGenericThreeMf, exportSingleStl } from '@/utils/exportModels';
+import { pickAndImportArchive, pickAndImportModels, pickAndImportOtherFormats } from '@/utils/importModels';
 import { pickAndOpenProject } from '@/utils/openProjectFile';
 import { pressShortcut, type ShortcutKeys } from '@/utils/pressShortcut';
 import type { ShellProps, WorkspaceTab } from '../shellTypes';
 import type { Action, Actions } from './actions';
 import type { Level } from './catalogue';
-import { addPlate, getPlates, MAX_PLATES, selectPlate } from '@/utils/plates';
+import { addPlate, getPlates, isPlateLocked, MAX_PLATES, selectPlate, togglePlateLock } from '@/utils/plates';
+import { toggleViewMode, type ViewMode } from '@/utils/viewModes';
 
 /** Page propre au thème, par-dessus la vue 3D : ses commandes ne sont pas encore branchées. */
 export type FidelePage = 'device' | 'project' | 'calibration';
+
+/** Boîte ouverte par une commande. */
+export type CommandDialog = 'clone' | 'commands' | 'settings';
+
+/** Panneau de gauche et place des panneaux : chaque thème a les siens. */
+export interface PanelLayout {
+  leftOpen: boolean;
+  toggleLeft: () => void;
+  /** Remet les panneaux à leur place d'origine. */
+  reset: () => void;
+  /** Ouvre le panneau qui porte les réglages de Traitement. */
+  showSettings: () => void;
+}
+
+/** Ce que les commandes doivent savoir des modèles et de l'affichage de la vue 3D. */
+export interface ModelState {
+  selected: readonly string[];
+  unprintable: readonly string[];
+  layingFace: boolean;
+  viewModes: ReadonlySet<ViewMode>;
+}
 
 export interface CommandContext {
   shell: Pick<ShellProps, 'nav' | 'printer' | 'onSlice' | 'onSaveProject'>;
@@ -32,18 +55,28 @@ export interface CommandContext {
   previewTab: { current: PreviewTabId; set: (tab: PreviewTabId) => void };
   openPrinters: () => void;
   removeLastFilament: (() => void) | null;
+  dialogs: { open: CommandDialog | null; show: (dialog: CommandDialog | null) => void };
+  layout: PanelLayout;
+  models: ModelState;
 }
 
 const press = (keys: ShortcutKeys) => () => pressShortcut(keys);
 const PREPARE_ONLY = 'Disponible dans l’espace Préparation.';
+const SELECT_FIRST = 'Sélectionnez d’abord un modèle.';
+const NO_MODEL = 'Aucun modèle sur le plateau.';
 const ALWAYS_ON = 'Toujours affiché pour l’instant.';
 
 const prepareOnly = (ctx: CommandContext) => (ctx.shell.nav.current === 'box' ? null : PREPARE_ONLY);
+const selectionOnly = (ctx: CommandContext) => prepareOnly(ctx) ?? (ctx.models.selected.length > 0 ? null : SELECT_FIRST);
+
+/** Lance un travail sur fichier ; un échec est consigné, comme pour l'import. */
+const fileTask = (task: () => Promise<void>) => () => void task().catch((error: unknown) => console.error('Export impossible :', error));
 
 function fileActions(ctx: CommandContext): Actions {
   const { nav, onSaveProject } = ctx.shell;
   const importModel = { run: pickAndImportModels, off: prepareOnly(ctx) };
   const exportGCode = { run: ctx.preview.exportGCode, off: ctx.exportBlocked };
+  const exportOff = prepareOnly(ctx) ?? (ctx.hasModels ? null : NO_MODEL);
   const save = { run: onSaveProject, off: ctx.canSave ? null : 'Le projet n’a pas changé depuis son dernier enregistrement.' };
   return {
     'f.nouveau': { run: ctx.newProject },
@@ -54,7 +87,12 @@ function fileActions(ctx: CommandContext): Actions {
     'f.quitter': { run: () => window.close() },
     'i.modele': importModel,
     'i.gcode': { run: ctx.preview.openFilePicker, off: nav.current === 'layers' ? null : 'Disponible dans l’espace Prévisualisation.' },
+    'i.autres': { run: pickAndImportOtherFormats, off: prepareOnly(ctx) },
+    'i.zip': { run: pickAndImportArchive, off: prepareOnly(ctx) },
     'e.gcode': exportGCode,
+    'e.stl1': { run: exportSingleStl, off: exportOff },
+    'e.stls': { run: fileTask(exportEachStl), off: exportOff },
+    'e.3mf': { run: fileTask(exportGenericThreeMf), off: exportOff },
     'a.export': exportGCode,
     'a.sgcode': exportGCode,
     't.importer': importModel,
@@ -74,7 +112,13 @@ function editActions(ctx: CommandContext): Actions {
   const selectOnPlate = { run: () => emitApex('apex-select-all-models', { plateOnly: true }), off };
   const deleteOnPlate = { run: () => emitApex('apex-delete-all-models', { plateOnly: true }), off };
   const arrange = { run: () => emitApex('apex-arrange-models'), off };
+  const { slots } = getPlates();
+  const single = slots.length === 1 ? 'Le projet n’a qu’une plaque.' : null;
+  const full = slots.length >= MAX_PLATES ? 'Nombre maximal de plaques atteint.' : null;
   return {
+    'ed.cloner': { run: () => ctx.dialogs.show('clone'), off: selectionOnly(ctx) },
+    'ed.dupplaque': { run: () => emitApex('apex-duplicate-plate'), off: off ?? full },
+    'ed.toutplaques': { ...selectAll, off: off ?? single },
     'ed.annuler': undo,
     'b.annuler': undo,
     'ed.retablir': redo,
@@ -99,7 +143,10 @@ function plateActions(ctx: CommandContext): Actions {
   const { slots, active } = getPlates();
   const single = slots.length === 1 ? 'Le projet n’a qu’une plaque.' : null;
   const next = slots[(slots.indexOf(active) + 1) % slots.length] ?? active;
+  const locked = isPlateLocked();
   return {
+    'pq.orient': { run: () => emitApex('apex-orient-models', { plate: true }), off: off ?? (locked ? 'La plaque est verrouillée.' : null) },
+    'pq.verr': { run: togglePlateLock, active: locked, label: locked ? 'Déverrouiller la plaque' : 'Verrouiller la plaque', off },
     't.plaque': { run: addPlate, off: off ?? (slots.length >= MAX_PLATES ? 'Nombre maximal de plaques atteint.' : null) },
     'pq.suppr': { run: () => emitApex('apex-remove-plate'), off: off ?? single },
     'pn.liste': { run: () => selectPlate(next), off: off ?? single },
@@ -120,6 +167,27 @@ const wheel = (deltaY: number): Action => ({
     canvas.dispatchEvent(new WheelEvent('wheel', { ...at, deltaY, bubbles: true, cancelable: true }));
   },
 });
+
+/** Modes d'affichage, cadrage et place des panneaux. */
+function displayActions({ models, layout, page, shell }: CommandContext): Actions {
+  const plateShown = page === null && ['box', 'layers'].includes(shell.nav.current);
+  const off = plateShown ? null : 'Disponible dans les espaces Préparation et Prévisualisation.';
+  const mode = (name: ViewMode) => ({ run: () => toggleViewMode(name), active: models.viewModes.has(name) });
+  const framePlate = { run: () => emitApex('apex-frame-view', { target: 'plate' }), off };
+  return {
+    'v.autopersp': mode('autoPerspective'),
+    'v.etiq': mode('labels'),
+    'v.surpl': mode('overhang'),
+    'v.filaire': mode('wireframe'),
+    'v.rayonsx': mode('xray'),
+    'v.focus': mode('focus'),
+    'v.masse': mode('mass'),
+    'v.replier': { run: layout.toggleLeft, label: layout.leftOpen ? 'Replier le panneau de gauche' : 'Déplier le panneau de gauche', off },
+    'v.reinitfen': { run: layout.reset },
+    'c.plaque': framePlate,
+    'w.ajuster': { run: () => emitApex('apex-frame-view', { target: 'selection' }), off },
+  };
+}
 
 function viewActions(ctx: CommandContext): Actions {
   const { cube, pan } = ctx;
@@ -161,7 +229,22 @@ function toolActions(ctx: CommandContext): Actions {
     run: () => tools.toggle(name),
     active: !tools.arrangeOpen && tools.activeTool === name,
   });
+  const { selected, unprintable, layingFace } = ctx.models;
+  const off = selectionOnly(ctx);
+  const printable = selected.some((name) => !unprintable.includes(name));
   return {
+    't.orienter': { run: () => emitApex('apex-orient-models', {}), off },
+    't.poser': {
+      run: () => emitApex('apex-lay-face-mode', { active: !layingFace }),
+      active: layingFace,
+      off: prepareOnly(ctx) ?? (ctx.hasModels ? null : NO_MODEL),
+    },
+    't.divobj': { run: () => emitApex('apex-split-models'), off },
+    'l.imprimable': {
+      run: () => selected.forEach((name) => emitApex('apex-set-printable', { name, printable: !printable })),
+      active: printable,
+      off,
+    },
     't.deplacer': tool('move'),
     't.tourner': tool('rotate'),
     't.echelle': tool('scale'),
@@ -192,6 +275,11 @@ function spaceActions(ctx: CommandContext): Actions {
     'o.appareil': page('device'),
     'o.projet': page('project'),
     'o.calib': page('calibration'),
+    'h.dossier': {
+      run: () => void window.apexDesktop?.openConfigFolder?.(),
+      off: window.apexDesktop?.openConfigFolder ? null : 'Disponible dans l’application installée.',
+    },
+    'g.acces': { run: () => ctx.dialogs.show('commands') },
     'h.racc': home,
     'h.apropos': { ...home, label: `À propos d'Apex (${__APEX_VERSION__})` },
     'h.maj': { off: 'Apex cherche une mise à jour à chaque lancement de l’application installée.' },
@@ -216,6 +304,7 @@ function dockActions(ctx: CommandContext): Actions {
     's.filchoix': { run: () => emitApex('apex-ams-library') },
     'xf.mod': { off: 'Cliquez une bobine pour ouvrir sa fiche.' },
     'xf.sup': { off: 'Glissez la bobine sur la corbeille pour la retirer.' },
+    's.cherche': { run: () => ctx.dialogs.show('settings') },
     's.global': scope('global'),
     's.objets': scope('object'),
     's.nsimple': level('simple'),
@@ -235,6 +324,7 @@ export const buildActions = (ctx: CommandContext): Actions => ({
   ...editActions(ctx),
   ...plateActions(ctx),
   ...viewActions(ctx),
+  ...displayActions(ctx),
   ...toolActions(ctx),
   ...spaceActions(ctx),
   ...sliceActions(ctx),

@@ -65,6 +65,12 @@ describe('déroulé de l’explosion', () => {
     }
   });
 
+  it('en plein air, l’anneau part du milieu de la boule et non du chapeau', () => {
+    expect(vaporAt(0, false)[1]).toBe(0);
+    expect(vaporAt(0)[1]).toBeCloseTo(0.22);
+    expect(vaporAt(2, false)[0]).toBe(vaporAt(2)[0]);
+  });
+
   it('fond le feu dans ses images passées tant qu’il bouillonne, la fumée bien moins', () => {
     expect(lingerAt(0.2)).toBe(0);
     expect(lingerAt(2)).toBeGreaterThan(0.2);

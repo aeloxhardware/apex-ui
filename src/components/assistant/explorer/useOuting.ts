@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { onApex } from '@/events/apexEvents';
 import { prepareExplorer } from './explorerGl';
 import type { ExplorerHandle } from './ExplorerLayer';
 import { useOrbEscape, type EscapePoint } from './useOrbEscape';
@@ -22,6 +23,16 @@ export function useOuting({ glass, orb, enabled, toggle }: OutingOptions) {
     const box = orb.current?.parentElement?.getBoundingClientRect();
     return box && box.width > 0 ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
   }, [orb]);
+  // Panne demandée par le panneau de développeur alors qu'il est dans sa bulle : il en sort seul.
+  useEffect(() => {
+    if (from || !enabled) return undefined;
+    return onApex('apex-explorer-break', ({ dead, human, rebuild, accept }) => {
+      const at = home();
+      if (!at) return;
+      accept();
+      setFrom({ ...at, pointerId: -1, orb: at, dead, human, rebuild });
+    });
+  }, [from, enabled, home]);
   /** Clic sur la bulle : l'ouvre, ou rappelle la sphère si elle est dehors. */
   const press = () => {
     if (from) layer.current?.recall();

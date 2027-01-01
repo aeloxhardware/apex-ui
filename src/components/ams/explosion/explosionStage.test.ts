@@ -75,7 +75,8 @@ beforeEach(() => {
     innerWidth: 1920,
     innerHeight: 1080,
     devicePixelRatio: 1,
-    addEventListener: (_: string, listener: () => void) => resize.add(listener),
+    dispatchEvent: () => true,
+    addEventListener: (type: string, listener: () => void) => type === 'resize' && resize.add(listener),
     removeEventListener: (_: string, listener: () => void) => resize.delete(listener),
   });
   vi.stubGlobal('document', { createElement: fakeCanvas, documentElement: { append: (c: object) => shown.push(c) } });

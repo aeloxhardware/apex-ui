@@ -159,7 +159,7 @@ export const Viewport3D = () => {
         type="file"
         ref={plateImportInputRef}
         style={{ display: 'none' }}
-        accept=".stl,.glb,.gltf"
+        accept=".stl,.glb,.gltf,.obj,.amf,.3mf,.zip"
         multiple
         onChange={(e) => {
           if (e.target.files?.length) {

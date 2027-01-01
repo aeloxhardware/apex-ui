@@ -77,13 +77,16 @@ export function haloAt(t: number): number {
 /** Taille de l'anneau de vapeur, choisie par l'utilisateur. */
 const VAPOR = 1.15;
 
-/** Anneau de vapeur (rayon, hauteur, épaisseur, opacité), lancé par l'onde de choc, freiné par l'air, puis dilué. */
-export function vaporAt(t: number): [number, number, number, number] {
+/**
+ * Anneau de vapeur (rayon, hauteur, épaisseur, opacité), lancé par l'onde de choc, freiné par l'air, puis dilué. Il ceint le chapeau
+ * du champignon ou, en plein air (`wall` faux), le milieu de la boule de feu.
+ */
+export function vaporAt(t: number, wall = true): [number, number, number, number] {
   // Pas encore lancé, il reste fin : la carte graphique le calcule même invisible, et un anneau épais couvrirait toute la fenêtre.
   const since = Math.max(t - 0.12, 0);
   const run = 1 - Math.exp(-1.25 * since);
   const veil = Math.min(since / 0.7, 1) * Math.pow(Math.max(1 - since / 3.6, 0), 1.3);
-  return [VAPOR * (0.12 + 0.66 * run), 0.22 + 0.1 * run, Math.sqrt(VAPOR) * (0.018 + 0.03 * run), veil];
+  return [VAPOR * (0.12 + 0.66 * run), wall ? 0.22 + 0.1 * run : 0.1 * run, Math.sqrt(VAPOR) * (0.018 + 0.03 * run), veil];
 }
 
 /** Point d'impact (px de la fenêtre) et direction de l'intérieur, (0, 0) en pleine fenêtre. */

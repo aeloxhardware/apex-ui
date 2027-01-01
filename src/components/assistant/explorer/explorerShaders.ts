@@ -1,3 +1,7 @@
+import { BANDS } from '@/utils/explorer/engineAgony';
+import { PART_COUNT } from '@/utils/explorer/engineTeardown';
+import { NOZZLE_Y } from './explorerShape';
+
 /** Shaders de l'Assistant en 3D. Projection : une simple perspective, l'observateur à `EYE` rayons devant la sphère. */
 const VIEW = `
 const float EYE = 6.0;
@@ -8,7 +12,7 @@ vec4 project(vec3 p) {
 }`;
 
 /** Les couleurs de la sphère, en rond, et une petite bille mate pour chaque point : ombrée en douceur, sans aucun reflet. */
-const INK = `
+export const INK = `
 uniform vec3 uColors[8];
 uniform float uTime;
 vec3 palette(vec3 p, float shift) {
@@ -120,7 +124,10 @@ uniform vec3 uSize;
 uniform float uWheel;
 uniform float uDot;
 uniform float uFlow;
+/** Bandes d'anneaux, du sommet à la tuyère (ouverture, glissement, rotation) : un propulseur qui lâche. */
+uniform vec3 uBands[${BANDS}];
 out vec3 vAt;
+out float vJolt;
 out float vFront;
 out float vWheel;
 out float vShift;
@@ -131,9 +138,14 @@ ${VIEW}
 ${SWELL}
 void main() {
   float wheel = aKind == 1.0 ? 1.0 : 0.0;
-  float a = uWheel * wheel;
+  // Chaque bande bouge d'un bloc, sans fondu avec sa voisine.
+  float row = clamp(0.5 - 0.5 * aPosition.y / ${(-NOZZLE_Y).toFixed(2)}, 0.0, 0.999) * ${BANDS}.0;
+  vec3 band = uBands[int(row)];
+  vJolt = band.x;
+  float a = uWheel * wheel + band.z;
   mat3 roll = mat3(cos(a), 0.0, -sin(a), 0.0, 1.0, 0.0, sin(a), 0.0, cos(a));
-  vec3 p = uBody * (uPlace + uTurn * (roll * aPosition * uSize));
+  vec3 at = aPosition * vec3(1.0 + band.x, 1.0, 1.0 + band.x) + vec3(0.0, band.y, 0.0);
+  vec3 p = uBody * (uPlace + uTurn * (roll * at * uSize));
   vec3 n = normalize(uBody * (uTurn * (roll * aNormal * sign(uSize + 1e-6))));
   float born = uEmerge >= 1.0 ? 1.0 : smoothstep(0.0, 1.0, (uEmerge - 0.45 * aSource.w) / 0.55);
   float left = 1.0;
@@ -157,6 +169,52 @@ void main() {
   if (born <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
+/** Le réacteur démonté. `aPart` : sorte de point, pièce, et 1 pour l'intérieur, qui n'apparaît qu'à l'ouverture. */
+export const JET_VERTEX = `#version 300 es
+precision highp float;
+in vec3 aPosition;
+in vec3 aNormal;
+in vec3 aPart;
+uniform mat3 uBody;
+uniform mat3 uTurn;
+uniform vec3 uPlace;
+uniform vec3 uSize;
+uniform vec3 uParts[${PART_COUNT}];
+uniform float uOpen;
+uniform float uDot;
+uniform float uFlow;
+out vec3 vAt;
+out float vJolt;
+out float vFront;
+out float vWheel;
+out float vShift;
+out float vShade;
+out float vBrass;
+out float vBorn;
+${VIEW}
+void main() {
+  vec3 part = uParts[int(aPart.y)];
+  float a = part.z;
+  mat3 spin = mat3(cos(a), 0.0, -sin(a), 0.0, 1.0, 0.0, sin(a), 0.0, cos(a));
+  vec3 p = uBody * (uPlace + uTurn * ((spin * aPosition + vec3(part.y, part.x, 0.0)) * uSize));
+  vec3 n = normalize(uBody * (uTurn * (spin * aNormal)));
+  vAt = p;
+  vBorn = 1.0;
+  vJolt = 0.0;
+  // Les ailettes et l'intérieur se voient des deux côtés.
+  float facing = dot(n, normalize(vec3(0.0, 0.0, EYE) - p));
+  vFront = mix(facing, max(facing, 0.45 * abs(facing) + 0.1), aPart.z);
+  vWheel = aPart.x == 1.0 ? 0.9 : 0.0;
+  vBrass = aPart.x == 2.0 ? 0.8 : 0.0;
+  vShade = 0.6 + 0.5 * max(0.0, dot(n, normalize(vec3(-0.35, 0.75, 0.55))));
+  vShift = uFlow * aPosition.y;
+  gl_Position = project(p);
+  // Fermé et petit, un point sur quatre suffit : les autres naissent en grossissant.
+  float late = mod(float(gl_VertexID), 4.0) < 0.5 ? 1.0 : smoothstep(0.1, 0.8, uOpen);
+  gl_PointSize = uDot * mix(late, smoothstep(0.35, 0.9, uOpen), aPart.z) * EYE / gl_Position.w;
+  if (gl_PointSize < 0.4) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+
 export const PART_DOTS_FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 vAt;
@@ -167,6 +225,7 @@ uniform float uHeat;
 in float vShade;
 in float vBrass;
 in float vBorn;
+in float vJolt;
 /** Peinture posée sur les couleurs de la sphère, et sa force. */
 uniform vec4 uPaint;
 uniform vec3 uGlow;
@@ -182,6 +241,8 @@ void main() {
   tint = mix(tint, vec3(0.86, 0.66, 0.34), 0.85 * vBrass) * mix(1.0, vShade, uShade);
   vec3 lit = bead(tint, q, r2);
   lit = mix(lit, uGlow, vBorn * vWheel * (0.35 + 0.65 * uHeat));
+  // Il rougit en s'écartant.
+  lit = mix(lit, vec3(1.0, 0.45, 0.12), 0.8 * smoothstep(0.08, 0.6, vJolt));
   float edge = 1.0 - smoothstep(0.65, 1.0, sqrt(r2));
   float alpha = edge * mix(0.07, 1.0, smoothstep(-0.1, 0.35, vFront));
   alpha = max(alpha, edge * vWheel * 0.55);

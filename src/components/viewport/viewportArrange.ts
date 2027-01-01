@@ -8,6 +8,7 @@ import { emitApex, onApex } from '@/events/apexEvents';
 import { getArrangePrefs } from '@/utils/arrangePrefs';
 import { ArrangeCancelled, arrangeAsync, type ArrangeInput, type ArrangeResult } from '@/utils/orcaArrange';
 import { fixedFlags, lockToggleTarget, nothingToMove } from './arrangePlan';
+import { isPlateLocked } from '@/utils/plates';
 import { activeOrigin, activePlateModels } from './plateModels';
 import type { ViewportState } from './viewportState';
 
@@ -47,6 +48,10 @@ function applyResult(mesh: BABYLON.AbstractMesh, r: ArrangeResult): boolean {
 }
 
 async function arrangeModels(st: ViewportState, selectedOnly: boolean, signal: AbortSignal) {
+  if (isPlateLocked()) {
+    console.warn('La plaque est verrouillée : ses modèles restent en place.');
+    return;
+  }
   const meshes = activePlateModels(st);
   const fixed = fixedFlags(
     meshes.map((m) => ({ locked: isLocked(m), selected: st.selectedMeshesRef.current.has(m) })),

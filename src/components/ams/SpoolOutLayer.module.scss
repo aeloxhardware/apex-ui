@@ -21,6 +21,13 @@
   filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.45));
 }
 
+// Dans les mains de l'Assistant devenu humain : on peut la lui reprendre.
+.carried {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
 // Infobulle de la souris (Tooltip.module.scss), sur plusieurs lignes.
 .tease {
   width: max-content;

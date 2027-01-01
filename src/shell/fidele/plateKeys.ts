@@ -30,7 +30,7 @@ export function plateKey(id: string, actions: Actions): PlateKey {
   const action = actions[id];
   return {
     id,
-    label: KEY_NAMES[id] ?? fn.name,
+    label: KEY_NAMES[id] ?? action?.label ?? fn.name,
     short: SHORT_NAMES[id],
     help: action?.off || fn.help,
     icon: iconOf(fn.icon) ?? Dot,

@@ -2,6 +2,8 @@
 // Une seule source : tout raccourci branché dans l'interface (voir l'écouteur cité en commentaire) y est déclaré ;
 // toute autre touche du clavier est « non attribuée ». Données pures, sans React.
 
+import { DEV_MODE } from './devModePrefs';
+
 export type Modifier = 'Ctrl' | 'Maj' | 'Alt';
 
 /** Ordre fixe des modificateurs : Ctrl, puis Maj, puis Alt (la combinaison s'écrit toujours dans cet ordre). */
@@ -19,10 +21,21 @@ export interface ShortcutDef {
 
 const ctrl = ['Ctrl'] as const;
 const ctrlShift = ['Ctrl', 'Maj'] as const;
+const shift = ['Maj'] as const;
 const alt = ['Alt'] as const;
 const none = [] as const;
 
-/** Tous les raccourcis branchés. Les écouteurs : sidebarHooks, ModelingSidebar, FileMenu, viewport/*, edit-node/*, shell/home/useHomeProjects. */
+/** Raccourcis branchés seulement quand la valeur « dev » est activée (components/dev/DevPanel). */
+const DEV_SHORTCUTS: readonly ShortcutDef[] = [
+  {
+    mods: ['Ctrl', 'Alt'],
+    key: 'D',
+    label: 'Panneau de développeur',
+    desc: 'Affiche ou masque le panneau qui provoque les pannes de l’Assistant.',
+  },
+];
+
+/** Tous les raccourcis branchés. Les écouteurs : sidebarHooks, ModelingSidebar, FileMenu, viewport/*, edit-node/*, shell/home/useHomeProjects, shell/fidele/useQuickKeys. */
 export const SHORTCUTS: readonly ShortcutDef[] = [
   { mods: none, key: 'A', label: 'Disposer automatiquement', desc: 'Dispose tous les modèles sur le plateau (Préparation).' },
   { mods: none, key: 'M', label: 'Déplacer', desc: 'Active ou quitte l’outil Déplacer (Préparation).' },
@@ -44,7 +57,27 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { mods: none, key: 'Début', label: 'Premier projet', desc: 'Montre le projet le plus récent (Accueil).' },
   { mods: none, key: 'Fin', label: 'Dernier projet', desc: 'Montre le projet le plus ancien de la frise (Accueil).' },
   { mods: none, key: 'Entrée', label: 'Ouvrir le projet', desc: 'Ouvre le projet montré au centre (Accueil).' },
-  { mods: none, key: 'Espace', label: 'Cocher le projet', desc: 'Coche ou décoche le projet montré au centre (Accueil).' },
+  {
+    mods: none,
+    key: 'Espace',
+    label: 'Accès rapide / cocher le projet',
+    desc: 'Cherche une commande ou un réglage par son nom (Préparation, Prévisualisation) ; coche ou décoche le projet montré au centre (Accueil).',
+  },
+  { mods: none, key: 'Q', label: 'Orienter automatiquement', desc: 'Cherche la meilleure pose des modèles sélectionnés (Préparation).' },
+  { mods: none, key: 'F', label: 'Poser sur une face', desc: 'Le prochain clic pose le modèle sur la face visée (Préparation).' },
+  { mods: none, key: 'V', label: 'Imprimable', desc: 'Exclut les modèles sélectionnés du tranchage, ou les y remet (Préparation).' },
+  { mods: shift, key: 'Q', label: 'Orienter la plaque', desc: 'Cherche la meilleure pose de tous les modèles de la plaque active.' },
+  { mods: ctrl, key: 'F', label: 'Chercher un réglage', desc: 'Trouve un réglage de tranchage par son nom et le montre.' },
+  { mods: ctrl, key: 'K', label: 'Cloner la sélection…', desc: 'Demande combien de copies faire des modèles sélectionnés (Préparation).' },
+  { mods: ctrl, key: 'E', label: 'Étiquettes des objets', desc: 'Écrit le nom de chaque modèle dans la vue, ou l’efface.' },
+  { mods: ctrl, key: '7', label: 'Cadrer la plaque', desc: 'Cadre la plaque active sans changer l’angle de vue.' },
+  {
+    mods: ctrlShift,
+    key: 'A',
+    label: 'Tout sélectionner, toutes plaques',
+    desc: 'Sélectionne les modèles de toutes les plaques (Préparation).',
+  },
+  { mods: ctrlShift, key: 'Entrée', label: 'Fil de fer', desc: 'Affiche ou masque les arêtes du maillage des modèles.' },
   { mods: ctrl, key: 'S', label: 'Enregistrer le projet', desc: 'Enregistre le projet en 3MF, s’il a été modifié.' },
   { mods: ctrl, key: 'Z', label: 'Annuler', desc: 'Annule la dernière modification des modèles (ou de l’édition de nœuds).' },
   { mods: ctrl, key: 'Y', label: 'Rétablir', desc: 'Rétablit la modification annulée.' },
@@ -76,6 +109,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     desc: 'En édition de nœuds, règle l’influence de la poignée sans la tourner.',
     mouse: true,
   },
+  ...(DEV_MODE ? DEV_SHORTCUTS : []),
 ];
 
 export interface KeyGroup {

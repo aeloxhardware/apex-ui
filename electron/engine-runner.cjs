@@ -6,18 +6,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const { spawn, execFile } = require('node:child_process');
+const { engineDir } = require('./engine-dir.cjs');
 const { saveSliceFailure } = require('./slice-log.cjs');
-
-/** Dossier du moteur : APEX_ENGINE_DIR, sinon le dépôt voisin `slicer_engine` (développement) : à côté du
- * dossier du projet (`slicer_ux/`) ou dans celui-ci, selon l'agencement du poste. */
-function engineDir() {
-  if (process.env.APEX_ENGINE_DIR) return process.env.APEX_ENGINE_DIR;
-  const candidates = [
-    path.join(__dirname, '..', '..', '..', 'slicer_engine'),
-    path.join(__dirname, '..', '..', 'slicer_engine'),
-  ];
-  return candidates.find((dir) => fs.existsSync(path.join(dir, 'main.py'))) ?? candidates[1];
-}
 
 /** Moteur empaqueté sous Windows (ADR 0009) : `resources/engine/` avec son Python embarqué et ses sources. Le dossier de
  * travail est le dossier temporaire : le moteur y écrit (TetGen) et l'application peut être en lecture seule. */
@@ -57,9 +47,9 @@ function nativeLibDir(dir) {
   return candidates.find((c) => c && fs.existsSync(c) && fs.readdirSync(c).some((f) => /^apex_core.*\.(pyd|so)$/.test(f))) ?? null;
 }
 
-/** Le moteur est toujours lancé avec son noyau C++ (décision de l'utilisateur, 2026-10-27). */
+/** Le moteur active lui-même son noyau C++ quand il se charge (`slice_cli.py`) ; `requireNative` refuse sans lui. */
 function childEnv(root) {
-  const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONUNBUFFERED: '1', APEX_USE_CPP: '1' };
+  const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1', PYTHONUNBUFFERED: '1' };
   const lib = root ? nativeLibDir(root) : null;
   if (lib) env.APEX_CPP_LIB_DIR = lib;
   return env;

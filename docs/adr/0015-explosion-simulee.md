@@ -1,7 +1,8 @@
 # ADR 0015 : explosion simulée, d'après la simulation de l'utilisateur
 
 Date : 2026-12-28. Statut : accepté (demande de l'utilisateur, archive `trou-de-ver-simulation.zip`). Remplace le rendu de
-l'explosion et de l'aspiration de l'ADR 0013 ; la capture de la fenêtre et le canevas unique décrits là-bas restent.
+l'explosion et de l'aspiration de l'ADR 0013 ; la capture de la fenêtre et le canevas unique décrits là-bas restent. En plein air, la
+forme est celle de l'ADR 0017.
 
 ## Contexte
 

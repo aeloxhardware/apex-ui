@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ApexButton } from '@/components/apex-ui/ApexButton';
 import { CustomTooltip } from '@/components/CustomTooltip';
+import { isHuman } from '@/utils/explorer/human/human';
 import { EXPLORER_TIP } from '@/utils/explorer/explorerMessages';
 import { hideBottomTip, showBottomTip } from '../../edit-node/bottomTooltip';
 import { createBeam } from './explorerBeam';
@@ -74,7 +75,10 @@ export const ExplorerLayer: React.FC<ExplorerLayerProps> = ({ from, home, onMerg
     const place = (next: { x: number; y: number }, eye = next, dt = 0) => {
       at = { x: next.x, y: next.y };
       el.style.transform = `translate(${at.x.toFixed(2)}px, ${at.y.toFixed(2)}px) translate(-50%, -50%)`;
-      if (grip.current) grip.current.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      if (grip.current) {
+        grip.current.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+        grip.current.dataset.human = String(isHuman());
+      }
       mover.move(at);
       ray.draw(eye, dt);
     };
@@ -97,6 +101,9 @@ export const ExplorerLayer: React.FC<ExplorerLayerProps> = ({ from, home, onMerg
         setSpeech(next);
       },
       light: setTool,
+      check: (on) => {
+        if (grip.current) grip.current.dataset.check = String(on);
+      },
       beam: ray.aim,
       onHome: () => live.current.onHome(),
     });
