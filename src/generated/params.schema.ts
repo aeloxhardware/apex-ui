@@ -1,7 +1,7 @@
 // Généré par scripts/sync-engine-schema.cjs depuis apex-engine/config/params.schema.json. NE PAS ÉDITER.
-// Contrat C1, version 33.
+// Contrat C1, version 34.
 
-export const SCHEMA_CONTRACT_VERSION = 33;
+export const SCHEMA_CONTRACT_VERSION = 34;
 
 /** Boîte englobante alignée sur les axes. */
 export interface AABB {

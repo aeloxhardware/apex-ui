@@ -1237,7 +1237,7 @@
             "native_fill": true,
             "native_layer": true,
             "nozzle_width": 0.4,
-            "on_layer": false,
+            "on_layer": true,
             "out_of_plane_interpolation_power": 2,
             "outer_wall_inset": 0.5,
             "run_split_min_amplitude": 0.05,
@@ -2364,5 +2364,5 @@
   },
   "title": "Apex engine parameters",
   "type": "object",
-  "x-apex-contract": 33
+  "x-apex-contract": 34
 }
