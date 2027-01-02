@@ -189,7 +189,7 @@ export async function convertSource(s: GCodeSession, mode: ConversionMode, dropO
   if (hasOffPlate) setOffPlateHighlight(true, true);
   s.setConversion({ status: 'running', progress: 0, mode, error: null });
   try {
-    const { text, summary } = await runConversion(
+    const { text } = await runConversion(
       {
         text: source.text,
         mode,

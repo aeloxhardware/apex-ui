@@ -1,0 +1,32 @@
+@use '../styles/apex-ui' as ui;
+
+// Panneau à part, sous « Paramètres » : même verre, bord teinté de rouge.
+.panel {
+  pointer-events: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px 36px;
+  border: 1px solid rgba(ui.$danger, 0.35);
+  border-radius: 20px;
+  background: rgba(10, 15, 26, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f4f4f5;
+}
+
+.text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a1a1aa;
+}

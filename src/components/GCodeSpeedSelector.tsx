@@ -126,7 +126,6 @@ export const GCodeSpeedSelector: React.FC<GCodeSpeedSelectorProps> = ({
         min={MIN_SPEED}
         max={MAX_SPEED}
         scale="log"
-        snapPoints={GCODE_SPEED_OPTIONS}
         defaultValue={DEFAULT_SPEED}
         format={formatSpeed}
         tooltip={TOOLTIP}

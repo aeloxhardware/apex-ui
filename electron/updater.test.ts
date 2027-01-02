@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -7,13 +7,25 @@ import path from 'node:path';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const u: any = createRequire(import.meta.url)('./updater.cjs');
+const { applyWhenFree } = createRequire(import.meta.url)('./update-apply.cjs') as {
+  applyWhenFree(plan: object, options: { waitMs: number; stepMs: number }): Promise<void>;
+};
 
 const sha = (b: Buffer | string) => crypto.createHash('sha256').update(b).digest('hex');
-const entry = (rel: string, content: string, src: string | null = null) => ({ path: rel, sha256: sha(content), size: Buffer.byteLength(content), src });
+const entry = (rel: string, content: string, src: string | null = null) => ({
+  path: rel,
+  sha256: sha(content),
+  size: Buffer.byteLength(content),
+  src,
+});
 
 let root: string;
-beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), 'apex-update-')); });
-afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'apex-update-'));
+});
+afterEach(() => {
+  fs.rmSync(root, { recursive: true, force: true });
+});
 
 const write = (rel: string, content: string) => {
   const abs = path.join(root, ...rel.split('/'));
@@ -72,12 +84,75 @@ describe('manifeste signé', () => {
     const found = await u.checkForUpdate({ repo: 'o/r', currentVersion: 'alpha-0.2.3.0.5.0.0.221', publicKeyPem: pem, fetchImpl });
     expect(found.manifest.version).toBe('alpha-0.2.3.0.6.0.0.221');
     expect(await u.checkForUpdate({ repo: 'o/r', currentVersion: 'alpha-0.2.3.0.6.0.0.221', publicKeyPem: pem, fetchImpl })).toBeNull();
-    const forged = fakeFetch({ 'https://api.github.com/repos/o/r/releases/latest': JSON.stringify(release), m: bytes, s: (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1) });
-    await expect(u.checkForUpdate({ repo: 'o/r', currentVersion: 'alpha-0.2.3.0.5.0.0.221', publicKeyPem: pem, fetchImpl: forged })).rejects.toThrow(/Signature/);
+    const forged = fakeFetch({
+      'https://api.github.com/repos/o/r/releases/latest': JSON.stringify(release),
+      m: bytes,
+      s: (sig[0] === 'A' ? 'B' : 'A') + sig.slice(1),
+    });
+    await expect(
+      u.checkForUpdate({ repo: 'o/r', currentVersion: 'alpha-0.2.3.0.5.0.0.221', publicKeyPem: pem, fetchImpl: forged }),
+    ).rejects.toThrow(/Signature/);
+  });
+});
+
+describe('application livrée', () => {
+  it('embarque la clé PUBLIQUE, suivie par git : sans elle, aucune mise à jour (installateur 618)', () => {
+    const pem = fs.readFileSync(path.join(__dirname, 'update-public-key.pem'), 'utf8');
+    expect(pem).toContain('BEGIN PUBLIC KEY');
+    expect(crypto.createPublicKey(pem).asymmetricKeyType).toBe('ed25519');
+    expect(fs.readFileSync(path.join(__dirname, '../.gitignore'), 'utf8')).toMatch(/^!\/electron\/update-public-key\.pem$/m);
+  });
+});
+
+describe('choix de la release (canal prerelease)', () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
+  const publicKeyPem = publicKey.export({ type: 'spki', format: 'pem' }) as string;
+  const bytes = Buffer.from(JSON.stringify({ version: 'alpha-0.3', files: [entry('a.txt', 'x')] }));
+  const assets = [
+    { name: 'update-manifest.json', browser_download_url: 'm' },
+    { name: 'update-manifest.sig', browser_download_url: 's' },
+  ];
+  const list = [
+    { tag_name: 'alpha-0.9', draft: true, assets },
+    { tag_name: 'alpha-0.5', assets: [{ name: 'Apex.dmg', browser_download_url: 'dmg' }] },
+    { tag_name: 'alpha-0.2', assets },
+    { tag_name: 'alpha-0.3', prerelease: true, assets },
+    { tag_name: 'essai', assets },
+  ];
+  const files = {
+    'https://api.github.com/repos/o/r/releases?per_page=30': JSON.stringify(list),
+    m: bytes,
+    s: crypto.sign(null, bytes, privateKey).toString('base64'),
+  };
+  const check = (currentVersion: string, served: Record<string, string | Buffer> = files) =>
+    u.checkForUpdate({ repo: 'o/r', channel: 'prerelease', currentVersion, publicKeyPem, fetchImpl: fakeFetch(served) });
+
+  it('prend la plus haute version qui porte une mise à jour, sans brouillon ni simple installateur', async () => {
+    expect((await check('alpha-0.1')).release.tag_name).toBe('alpha-0.3');
+  });
+
+  it('ne télécharge pas le manifeste quand Apex est à jour', async () => {
+    expect(await check('alpha-0.3', { 'https://api.github.com/repos/o/r/releases?per_page=30': JSON.stringify(list) })).toBeNull();
   });
 });
 
 describe('plan, téléchargement, bascule', () => {
+  it('abandonne un téléchargement figé au lieu de bloquer le lancement', async () => {
+    const e = entry('a.bin', 'bon contenu');
+    const stalled = async (_url: string, { signal }: { signal: AbortSignal }) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(Buffer.from('bon'));
+            signal.addEventListener('abort', () => controller.error(signal.reason));
+          },
+        }),
+      );
+    const dest = path.join(root, 'staging', e.sha256);
+    await expect(u.downloadVerified('u', dest, e, { fetchImpl: stalled, idleMs: 50 })).rejects.toThrow(/figé/);
+    expect(fs.existsSync(`${dest}.part`)).toBe(false);
+  });
+
   it('ne retient que les fichiers modifiés, absents ou retirés', async () => {
     write('app.exe', 'exe-v1');
     write('resources/app.asar', 'asar-v1');
@@ -99,7 +174,9 @@ describe('plan, téléchargement, bascule', () => {
     await u.downloadVerified('u', dest, e, { fetchImpl: fakeFetch({ u: 'bon contenu' }) });
     expect(fs.readFileSync(dest, 'utf8')).toBe('bon contenu');
   });
+});
 
+describe('bascule', () => {
   it('remplace un fichier OUVERT (renommage en .old), puis nettoie au démarrage suivant', async () => {
     const exe = write('app.exe', 'exe-v1');
     write('resources/old.dat', 'old');
@@ -112,10 +189,20 @@ describe('plan, téléchargement, bascule', () => {
     fs.writeFileSync(f1, 'exe-v2');
     fs.writeFileSync(f2, 'new');
 
-    const fd = fs.openSync(exe, 'r');  // le fichier est « en cours d'utilisation » pendant la bascule
+    const fd = fs.openSync(exe, 'r'); // le fichier est « en cours d'utilisation » pendant la bascule
     try {
-      u.applyUpdate(root, [{ entry: e1, file: f1 }, { entry: e2, file: f2 }], ['resources/old.dat'], manifest);
-    } finally { fs.closeSync(fd); }
+      u.applyUpdate(
+        root,
+        [
+          { entry: e1, file: f1 },
+          { entry: e2, file: f2 },
+        ],
+        ['resources/old.dat'],
+        manifest,
+      );
+    } finally {
+      fs.closeSync(fd);
+    }
 
     expect(read('app.exe')).toBe('exe-v2');
     expect(read('resources/new.dat')).toBe('new');
@@ -128,6 +215,33 @@ describe('plan, téléchargement, bascule', () => {
     expect(fs.existsSync(path.join(root, 'resources', 'old.dat.old'))).toBe(false);
     expect(read('app.exe')).toBe('exe-v2');
   });
+});
+
+describe('bascule contrariée', () => {
+  it('réessaie tant qu’un fichier est verrouillé, sans perdre ce qui est téléchargé', async () => {
+    write('a.dll', 'a-v1');
+    write('b/c.dll', 'c-v1');
+    const files = [entry('a.dll', 'a-v2'), entry('b/c.dll', 'c-v2')];
+    const staged = files.map((e, i) => ({ entry: e, file: write(`.apex-update/staging/${e.sha256}`, ['a-v2', 'c-v2'][i]) }));
+    const plan = { root, staged, removed: [], manifest: { version: 'alpha-0.2', files } };
+    const rename = vi.spyOn(createRequire(import.meta.url)('node:fs'), 'renameSync');
+    let refusals = 0;
+    rename.mockImplementation((from, to) => {
+      if (String(from).endsWith('c.dll') && refusals < 2) {
+        refusals += 1;
+        throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+      }
+      fs.copyFileSync(from as string, to as string);
+      fs.rmSync(from as string);
+    });
+    try {
+      await applyWhenFree(plan, { waitMs: 2000, stepMs: 5 });
+    } finally {
+      rename.mockRestore();
+    }
+    expect(refusals).toBe(2);
+    expect([read('a.dll'), read('b/c.dll')]).toEqual(['a-v2', 'c-v2']);
+  });
 
   it('annule tout si un fichier ne peut pas être posé (rollback)', () => {
     write('a.dll', 'a-v1');
@@ -137,8 +251,18 @@ describe('plan, téléchargement, bascule', () => {
     const fa = path.join(root, '.apex-update', 'staging', ea.sha256);
     fs.mkdirSync(path.dirname(fa), { recursive: true });
     fs.writeFileSync(fa, 'a-v2');
-    const missing = path.join(root, '.apex-update', 'staging', eb.sha256);  // jamais téléchargé : la pose échoue
-    expect(() => u.applyUpdate(root, [{ entry: ea, file: fa }, { entry: eb, file: missing }], [], { version: 'alpha-0.2', files: [ea, eb] })).toThrow();
+    const missing = path.join(root, '.apex-update', 'staging', eb.sha256); // jamais téléchargé : la pose échoue
+    expect(() =>
+      u.applyUpdate(
+        root,
+        [
+          { entry: ea, file: fa },
+          { entry: eb, file: missing },
+        ],
+        [],
+        { version: 'alpha-0.2', files: [ea, eb] },
+      ),
+    ).toThrow();
     expect(read('a.dll')).toBe('a-v1');
     expect(read('b.dll')).toBe('b-v1');
     expect(fs.existsSync(path.join(root, 'a.dll.old'))).toBe(false);

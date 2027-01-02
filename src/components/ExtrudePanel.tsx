@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Info } from '@/lib/icons';
+import { Extrude, Info } from '@/lib/icons';
 import clsx from 'clsx';
 import { CustomTooltip } from './CustomTooltip';
-import { ExtrudeIcon } from './ModelingIcons';
 import { ApexSelect } from './apex-ui/ApexSelect';
 import styles from './ExtrudePanel.module.scss';
 import type { Vec3 } from '@/modeling/types';
@@ -145,7 +144,7 @@ export const ExtrudePanel: React.FC<ExtrudePanelProps> = ({ sketchName, onConfir
       }}
     >
       <div className={styles.header}>
-        <ExtrudeIcon className={clsx('w-4 h-4', styles.headerIcon)} />
+        <Extrude className={clsx('w-4 h-4', styles.headerIcon)} />
         <span>Extrusion</span>
       </div>
 

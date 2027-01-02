@@ -134,3 +134,24 @@ rendu mat (ni dégradé ni reflet).
   passent pas par `index.ts` : le jeu à une couleur reste intact.
 - Couleurs constantes : axe X rouge, Y vert, Z bleu (rotations A, B, C aux mêmes couleurs) ; pièce imprimée en orange `#f97316`.
 - Réservé au ruban : partout ailleurs, la charte des sections 2 à 4 s'applique.
+
+## 8. Exception : les icônes d'Orca Slicer (2027-01-01)
+
+Sur décision de l'utilisateur, les commandes, onglets d'espace et groupes de réglages portent l'icône d'Orca Slicer quand elle existe
+(ADR 0024). Elles ne suivent pas les règles 1 à 8 : trait de 1 px et deux couleurs, gris clair et orange.
+
+- Fichiers : `src/lib/icons/orca/` (AGPL-3.0, voir `NOTICE.md`), affichés par `<OrcaIcon file="menu_save" />`.
+- Qui porte quoi : `src/shell/fidele/iconNames.ts`. Ajouter une icône, c'est y ajouter une ligne et copier le fichier.
+- Une icône d'Orca n'est posée que si elle dit la même chose qu'ici. Sinon, la règle 0 s'applique : on la dessinera.
+
+## 9. Exception : le cube des arêtes (2027-01-01)
+
+Sur décision de l'utilisateur, le bouton « Arêtes du modèle en noir » du cube de vue montre son état dans l'icône : un cube plein
+(`box-solid`), dont les arêtes passent en orange (`box-edges`) quand celles des modèles sont affichées. Ce trait est le champ
+`highlight` du glyphe, toujours peint avec `--apex-highlight` ; les règles 4, 7 et 8 ne s'y appliquent pas. Réservé à cette icône.
+
+## 10. Exception : les motifs de remplissage de Creality Print (2027-01-01)
+
+Sur décision de l'utilisateur, les motifs de remplissage portent les icônes d'origine de Creality Print (33 motifs, version 8.0.0), leur vert
+remplacé par l'orange d'Apex. Fichiers : `src/lib/icons/creality/` (AGPL-3.0, voir `NOTICE.md`) ; liste : `src/utils/infillPatterns.ts`. Un motif que
+le moteur ne réalise pas encore est hachuré dans les versions publiques (ADR 0026).

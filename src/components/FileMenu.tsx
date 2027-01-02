@@ -6,6 +6,7 @@ import { emitApex } from '@/events/apexEvents';
 import { isProjectDirty } from '@/utils/projectSave';
 import { CustomTooltip } from './CustomTooltip';
 import { ApexButton } from './apex-ui';
+import { shownTooltip, unavailableMark } from '@/utils/availability';
 import { fileMenuEntries, type FileMenuActions, type MenuEntry } from './fileMenuEntries';
 import { useSaveShortcuts } from './useSaveShortcuts';
 import styles from './FileMenu.module.scss';
@@ -53,7 +54,7 @@ export const FileMenu: React.FC<FileMenuActions> = (props) => {
   useSaveShortcuts(props.onSaveProject);
 
   const tip = (entry: MenuEntry) => ({
-    onMouseEnter: () => emitApex('apex-set-tooltip', { title: entry.label, desc: entry.desc }),
+    onMouseEnter: () => emitApex('apex-set-tooltip', shownTooltip({ finalTooltip: { title: entry.label, desc: entry.desc }, unavailable: entry.unavailable })),
     onMouseLeave: () => emitApex('apex-reset-tooltip'),
   });
 
@@ -84,7 +85,7 @@ export const FileMenu: React.FC<FileMenuActions> = (props) => {
                   role="menuitem"
                   className={styles.item}
                   disabled={entry.disabled}
-                  data-apex-soon={!entry.run || undefined}
+                  data-apex-soon={unavailableMark(!entry.run)}
                   onClick={() => {
                     setOpen(false);
                     entry.run?.();

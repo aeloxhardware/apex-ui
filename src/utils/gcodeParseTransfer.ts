@@ -19,6 +19,25 @@ interface PackedMoves {
   c: Float64Array;
   extruding: Uint8Array;
   type: Uint8Array;
+  /** Mots A et B (machine XYZAB) ; NaN pour un mouvement qui n'en a pas. Absents pour les autres fichiers. */
+  words?: { a: Float64Array; b: Float64Array };
+}
+
+function packWords(moves: GCodeMove[]): PackedMoves['words'] {
+  if (!moves.some((m) => m.wordA !== undefined)) return undefined;
+  return {
+    a: Float64Array.from(moves, (m) => m.wordA ?? NaN),
+    b: Float64Array.from(moves, (m) => m.wordB ?? NaN),
+  };
+}
+
+function restoreWords(move: GCodeMove, words: PackedMoves['words'], i: number): GCodeMove {
+  const a = words?.a[i] ?? NaN;
+  if (!Number.isNaN(a)) {
+    move.wordA = a;
+    move.wordB = words?.b[i] ?? 0;
+  }
+  return move;
 }
 
 export type PackedParsedGCode = Omit<ParsedGCode, 'moves'> & { packedMoves: PackedMoves };
@@ -36,6 +55,8 @@ export function packParsedGCode(parsed: ParsedGCode): { payload: PackedParsedGCo
     packedMoves.extruding[i] = m.extruding ? 1 : 0;
     packedMoves.type[i] = TYPE_INDEX.get(m.type) ?? 0;
   }
+  const words = packWords(moves);
+  if (words) packedMoves.words = words;
   const payload = { ...rest, packedMoves } as PackedParsedGCode;
 
   // Tous les tampons des tableaux typés (y compris ceux imbriqués : markers, offPlate), dédoublonnés
@@ -57,7 +78,8 @@ export async function unpackParsedGCode(payload: PackedParsedGCode, sliceMs = 6)
   const moves: GCodeMove[] = new Array(n);
   let sliceStart = performance.now();
   for (let i = 0; i < n; i++) {
-    moves[i] = { x: p.x[i], y: p.y[i], z: p.z[i], b: p.b[i], c: p.c[i], extruding: p.extruding[i] === 1, type: TYPE_IDS[p.type[i]] };
+    const move = { x: p.x[i], y: p.y[i], z: p.z[i], b: p.b[i], c: p.c[i], extruding: p.extruding[i] === 1, type: TYPE_IDS[p.type[i]] };
+    moves[i] = restoreWords(move, p.words, i);
     if ((i & 0x3fff) === 0x3fff && performance.now() - sliceStart > sliceMs) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       sliceStart = performance.now();

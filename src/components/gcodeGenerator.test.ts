@@ -38,7 +38,7 @@ describe('métadonnées du bloc Apex', () => {
   it('transmet meta au générateur et garde la ligne « Généré par »', () => {
     const generator = apexGenerator({ meta });
     expect(generator.apex?.meta).toBe(meta);
-    expect(formatGeneratorLabel(generator).value).toBe('Apex Slicer V0.2.3.0.3.3.0.221 (alpha)');
+    expect(formatGeneratorLabel(generator).value).toBe('Apex Studio V0.2.3.0.3.3.0.221 (alpha)');
   });
 
   it('ne rend rien sans bloc', () => {

@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as BABYLON from 'babylonjs';
 import { OrcaRotateGizmo } from './orcaRotateGizmo';
+
+// Pendant le glissement, le gizmo affiche l'angle dans l'infobulle du bas (événement diffusé sur `window`).
+beforeEach(() => vi.stubGlobal('window', new EventTarget()));
+afterEach(() => vi.unstubAllGlobals());
 
 describe('gizmo de rotation (Orca)', () => {
   it('se centre sur la boîte englobante, pas sur l\'origine du maillage', () => {

@@ -9,6 +9,7 @@ import { type LineTypeVisibility } from '../gcodeLineTypes';
 import { isPreviewSpace } from '@/utils/previewSpace';
 import type { ViewportState } from './viewportState';
 import { setupViewportNewProject } from './viewportNewProject';
+import { frameGCode } from './viewportGcodeFraming';
 
 import { emitApex } from '@/events/apexEvents';
 /**
@@ -65,6 +66,7 @@ function setupSyncGCodePicking(st: ViewportState) {
     modelsRef.current.forEach((m) => { if (!m.isDisposed()) m.setEnabled(!active); });
     editController.refresh();
     airCallout.setPreviewActive();
+    if (active) frameGCode(st, gcodeLayer);
   };
   Object.assign(st, { gcodeLayer, editController, airCallout, onGCodePreviewToggled });
 }
@@ -81,6 +83,7 @@ function setupOnGCodeLoaded(st: ViewportState) {
       detail.onBuilt?.();
       editController.refresh();
       airCallout.setParsed(detail.parsed);
+      if (st.gcodePreviewActive) frameGCode(st, gcodeLayer);
     });
   };
   const onGCodeTime = (e: Event) => {

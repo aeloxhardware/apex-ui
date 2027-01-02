@@ -4,6 +4,13 @@ import { getPlates, onActivePlate, slotAt, slotOrigin } from '@/utils/plates';
 import { PLATE_SIZE } from './plateDims';
 import type { ViewportState } from './viewportState';
 
+/** Modèles du plateau encore en vie. */
+export const liveModels = (st: ViewportState): BABYLON.AbstractMesh[] => Array.from(st.modelsRef.current).filter((m) => !m.isDisposed());
+
+/** Maillages d'un modèle qui portent des triangles : lui-même et ses parties. */
+export const partsOf = (model: BABYLON.AbstractMesh): BABYLON.AbstractMesh[] =>
+  [model, ...model.getChildMeshes(false)].filter((m) => m.getTotalVertices() > 0);
+
 /** Centre du modèle vu de dessus, parties comprises. */
 function footprintCenter(mesh: BABYLON.AbstractMesh): { x: number; z: number } {
   mesh.computeWorldMatrix(true);

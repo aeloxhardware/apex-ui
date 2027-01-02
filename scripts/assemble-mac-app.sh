@@ -3,7 +3,7 @@
 # (native/build) et le moteur empaquete (scripts/package-engine-mac.sh), signe le tout en ad hoc puis
 # produit le .dmg.
 #
-#   bash scripts/assemble-mac-app.sh <Apex Slicer.app> <moteur empaquete> <sortie.dmg>
+#   bash scripts/assemble-mac-app.sh <Apex Studio.app> <moteur empaquete> <sortie.dmg>
 #
 # Signature ad hoc (« - ») : aucune identite Apple. Les Mac a puce Apple refusent tout code non signe, mais
 # l'app n'est ni signee par un developpeur identifie ni notarisee : au premier lancement, macOS la bloque
@@ -37,5 +37,5 @@ STAGE="$(mktemp -d)"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
-hdiutil create -volname "Apex Slicer" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+hdiutil create -volname "Apex Studio" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
 echo "[mac-app] OK : $DMG ($(du -h "$DMG" | cut -f1))"

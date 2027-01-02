@@ -3,9 +3,18 @@ import clsx from 'clsx';
 import { ApexButton, ApexDialogBackdrop, ApexTextField } from '@/components/apex-ui';
 import { bottomTip, hideBottomTip } from '@/components/edit-node/bottomTooltip';
 import type { Actions } from './actions';
-import { fnOf } from './catalogue';
+import { fnOf, SETTINGS_PAGES } from './catalogue';
+import { FnIcon } from './FnIcon';
+import { iconNameOf, settingsIconOf } from './iconNames';
 import { quickSearch, type QuickEntry, type QuickScope } from './quickSearch';
 import styles from './QuickAccess.module.scss';
+
+/** Icône d'une réponse : celle de la commande, ou du groupe qui porte le réglage. */
+function entryIcon(entry: QuickEntry): string | undefined {
+  if (entry.kind === 'command') return iconNameOf(entry.id);
+  const group = SETTINGS_PAGES[entry.page]?.groups.find((g) => g.settings.includes(entry.id));
+  return group && settingsIconOf(group.title);
+}
 
 interface QuickAccessProps {
   scope: QuickScope;
@@ -76,6 +85,9 @@ export const QuickAccess: React.FC<QuickAccessProps> = ({ scope, actions, onSett
               onClick={() => choose(entry)}
               {...bottomTip(entry.name, entry.detail)}
             >
+              <span className={styles.icon}>
+                <FnIcon name={entryIcon(entry)} size={18} />
+              </span>
               <span>{entry.name}</span>
               <small>{entry.detail}</small>
             </ApexButton>

@@ -58,3 +58,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// Suit le panneau de gauche quand il se rétracte ou revient.
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: left 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}

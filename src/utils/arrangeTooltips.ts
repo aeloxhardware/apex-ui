@@ -1,7 +1,7 @@
 /**
- * Textes de bas d'écran de la disposition automatique (menu de la barre d'outils et menu contextuel du plateau).
+ * Textes de bas d'écran de la disposition automatique (menu de la barre d'outils ; ceux du menu contextuel sont au catalogue).
  * Libellés fournis par l'utilisateur (2026-11-06), à ne pas reformuler. Aucune bulle de souris : seulement le bandeau du bas
- * (`apex-set-tooltip`, qui n'affiche que `desc`). Source unique pour les deux menus.
+ * (`apex-set-tooltip`, qui n'affiche que `desc`).
  */
 export interface ArrangeTip {
   title: string;
@@ -11,19 +11,14 @@ export interface ArrangeTip {
 const ORCA_NOTE = "Basé sur des outils provenant d'Orca Slicer v2.4.2.";
 const ARRANGE_GOAL = "de manière à ce qu'ils s'impriment sans se toucher et le plus rapidement possible.";
 
-export const ARRANGE_ALL_TIP: ArrangeTip = {
+const ARRANGE_ALL_TIP: ArrangeTip = {
   title: 'Disposer automatiquement',
   desc: `Organise tous les objets posés sur le plateau actif, ${ARRANGE_GOAL} ${ORCA_NOTE}`,
 };
 
-export const ARRANGE_SELECTION_TIP: ArrangeTip = {
+const ARRANGE_SELECTION_TIP: ArrangeTip = {
   title: 'Disposer la sélection',
   desc: `Organise tous les objets sélectionnés, ${ARRANGE_GOAL} ${ORCA_NOTE}`,
-};
-
-export const LOCK_TIP: ArrangeTip = {
-  title: 'Verrouiller / déverrouiller la sélection',
-  desc: "Verrouille ou déverrouille les modèles sélectionnés. Les éléments verrouillés sont insensibles à la fonction d'auto-arrangement.",
 };
 
 export const SPACING_TIP: ArrangeTip = {

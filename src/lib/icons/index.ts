@@ -1,6 +1,6 @@
 /**
  * Jeu d'icônes d'Apex, dessiné pour le logiciel (charte : `docs/CHARTE_ICONES.md`). Seule source d'icônes de
- * l'interface : aucune bibliothèque d'icônes tierce. Une icône manquante s'ajoute dans `glyphs.ts`, puis ici.
+ * l'interface : aucune bibliothèque d'icônes tierce. Une icône manquante s'ajoute en fichier, dans `glyphs.ts`, puis ici.
  */
 import { createApexIcon } from './ApexIcon';
 
@@ -52,9 +52,7 @@ export const ClipboardPaste = createApexIcon('clipboard-paste');
 export const Undo2 = createApexIcon('undo');
 export const Redo2 = createApexIcon('redo');
 export const RotateCcw = createApexIcon('rotate-ccw');
-export const RotateCw = createApexIcon('rotate-cw');
 export const Pencil = createApexIcon('pencil');
-export const PenLine = createApexIcon('pen-line');
 export const Palette = createApexIcon('palette');
 
 // Espaces de travail
@@ -80,6 +78,8 @@ export const Printer = createApexIcon('printer');
 
 // Modèles, plateau et sélection
 export const Box = createApexIcon('box');
+export const BoxSolid = createApexIcon('box-solid');
+export const BoxEdges = createApexIcon('box-edges');
 export const BoxSelect = createApexIcon('select-all');
 export const LayoutGrid = createApexIcon('layout-grid');
 export const MousePointer2 = createApexIcon('pointer');
@@ -90,39 +90,23 @@ export const FilterPlus = createApexIcon('filter-plus');
 export const FilterCheck = createApexIcon('filter-check');
 export const FilterX = createApexIcon('filter-x');
 
-// Esquisse et modélisation
-export const Circle = createApexIcon('circle');
-export const Square = createApexIcon('square');
-export const Triangle = createApexIcon('triangle');
-export const Waves = createApexIcon('waves');
-export const FlipHorizontal2 = createApexIcon('mirror');
 export const OrbitView = createApexIcon('orbit-view');
 export const Home = createApexIcon('home');
 
-// Outils du plateau
-export const PlaquePlus = createApexIcon('plaque-plus');
-export const PlaqueAvant = createApexIcon('plaque-avant');
-export const InstancePlus = createApexIcon('instance-plus');
-export const InstanceMoins = createApexIcon('instance-moins');
-export const Orienter = createApexIcon('orienter');
-export const PoserFace = createApexIcon('poser-face');
-export const Booleen = createApexIcon('booleen');
-export const DiviserObjets = createApexIcon('diviser-objets');
-export const DiviserPieces = createApexIcon('diviser-pieces');
-export const Assembler = createApexIcon('assembler');
-export const VueAssemblage = createApexIcon('vue-assemblage');
-export const Simplifier = createApexIcon('simplifier');
-export const Mesurer = createApexIcon('mesurer');
-export const PeindreCouleur = createApexIcon('peindre-couleur');
-export const PeindreSupports = createApexIcon('peindre-supports');
-export const PeindreCouture = createApexIcon('peindre-couture');
-export const SurfaceIrreguliere = createApexIcon('surface-irreguliere');
-export const ReliefTexture = createApexIcon('relief-texture');
-export const TexteRelief = createApexIcon('texte-relief');
-export const DessinSvg = createApexIcon('dessin-svg');
-export const Oreilles = createApexIcon('oreilles');
-export const CoucheVariable = createApexIcon('couche-variable');
-export const Connexion = createApexIcon('connexion');
-export const FilamentMixte = createApexIcon('filament-mixte');
-export const Tableau = createApexIcon('tableau');
-export const Comparer = createApexIcon('comparer');
+// Esquisse et modélisation
+export const Sketch = createApexIcon('sketch');
+export const Extrude = createApexIcon('extrude');
+export const Revolve = createApexIcon('revolve');
+export const Fillet = createApexIcon('fillet');
+export const Chamfer = createApexIcon('chamfer');
+export const FlipHorizontal2 = createApexIcon('mirror');
+export const Line = createApexIcon('line');
+export const Square = createApexIcon('square');
+export const Circle = createApexIcon('circle');
+export const Triangle = createApexIcon('triangle');
+export const Waves = createApexIcon('waves');
+export const FinishSketch = createApexIcon('finish-sketch');
+
+// Nœud d'édition du tracé
+export const NodeCurves = createApexIcon('node');
+export const Trim = createApexIcon('trim');

@@ -6,6 +6,8 @@ export { ApexButton, type ApexButtonProps } from './ApexButton';
 export { ApexToggle, type ApexToggleProps } from './ApexToggle';
 export { ApexTextField } from './ApexTextField';
 export { ApexSelect, type ApexSelectOption } from './ApexSelect';
+export { ApexSideMenu } from './ApexSideMenu';
+export { ApexTabs, type ApexTab } from './ApexTabs';
 export { ApexSlider } from '../ApexSlider';
 export { ApexNumberField } from '../ApexNumberField';
 export { ApexCheckbox } from '../ApexCheckbox';

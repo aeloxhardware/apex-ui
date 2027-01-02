@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Refonte des icônes d’Apex</title>
+    <link rel="stylesheet" href="refonte.css" />
+    <link rel="stylesheet" href="refonte-dynamiques.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Refonte des icônes d’Apex</h1>
+      <p id="bilan"></p>
+    </header>
+    <nav class="barre" aria-label="Réglages de la page">
+      <span class="choix" id="tailles" role="group" aria-label="Taille des icônes"></span>
+      <input id="cherche" type="search" placeholder="Chercher une icône" aria-label="Chercher une icône" />
+      <span class="choix" id="tri" role="group" aria-label="Icônes affichées"></span>
+      <label><input type="checkbox" id="calme" /> Sans animation</label>
+      <button type="button" id="copier">À revoir : 0</button>
+    </nav>
+    <main>
+      <section>
+        <h2>Les règles proposées</h2>
+        <ul class="regles" id="regles"></ul>
+      </section>
+      <section>
+        <h2>Icônes qui changent d’état</h2>
+        <p>Cliquez une grande icône pour passer à l’état suivant. À sa droite, chaque état est montré seul.</p>
+        <div id="dynamiques"></div>
+      </section>
+      <section>
+        <h2>Interrupteurs</h2>
+        <p>Une même règle pour tous : éteint, l’icône est grise ; allumé, son accent devient orange. Cliquez pour essayer.</p>
+        <div class="grille" id="inter"></div>
+      </section>
+      <section>
+        <h2>Icônes qui montrent une valeur</h2>
+        <p>L’icône suit le réglage qu’elle accompagne. Bougez les curseurs.</p>
+        <div class="grille large" id="valeurs"></div>
+      </section>
+      <section>
+        <h2>Toutes les icônes</h2>
+        <p>À gauche, l’icône d’aujourd’hui ; à droite, la proposition. Cliquez une case pour la marquer « à revoir ».</p>
+        <div id="fixes"></div>
+      </section>
+    </main>
+    <script src="refonte-actuelles.js"></script>
+    <script src="refonte-traces.js"></script>
+    <script src="refonte-dynamiques.js"></script>
+    <script src="refonte-page.js"></script>
+  </body>
+</html>

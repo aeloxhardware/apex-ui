@@ -1,6 +1,7 @@
 import React, { useSyncExternalStore } from 'react';
 import { emitApex } from '@/events/apexEvents';
 import { isProjectGCodeSaved, setProjectGCodeSaved, subscribeProjectGCodeSaved } from '@/utils/projectGCodePrefs';
+import { OrcaIcon } from '@/lib/icons/orca/OrcaIcon';
 import { ApexToggle } from './apex-ui';
 import styles from './ParamsPanel.module.scss';
 
@@ -14,7 +15,10 @@ export const ProjectSaveSettings: React.FC = () => {
   const saved = useSyncExternalStore(subscribeProjectGCodeSaved, isProjectGCodeSaved);
   return (
     <section className={styles.section}>
-      <h3 className={styles.sectionTitle}>Projet</h3>
+      <h3 className={styles.sectionTitle}>
+        <OrcaIcon file="tab_auxiliary_active" size={18} />
+        Projet
+      </h3>
       <div
         className={styles.checkboxRow}
         onMouseEnter={() => emitApex('apex-set-tooltip', TOOLTIP)}

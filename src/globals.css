@@ -201,8 +201,8 @@ summary {
   cursor: default;
 }
 
-/* Élément pas encore disponible (« Arrive bientôt ») : hachures grises. Un seul repère pour tous : poser
-   `data-apex-soon`. Un élément seulement désactivé dans le contexte du moment ne le porte pas. Valeur « motion » :
+/* Élément pas encore disponible (« Arrive bientôt ») : hachures grises, dans les versions publiques seulement. Un seul repère
+   pour tous : `data-apex-soon`, posé par `unavailableMark` (utils/availability.ts), jamais à la main. Un élément seulement désactivé dans le contexte du moment ne le porte pas. Valeur « motion » :
    élément animé par framer-motion, dont l'opacité ne doit pas être imposée. */
 [data-apex-soon] {
   background-image: repeating-linear-gradient(45deg, rgba(160, 160, 165, 0.34) 0 3px, transparent 3px 7px) !important;
@@ -210,4 +210,21 @@ summary {
 
 [data-apex-soon]:not([data-apex-soon='motion']) {
   opacity: 0.75 !important;
+}
+
+/* Repère « icône à refaire sur le thème d'Orca » (ADR 0024), posé par main.tsx en développement seulement. */
+:root[data-apex-mark-icons] .apex-icon {
+  color: #ff5fb8 !important;
+}
+
+/* Dessins aux couleurs fixes : une teinte, qui garde leurs formes. */
+:root[data-apex-mark-icons] [class*='apex-icon-ribbon-'],
+:root[data-apex-mark-icons] .apex-icon-fixed {
+  filter: grayscale(1) sepia(1) hue-rotate(275deg) saturate(5);
+}
+
+/* Intro d'Accueil (HomeLogoIntro) : seul le logo est à l'écran, les barres d'outils attendent la fin. */
+html[data-home-intro] [data-apex-intro-hide] {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }

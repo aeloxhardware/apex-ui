@@ -94,7 +94,9 @@ function setupEnsureKernel(st: EditControllerState) {
     }
     if (parsed.kind !== 'polar') {
       st.status = 'unsupported';
-      st.message = "Convertissez d'abord le G-Code pour Apex Slicer.";
+      st.message = parsed.toolOriented
+        ? "L'édition des G-codes à 5 axes n'est pas encore disponible."
+        : "Convertissez d'abord le G-Code pour Apex Studio.";
       return emit();
     }
     if (!editKernel.available) {

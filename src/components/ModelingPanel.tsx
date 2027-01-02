@@ -10,6 +10,7 @@ import { SELECTION_LOCKED, SELECTION_MODES, contentContainerVariants, contentGro
 import type { Feature } from '@/modeling/types';
 import type { ModelingTree } from './useModelingTree';
 import type { useModelingSelection } from './useModelingSelection';
+import { unavailableMark } from '@/utils/availability';
 
 interface ModelingPanelProps {
   stage: { left: number; top: number; width: number; height: number } | null;
@@ -68,15 +69,15 @@ export const ModelingPanel: React.FC<ModelingPanelProps> = ({
             {SELECTION_MODES.map(({ mode, label, enabled }) => (
               <CustomTooltip
                 key={mode}
-                content={label}
-                description={enabled ? `Sélectionner par ${label.toLowerCase()}.` : 'Arrive bientôt.'}
+                unavailable={!enabled}
+                finalTooltip={{ title: label, desc: `Sélectionner par ${label.toLowerCase()}.` }}
               >
                 <button
                   ref={(el) => { if (el) segmentRefs.current.set(mode, el); }}
                   className={clsx(styles.segmentButton, { [styles.active]: !SELECTION_LOCKED && selectionMode === mode })}
                   onClick={() => handleSelectionMode(mode)}
                   disabled={!enabled}
-                  data-apex-soon={!enabled || undefined}
+                  data-apex-soon={unavailableMark(!enabled)}
                 >
                   {label}
                 </button>

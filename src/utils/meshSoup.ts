@@ -3,7 +3,7 @@
 const at = (values: ArrayLike<number>, i: number): number => values[i] as number;
 
 /** Numéro de sommet de chaque coin : deux coins à la même position (au centième de micron) ont le même. */
-function weld(tris: ArrayLike<number>): Uint32Array {
+export function weldTriangles(tris: ArrayLike<number>): Uint32Array {
   const ids = new Uint32Array(Math.floor(tris.length / 3));
   const seen = new Map<string, number>();
   const key = (v: number) => Math.round(v * 1e5);
@@ -27,7 +27,7 @@ function findRoot(parent: Uint32Array, start: number): number {
 
 /** Pièces sans sommet commun, de la première rencontrée à la dernière (« Diviser en objets » d'Orca). */
 export function splitConnected(tris: ArrayLike<number>): number[][] {
-  const ids = weld(tris);
+  const ids = weldTriangles(tris);
   const parent = new Uint32Array(ids.length).map((_, i) => i);
   const join = (a: number, b: number) => {
     parent[findRoot(parent, a)] = findRoot(parent, b);
@@ -75,11 +75,13 @@ export function centerOfMass(tris: ArrayLike<number>): { center: [number, number
   return { center: [mean(0), mean(1), mean(2)], volume: Math.abs(total) / 6, inverted: total < 0 };
 }
 
-/** Les mêmes triangles, tournés vers l'extérieur du solide (la scène est un miroir du repère des fichiers). */
-export function facingOutward(tris: number[]): number[] {
-  if (!centerOfMass(tris)?.inverted) return tris;
+/** Les mêmes triangles, tournés dans l'autre sens. */
+export function flipTriangles(tris: readonly number[]): number[] {
   const out = tris.slice();
   for (let t = 0; t + 8 < out.length; t += 9)
     for (let k = 3; k < 6; k++) [out[t + k], out[t + k + 3]] = [at(out, t + k + 3), at(out, t + k)];
   return out;
 }
+
+/** Les mêmes triangles, tournés vers l'extérieur du solide (la scène est un miroir du repère des fichiers). */
+export const facingOutward = (tris: number[]): number[] => (centerOfMass(tris)?.inverted ? flipTriangles(tris) : tris);

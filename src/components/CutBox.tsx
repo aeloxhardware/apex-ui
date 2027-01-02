@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import clsx from 'clsx';
-import { usePortalRoot } from '@/components/GpuWarningFrame';
 import { ApexButton, ApexCheckbox, ApexNumberField, ApexSelect, ApexSlider, type ApexSelectOption } from './apex-ui';
 import { bottomTip } from './edit-node/bottomTooltip';
+import { ToolPanel } from './ToolPanel';
 import { emitApex, onApex } from '@/events/apexEvents';
 import type { CutPlaneParams, PartPlacement } from '@/utils/cutPlane';
 import {
@@ -110,32 +108,7 @@ function useCutPlane() {
   return { target, plane, setPlane };
 }
 
-/** Recale la boîte sur le bas de la barre d'outils à chaque image (même placement que TransformBox). */
-function useAnchoredBox(anchorRef: React.RefObject<HTMLElement | null>, portalRoot: HTMLElement) {
-  const boxRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let frame = 0;
-    const place = () => {
-      const box = boxRef.current;
-      const bar = anchorRef.current?.getBoundingClientRect();
-      if (box && bar) {
-        const root = portalRoot.getBoundingClientRect();
-        box.style.top = `${bar.bottom - root.top + BOX_GAP}px`;
-        box.style.left = `${bar.left + bar.width / 2 - root.left}px`;
-      }
-      frame = requestAnimationFrame(place);
-    };
-    place();
-    return () => cancelAnimationFrame(frame);
-  }, [anchorRef, portalRoot]);
-  return boxRef;
-}
-
-const BOX_GAP = 8;
-
 const CutBox: React.FC<{ anchorRef: React.RefObject<HTMLElement | null> }> = ({ anchorRef }) => {
-  const portalRoot = usePortalRoot();
-  const boxRef = useAnchoredBox(anchorRef, portalRoot);
   const { target, plane, setPlane } = useCutPlane();
   const [parts, setParts] = useState(rememberedParts);
   const hasModel = target.name !== null;
@@ -147,8 +120,8 @@ const CutBox: React.FC<{ anchorRef: React.RefObject<HTMLElement | null> }> = ({ 
 
   const perform = () => emitApex('apex-cut-perform', { plane, upper: parts.upper, lower: parts.lower });
 
-  return createPortal(
-    <div ref={boxRef} className={clsx(styles.box, !hasModel && styles.disabled)} {...tip(hasModel ? CUT_PANEL_TIP : CUT_NO_TARGET_TIP)}>
+  return (
+    <ToolPanel anchorRef={anchorRef} tip={hasModel ? CUT_PANEL_TIP : CUT_NO_TARGET_TIP} disabled={!hasModel}>
       <div className={styles.line} {...tip(CUT_HEIGHT_TIP)}>
         <ApexSlider
           className={styles.slider}
@@ -203,8 +176,7 @@ const CutBox: React.FC<{ anchorRef: React.RefObject<HTMLElement | null> }> = ({ 
       >
         Couper
       </ApexButton>
-    </div>,
-    portalRoot,
+    </ToolPanel>
   );
 };
 

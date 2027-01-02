@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ nav, file }) => {
       data-apex-chrome-panel
       data-apex-toolbar
       data-apex-intro-hide
-      data-apex-tooltip="Ruban d'Apex : onglets des espaces de travail, projet, son de l'interface, imprimante et outils de l'espace courant."
+      data-apex-tooltip="Ruban d'Apex Studio : onglets des espaces de travail, projet, son de l'interface, imprimante et outils de l'espace courant."
     >
       <TopTabs activeTab={activeTab} isPreviewActive={isPreviewActive} onTabClick={goTo} onLayerClick={() => goTo('layers')} />
 

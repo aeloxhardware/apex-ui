@@ -7,7 +7,7 @@
   z-index: 1000;
 }
 
-// Contenu du panneau : colonne des deux boutons (53 px, bord à bord), puis le gizmo (même position qu'avant).
+// Contenu du panneau : colonne des trois boutons (53 px, bord à bord), puis le gizmo (même position qu'avant).
 .container .content {
   flex-direction: row;
   align-items: center;
@@ -20,8 +20,8 @@
   overflow: visible;
 }
 
-// Les deux boutons se partagent toute la hauteur de la carte : chaque icône est centrée dans sa moitié
-// et le survol éclaire la moitié entière, coins extérieurs arrondis comme ceux de la carte.
+// Les trois boutons se partagent toute la hauteur de la carte : chaque icône est centrée dans son tiers
+// et le survol éclaire le tiers entier, coins extérieurs arrondis comme ceux de la carte.
 .buttons {
   display: flex;
   flex-direction: column;
@@ -30,18 +30,23 @@
   flex-shrink: 0;
 }
 
-.buttons button.half {
+.buttons button.third {
   flex: 1;
   width: 100%;
   height: auto;
 }
 
-.buttons button.halfTop {
+.buttons button.thirdTop {
   border-radius: 8px 0 0 0;
 }
 
-.buttons button.halfBottom {
+.buttons button.thirdBottom {
   border-radius: 0 0 0 8px;
+}
+
+// Bouton actif : le cube garde sa teinte claire, sans quoi ses arêtes orange s'y perdraient.
+.edgesShown {
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .gizmo {

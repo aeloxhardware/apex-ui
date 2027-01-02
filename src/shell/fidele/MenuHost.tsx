@@ -3,12 +3,11 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from 'react-dom';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
 import { usePortalRoot } from '@/components/GpuWarningFrame';
-import { ChevronRight } from '@/lib/icons';
+import { ContextMenu } from '../contextMenu/ContextMenu';
 import { CommandsContext, useCommands, type Actions, type DynamicEntry } from './actions';
-import { fnOf, zoneOf } from './catalogue';
-import { helpOf, soonMark, StateMark } from './FnButton';
-import { FnIcon } from './FnIcon';
+import { zoneOf } from './catalogue';
 import { frameOf, menuStyle, onMenuKey } from './menuDom';
+import { MenuItem } from './MenuItem';
 import { around, inFrame, placeBeside, placeOnAnchor, type Box, type Fitted, type Size } from './menuPlace';
 import styles from './Menu.module.scss';
 
@@ -66,42 +65,6 @@ const Title: React.FC<{ anchor: HTMLElement; box: Box }> = ({ anchor, box }) => 
   );
 };
 
-const Item: React.FC<{ id: string; onSub: (zone: string | null, el: HTMLElement) => void }> = ({ id, onSub }) => {
-  const { actions, closeMenu } = useCommands();
-  const fn = fnOf(id);
-  const action = actions[id] ?? {};
-  const sub = action.run ? undefined : fn.menu;
-  const off = (!action.run && !sub) || Boolean(action.off);
-  const run = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (off) return;
-    if (sub) return onSub(sub, e.currentTarget);
-    closeMenu();
-    action.run?.();
-  };
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      className={styles.item}
-      aria-disabled={off}
-      data-apex-soon={soonMark(fn, off)}
-      aria-haspopup={sub ? 'menu' : undefined}
-      onClick={run}
-      onMouseEnter={(e) => onSub(sub ?? null, e.currentTarget)}
-      {...bottomTip(fn.name, helpOf(fn, action.off))}
-    >
-      <span className={styles.icon}>
-        <FnIcon name={fn.icon} size={16} />
-      </span>
-      <span className={styles.name}>{action.label ?? fn.name}</span>
-      {action.active && <span className={styles.on}>activé</span>}
-      {fn.shortcut && <span className={styles.shortcut}>{fn.shortcut}</span>}
-      <StateMark fn={fn} />
-      {sub && <ChevronRight size={12} aria-hidden />}
-    </button>
-  );
-};
-
 const DynamicItems: React.FC<{ entries: DynamicEntry[] }> = ({ entries }) => {
   const { closeMenu } = useCommands();
   if (entries.length === 0) return <div className={styles.empty}>Aucun projet enregistré pour l&apos;instant.</div>;
@@ -150,7 +113,7 @@ const Panel: React.FC<{ zone: string; hook: Hook }> = ({ zone, hook }) => {
             <DynamicItems entries={entries} />
           ) : (
             zoneOf(zone).map((id, index) =>
-              id === '-' ? <hr key={index} className={styles.rule} /> : <Item key={id} id={id} onSub={onSub} />,
+              id === '-' ? <hr key={index} className={styles.rule} /> : <MenuItem key={id} id={id} onSub={onSub} />,
             )
           )}
         </div>
@@ -199,6 +162,7 @@ export const MenuHost: React.FC<MenuHostProps> = ({ actions, dynamic, onOpen, ch
   return (
     <CommandsContext.Provider value={{ actions, dynamic, openZone: open?.zone ?? null, openMenu, closeMenu }}>
       {children}
+      <ContextMenu />
       {open &&
         createPortal(
           // Boîte sans taille : `contain: layout` fait de la fenêtre le repère des menus.

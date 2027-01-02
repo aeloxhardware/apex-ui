@@ -4,9 +4,23 @@ import { usePortalRoot } from '@/components/GpuWarningFrame';
 import styles from './Tooltip.module.scss';
 
 import { emitApex } from '@/events/apexEvents';
-interface CustomTooltipProps {
+import { shownTooltip, type Availability, type Tip } from '@/utils/availability';
+
+/** Textes d'un élément toujours disponible. */
+interface PlainTexts {
   content: string;
   description: string;
+  finalTooltip?: undefined;
+}
+
+/** Textes : `content` + `description`, ou les trois propriétés de disponibilité (`utils/availability.ts`). */
+type Texts = PlainTexts | (Availability & { content?: undefined; description?: undefined });
+
+const textsOf = (texts: Texts): Tip => (texts.finalTooltip ? shownTooltip(texts) : { title: texts.content, desc: texts.description });
+
+interface BaseProps {
+  /** Texte de la bulle de souris quand il diffère du titre affiché en bas de l'écran (ex. l'effet du clic). */
+  bubble?: string;
   children: React.ReactNode;
   /** Enveloppe en ligne (au fil du texte) au lieu d'un bloc pleine largeur ; la bulle se centre alors sur l'enfant. */
   inline?: boolean;
@@ -26,6 +40,8 @@ interface CustomTooltipProps {
   placement?: 'below' | 'above-end' | 'above-start';
 }
 
+type CustomTooltipProps = BaseProps & Texts;
+
 type BubbleCoords = { top: number; left: number; transform: string };
 
 /** Position de la bulle pour `element`, dans le repère de `portalRoot`. */
@@ -41,8 +57,15 @@ function bubbleCoords(placement: CustomTooltipProps['placement'], element: HTMLE
 }
 
 export const CustomTooltip: React.FC<CustomTooltipProps> = ({
-  content, description, children, inline = false, container = false, wrapperStyle, placement = 'below',
+  bubble,
+  children,
+  inline = false,
+  container = false,
+  wrapperStyle,
+  placement = 'below',
+  ...texts
 }) => {
+  const { title: content, desc: description } = textsOf(texts);
   const portalRoot = usePortalRoot();
   const [visible, setVisible] = useState(false);
   const [coords, setCoords] = useState<BubbleCoords>({ top: 0, left: 0, transform: '' });
@@ -70,7 +93,10 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
   const handleMouseOver = (e: React.MouseEvent) => {
     const button = (e.target as HTMLElement).closest?.('button');
     if (button && wrapperRef.current?.contains(button)) {
-      if (timeoutRef.current) { clearTimeout(timeoutRef.current); timeoutRef.current = null; }
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       setVisible(false);
       return;
     }
@@ -125,19 +151,20 @@ export const CustomTooltip: React.FC<CustomTooltipProps> = ({
       className={`${styles.tooltipWrapper} ${inline ? 'inline-flex' : 'w-full flex'}`}
     >
       {children}
-      {visible && createPortal(
-        <div 
-          className={`${styles.tooltipBubble} ${styles.visible}`}
-          style={{
-            top: `${coords.top}px`,
-            left: `${coords.left}px`,
-            transform: coords.transform,
-          }}
-        >
-          {content}
-        </div>,
-        portalRoot
-      )}
+      {visible &&
+        createPortal(
+          <div
+            className={`${styles.tooltipBubble} ${styles.visible}`}
+            style={{
+              top: `${coords.top}px`,
+              left: `${coords.left}px`,
+              transform: coords.transform,
+            }}
+          >
+            {bubble ?? content}
+          </div>,
+          portalRoot,
+        )}
     </div>
   );
 };

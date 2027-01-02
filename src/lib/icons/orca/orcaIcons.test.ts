@@ -3,15 +3,13 @@ import catalogue from '@/shell/fidele/catalogue.json';
 import { orcaIconSrc } from './orcaIcons';
 
 const TOOLBAR = ['t.ajout', 't.place', 't.transfo', 't.pieces', 't.peindre'] as const;
-/** Commandes sans icône chez Orca : elles gardent celle d'Apex. */
-const APEX_ONLY = ['t.simplifier', 't.texture'];
 
 const toolbarIds = () => TOOLBAR.flatMap((zone) => (catalogue.zones as Record<string, string[]>)[zone] ?? []);
 
 describe('orcaIconSrc', () => {
-  it('couvre toute la barre d’outils sauf les commandes propres à Apex', () => {
+  it('couvre toute la barre d’outils', () => {
     const missing = toolbarIds().filter((id) => !orcaIconSrc(id, false));
-    expect(missing).toEqual(APEX_ONLY);
+    expect(missing).toEqual([]);
   });
 
   it('dessine les touches de plaque sans le fond des boutons d’Orca', () => {
@@ -20,6 +18,10 @@ describe('orcaIconSrc', () => {
       expect(src).toContain('<svg');
       expect(src).not.toMatch(/#(54545a|545454)/i);
     }
+  });
+
+  it('montre le cadenas fermé quand la plaque est verrouillée', () => {
+    expect(orcaIconSrc('pq.verr', false, true)).not.toBe(orcaIconSrc('pq.verr', false));
   });
 
   it('n’affiche jamais le vert d’Orca', () => {

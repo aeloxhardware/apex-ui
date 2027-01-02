@@ -99,9 +99,18 @@ void test_collision_avoidance() {
   CHECK(run(g, p1, s1) == run(g, p8, s8));
 }
 
+// La sortie polaire ne garde pas la cinematique declaree par la source : relue, elle resterait « cartesienne ».
+void test_source_kinematics_dropped() {
+  apex::polar::Summary s;
+  const std::string out = run("; apex_kinematics_json {\"machine\":\"cartesian\"}\n; garde\nG90\nG1 X10 Y0 Z1 F600\n", {}, s);
+  CHECK(out.find("apex_kinematics") == std::string::npos);
+  CHECK(out.find("; garde") != std::string::npos);
+}
+
 }  // namespace
 
 int main() {
+  test_source_kinematics_dropped();
   test_polar_basic();
   test_arc_and_relative_e();
   test_drop_outside_radius();

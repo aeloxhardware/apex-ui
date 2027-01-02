@@ -7,6 +7,7 @@ import { panelText, sliceStepStatuses, stepMarkTooltip, substepSum, type StepSta
 import type { SlowStepLevel } from '@/utils/slowStep';
 import { slowStepMessage } from '@/utils/slowStep';
 import { ApexButton } from './apex-ui';
+import { CustomTooltip } from './CustomTooltip';
 import { useSlowStepLevel } from './useSlowStepLevel';
 import styles from './SlicingProgressPanel.module.scss';
 
@@ -38,8 +39,8 @@ const StepMark: React.FC<{ status: StepStatus; first: boolean; prevDone: boolean
       aria-hidden
       data-apex-tooltip={tooltip}
     >
-      {status === 'done' && <Check size={13} strokeWidth={3.5} />}
-      {status === 'error' && <X size={13} strokeWidth={3.5} />}
+      {status === 'done' && <Check size={13} />}
+      {status === 'error' && <X size={13} />}
     </span>
   </>
 );
@@ -72,6 +73,20 @@ const StepMarks: React.FC<{ statuses: StepStatus[]; steps: { slug: string; label
         tooltip={stepMarkTooltip(steps[index]?.label ?? '', statuses, index)}
       />
     ))}
+  </div>
+);
+
+/** Interrompt le tranchage en cours (moteur et sous-processus arrêtés, aucun G-code produit). */
+const CancelButton: React.FC<{ cancelling: boolean }> = ({ cancelling }) => (
+  <div className={styles.actions}>
+    <CustomTooltip
+      content="Interrompre le tranchage"
+      description="Arrête le moteur sans produire de G-code. Le plateau et les réglages sont conservés."
+    >
+      <ApexButton variant="field" disabled={cancelling} onClick={() => void sliceController.cancel()}>
+        {cancelling ? 'Interruption…' : 'Interrompre'}
+      </ApexButton>
+    </CustomTooltip>
   </div>
 );
 
@@ -145,6 +160,7 @@ export const SlicingProgressPanel: React.FC<SlicingProgressPanelProps> = ({ isOp
           <p className={styles.caption}>{percent} % effectués</p>
         </>
       )}
+      {slice.phase === 'running' && <CancelButton cancelling={slice.cancelling} />}
       <PanelNotices slowLevel={slowLevel} warnings={isDone ? slice.warnings : []} />
     </aside>
   );

@@ -1,10 +1,11 @@
+import { shownTooltip, type Availability } from '@/utils/availability';
 import raw from './catalogue.json';
 
 /** P : agit. I : prévu ici. U : interface à créer. M : le moteur doit apprendre à le faire. S : sans objet pour la machine. */
 type FnState = 'P' | 'I' | 'U' | 'M' | 'S';
 
 /** Commande de l'interface. */
-export interface Fn {
+export interface Fn extends Availability {
   name: string;
   state: FnState;
   /** Place ou existence à confirmer par l'utilisateur. */
@@ -17,7 +18,7 @@ export interface Fn {
 }
 
 /** Réglage de tranchage. `engine` : chemin du réglage du moteur ; sans lui, la ligne n'agit pas. */
-export interface Setting {
+export interface Setting extends Availability {
   name: string;
   state: FnState;
   level: Level;
@@ -35,15 +36,18 @@ export interface SettingsPage {
   groups: { title: string; settings: string[] }[];
 }
 
+type Raw<T> = Omit<T, keyof Availability>;
+
 const DATA = raw as unknown as {
-  functions: Record<string, Fn>;
+  functions: Record<string, Raw<Fn>>;
   zones: Record<string, string[]>;
-  settings: Record<string, Setting>;
+  settings: Record<string, Raw<Setting>>;
   process: SettingsPage[];
 };
 
 export const SETTINGS_PAGES = DATA.process;
-export const FUNCTIONS = DATA.functions;
+/** Multi-axes, dernière page : la seule qui porte le mode de tranchage et son propre niveau de détail. */
+export const MULTI_AXIS_PAGE = SETTINGS_PAGES.length - 1;
 
 const STATE_NOTES: Record<FnState, string> = {
   P: '',
@@ -53,16 +57,33 @@ const STATE_NOTES: Record<FnState, string> = {
   S: 'Sans objet pour cette machine',
 };
 
-/** Pourquoi une commande ou un réglage n'agit pas ; chaîne vide : il agit. */
-export const stateNote = (item: { state: FnState }) => STATE_NOTES[item.state];
+const noted = (...parts: string[]) => parts.filter(Boolean).join(' · ');
 
-const UNKNOWN: Fn = { name: '', state: 'U', help: '' };
-export const fnOf = (id: string): Fn => DATA.functions[id] ?? UNKNOWN;
-/** Pas encore disponible (hachuré) ; « sans objet » ne le sera jamais. */
-export const isSoon = (item: { state: FnState }) => item.state !== 'P' && item.state !== 'S';
+/** Donne à un élément du catalogue ses infobulles et sa disponibilité ; « sans objet » n'est pas « pas encore disponible ». */
+function withAvailability<T extends { name: string; help: string; state: FnState }>(item: T): T & Availability {
+  const { name: title, help, state } = item;
+  const unavailable = state !== 'P' && state !== 'S';
+  return {
+    ...item,
+    unavailable,
+    finalTooltip: { title, desc: unavailable ? help : noted(help, STATE_NOTES[state]) },
+    unavailableTooltip: { title, desc: noted(help, STATE_NOTES[state]) },
+  };
+}
+
+const withAvailabilities = <T extends { name: string; help: string; state: FnState }>(items: Record<string, T>) =>
+  Object.fromEntries(Object.entries(items).map(([id, item]) => [id, withAvailability(item)]));
+
+export const FUNCTIONS: Record<string, Fn> = withAvailabilities(DATA.functions);
+const SETTINGS: Record<string, Setting> = withAvailabilities(DATA.settings);
+
+const UNKNOWN: Fn = withAvailability({ name: '', state: 'U', help: '' });
+export const fnOf = (id: string): Fn => FUNCTIONS[id] ?? UNKNOWN;
+/** Aide affichée ; `off` : pourquoi la commande est inactive en ce moment. */
+export const helpOf = (item: Availability, off?: string | null) => off || shownTooltip(item).desc;
 /** Commandes d'une zone, dans l'ordre ; « - » : séparateur. */
 export const zoneOf = (id: string): string[] => DATA.zones[id] ?? [];
-export const settingOf = (id: string): Setting | undefined => DATA.settings[id];
+export const settingOf = (id: string): Setting | undefined => SETTINGS[id];
 
 const LEVEL_RANK: Record<Level, number> = { simple: 0, advanced: 1, expert: 2 };
 

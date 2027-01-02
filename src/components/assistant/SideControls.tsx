@@ -2,7 +2,8 @@ import React from 'react';
 import clsx from 'clsx';
 import { ApexButton } from '@/components/apex-ui';
 import { CustomTooltip } from '@/components/CustomTooltip';
-import { Microphone, Plus } from '@/lib/icons';
+import { Plus } from '@/lib/icons';
+import { StateIcon } from '@/lib/icons/StateIcon';
 import type { AssistantContext } from '@/utils/assistantConversation';
 import { ASSISTANT_MIC_PAUSE_TIP, ASSISTANT_MIC_RESUME_TIP, ASSISTANT_NEW_CHAT_TIP } from '@/utils/assistantTooltips';
 import { ContextMeter } from './ContextMeter';
@@ -60,7 +61,7 @@ export const SideControls: React.FC<SideControlsProps> = ({ context, started, pa
             onClick={paused ? onResume : onPause}
           >
             <span className={clsx(styles.micIcon, paused && styles.micOff)}>
-              <Microphone size={ICON_SIZE} />
+              <StateIcon name="micro" state={paused ? 1 : 0} size={ICON_SIZE} />
             </span>
           </ApexButton>
         </div>

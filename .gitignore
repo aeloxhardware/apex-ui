@@ -30,6 +30,8 @@ icons-main/**/.next/
 # Local env / generated files
 *.local
 *.pem
+# Clé PUBLIQUE des mises à jour : embarquée dans l’application, sans elle aucune mise à jour (ADR 0027)
+!/electron/update-public-key.pem
 installer/**/*.log
 icons-main/**/*.log
 

@@ -75,3 +75,43 @@
     background: rgba(255, 255, 255, 0.14);
   }
 }
+
+/// Onglet des espaces de travail et des pages de réglages : ni fond ni halo, un trait orange dessous marque l'onglet choisi ;
+/// au survol (ou au clavier) des autres, il se déploie depuis le milieu. `$on` : sélecteur de l'onglet choisi.
+@mixin underline-tab($on) {
+  border-radius: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: ui.$amber;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover:not([aria-disabled='true']),
+  &#{$on} {
+    background: transparent;
+  }
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+
+  &:hover:not([aria-disabled='true'])::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  // Onglet choisi : trait présent d'emblée, sans animation.
+  &#{$on}::after {
+    transform: scaleX(1);
+    transition: none;
+  }
+}

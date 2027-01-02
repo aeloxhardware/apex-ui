@@ -9,7 +9,11 @@ import { setupViewportRegions } from './viewportRegions';
 import { setupViewportScan } from './viewportScan';
 import { setupViewportSpool } from './viewportSpool';
 import { setupViewportTetPreview } from './viewportTetPreview';
+import { setupViewportModelEdges } from './viewportModelEdges';
 import { setupViewportModelTools } from './viewportModelTools';
+import { setupViewportMeasure } from './viewportMeasure';
+import { setupViewportRelief } from './viewportRelief';
+import { setupViewportSolidTools } from './viewportSolidTools';
 import { setupViewportViewModes } from './viewportViewModes';
 import type { ViewportState } from './viewportState';
 
@@ -111,7 +115,11 @@ export function setupViewportLifecycle(st: ViewportState) {
   setupViewportSpool(st); // bobine de l'AMS lancée sur le plateau
   setupViewportScan(st); // modèles examinés par l'Assistant en promenade
   setupViewportModelTools(st); // diviser, orienter, poser sur une face, cloner, dupliquer la plaque, cadrer
+  setupViewportSolidTools(st); // opérations booléennes, simplifier, instances
+  setupViewportMeasure(st); // mesurer, assembler
+  setupViewportRelief(st); // texte, dessin SVG et image en relief
   setupViewportViewModes(st); // rayons X, surplombs, fil de fer, étiquettes…
+  setupViewportModelEdges(st); // arêtes des modèles en noir (bouton du cube de vue)
   // Dernier : les modèles du plateau mis en réserve par le montage précédent reviennent sur une scène complète.
   setupViewportModelStash(st);
 }

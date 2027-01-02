@@ -33,8 +33,9 @@ function dragX(options: { rotated: boolean; scale: number; fixed: boolean; pivot
       dragPlaneNormal: BABYLON.Vector3.Up(),
       dragDistance: x,
       pointerId: 1,
+      pointerInfo: null,
     });
-  behavior.onDragStartObservable.notifyObservers({ dragPlanePoint: BABYLON.Vector3.Zero(), pointerId: 1 });
+  behavior.onDragStartObservable.notifyObservers({ dragPlanePoint: BABYLON.Vector3.Zero(), pointerId: 1, pointerInfo: null });
   step(5);
   step(3);
   const moved = box.position.subtract(before);

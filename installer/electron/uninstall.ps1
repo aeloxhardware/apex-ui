@@ -1,5 +1,5 @@
-﻿# Desinstallateur d'Apex Slicer (copie dans le dossier d'installation par l'installateur, electron/install.cjs).
-# Lance par : « Ajouter ou supprimer des programmes », le raccourci « Desinstaller Apex Slicer » du menu Demarrer, ou a la main.
+﻿# Desinstallateur d'Apex Studio (copie dans le dossier d'installation par l'installateur, electron/install.cjs).
+# Lance par : « Ajouter ou supprimer des programmes », le raccourci « Desinstaller Apex Studio » du menu Demarrer, ou a la main.
 #   1. confirmation (sans droits eleves) ; 2. copie temporaire de ce script relancee en administrateur (le dossier
 #   d'installation ne peut pas etre supprime depuis un script qui s'y trouve) ; 3. fermeture de l'application, suppression
 #   des raccourcis, de l'entree du registre et du dossier.
@@ -10,15 +10,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
-$title = 'Apex Slicer'
+$title = 'Apex Studio'
 $regKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\ApexSlicer'
-$startMenuDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Apex Slicer'
-$desktopLink = Join-Path $env:PUBLIC 'Desktop\Apex Slicer.lnk'
+$startMenuDir = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Apex Studio'
+$desktopLink = Join-Path $env:PUBLIC 'Desktop\Apex Studio.lnk'
 
 function Quote([string]$s) { '"' + $s + '"' }
 
 if (-not $Confirmed) {
-  $answer = [System.Windows.Forms.MessageBox]::Show('Voulez-vous d' + [char]0xE9 + 'sinstaller Apex Slicer ?', $title, 'YesNo', 'Question', 'Button2')
+  $answer = [System.Windows.Forms.MessageBox]::Show('Voulez-vous d' + [char]0xE9 + 'sinstaller Apex Studio ?', $title, 'YesNo', 'Question', 'Button2')
   if ($answer -ne 'Yes') { exit 0 }
   $temp = Join-Path $env:TEMP ("apex-uninstall-" + [guid]::NewGuid().ToString('N') + '.ps1')
   Copy-Item -LiteralPath $PSCommandPath -Destination $temp -Force
@@ -32,7 +32,7 @@ try {
   # Garde-fou : on ne supprime qu'un dossier qui est bien une installation d'Apex.
   $full = [System.IO.Path]::GetFullPath($InstallDir).TrimEnd('\')
   if (-not (Test-Path -LiteralPath (Join-Path $full 'apex-install.json')) -or -not (Test-Path -LiteralPath (Join-Path $full 'Apex Slicer.exe'))) {
-    throw "Ce dossier ne contient pas d'installation d'Apex : $full"
+    throw "Ce dossier ne contient pas d'installation d'Apex Studio : $full"
   }
   # Set-Location ne change PAS le dossier courant du processus : sans ceci, il reste dans le dossier a supprimer.
   Set-Location -LiteralPath $env:TEMP
@@ -67,7 +67,7 @@ try {
     Start-Process -FilePath 'cmd.exe' -ArgumentList ('/c ping -n 6 127.0.0.1 >nul & rmdir /s /q ' + (Quote $full)) -WindowStyle Hidden
   }
 
-  [System.Windows.Forms.MessageBox]::Show('Apex Slicer a ' + [char]0xE9 + 't' + [char]0xE9 + ' d' + [char]0xE9 + 'sinstall' + [char]0xE9 + '.', $title, 'OK', 'Information') | Out-Null
+  [System.Windows.Forms.MessageBox]::Show('Apex Studio a ' + [char]0xE9 + 't' + [char]0xE9 + ' d' + [char]0xE9 + 'sinstall' + [char]0xE9 + '.', $title, 'OK', 'Information') | Out-Null
 } catch {
   [System.Windows.Forms.MessageBox]::Show('D' + [char]0xE9 + 'sinstallation impossible : ' + $_.Exception.Message, $title, 'OK', 'Error') | Out-Null
 }

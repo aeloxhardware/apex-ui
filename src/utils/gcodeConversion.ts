@@ -23,7 +23,7 @@ export async function runConversion(
     }
   }
   if (!import.meta.env.DEV) {
-    throw new Error("la conversion polaire n'est disponible que dans l'application Apex.");
+    throw new Error("la conversion polaire n'est disponible que dans l'application Apex Studio.");
   }
 
   const response = await fetch('/__apex/convert-gcode', {

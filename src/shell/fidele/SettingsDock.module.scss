@@ -10,6 +10,8 @@
   z-index: 1000;
 
   @include s.dock;
+
+  width: var(--dock-open-width, var(--dock-width));
 }
 
 .section {
@@ -23,11 +25,21 @@
 }
 
 .title {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
-  line-height: 30px;
+  // Aussi fin que le trait des icônes d'Orca qui précèdent le titre.
+  font-weight: 400;
+
+  // Capitales centrées sur l'icône : Oxanium réserve plus de place sous les lettres qu'au-dessus.
+  > span {
+    margin-top: 1px;
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .titleLine,
@@ -37,6 +49,26 @@
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+// Comme chez Orca, tout tient sur la ligne du titre : portée à sa suite, niveau, tableau et comparaison au bout.
+.titleLine {
+  container: title-line / inline-size;
+  gap: 3px;
+}
+
+.titleLine > .title {
+  flex: none;
+  margin-right: 2px;
+}
+
+.push {
+  flex: 1;
+}
+
+.titleLine .small {
+  width: 18px;
+  height: 18px;
 }
 
 .tightLine {
@@ -74,39 +106,6 @@
   > .section {
     padding-bottom: 4px;
   }
-}
-
-.scope {
-  display: flex;
-  gap: 4px;
-  margin: 6px 0;
-
-  > * {
-    flex: 1 1 auto;
-  }
-
-  > * > * {
-    flex: 1 1 auto !important; // chaque choix prend d'abord la largeur de son texte
-  }
-}
-
-.categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-
-.categories .category {
-  height: 26px;
-  padding: 0 8px;
-  color: ui.$ink-strong;
-  font-size: 12px;
-  font-weight: 500;
-  border-radius: ui.$radius-field;
-}
-
-.categories .categoryOn {
-  background: ui.$surface-hover;
 }
 
 .settings {

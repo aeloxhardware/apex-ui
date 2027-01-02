@@ -19,8 +19,6 @@ interface CreditEntry {
   licenseNote?: string;
   /** Ce que l'application en fait. */
   use: string;
-  /** Lien sous l'entrée : ouvre une fenêtre de l'application. */
-  link?: { label: string; opens: 'sound-library' };
   /** Adresse du projet (ouverte dans le navigateur du système). */
   url?: string;
   /** Citation demandée par l'auteur. */
@@ -46,7 +44,6 @@ export const CREDITS: CreditGroup[] = [
         by: 'Les artistes de Pixabay',
         license: 'Pixabay Content License',
         use: 'Sons de l’application.',
-        link: { label: 'Accéder à la bibliothèque de sons gratuits', opens: 'sound-library' },
       },
     ],
   },
@@ -58,7 +55,7 @@ export const CREDITS: CreditGroup[] = [
         flag: '🌍',
         by: 'SoftFever et contributeurs',
         license: 'AGPL-3.0',
-        use: 'Icônes de la barre d’outils et des touches du plateau, recolorées à l’affichage.',
+        use: 'Icônes des outils, menus, onglets et réglages, recolorées à l’affichage.',
         url: 'https://github.com/SoftFever/OrcaSlicer',
         obligation: 'Mentions conservées et sources publiées.',
       },
@@ -143,6 +140,20 @@ export const CREDITS: CreditGroup[] = [
         use: 'Compilation et serveur de développement.',
       },
       { name: 'Framer Motion', flag: '🇳🇱', by: 'Framer', license: 'MIT', use: 'Animations des panneaux.' },
+      {
+        name: 'Manifold (manifold-3d)',
+        flag: '🇺🇸',
+        by: 'Emmett Lalish et les contributeurs',
+        license: 'Apache 2.0',
+        use: 'Opérations booléennes, textes, dessins et images en relief sur les modèles de Préparation (utils/solids.ts).',
+        url: 'https://github.com/elalish/manifold',
+      },
+      {
+        name: 'Surface Simplification Using Quadric Error Metrics',
+        by: 'Michael Garland et Paul S. Heckbert (1997)',
+        license: 'Article de recherche',
+        use: 'Méthode de l’outil Simplifier (utils/simplifyMesh.ts) ; aucun code repris.',
+      },
     ],
   },
   {
@@ -167,7 +178,7 @@ export const CREDITS: CreditGroup[] = [
     ],
   },
   {
-    title: 'Interface · Gizmo de rotation et disposition automatique',
+    title: 'Interface · Outils repris d’OrcaSlicer',
     entries: [
       {
         name: 'OrcaSlicer',
@@ -203,6 +214,17 @@ export const CREDITS: CreditGroup[] = [
         obligation: 'Le code dérivé garde la notice AGPL-3.0 et l’attribution aux auteurs d’OrcaSlicer, PrusaSlicer et libnest2d.',
       },
       {
+        name: 'OrcaSlicer — poser sur une face',
+        flag: '🌍',
+        by: 'SoftFever et les contributeurs d’OrcaSlicer, d’après PrusaSlicer (Prusa Research) et Slic3r (Alessandro Ranellucci)',
+        license: 'AGPL-3.0',
+        use: 'Faces d’appui surlignées : faces de l’enveloppe convexe, seuils de taille, coins arrondis et couleurs. Portage de lay_on_face_planes et de GLGizmoFlatten (utils/orcaLayOnFace.ts, components/viewport/viewportLayOnFace.ts).',
+        url: 'https://github.com/OrcaSlicer/OrcaSlicer',
+        citation:
+          'OrcaSlicer, src/libslic3r/LayOnFace.cpp et src/slic3r/GUI/Gizmos/GLGizmoFlatten.cpp, révision 1cfdc69 [logiciel]. https://github.com/OrcaSlicer/OrcaSlicer. Licence AGPL-3.0.',
+        obligation: 'Le code dérivé garde la notice AGPL-3.0 et l’attribution aux auteurs d’OrcaSlicer, PrusaSlicer et Slic3r.',
+      },
+      {
         name: 'OrcaSlicer — rendu des modèles',
         flag: '🌍',
         by: 'SoftFever et les contributeurs d’OrcaSlicer, d’après PrusaSlicer (Prusa Research) et Slic3r (Alessandro Ranellucci)',
@@ -225,15 +247,15 @@ export const CREDITS: CreditGroup[] = [
         obligation: 'Le code dérivé garde la notice AGPL-3.0 et l’attribution aux auteurs d’OrcaSlicer, PrusaSlicer et Slic3r.',
       },
       {
-        name: 'OrcaSlicer — motifs de remplissage',
-        flag: '🌍',
-        by: 'SoftFever et les contributeurs d’OrcaSlicer, d’après PrusaSlicer (Prusa Research) et Slic3r (Alessandro Ranellucci)',
+        name: 'Creality Print — motifs de remplissage',
+        flag: '🇨🇳',
+        by: 'Creality, d’après OrcaSlicer (SoftFever), Bambu Studio, PrusaSlicer (Prusa Research) et Slic3r (Alessandro Ranellucci)',
         license: 'AGPL-3.0',
-        use: 'Liste et ordre des motifs de remplissage creux proposés dans le menu de motif (utils/orcaInfillPatterns.ts). Les icônes sont dessinées pour Apex. Seuls les motifs que le moteur réalise sont actifs ; les autres sont grisés, « Arrive bientôt ».',
-        url: 'https://github.com/OrcaSlicer/OrcaSlicer',
+        use: 'Liste, ordre et icônes des motifs de remplissage creux, version 8.0.0 (utils/infillPatterns.ts, lib/icons/creality). Le vert des icônes est remplacé par l’orange d’Apex à l’affichage. Seuls les motifs que le moteur réalise sont actifs ; les autres sont hachurés, « Arrive bientôt ».',
+        url: 'https://github.com/CrealityOfficial/CrealityPrint',
         citation:
-          'OrcaSlicer, src/libslic3r/PrintConfig.cpp, option sparse_infill_pattern [logiciel]. https://github.com/OrcaSlicer/OrcaSlicer. Licence AGPL-3.0.',
-        obligation: 'Attribution aux auteurs d’OrcaSlicer, PrusaSlicer et Slic3r.',
+          'Creality Print v8.0.0, src/libslic3r/PrintConfig.cpp (option sparse_infill_pattern) et resources/images [logiciel]. https://github.com/CrealityOfficial/CrealityPrint. Licence AGPL-3.0.',
+        obligation: 'Attribution à Creality et aux auteurs d’OrcaSlicer, Bambu Studio, PrusaSlicer et Slic3r ; sources publiées.',
       },
       {
         name: 'OrcaSlicer — profils de filaments',

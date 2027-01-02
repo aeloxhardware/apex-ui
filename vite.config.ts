@@ -2,6 +2,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { readFileSync } from "fs";
 import { createRequire } from "module";
 
 const require = createRequire(import.meta.url);
@@ -83,7 +84,7 @@ export default defineConfig(() => ({
   // pointerait vers la racine du disque et l'ecran resterait noir.
   base: "./",
   define: {
-    __APEX_VERSION__: JSON.stringify(require("./package.json").apexVersion),
+    __APEX_VERSION__: JSON.stringify(JSON.parse(readFileSync(path.resolve(__dirname, "package.json"), "utf8")).apexVersion),
   },
   server: {
     host: "::",

@@ -322,7 +322,7 @@ html.glass .meshBackground {
   color: rgba(255, 255, 255, 0.6);
 }
 
-/* Bloc de texte unique "Apex Slicer / Assistant d'installation", affiche
+/* Bloc de texte unique "Apex Studio / Assistant d'installation", affiche
    des le debut de l'ecran intro (le crossfade avec "Aelox Hardware /
    Chargement en cours" a ete retire). */
 .introTextSwap {

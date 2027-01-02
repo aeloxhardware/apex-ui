@@ -1,4 +1,4 @@
-// Installation reelle d'Apex Slicer (Windows) : extraction du paquet embarque, enregistrement dans « Programmes et
+// Installation reelle d'Apex Studio (Windows) : extraction du paquet embarque, enregistrement dans « Programmes et
 // fonctionnalites », raccourcis, desinstalleur. Appele par main.cjs (installer:run-install / --uninstall).
 //
 // Le paquet est `payload/apex-slicer.zip` (le slicer empaquete, win-unpacked d'electron-builder) + `payload.json`
@@ -8,8 +8,11 @@ const { app, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { spawn } = require('node:child_process');
+const { isProtectedDir } = require('./install-dir.cjs');
 
-const PRODUCT = 'Apex Slicer';
+const PRODUCT = 'Apex Studio';
+// Nom des installations d'avant : l'exécutable (MAIN_EXE) et la clé de registre le gardent, la mise à jour en dépend.
+const FORMER_PRODUCT = 'Apex Slicer';
 const MAIN_EXE = 'Apex Slicer.exe';
 const UNINSTALL_SCRIPT = 'uninstall.ps1';
 const MARKER = 'apex-install.json';
@@ -27,10 +30,10 @@ function payloadDir() {
   return app.isPackaged ? path.join(process.resourcesPath, 'payload') : path.join(__dirname, '..', 'payload');
 }
 
-/** Dossier « Apex Slicer » du menu Demarrer (tous les utilisateurs) : le raccourci de l'application et celui de
+/** Dossier « Apex Studio » du menu Demarrer (tous les utilisateurs) : le raccourci de l'application et celui de
  * desinstallation, comme une application du Store. */
-function startMenuDir() {
-  return path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs', PRODUCT);
+function startMenuDir(name = PRODUCT) {
+  return path.join(process.env.ProgramData || 'C:\\ProgramData', 'Microsoft', 'Windows', 'Start Menu', 'Programs', name);
 }
 
 /** Commande de desinstallation (registre « Programmes et fonctionnalites » et raccourci du menu Demarrer). */
@@ -39,8 +42,8 @@ function uninstallCommand(dest) {
   return { args: `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${script}"`, script };
 }
 
-function desktopShortcut() {
-  return path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop', `${PRODUCT}.lnk`);
+function desktopShortcut(name = PRODUCT) {
+  return path.join(process.env.PUBLIC || 'C:\\Users\\Public', 'Desktop', `${name}.lnk`);
 }
 
 function run(command, args) {
@@ -60,6 +63,9 @@ function validateDestination(raw) {
   if (!path.isAbsolute(dest) || path.parse(dest).root === dest) throw new Error("The installation folder cannot be the root of a drive.");
   const windir = (process.env.SystemRoot || 'C:\\Windows').toLowerCase();
   if (dest.toLowerCase().startsWith(windir)) throw new Error("The installation folder cannot be inside the Windows folder.");
+  if (isProtectedDir(dest)) {
+    throw new Error("Apex Studio cannot update itself inside Program Files or ProgramData: choose another folder (if Apex Studio is already installed there, uninstall it first).");
+  }
   return dest;
 }
 
@@ -116,7 +122,7 @@ async function runInstall(options, emit) {
     if (fs.existsSync(dest)) {
       const entries = fs.readdirSync(dest);
       if (entries.length > 0 && !entries.includes(MARKER)) {
-        throw new Error("The chosen folder is not empty and does not contain an Apex installation: choose an empty folder.");
+        throw new Error("The chosen folder is not empty and does not contain an Apex Studio installation: choose an empty folder.");
       }
       // Reinstallation / reparation par-dessus une installation existante : l'application ne doit pas tourner (fichiers verrouilles).
       if (entries.includes(MARKER)) {
@@ -181,6 +187,9 @@ async function runInstall(options, emit) {
       created.desktop = desktopShortcut();
       if (!shell.writeShortcutLink(created.desktop, 'create', link)) throw new Error('Could not create the Desktop shortcut.');
     }
+
+    // Réinstallation par-dessus une version nommée autrement : ses raccourcis feraient doublon.
+    for (const old of [startMenuDir(FORMER_PRODUCT), desktopShortcut(FORMER_PRODUCT)]) fs.rmSync(old, { recursive: true, force: true });
 
     // 5. Finalisation
     step(4, 100);

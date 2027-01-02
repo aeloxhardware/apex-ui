@@ -2,10 +2,14 @@ import { useEffect, useRef } from 'react';
 import type { WorkspaceTab } from '../shellTypes';
 import type { Actions } from './actions';
 
-/** Touche écrite « ctrl+shift+a » ; les chiffres par leur place, car la rangée du haut d'un clavier français donne « è » pour 7. */
-function comboOf(e: KeyboardEvent): string {
-  const key = /^Digit\d$/.test(e.code) ? e.code.slice(5) : e.key.toLowerCase();
-  return [(e.ctrlKey || e.metaKey) && 'ctrl', e.shiftKey && 'shift', key].filter(Boolean).join('+');
+/**
+ * Touche écrite « ctrl+shift+a ». Avec Ctrl, les chiffres sont lus par leur place, car la rangée du haut d'un clavier français donne « è »
+ * pour 7 ; sans Ctrl, par leur signe : « - » y est sur la touche 6. « + » s'écrit sans Maj, tenue ou non selon le clavier.
+ */
+export function comboOf(e: Pick<KeyboardEvent, 'code' | 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey'>): string {
+  const ctrl = e.ctrlKey || e.metaKey;
+  const key = ctrl && /^Digit\d$/.test(e.code) ? e.code.slice(5) : e.key.toLowerCase();
+  return [ctrl && 'ctrl', e.shiftKey && key !== '+' && 'shift', key].filter(Boolean).join('+');
 }
 
 /** Raccourcis repris d'OrcaSlicer (déclarés dans `utils/shortcuts.ts`). */
@@ -21,6 +25,12 @@ const COMMANDS: Record<string, string> = {
   'shift+q': 'pq.orient',
   f: 't.poser',
   v: 'l.imprimable',
+  b: 't.boolean',
+  y: 't.assembler',
+  u: 't.mesurer',
+  d: 't.deptex',
+  '+': 't.plus',
+  '-': 't.moins',
 };
 
 const FIELDS = 'input, textarea, select, [contenteditable="true"]';

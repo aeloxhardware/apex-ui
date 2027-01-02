@@ -6,6 +6,7 @@ import { CustomTooltip } from './CustomTooltip';
 import styles from './PrinterConfigSidebar.module.scss';
 import { PrinterDetailModal } from './PrinterDetailModal';
 import { scanProfiles, type ProfileFolder } from '@/utils/printerProfiles';
+import { unavailableMark } from '@/utils/availability';
 
 // Le menu est un navigateur du dossier `profiles/` (cf. electron/profiles.cjs) : une colonne par
 // niveau de dossier, une imprimante = un .json (+ photo .png) ; la fiche s'ouvre après la dernière colonne.
@@ -171,14 +172,18 @@ const ProfileColumn: React.FC<ProfileColumnProps> = ({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.15, delay: Math.min(idx, 12) * 0.03 }}
               >
-                <CustomTooltip content={sub.name} description={sub.inactive ? "Inactif : aucun profil OrcaSlicer dans ce dossier." : ""}>
+                <CustomTooltip
+                  unavailable={sub.inactive}
+                  finalTooltip={{ title: sub.name, desc: '' }}
+                  unavailableTooltip={{ title: sub.name, desc: 'Inactif : aucun profil OrcaSlicer dans ce dossier.' }}
+                >
                   <li
                     className={clsx(isFirst ? styles.itemRow : styles.patternItem, {
                       [isFirst ? styles.activeRow : styles.activePattern]: openFolder === sub.name,
                       [styles.inactiveItem]: sub.inactive,
                     })}
                     aria-disabled={sub.inactive || undefined}
-                    data-apex-soon={sub.inactive || undefined}
+                    data-apex-soon={unavailableMark(sub.inactive)}
                     onClick={() => { if (!sub.inactive) onOpenFolder(sub.name); }}
                   >
                     <span className={styles.itemName}>{sub.name}</span>
@@ -198,10 +203,9 @@ const ProfileColumn: React.FC<ProfileColumnProps> = ({
                   transition={{ duration: 0.15, delay: Math.min(folder.folders.length + idx, 12) * 0.03 }}
                 >
                   <CustomTooltip
-                    content={printer.name}
-                    description={printer.inactive
-                      ? "Inactif : cette imprimante n'a pas de profil dans OrcaSlicer."
-                      : "Cliquez pour afficher les informations techniques de l'imprimante."}
+                    unavailable={printer.inactive}
+                    finalTooltip={{ title: printer.name, desc: "Cliquez pour afficher les informations techniques de l'imprimante." }}
+                    unavailableTooltip={{ title: printer.name, desc: "Inactif : cette imprimante n'a pas de profil dans OrcaSlicer." }}
                   >
                     <li
                       className={clsx(isFirst ? styles.itemRow : styles.patternItem, {
@@ -209,7 +213,7 @@ const ProfileColumn: React.FC<ProfileColumnProps> = ({
                         [styles.inactiveItem]: printer.inactive,
                       })}
                       aria-disabled={printer.inactive || undefined}
-                      data-apex-soon={printer.inactive || undefined}
+                      data-apex-soon={unavailableMark(printer.inactive)}
                       onClick={() => { if (!printer.inactive) onOpenPrinter(printer); }}
                     >
                       <span className={styles.itemName}>{printer.name}</span>

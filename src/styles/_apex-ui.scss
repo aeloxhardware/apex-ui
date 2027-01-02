@@ -6,6 +6,7 @@
 
 // --- Jetons -------------------------------------------------------------------------------------------------------
 $amber: #f59e0b;
+$danger: #dc2626; // action destructrice seulement
 $amber-fill: rgba(245, 158, 11, 0.18);
 $amber-fill-soft: rgba(245, 158, 11, 0.14);
 $amber-glow: 0 0 12px rgba(245, 158, 11, 0.25);
@@ -21,6 +22,7 @@ $surface-hover: rgba(255, 255, 255, 0.12);
 $surface-ghost-hover: rgba(255, 255, 255, 0.08); // fond d'un bouton sans fond, au survol
 
 $glass: rgba(10, 15, 26, 0.25);
+$panel-solid: #262a32; // fond plein des panneaux fixes (= `$dock` du thème Fidèle)
 $glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
 $element-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
 
@@ -93,5 +95,32 @@ $transition-fast: all 0.15s ease;
   &:focus-within {
     background: linear-gradient($amber-fill-soft, $amber-fill-soft), rgba(255, 255, 255, 0.1);
     box-shadow: 0 0 14px rgba(245, 158, 11, 0.22), inset 0 0 10px rgba(245, 158, 11, 0.12);
+  }
+}
+
+/// Défilement horizontal dont le contenu s'estompe vers le bord où il continue (variables posées par FadeScroller).
+@mixin fade-scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  --fade-px: 28px;
+  mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, var(--fade-left, 1)) 0,
+    #000 var(--fade-px),
+    #000 calc(100% - var(--fade-px)),
+    rgba(0, 0, 0, var(--fade-right, 1)) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    rgba(0, 0, 0, var(--fade-left, 1)) 0,
+    #000 var(--fade-px),
+    #000 calc(100% - var(--fade-px)),
+    rgba(0, 0, 0, var(--fade-right, 1)) 100%
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

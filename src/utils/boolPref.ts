@@ -28,6 +28,7 @@ export function boolPref(key: string) {
     }
     listeners.forEach((listener) => listener());
   };
-  const use = (): boolean => useSyncExternalStore(subscribe, () => value);
-  return { set, use };
+  const get = (): boolean => value;
+  const use = (): boolean => useSyncExternalStore(subscribe, get);
+  return { get, set, use };
 }

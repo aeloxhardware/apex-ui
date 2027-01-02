@@ -11,7 +11,7 @@
   },
   "build": {
     "appId": "com.aeloxhardware.apexslicer.installer",
-    "productName": "Installateur Apex Slicer",
+    "productName": "Installateur Apex Studio",
     "copyright": "Copyright © Aelox Hardware",
     "files": [
       "electron/**/*",
@@ -42,7 +42,7 @@
         }
       ]
     },
-    "artifactName": "Installateur Apex Slicer.${ext}"
+    "artifactName": "Installateur Apex Studio.${ext}"
   },
   "devDependencies": {
     "electron": "^44.3.0",

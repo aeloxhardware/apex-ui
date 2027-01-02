@@ -314,7 +314,7 @@ const LegacyShell: React.FC<ShellProps> = ({ nav, printer, preview, onSlice, onS
         {!isDev && <ModelStatusBox startsInPreview={isPreviewActive} />}
         {!isDev && <AxisSidebar />}
         {/* Porté hors de ce bloc (portail) : ne suit donc pas son invisibilité. */}
-        {!isDev && !isParams && <ViewCube />}
+        {!isDev && !isParams && <ViewCube isPreview={isPreviewActive} />}
         {!isDev && <SpacePanels {...panelProps} />}
         {!isDev && <BottomBar isPreviewActive={isPreviewActive} gcodePreview={preview} />}
       </div>

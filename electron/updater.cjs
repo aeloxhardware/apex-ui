@@ -6,11 +6,13 @@
 // depuis la version précédente y sont publiés ; l'entrée du manifeste dit dans `src` quelle release l'héberge.
 // Le client compare le manifeste à ce qui est installé et ne télécharge que ce qui diffère.
 //
-// Fichiers en cours d'exécution : Windows interdit de les écraser mais autorise à les RENOMMER. Chaque fichier à
-// remplacer est donc renommé en `.old`, le nouveau prend sa place, l'application relance, et les `.old` sont
-// supprimés au démarrage suivant (cleanupOld). Au moindre échec, tout est remis comme avant (rollback).
+// Bascule : faite par update-apply.cjs une fois Apex fermé (app.asar est verrouillé tant qu'il tourne). Chaque fichier à
+// remplacer est renommé en `.old` (permis même pour l'exe du relais, en cours d'exécution), le nouveau prend sa place,
+// l'application relance, et les `.old` sont supprimés au démarrage suivant (cleanupOld). Au moindre échec, tout est remis
+// comme avant (rollback), fichiers téléchargés compris, pour pouvoir réessayer.
 const crypto = require('node:crypto');
-const fs = require('node:fs');
+// Dans Electron, `fs` présente app.asar comme un DOSSIER : il semblerait toujours modifié. `original-fs` voit le vrai fichier.
+const fs = require(process.versions.electron ? 'original-fs' : 'node:fs');
 const path = require('node:path');
 
 const MANIFEST_ASSET = 'update-manifest.json';
@@ -70,7 +72,8 @@ function parseManifest(manifestBytes) {
   const seen = new Set();
   for (const f of manifest.files) {
     checkRelativePath(f.path);
-    if (!/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size) || f.size < 0) throw new Error(`Manifeste : entrée invalide (${f.path}).`);
+    if (!/^[0-9a-f]{64}$/.test(f.sha256) || !Number.isInteger(f.size) || f.size < 0)
+      throw new Error(`Manifeste : entrée invalide (${f.path}).`);
     if (f.src != null && typeof f.src !== 'string') throw new Error(`Manifeste : src invalide (${f.path}).`);
     const key = f.path.replace(/\\/g, '/').toLowerCase();
     if (seen.has(key)) throw new Error(`Manifeste : chemin en double (${f.path}).`);
@@ -116,7 +119,9 @@ async function planUpdate(root, manifest, previous = readInstalledManifest(root)
     try {
       const st = fs.statSync(abs);
       same = st.isFile() && st.size === f.size && (await sha256File(abs)) === f.sha256;
-    } catch { /* absent */ }
+    } catch {
+      /* absent */
+    }
     if (!same) changed.push(f);
     onProgress(++done, manifest.files.length);
   }
@@ -139,33 +144,61 @@ async function getBytes(url, fetchImpl, signal) {
   return Buffer.from(await res.arrayBuffer());
 }
 
-/**
- * Cherche la dernière release et en lit le manifeste signé. `channel` : « release » (défaut : seulement les releases,
- * pas les pré-releases, cf. RULES §4.3 d'apex) ou « prerelease » (la plus récente publiée, pré-release comprise).
- * Rend { manifest, release } ; null s'il n'y a pas de release exploitable ou pas de version plus récente.
- */
-async function checkForUpdate({ repo, channel = 'release', currentVersion, publicKeyPem, fetchImpl = fetch, timeoutMs = 4000 }) {
+/** Lance `task(signal)` et l'interrompt au bout de `ms`. */
+async function withTimeout(ms, task) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), ms);
   try {
-    const api = `https://api.github.com/repos/${repo}`;
-    const release = channel === 'prerelease'
-      ? (await getJson(`${api}/releases?per_page=10`, fetchImpl, controller.signal)).find((r) => !r.draft)
-      : await getJson(`${api}/releases/latest`, fetchImpl, controller.signal);
-    if (!release) return null;
-    const asset = (name) => release.assets?.find((a) => a.name === name);
-    const manifestAsset = asset(MANIFEST_ASSET);
-    const signatureAsset = asset(SIGNATURE_ASSET);
-    if (!manifestAsset || !signatureAsset) return null;
-    const bytes = await getBytes(manifestAsset.browser_download_url, fetchImpl, controller.signal);
-    const signature = (await getBytes(signatureAsset.browser_download_url, fetchImpl, controller.signal)).toString('utf8');
-    if (!verifySignature(bytes, signature, publicKeyPem)) throw new Error('Signature du manifeste invalide : mise à jour refusée.');
-    const manifest = parseManifest(bytes);
-    if (compareVersions(manifest.version, currentVersion) <= 0) return null;
-    return { manifest, release };
+    return await task(controller.signal);
   } finally {
     clearTimeout(timer);
   }
+}
+
+const findAsset = (release, name) => release.assets?.find((a) => a.name === name);
+
+/** Release publiée, dont le tag est un numéro de version, et qui porte une mise à jour (pas un simple installateur ou .dmg). */
+function isUpdateRelease(release) {
+  return (
+    !release.draft &&
+    parseVersion(release.tag_name) !== null &&
+    Boolean(findAsset(release, MANIFEST_ASSET) && findAsset(release, SIGNATURE_ASSET))
+  );
+}
+
+/** La release à proposer : la plus haute VERSION (l'ordre de GitHub suit la date du commit, pas le numéro) ; null sinon. */
+async function findRelease(repo, channel, fetchImpl, signal) {
+  const api = `https://api.github.com/repos/${repo}/releases`;
+  const releases =
+    channel === 'prerelease' ? await getJson(`${api}?per_page=30`, fetchImpl, signal) : [await getJson(`${api}/latest`, fetchImpl, signal)];
+  return releases.filter(isUpdateRelease).sort((a, b) => compareVersions(b.tag_name, a.tag_name))[0] ?? null;
+}
+
+/**
+ * Cherche la dernière release et en lit le manifeste signé. `channel` : « release » (défaut : seulement les releases,
+ * pas les pré-releases, cf. RULES §4.3 d'apex) ou « prerelease » (pré-releases comprises, pour l'alpha, ADR 0027).
+ * Rend { manifest, release } ; null s'il n'y a pas de release exploitable ou pas de version plus récente. Le délai court
+ * (`timeoutMs`) ne couvre que la question « y a-t-il plus récent ? », posée à chaque lancement ; le manifeste (environ 1 Mo)
+ * n'est lu que si la réponse est oui, avec son propre délai.
+ */
+async function checkForUpdate({
+  repo,
+  channel = 'release',
+  currentVersion,
+  publicKeyPem,
+  fetchImpl = fetch,
+  timeoutMs = 4000,
+  manifestTimeoutMs = 30000,
+}) {
+  const release = await withTimeout(timeoutMs, (signal) => findRelease(repo, channel, fetchImpl, signal));
+  if (!release || compareVersions(release.tag_name, currentVersion) <= 0) return null;
+  const read = (name) =>
+    withTimeout(manifestTimeoutMs, (signal) => getBytes(findAsset(release, name).browser_download_url, fetchImpl, signal));
+  const bytes = await read(MANIFEST_ASSET);
+  const signature = (await read(SIGNATURE_ASSET)).toString('utf8');
+  if (!verifySignature(bytes, signature, publicKeyPem)) throw new Error('Signature du manifeste invalide : mise à jour refusée.');
+  const manifest = parseManifest(bytes);
+  return compareVersions(manifest.version, currentVersion) > 0 ? { manifest, release } : null;
 }
 
 /** Résout l'URL de l'asset d'un fichier : dans la release courante, ou dans celle que nomme `src`. */
@@ -173,7 +206,8 @@ function createAssetResolver({ repo, release, fetchImpl = fetch }) {
   const releases = new Map([[release.tag_name, release]]);
   return async function resolve(entry) {
     const tag = entry.src || release.tag_name;
-    if (!releases.has(tag)) releases.set(tag, await getJson(`https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`, fetchImpl));
+    if (!releases.has(tag))
+      releases.set(tag, await getJson(`https://api.github.com/repos/${repo}/releases/tags/${encodeURIComponent(tag)}`, fetchImpl));
     const asset = releases.get(tag).assets?.find((a) => a.name === entry.sha256);
     if (!asset) throw new Error(`Fichier absent de la release ${tag} : ${entry.path}`);
     return asset.browser_download_url;
@@ -182,23 +216,47 @@ function createAssetResolver({ repo, release, fetchImpl = fetch }) {
 
 // --- Téléchargement vérifié -----------------------------------------------------------------------------------------
 
+/** Signal qui se déclenche après `ms` sans `touch()` : une connexion figée ne doit pas bloquer le lancement d'Apex. */
+function idleSignal(ms) {
+  const controller = new AbortController();
+  let timer;
+  const touch = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(new Error(`Téléchargement figé depuis ${ms / 1000} s.`)), ms);
+  };
+  touch();
+  return { signal: controller.signal, touch, stop: () => clearTimeout(timer) };
+}
+
 /** Télécharge vers `dest` (via .part) et vérifie taille et SHA-256 ; un fichier incorrect n'est jamais gardé. */
-async function downloadVerified(url, dest, entry, { fetchImpl = fetch, onBytes = () => {}, signal } = {}) {
+async function downloadVerified(url, dest, entry, { idleMs = 30000, ...options } = {}) {
+  const idle = idleSignal(idleMs);
+  try {
+    await downloadChecked(url, dest, entry, options, idle);
+  } finally {
+    idle.stop();
+  }
+}
+
+async function downloadChecked(url, dest, entry, { fetchImpl = fetch, onBytes = () => {} }, idle) {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const part = `${dest}.part`;
-  const res = await fetchImpl(url, { headers: { 'User-Agent': 'ApexSlicer-Updater' }, redirect: 'follow', signal });
+  const res = await fetchImpl(url, { headers: { 'User-Agent': 'ApexSlicer-Updater' }, redirect: 'follow', signal: idle.signal });
   if (!res.ok || !res.body) throw new Error(`Téléchargement refusé (${res.status}) : ${entry.path}`);
   const hash = crypto.createHash('sha256');
   const out = fs.createWriteStream(part);
   let size = 0;
   try {
     for await (const chunk of res.body) {
+      idle.touch();
       hash.update(chunk);
       size += chunk.length;
       onBytes(chunk.length);
       if (!out.write(chunk)) await new Promise((r) => out.once('drain', r));
     }
-    await new Promise((resolve, reject) => { out.end((err) => (err ? reject(err) : resolve())); });
+    await new Promise((resolve, reject) => {
+      out.end((err) => (err ? reject(err) : resolve()));
+    });
   } catch (err) {
     out.destroy();
     fs.rmSync(part, { force: true });
@@ -217,7 +275,11 @@ function uniqueOldName(abs) {
   for (let i = 0; ; i++) {
     const candidate = `${abs}${i ? `.${i}` : ''}.old`;
     if (!fs.existsSync(candidate)) return candidate;
-    try { fs.rmSync(candidate, { force: true }); } catch { /* verrouillé : on essaie le suivant */ }
+    try {
+      fs.rmSync(candidate, { force: true });
+    } catch {
+      /* verrouillé : on essaie le suivant */
+    }
     if (!fs.existsSync(candidate)) return candidate;
   }
 }
@@ -228,7 +290,7 @@ function uniqueOldName(abs) {
  * puis le manifeste installé est écrit. Échec : tout est annulé et l'erreur relancée.
  */
 function applyUpdate(root, staged, removed, manifest) {
-  const done = [];  // { dest, old | null } pour l'annulation
+  const done = []; // { dest, old | null, file } pour l'annulation
   const stateDir = path.join(root, STATE_DIR);
   try {
     for (const { entry, file } of staged) {
@@ -239,7 +301,7 @@ function applyUpdate(root, staged, removed, manifest) {
         old = uniqueOldName(dest);
         fs.renameSync(dest, old);
       }
-      done.push({ dest, old });
+      done.push({ dest, old, file });
       fs.renameSync(file, dest);
     }
     for (const rel of removed) {
@@ -250,14 +312,24 @@ function applyUpdate(root, staged, removed, manifest) {
       done.push({ dest: null, old, original: dest });
     }
     fs.mkdirSync(stateDir, { recursive: true });
-    fs.writeFileSync(path.join(stateDir, OLD_LIST), JSON.stringify(done.map((d) => d.old).filter(Boolean).map((p) => path.relative(root, p))));
+    fs.writeFileSync(
+      path.join(stateDir, OLD_LIST),
+      JSON.stringify(
+        done
+          .map((d) => d.old)
+          .filter(Boolean)
+          .map((p) => path.relative(root, p)),
+      ),
+    );
     fs.writeFileSync(path.join(stateDir, INSTALLED_MANIFEST), JSON.stringify(manifest));
   } catch (err) {
     for (const d of done.reverse()) {
       try {
-        if (d.dest) fs.rmSync(d.dest, { force: true });
+        if (d.dest && fs.existsSync(d.dest)) fs.renameSync(d.dest, d.file);
         if (d.old) fs.renameSync(d.old, d.dest ?? d.original);
-      } catch { /* meilleur effort */ }
+      } catch {
+        /* meilleur effort */
+      }
     }
     throw err;
   }
@@ -267,23 +339,46 @@ function applyUpdate(root, staged, removed, manifest) {
 function cleanupOld(root) {
   const listFile = path.join(root, STATE_DIR, OLD_LIST);
   let list = [];
-  try { list = JSON.parse(fs.readFileSync(listFile, 'utf8')); } catch { return; }
+  try {
+    list = JSON.parse(fs.readFileSync(listFile, 'utf8'));
+  } catch {
+    return;
+  }
   const left = [];
   for (const rel of list) {
     const abs = path.resolve(root, rel);
     if (!abs.startsWith(path.resolve(root) + path.sep)) continue;
-    try { fs.rmSync(abs, { force: true }); } catch { left.push(rel); }
+    try {
+      fs.rmSync(abs, { force: true });
+    } catch {
+      left.push(rel);
+    }
     if (fs.existsSync(abs)) left.push(rel);
   }
   try {
     if (left.length) fs.writeFileSync(listFile, JSON.stringify([...new Set(left)]));
     else fs.rmSync(listFile, { force: true });
     fs.rmSync(path.join(root, STATE_DIR, 'staging'), { recursive: true, force: true });
-  } catch { /* meilleur effort */ }
+  } catch {
+    /* meilleur effort */
+  }
 }
 
 module.exports = {
-  MANIFEST_ASSET, SIGNATURE_ASSET, STATE_DIR,
-  parseVersion, compareVersions, verifySignature, parseManifest, safeJoin, sha256File,
-  planUpdate, readInstalledManifest, checkForUpdate, createAssetResolver, downloadVerified, applyUpdate, cleanupOld,
+  MANIFEST_ASSET,
+  SIGNATURE_ASSET,
+  STATE_DIR,
+  parseVersion,
+  compareVersions,
+  verifySignature,
+  parseManifest,
+  safeJoin,
+  sha256File,
+  planUpdate,
+  readInstalledManifest,
+  checkForUpdate,
+  createAssetResolver,
+  downloadVerified,
+  applyUpdate,
+  cleanupOld,
 };

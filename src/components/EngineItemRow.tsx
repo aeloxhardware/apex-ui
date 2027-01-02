@@ -4,7 +4,10 @@ import { menuItemEnterVariants } from './categoryMenuMotion';
 import { ChevronDown } from '@/lib/icons';
 import clsx from 'clsx';
 import { ApexNumberField } from './ApexNumberField';
+import { ApexSideMenu } from './apex-ui';
 import { CustomTooltip } from './CustomTooltip';
+import { INFILL_MENU } from '@/utils/infillSheets';
+import { InfillPatternList } from './InfillPatternList';
 import styles from './CategoriesSidebar.module.scss';
 import {
   ENUM_LABELS, boundsOf, getEngineSetting, getEngineSettingValue, setEngineSettingValue, tooltipOf, useEngineSettings,
@@ -14,9 +17,9 @@ import {
  * Ligne ACTIVE des menus de catégorie de gauche (Préparation) : le même réglage du moteur que dans
  * Paramètres › Algorithme (avancé), lu et écrit dans le même magasin (utils/engineSettings.ts), donc toujours
  * synchronisé. Libellé, bornes et infobulle viennent du moteur. Un réglage énuméré (motif de remplissage) ouvre
- * sa liste de choix par `onOpenChoices`.
+ * sa liste de choix à côté du panneau.
  */
-export const EngineItemRow: React.FC<{ path: string; onOpenChoices?: (() => void) | undefined }> = ({ path, onOpenChoices }) => {
+export const EngineItemRow: React.FC<{ path: string }> = ({ path }) => {
   useEngineSettings(); // re-rendu à chaque changement d'un réglage
   const setting = getEngineSetting(path);
   if (!setting) return null;
@@ -24,8 +27,9 @@ export const EngineItemRow: React.FC<{ path: string; onOpenChoices?: (() => void
   const { min, max } = boundsOf(setting);
   const tooltip = tooltipOf(setting);
 
+  const isChoice = setting.type === 'string' && Boolean(setting.enum);
   let control: React.ReactNode;
-  if (setting.type === 'string' && setting.enum) {
+  if (isChoice) {
     control = (
       <span className={styles.choiceValue}>
         {ENUM_LABELS[String(value)] ?? String(value)}
@@ -52,16 +56,24 @@ export const EngineItemRow: React.FC<{ path: string; onOpenChoices?: (() => void
     );
   }
 
+  const row = (
+    <motion.li
+      variants={menuItemEnterVariants}
+      className={clsx(styles.itemRow, styles.engineRow)}
+    >
+      <span className={clsx(styles.itemName, styles.itemNameWrap)}>{setting.label}</span>
+      {control}
+    </motion.li>
+  );
   return (
     <CustomTooltip content={setting.label} description={tooltip.desc}>
-      <motion.li
-        variants={menuItemEnterVariants}
-        className={clsx(styles.itemRow, styles.engineRow, { [styles.clickableRow]: !!onOpenChoices })}
-        onClick={onOpenChoices}
-      >
-        <span className={clsx(styles.itemName, styles.itemNameWrap)}>{setting.label}</span>
-        {control}
-      </motion.li>
+      {isChoice ? (
+        <ApexSideMenu title={setting.label} {...INFILL_MENU} trigger={row} wide>
+          {(close) => <InfillPatternList onChosen={close} />}
+        </ApexSideMenu>
+      ) : (
+        row
+      )}
     </CustomTooltip>
   );
 };

@@ -13,7 +13,7 @@ import { BetaBannerBottom, BetaBannerTop } from '@/components/BetaBanners';
  * Ni l'un ni l'autre (navigateur, GPU suffisant sans fenêtre sans cadre) : les enfants sont rendus tels quels.
  */
 const MESSAGE =
-  "Votre processeur de calcul graphique est susceptible de ne pas répondre aux exigences minimales d'Apex. Le traitement logiciel est susceptible de prendre plus de temps, de conduire à des absences de réponse du logiciel, voire de ne jamais aboutir.";
+  "Votre processeur de calcul graphique est susceptible de ne pas répondre aux exigences minimales d'Apex Studio. Le traitement logiciel est susceptible de prendre plus de temps, de conduire à des absences de réponse du logiciel, voire de ne jamais aboutir.";
 
 const MESSAGE_TOOLTIP =
   "Mais que veux-tu que je te dise de plus, mon gars? T'as un GPU éclaté, je ne peux pas l'inventer ! Et à moins que tu sois Elon Musk, bonne chance pour trouver un GPU en ce moment";
@@ -74,7 +74,7 @@ export const GpuWarningFrame: React.FC<{ children: React.ReactNode }> = ({ child
     <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column' }}>
       {beta && <BetaBannerTop />}
       {customTitleBar && <TitleBar />}
-      <div ref={setZone} className="apex-gpu-frame" style={{ flex: '1 1 0', minHeight: 0, position: 'relative', overflow: 'hidden', contain: 'layout' }}>
+      <div ref={setZone} className="apex-gpu-frame" style={{ flex: '1 1 0', minHeight: 0, position: 'relative', overflow: 'clip', contain: 'layout' }}>
         <PortalRootContext.Provider value={zone}>{children}</PortalRootContext.Provider>
       </div>
       {lowGpu && !dismissed && <GpuWarningBanner onClose={() => setDismissed(true)} />}

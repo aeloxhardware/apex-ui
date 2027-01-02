@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getEngineSetting } from '@/utils/engineSettings';
-import { activeCountText, fnOf, FUNCTIONS, pageAtLevel, settingOf, SETTINGS_PAGES, stateNote } from './catalogue';
+import { activeCountText, fnOf, FUNCTIONS, pageAtLevel, settingOf, SETTINGS_PAGES } from './catalogue';
 
 const allSettings = SETTINGS_PAGES.flatMap((page) => page.groups.flatMap((group) => group.settings));
 
@@ -31,7 +31,9 @@ describe('catalogue du thème Fidèle', () => {
   it('dit combien de réglages agissent et pourquoi une commande attend', () => {
     const [quality] = SETTINGS_PAGES;
     expect(quality && activeCountText(quality)).toMatch(/^1 réglage sur \d+ agit aujourd'hui\.$/);
-    expect(stateNote(fnOf('b.enreg'))).toBe('');
-    expect(stateNote(fnOf('t.mesurer'))).toMatch(/^Arrive bientôt/);
+    expect(fnOf('b.enreg').unavailable).toBe(false);
+    expect(fnOf('t.divpie').unavailable).toBe(true);
+    expect(fnOf('t.divpie').finalTooltip.desc).not.toContain('bientôt');
+    expect(fnOf('t.divpie').unavailableTooltip?.desc).toContain('Arrive bientôt');
   });
 });

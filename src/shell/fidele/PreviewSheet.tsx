@@ -14,9 +14,12 @@ import { PreviewUpperTabs, usePreviewTab } from '@/components/PreviewUpperTabs';
 import { getSelectedFilamentKey } from '@/utils/filamentCatalog';
 import { filamentCost, formatCost, massOf } from '@/utils/filamentCost';
 import type { ShellProps } from '../shellTypes';
-import { fnOf, isSoon, stateNote, zoneOf } from './catalogue';
+import { unavailableMark } from '@/utils/availability';
+import { fnOf, helpOf, zoneOf } from './catalogue';
 import { FnButton, StateMark } from './FnButton';
 import { Segments } from './FnGroups';
+import { FnIcon } from './FnIcon';
+import { iconNameOf } from './iconNames';
 import styles from './PreviewSheet.module.scss';
 
 type Preview = ShellProps['preview'];
@@ -58,12 +61,19 @@ const Scale: React.FC<{ preview: Preview }> = ({ preview }) => (
   </div>
 );
 
+const RowName: React.FC<{ id: string }> = ({ id }) => (
+  <span className={styles.rowName}>
+    <FnIcon name={iconNameOf(id)} />
+    {fnOf(id).name}
+  </span>
+);
+
 /** Ligne d'une commande qui n'agit pas encore. */
 const Waiting: React.FC<{ id: string }> = ({ id }) => {
   const fn = fnOf(id);
   return (
-    <div className={styles.waiting} data-apex-soon={isSoon(fn) || undefined} {...bottomTip(fn.name, `${fn.help} ${stateNote(fn)}`)}>
-      <span>{fn.name}</span>
+    <div className={styles.waiting} data-apex-soon={unavailableMark(fn.unavailable)} {...bottomTip(fn.name, helpOf(fn))}>
+      <RowName id={id} />
       <StateMark fn={fn} />
     </div>
   );
@@ -97,7 +107,7 @@ const Cost: React.FC<{ fileInfo: NonNullable<Preview['fileInfo']> }> = ({ fileIn
   const text = known === null ? 'Prix du filament inconnu' : formatCost(known);
   return (
     <div className={styles.waiting} {...bottomTip(fn.name, profile ? `${fn.help} Filament : ${profile.name}.` : fn.help)}>
-      <span>{fn.name}</span>
+      <RowName id="z.cout" />
       <span>{text}</span>
     </div>
   );
@@ -127,21 +137,24 @@ export const PreviewSheet: React.FC<Pick<ShellProps, 'preview' | 'printer'> & { 
       data-apex-chrome-panel
       data-apex-tooltip="Panneau de l'espace Prévisualisation : onglets Coloration, Édition et Fonction pour analyser et modifier le G-code affiché."
     >
-      <Segments ids={zoneOf('q.onglets')} label="Panneau de Prévisualisation" />
-      <div className={tab === 'edition' ? styles.edition : styles.body}>
-        {/* Bande dépliée : elle montre déjà la position de chaque axe. */}
-        <PreviewUpperTabs coloration={<Coloration preview={preview} />} showAxes={bandFolded} />
+      <div className={styles.scroll}>
+        <Segments ids={zoneOf('q.onglets')} label="Panneau de Prévisualisation" />
+        <div className={tab === 'edition' ? styles.edition : styles.body}>
+          {/* Bande dépliée : elle montre déjà la position de chaque axe. */}
+          <PreviewUpperTabs coloration={<Coloration preview={preview} />} showAxes={bandFolded} />
+        </div>
+        {tab !== 'edition' && (
+          <>
+            <h4 className={styles.group}>Fichier</h4>
+            {preview.fileInfo ? <GCodeInfoPanel fileInfo={preview.fileInfo} /> : <NoFile onOpen={preview.openFilePicker} />}
+            {preview.fileInfo && <Cost fileInfo={preview.fileInfo} />}
+            <Waiting id="z.toutes" />
+          </>
+        )}
       </div>
-      {tab !== 'edition' && (
-        <>
-          <h4 className={styles.group}>Fichier</h4>
-          {preview.fileInfo ? <GCodeInfoPanel fileInfo={preview.fileInfo} /> : <NoFile onOpen={preview.openFilePicker} />}
-          {preview.fileInfo && <Cost fileInfo={preview.fileInfo} />}
-          <Waiting id="z.toutes" />
-        </>
-      )}
       <div className={styles.conversion}>
         <GCodeConversionCard
+          docked
           source={convertible ? preview.conversionSource : null}
           conversion={preview.conversion}
           onConvert={preview.convert}

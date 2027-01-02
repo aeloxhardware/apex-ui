@@ -49,6 +49,7 @@ Dépendances directes seulement ; les dépendances transitives sont figées dans
 | framer-motion | 13.1.0 | MIT | https://github.com/motiondivision/motion/ |
 | input-otp | 1.4.2 | MIT | https://github.com/guilhermerodz/input-otp |
 | jszip | 3.10.1 | (MIT OR GPL-3.0-or-later) | https://github.com/Stuk/jszip |
+| manifold-3d | 4.0.0 | Apache-2.0 | https://github.com/elalish/manifold |
 | next-themes | 0.4.6 | MIT | https://github.com/pacocoursey/next-themes |
 | react | 19.2.3 | MIT | https://github.com/facebook/react |
 | react-day-picker | 9.13.0 | MIT | https://github.com/gpbl/react-day-picker |

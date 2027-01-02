@@ -52,8 +52,12 @@
 }
 
 // Sélecteur (miroir de celui du motif de remplissage de CategoriesSidebar) : flèche à gauche, liste à gauche du panneau.
+// Ligne cliquable (vrai bouton, aussi large que le panneau).
 .selectorRow {
   display: flex;
+  width: calc(100% - 10px);
+  border: 0;
+  text-align: left;
   align-items: center;
   margin: 0 10px 10px 0;
   padding: 8px 10px;
@@ -103,50 +107,11 @@
   }
 }
 
-.selectorOpen {
-  background: rgba(245,158,11, 0.12);
-}
-
 .selectorLabel {
   flex: 1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.selectorPopup {
-  position: absolute;
-  top: 40px;
-  right: calc(100% + 12px);
-  width: 240px;
-  border-radius: 16px;
-  isolation: isolate;
-  pointer-events: auto;
-}
-
-.selectorGlass {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 15, 26, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
-  border-radius: inherit;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.selectorContent {
-  padding: 16px;
-}
-
-.selectorTitle {
-  margin: 0 0 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
 }
 
 .selectorValue {
@@ -208,12 +173,6 @@
     transform: perspective(400px) translateZ(0px);
     background: rgba(255, 255, 255, 0.03);
   }
-}
-
-.selectorEmpty {
-  margin: 0;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.4);
 }
 
 .modeLogo {

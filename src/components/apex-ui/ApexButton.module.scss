@@ -46,6 +46,17 @@
   }
 }
 
+// Action destructrice (désinstaller) : rouge plein, demande de l'utilisateur.
+.danger {
+  background: ui.$danger;
+  color: #fff;
+
+  &:hover:not(:disabled) {
+    background: #ef4444;
+    color: #fff;
+  }
+}
+
 .sm {
   height: 22px;
   padding: 0 8px;

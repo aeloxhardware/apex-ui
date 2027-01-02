@@ -5,6 +5,7 @@ import { X } from '@/lib/icons';
 import { FnButton } from '../fidele/FnButton';
 import { Segments } from '../fidele/FnGroups';
 import { FnIcon } from '../fidele/FnIcon';
+import { PerspectiveButton } from '../fidele/ViewBox';
 import { ObjectList, usePlateObjects } from '../fidele/ObjectList';
 import { FilamentSection, PrinterSection, ProcessSection, SlicingMode } from '../fidele/SettingsDock';
 import dock from '../fidele/SettingsDock.module.scss';
@@ -15,11 +16,11 @@ export type DrawerId = 'machine' | 'filament' | 'settings' | 'objects' | 'axes';
 
 // Noms et textes à valider par l'utilisateur.
 const DRAWERS: readonly { id: DrawerId; label: string; icon: string; help: string }[] = [
-  { id: 'machine', label: 'Machine', icon: 'printer', help: 'Imprimante, buse et plateau.' },
-  { id: 'filament', label: 'Filament', icon: 'filament-mixte', help: 'Bobines chargées et bibliothèque de filaments.' },
-  { id: 'settings', label: 'Réglages', icon: 'sliders', help: 'Réglages de découpe, par catégorie.' },
-  { id: 'objects', label: 'Objets', icon: 'space-model', help: 'Objets du plateau et réglages par objet.' },
-  { id: 'axes', label: '5 axes', icon: 'head-tilt', help: 'Mode de tranchage et nombre d’axes.' },
+  { id: 'machine', label: 'Machine', icon: 'o:printer', help: 'Imprimante, buse et plateau.' },
+  { id: 'filament', label: 'Filament', icon: 'o:filament', help: 'Bobines chargées et bibliothèque de filaments.' },
+  { id: 'settings', label: 'Réglages', icon: 'o:process', help: 'Réglages de découpe, par catégorie.' },
+  { id: 'objects', label: 'Objets', icon: 'o:apex/arbre', help: 'Objets du plateau et réglages par objet.' },
+  { id: 'axes', label: '5 axes', icon: 'o:apex/cinq-axes', help: 'Mode de tranchage et nombre d’axes.' },
 ];
 
 const VIEW_BUTTONS = ['w.accueil', 'w.orbite', 'w.ajuster', 'w.menu'] as const;
@@ -44,7 +45,7 @@ export const Rail: React.FC<RailProps> = ({ open, onToggle }) => (
     {VIEW_BUTTONS.map((id) => (
       <FnButton key={id} id={id} iconSize={20} />
     ))}
-    <FnButton id="w.persp" icon="axes-relative" iconSize={20} />
+    <PerspectiveButton iconSize={20} />
   </nav>
 );
 
@@ -62,7 +63,7 @@ const Content: React.FC<{ id: DrawerId; settings: CommandContext['settings'] }> 
   if (id === 'machine') return <PrinterSection />;
   if (id === 'filament') return <FilamentSection />;
   if (id === 'objects') return <Objects />;
-  if (id === 'settings') return <ProcessSection scope={settings.scope} level={settings.level} />;
+  if (id === 'settings') return <ProcessSection scope={settings.scope} level={settings.level} axesLevel={settings.axesLevel} />;
   return (
     <section className={dock.section}>
       <SlicingMode />

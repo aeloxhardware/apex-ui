@@ -1,7 +1,8 @@
 import React from 'react';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Box, ChevronRight, Eye, EyeOff, Trash2 } from '@/lib/icons';
+import { Box, ChevronRight } from '@/lib/icons';
+import { StateIcon } from '@/lib/icons/StateIcon';
 import styles from './ModelingSidebar.module.scss';
 import { ExternalScrollArea } from './ExternalScrollArea';
 import { CustomTooltip } from './CustomTooltip';
@@ -100,7 +101,7 @@ return (
                                           className={styles.nodeAction}
                                           onClick={(e) => { e.stopPropagation(); toggleSuppress(model.id, feature.id); }}
                                         >
-                                          {feature.suppressed ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                                          <StateIcon name="oeil" state={feature.suppressed ? 1 : 0} size={14} />
                                         </button>
                                       </CustomTooltip>
                                       <CustomTooltip
@@ -112,7 +113,7 @@ return (
                                           className={styles.nodeAction}
                                           onClick={(e) => { e.stopPropagation(); deleteFeature(model.id, feature.id); }}
                                         >
-                                          <Trash2 className="w-3 h-3" />
+                                          <StateIcon name="corbeille" size={14} />
                                         </button>
                                       </CustomTooltip>
                                     </div>

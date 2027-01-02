@@ -428,10 +428,8 @@ export interface ViewportState {
   onWindowPointerUpSafety: () => void;
   setSelectionBox: React.Dispatch<React.SetStateAction<{ x: number; y: number; width: number; height: number; mode: "window" | "crossing"; } | null>>;
   pointerObserver: BABYLON.Observer<BABYLON.PointerInfo>;
-  contextMenuPointerObserver: BABYLON.Observer<BABYLON.PointerInfo>;
-  setContextModel: React.Dispatch<React.SetStateAction<{ name: string; unit: "mm" | "in"; } | null>>;
-  suppressNextBackdropContextMenuRef: React.RefObject<boolean>;
-  setContextMenu: React.Dispatch<React.SetStateAction<{ x: number; y: number; } | null>>;
+  /** Menu ouvert par un appui long : le doigt encore posé appartient au menu, pas à la vue. */
+  touchMenuHeld: boolean;
   INCH_TO_MM: number;
   UNIT_GROW_DELAY_MS: number;
   UNIT_GROW_MS: number;
@@ -480,7 +478,7 @@ export interface ViewportState {
 }
 
 /** Ce que le composant fournit au viewport (références, setters, constantes de plateau). */
-export type ViewportHost = Pick<ViewportState, 'canvas' | 'engineRef' | 'sceneRef' | 'VIEW_RADIUS' | 'HEIGHT' | 'RADIUS' | 'cameraRef' | 'hlRef' | 'gizmoManagerRef' | 'selectedMeshesRef' | 'PLATE_SURFACE_Y' | 'currentToolRef' | 'modelsRef' | 'HOLE_RADIUS' | 'setScaleBar' | 'setEditController' | 'setPlateActionHint' | 'plateImportInputRef' | 'clipboardMeshNamesRef' | 'setSelectedMeshName' | 'setSketchPlaneHint' | 'sketchDimInputs' | 'setSketchDimsShown' | 'setSketchCursor' | 'sketchDimsApi' | 'setSelectionBox' | 'setContextModel' | 'suppressNextBackdropContextMenuRef' | 'setContextMenu' | 'setUnitSuggestion'>;
+export type ViewportHost = Pick<ViewportState, 'canvas' | 'engineRef' | 'sceneRef' | 'VIEW_RADIUS' | 'HEIGHT' | 'RADIUS' | 'cameraRef' | 'hlRef' | 'gizmoManagerRef' | 'selectedMeshesRef' | 'PLATE_SURFACE_Y' | 'currentToolRef' | 'modelsRef' | 'HOLE_RADIUS' | 'setScaleBar' | 'setEditController' | 'setPlateActionHint' | 'plateImportInputRef' | 'clipboardMeshNamesRef' | 'setSelectedMeshName' | 'setSketchPlaneHint' | 'sketchDimInputs' | 'setSketchDimsShown' | 'setSketchCursor' | 'sketchDimsApi' | 'setSelectionBox' | 'setUnitSuggestion'>;
 
 /** État partagé entre les morceaux d'initialisation : l'hôte au départ, le reste rempli au fil des morceaux. */
 export function createViewportState(host: ViewportHost): ViewportState {

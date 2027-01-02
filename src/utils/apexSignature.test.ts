@@ -52,22 +52,22 @@ describe('parseApexVersion', () => {
 });
 
 describe('formatGeneratorLabel', () => {
-  const apex = (a: GCodeGenerator['apex']): GCodeGenerator => ({ name: 'Apex Slicer', inferred: false, apex: a });
+  const apex = (a: GCodeGenerator['apex']): GCodeGenerator => ({ name: 'Apex Studio', inferred: false, apex: a });
 
   it('Apex, version lue', () => {
     expect(formatGeneratorLabel(apex({ version: '0.2.3.0.3.0.0.221', prerelease: 'alpha' })))
-      .toEqual({ label: 'Généré par', value: 'Apex Slicer V0.2.3.0.3.0.0.221 (alpha)' });
+      .toEqual({ label: 'Généré par', value: 'Apex Studio V0.2.3.0.3.0.0.221 (alpha)' });
   });
   it('Apex, version lue sans préversion', () => {
-    expect(formatGeneratorLabel(apex({ version: '0.2.3', prerelease: null })).value).toBe('Apex Slicer V0.2.3');
+    expect(formatGeneratorLabel(apex({ version: '0.2.3', prerelease: null })).value).toBe('Apex Studio V0.2.3');
   });
   it('Apex, bloc illisible', () => {
     expect(formatGeneratorLabel(apex({ version: null, prerelease: null, unreadable: true })))
-      .toEqual({ label: 'Généré par', value: 'Apex Slicer (version illisible)' });
+      .toEqual({ label: 'Généré par', value: 'Apex Studio (version illisible)' });
   });
   it('Apex, version inconnue ou absente', () => {
     expect(formatGeneratorLabel(apex({ version: null, prerelease: null })))
-      .toEqual({ label: 'Généré par', value: 'Apex Slicer (version inconnue)' });
+      .toEqual({ label: 'Généré par', value: 'Apex Studio (version inconnue)' });
   });
   it('Apex : jamais « probablement » ni « déduit », sur les deux écrans', () => {
     for (const a of [{ version: '1.2', prerelease: 'alpha' }, { version: null, prerelease: null }, { version: null, prerelease: null, unreadable: true }] as { version: string | null; prerelease: string | null; unreadable?: boolean }[]) {
@@ -91,7 +91,7 @@ describe('formatGeneratorLabel', () => {
 describe('apexGenerator', () => {
   it('lit meta.apex_version', () => {
     expect(apexGenerator({ meta: { apex_version: 'alpha-0.2.3.0.3.0.0.221' } }))
-      .toMatchObject({ name: 'Apex Slicer', inferred: false, apex: { version: '0.2.3.0.3.0.0.221', prerelease: 'alpha' } });
+      .toMatchObject({ name: 'Apex Studio', inferred: false, apex: { version: '0.2.3.0.3.0.0.221', prerelease: 'alpha' } });
   });
   it('« unknown », absente ou sans meta : version inconnue, pas illisible', () => {
     for (const header of [{ meta: { apex_version: 'unknown' } }, { meta: {} }, {}]) {
@@ -113,7 +113,7 @@ describe('recette : cinq G-code', () => {
     expect(g?.apex?.unreadable).toBeUndefined();
     const { label, value } = formatGeneratorLabel(g);
     expect(label).toBe('Généré par');
-    expect(value).toMatch(/^Apex Slicer V\d+(\.\d+)+ \(alpha\)$/);
+    expect(value).toMatch(/^Apex Studio V\d+(\.\d+)+ \(alpha\)$/);
   });
 
   it('2. polaire d’Apex', async () => {
@@ -121,7 +121,7 @@ describe('recette : cinq G-code', () => {
     expect(hasApexSignature(text)).toBe(true);
     const g = await generatorOf(text);
     expect(g?.inferred).toBe(false);
-    expect(formatGeneratorLabel(g).value).toMatch(/^Apex Slicer V\d+(\.\d+)+ \(alpha\)$/);
+    expect(formatGeneratorLabel(g).value).toMatch(/^Apex Studio V\d+(\.\d+)+ \(alpha\)$/);
   });
 
   it('les deux exemples portent la même version que leur bloc', async () => {
@@ -129,11 +129,11 @@ describe('recette : cinq G-code', () => {
       const text = sample(name);
       const raw = (await readApexHeader(text))?.meta?.apex_version as string;
       const { prerelease, version } = parseApexVersion(raw)!;
-      expect(formatGeneratorLabel(await generatorOf(text)).value).toBe(`Apex Slicer V${version} (${prerelease})`);
+      expect(formatGeneratorLabel(await generatorOf(text)).value).toBe(`Apex Studio V${version} (${prerelease})`);
     }
   });
 
-  it('3. première ligne supprimée : ancien affichage, jamais « Apex Slicer »', async () => {
+  it('3. première ligne supprimée : ancien affichage, jamais « Apex Studio »', async () => {
     for (const name of ['sample_apex_nonplanar_cartesian', 'sample_apex_polar_4axis']) {
       const text = sample(name);
       const unsigned = text.slice(text.indexOf('\n') + 1);
@@ -142,7 +142,7 @@ describe('recette : cinq G-code', () => {
       expect(g).toEqual(parseGCode(unsigned).generator);
       const { label, value } = formatGeneratorLabel(g);
       expect(label).toBe('Généré le plus probablement par');
-      expect(value).not.toContain('Apex Slicer');
+      expect(value).not.toContain('Apex Studio');
     }
   });
 
@@ -151,13 +151,13 @@ describe('recette : cinq G-code', () => {
       const text = sample(name);
       const cut = text.slice(0, text.indexOf('; apex_data:') + 150);
       const g = await generatorOf(cut);
-      expect(formatGeneratorLabel(g)).toEqual({ label: 'Généré par', value: 'Apex Slicer (version illisible)' });
+      expect(formatGeneratorLabel(g)).toEqual({ label: 'Généré par', value: 'Apex Studio (version illisible)' });
     }
   });
 
   it('4 bis. données altérées, fin de bloc présente : version illisible', async () => {
     const text = sample('sample_apex_polar_4axis').replace(/; apex_data:(.{10})/, '; apex_data:!!!!!!!!!!');
-    expect(formatGeneratorLabel(await generatorOf(text)).value).toBe('Apex Slicer (version illisible)');
+    expect(formatGeneratorLabel(await generatorOf(text)).value).toBe('Apex Studio (version illisible)');
   });
 
 });
@@ -165,13 +165,13 @@ describe('recette : cinq G-code', () => {
 describe('recette : cinq G-code (blocs absents, altérés ou étrangers)', () => {
   it('4 ter. signature sans aucun bloc : version illisible', async () => {
     expect(formatGeneratorLabel(await generatorOf(`${APEX_SIGNATURE_LINE}\n${ORCA}`)).value)
-      .toBe('Apex Slicer (version illisible)');
+      .toBe('Apex Studio (version illisible)');
   });
 
   it('version « unknown » ou absente dans un bloc lisible : version inconnue', async () => {
     for (const meta of [{ apex_version: 'unknown' }, { generator: 'Apex engine' }]) {
       const text = await writeApexHeader(`${APEX_SIGNATURE_LINE}\n${ORCA}`, { format: 1, sliced: true, meta });
-      expect(formatGeneratorLabel(await generatorOf(text))).toEqual({ label: 'Généré par', value: 'Apex Slicer (version inconnue)' });
+      expect(formatGeneratorLabel(await generatorOf(text))).toEqual({ label: 'Généré par', value: 'Apex Studio (version inconnue)' });
     }
   });
 
@@ -185,7 +185,7 @@ describe('recette : cinq G-code (blocs absents, altérés ou étrangers)', () =>
   it('priorité : la signature Apex l’emporte sur celle d’un autre slicer', async () => {
     const text = await writeApexHeader(`${APEX_SIGNATURE_LINE}\n${ORCA}`, { format: 1, meta: { apex_version: 'alpha-0.2.3.0.3.0.0.221' } });
     expect(parseGCode(text).generator?.name).toBe('OrcaSlicer 2.1.0');
-    expect(formatGeneratorLabel(await generatorOf(text)).value).toBe('Apex Slicer V0.2.3.0.3.0.0.221 (alpha)');
+    expect(formatGeneratorLabel(await generatorOf(text)).value).toBe('Apex Studio V0.2.3.0.3.0.0.221 (alpha)');
   });
 
   it('un bloc Apex sans signature ne suffit pas', async () => {

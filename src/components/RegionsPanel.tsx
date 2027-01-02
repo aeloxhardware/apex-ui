@@ -50,7 +50,7 @@ const Row: React.FC<{ region: Region; index: number; name: string | undefined }>
 };
 
 /** Annonce la hauteur du panneau (il occupe le coin inférieur gauche) : l'Assistant s'élève au-dessus de lui. */
-function useAnnounceHeight(ref: React.RefObject<HTMLElement>, present: boolean): void {
+function useAnnounceHeight(ref: React.RefObject<HTMLElement | null>, present: boolean): void {
   useEffect(() => {
     const el = ref.current;
     if (!present || !el) return undefined;

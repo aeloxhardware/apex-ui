@@ -1,11 +1,11 @@
 {
   "name": "vite_react_shadcn_ts",
   "version": "0.2.4",
-  "apexVersion": "alpha-0.2.4.6.1.1.0.662",
+  "apexVersion": "alpha-0.2.4.7.5.0.1.756",
   "packageManager": "pnpm@10.28.0",
   "apexUpdate": {
     "repo": "aeloxhardware/apex",
-    "channel": "release"
+    "channel": "prerelease"
   },
   "private": true,
   "type": "module",
@@ -34,6 +34,7 @@
     "engine:package": "node scripts/package-engine-win.cjs",
     "electron:build": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && node scripts/package-engine-win.cjs && electron-builder",
     "electron:build:dir": "node scripts/sync-engine-schema.cjs --verify && vite build && node scripts/fetch-python-embed.cjs && node scripts/package-engine-win.cjs && electron-builder --dir",
+    "update:e2e": "node scripts/update/e2e-update.cjs",
     "limits:check": "node scripts/check-limits.cjs",
     "limits:update": "node scripts/check-limits.cjs --update",
     "verify": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm schema:check && pnpm vectors:check && pnpm licenses:check",
@@ -88,6 +89,7 @@
     "framer-motion": "13.1.0",
     "input-otp": "1.4.2",
     "jszip": "3.10.1",
+    "manifold-3d": "4.0.0",
     "next-themes": "0.4.6",
     "react": "19.2.3",
     "react-day-picker": "9.13.0",
@@ -134,7 +136,8 @@
   },
   "build": {
     "appId": "com.aeloxhardware.apexslicer",
-    "productName": "Apex Slicer",
+    "productName": "Apex Studio",
+    "disableAsarIntegrity": true,
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -166,6 +169,7 @@
       "category": "public.app-category.graphics-design"
     },
     "win": {
+      "executableName": "Apex Slicer",
       "icon": "electron/icon-256.png",
       "target": "nsis",
       "extraResources": [

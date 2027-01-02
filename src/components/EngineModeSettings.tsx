@@ -3,10 +3,11 @@ import clsx from 'clsx';
 import { Check, ChevronDown } from '@/lib/icons';
 import { setAeolisInterLayers, useAeolisInterLayers } from '@/utils/aeolisInterLayers';
 import { AEOLIS_NOZZLE_BOUNDS, setAeolisNozzle, useAeolisNozzle } from '@/utils/aeolisNozzle';
+import { unavailableMark, type Availability } from '@/utils/availability';
 import { setArdorSkinEnabled, useArdorSkinEnabled } from '@/utils/ardorSkin';
 import { ENGINE_ALGORITHM, SLICING_MODES, SLICING_MODE_LOGOS, isSlicingModeAvailable, useSlicingMode } from '@/utils/slicingMode';
 import { ApexNumberField } from './ApexNumberField';
-import { ApexToggle } from './apex-ui';
+import { ApexSideMenu, ApexToggle } from './apex-ui';
 import { CustomTooltip } from './CustomTooltip';
 import styles from './EngineSettingsPanel.module.scss';
 
@@ -19,33 +20,27 @@ const ModeLogo: React.FC<{ mode: string }> = ({ mode }) => (
   />
 );
 
-/** Ligne « Mode de tranchage » : le mode choisi ; un clic ouvre ou ferme la liste (`SlicingModeList`). */
-export const SlicingModeRow: React.FC<{ open: boolean; onToggle: () => void }> = ({ open, onToggle }) => {
+/** Ligne « Mode de tranchage » : le mode choisi ; un clic ouvre ou ferme la liste, à gauche du panneau. */
+export const SlicingModeRow: React.FC = () => {
   const { mode } = useSlicingMode();
+  const row = (
+    <button type="button" className={styles.selectorRow}>
+      <ChevronDown size={14} className="shrink-0 text-white/40 rotate-90 mr-2" />
+      <span className={styles.selectorLabel}>Mode de tranchage</span>
+      <span className={styles.selectorValue}>
+        {mode.split(' - ')[0]}
+        <ModeLogo mode={mode} />
+      </span>
+    </button>
+  );
   return (
     <CustomTooltip
       content="Mode de tranchage"
       description="Choisissez parmi différents algorithmes de tranchage de couches afin d'assurer une génération adaptée à l'objet."
     >
-      <div
-        className={clsx(styles.selectorRow, { [styles.selectorOpen]: open })}
-        role="button"
-        tabIndex={0}
-        onClick={onToggle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onToggle();
-          }
-        }}
-      >
-        <ChevronDown size={14} className="shrink-0 text-white/40 rotate-90 mr-2" />
-        <span className={styles.selectorLabel}>Mode de tranchage</span>
-        <span className={styles.selectorValue}>
-          {mode.split(' - ')[0]}
-          <ModeLogo mode={mode} />
-        </span>
-      </div>
+      <ApexSideMenu title="Mode de tranchage" trigger={row} side="left">
+        {(close) => <SlicingModeList onChosen={close} />}
+      </ApexSideMenu>
     </CustomTooltip>
   );
 };
@@ -124,6 +119,18 @@ export const SlicingModeExtras: React.FC = () => {
   );
 };
 
+/** Infobulles d'un mode : indisponible tant que le moteur n'a pas son algorithme. */
+function modeAvailability(option: string, available: boolean): Availability {
+  const algorithm = ENGINE_ALGORITHM[option];
+  const tip = (rest: string) => ({ title: option, desc: `Mode de tranchage « ${option} »${rest}` });
+  const inUse = available ? ` : le moteur le lance (algorithme ${algorithm}).` : ' : réservé au mode dev en 3 axes, donc inactif.';
+  return {
+    unavailable: !algorithm,
+    finalTooltip: tip(algorithm ? inUse : '.'),
+    unavailableTooltip: tip(' : pas encore implémenté dans le moteur, donc inactif.'),
+  };
+}
+
 /** Les modes de tranchage ; ceux que le moteur ne sait pas encore faire sont inactifs. */
 export const SlicingModeList: React.FC<{ onChosen: () => void }> = ({ onChosen }) => {
   const { mode, setMode } = useSlicingMode();
@@ -137,24 +144,14 @@ export const SlicingModeList: React.FC<{ onChosen: () => void }> = ({ onChosen }
       {SLICING_MODES.map((option) => {
         const available = isSlicingModeAvailable(option);
         return (
-          <CustomTooltip
-            key={option}
-            content={option}
-            description={
-              available
-                ? `Mode de tranchage « ${option} » : le moteur le lance (algorithme ${ENGINE_ALGORITHM[option]}).`
-                : ENGINE_ALGORITHM[option]
-                  ? `Mode de tranchage « ${option} » : réservé au mode dev en 3 axes, donc inactif.`
-                  : `Mode de tranchage « ${option} » : pas encore implémenté dans le moteur, donc inactif.`
-            }
-          >
+          <CustomTooltip key={option} {...modeAvailability(option, available)}>
             <li
               className={clsx(styles.selectorItem, {
                 [styles.selectorItemActive]: mode === option,
                 [styles.selectorItemDisabled]: !available,
               })}
               aria-disabled={!available}
-              data-apex-soon={!ENGINE_ALGORITHM[option] || undefined}
+              data-apex-soon={unavailableMark(!ENGINE_ALGORITHM[option])}
               onClick={() => chooseMode(option)}
             >
               <span className={styles.modeLabel}>

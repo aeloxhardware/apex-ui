@@ -22,7 +22,7 @@ function disposeEngine(st: ViewportState) {
 }
 
 function removeExtrudeAndCameraListeners(st: ViewportState) {
-  const { canvas, commitExtrudeBody, contextMenuPointerObserver, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offAssistant, offCut, offHeatField, offRegions, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
+  const { canvas, commitExtrudeBody, disposePlateActions, gridZoomObserver, handleCustomView, handleKeyDown, handleSetView, offArrange, offAssistant, offCut, offHeatField, offRegions, offSliceZoom, offTetPreview, onCanvasWheel, onExtrudeDown, onExtrudeMove, onExtrudeSetDistance, onExtrudeToolEvent, onExtrudeUp, onFaceBrowseContext, onPanDown, onPanMove, onPanPerspective, onPanUp, onRequestTextures, onSelectionModeEvent, onSetModelUnit, onWindowPointerUpSafety, pointerObserver, scene, sketchPlaneAxisLines, sketchPlaneOrigin, sketchPlanePlates, zoomTowardCursorObserver } = st;
   canvas.removeEventListener('pointerdown', onExtrudeDown);
   canvas.removeEventListener('pointermove', onExtrudeMove);
   canvas.removeEventListener('pointerup', onExtrudeUp);
@@ -43,7 +43,6 @@ function removeExtrudeAndCameraListeners(st: ViewportState) {
   window.removeEventListener('pointerup', onWindowPointerUpSafety);
   window.removeEventListener('pointercancel', onWindowPointerUpSafety);
   scene.onPointerObservable.remove(pointerObserver);
-  scene.onPointerObservable.remove(contextMenuPointerObserver);
   window.removeEventListener('apex-set-model-unit', onSetModelUnit);
   scene.onBeforeRenderObservable.remove(gridZoomObserver);
   scene.onBeforeRenderObservable.remove(zoomTowardCursorObserver);

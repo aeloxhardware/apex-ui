@@ -220,6 +220,12 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
 .notice {
   margin: 8px 0 0;
   font-size: 11.5px;

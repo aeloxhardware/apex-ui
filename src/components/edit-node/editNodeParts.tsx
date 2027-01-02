@@ -51,62 +51,6 @@ export const tintRgb = (t: number) => CYAN.map((c, i) => Math.round(c + (ORANGE[
 export const SPIN_TURN_S = 1.1;
 export const SPIN_STOP_SPRING = { type: "spring", stiffness: 40, damping: 12 } as const;
 
-// Trois courbes empilées (trajectoires adjacentes) : repère visuel du nœud au repos.
-export const StackedCurvesIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" fill="none" className={styles.icon}>
-    <path
-      d="M3 8 Q8 3, 13 8 T21 8"
-      stroke="rgba(255,255,255,0.9)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    <path
-      d="M3 13 Q8 8, 13 13 T21 13"
-      stroke="rgba(255,159,28,0.95)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-    <path
-      d="M3 18 Q8 13, 13 18 T21 18"
-      stroke="rgba(255,159,28,0.95)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
-// Rognage activé : une seule courbe (la trajectoire) passant par-dessus des paliers plats
-// (les trajectoires rognées), en orange.
-export const TrimmingIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" fill="none" className={styles.icon}>
-    <path
-      d="M4 8.5 C5.5 11.5, 6.5 13, 8 13 C11 13, 12.5 7, 16 7 C19 7, 20.5 9, 21 11.5"
-      stroke="rgba(255,255,255,0.95)"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <g stroke="rgba(255,159,28,0.95)" strokeWidth="1.6" strokeLinecap="round">
-      <path d="M3 13 H4.5" />
-      <path d="M14.5 10 H18.5" />
-      <path d="M12 13 H19.5" />
-      <path d="M3 16 H21" />
-    </g>
-  </svg>
-);
-
-// Poignée glissée dans le nœud : la relâcher la supprime.
-export const DeleteIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" fill="none" className={styles.icon}>
-    <path
-      d="M7 7 L17 17 M17 7 L7 17"
-      stroke="rgba(255, 70, 70, 1)"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
 // Poignées (style éditeur de Bézier), distances depuis le centre du nœud, en px.
 const HANDLE_REST_PX = BUBBLE_R + 20;
 const HANDLE_MIN_PX = 1;

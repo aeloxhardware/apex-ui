@@ -8,6 +8,7 @@ import { usePanPerspective } from '@/components/usePanPerspective';
 import { useSaveShortcuts } from '@/components/useSaveShortcuts';
 import type { useViewCube } from '@/components/useViewCube';
 import { useUiSoundMuted } from '@/hooks/use-ui-sounds';
+import { useModelEdges } from '@/utils/modelEdgePrefs';
 import { isProjectDirty } from '@/utils/projectSave';
 import { exportReason } from '../exportReason';
 import type { ShellProps } from '../shellTypes';
@@ -16,22 +17,30 @@ import type { CommandContext, CommandDialog, FidelePage, PanelLayout } from './c
 import { useModelState } from './useModelState';
 
 const LEVEL_KEY = 'apex-settings-level';
+const AXES_LEVEL_KEY = 'apex-multi-axis-level';
 const LEVELS: readonly Level[] = ['simple', 'advanced', 'expert'];
 
-function readLevel(): Level {
-  const stored = localStorage.getItem(LEVEL_KEY);
+function readLevel(key: string): Level {
+  const stored = localStorage.getItem(key);
   return LEVELS.find((level) => level === stored) ?? 'simple';
 }
 
-/** Portée et niveau des réglages affichés à gauche ; le niveau est mémorisé sur ce poste. */
-function useSettingsView() {
-  const [scope, setScope] = useState<'global' | 'object'>('global');
-  const [level, setLevelState] = useState<Level>(readLevel);
+/** Niveau mémorisé sur ce poste. */
+function useStoredLevel(key: string) {
+  const [level, setLevelState] = useState<Level>(() => readLevel(key));
   const setLevel = (next: Level) => {
-    localStorage.setItem(LEVEL_KEY, next);
+    localStorage.setItem(key, next);
     setLevelState(next);
   };
-  return { scope, setScope, level, setLevel };
+  return [level, setLevel] as const;
+}
+
+/** Portée et niveaux des réglages affichés à gauche ; la catégorie Multi-axes a son propre niveau. */
+function useSettingsView() {
+  const [scope, setScope] = useState<'global' | 'object'>('global');
+  const [level, setLevel] = useStoredLevel(LEVEL_KEY);
+  const [axesLevel, setAxesLevel] = useStoredLevel(AXES_LEVEL_KEY);
+  return { scope, setScope, level, setLevel, axesLevel, setAxesLevel };
 }
 
 interface Parts {
@@ -69,6 +78,7 @@ export function useCommandContext(parts: Parts) {
     removeLastFilament: filaments.length > 1 ? () => updateAmsEntries((list) => list.slice(0, -1)) : null,
     dialogs: { open, show },
     models: useModelState(),
+    modelEdges: useModelEdges(),
   };
   return { context, dialog: newProject.dialog, refresh: () => setCanSave(isProjectDirty()) };
 }

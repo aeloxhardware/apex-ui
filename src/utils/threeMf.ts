@@ -59,7 +59,7 @@ function threeMfModelXml(parts: ThreeMfPart[]): string {
   const objects = parts.map((part, i) => objectXml(part, i + 1)).join('');
   const items = parts.map((_, i) => `<item objectid="${i + 1}"/>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Apex</metadata><resources>${objects}</resources><build>${items}</build></model>`;
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Apex Studio</metadata><resources>${objects}</resources><build>${items}</build></model>`;
 }
 
 /** Octets du .3mf (zip compressé). */

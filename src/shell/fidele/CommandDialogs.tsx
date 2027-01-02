@@ -1,6 +1,6 @@
 import React from 'react';
 import { useCommands } from './actions';
-import { settingOf, type Level } from './catalogue';
+import { MULTI_AXIS_PAGE, settingOf, type Level } from './catalogue';
 import { CloneDialog } from './CloneDialog';
 import type { CommandContext } from './commands';
 import { QuickAccess } from './QuickAccess';
@@ -14,7 +14,9 @@ const LEVELS: readonly Level[] = ['simple', 'advanced', 'expert'];
 function revealSetting({ settings, layout, shell: { nav } }: CommandContext, { id, page }: Extract<QuickEntry, { kind: 'setting' }>) {
   const needed = settingOf(id)?.level ?? 'simple';
   settings.setScope('global');
-  if (LEVELS.indexOf(needed) > LEVELS.indexOf(settings.level)) settings.setLevel(needed);
+  const multiAxis = page === MULTI_AXIS_PAGE;
+  const level = multiAxis ? settings.axesLevel : settings.level;
+  if (LEVELS.indexOf(needed) > LEVELS.indexOf(level)) (multiAxis ? settings.setAxesLevel : settings.setLevel)(needed);
   if (nav.current !== 'box' && nav.current !== 'layers') nav.goTo('box');
   layout.showSettings();
   showSetting({ id, page });

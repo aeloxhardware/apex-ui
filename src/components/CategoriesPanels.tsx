@@ -5,7 +5,6 @@ import { CustomTooltip } from './CustomTooltip';
 import { CategorySections, SettingsScope } from './CategorySections';
 import { FadeScroller } from './FadeScroller';
 import { menuEnterVariants, menuItemEnterVariants } from './categoryMenuMotion';
-import { InfillPatternList } from './InfillPatternList';
 import styles from './CategoriesSidebar.module.scss';
 import { PILL_TOP, ELEMENTS_FADE_MS } from '@/utils/spaceMorphGeometry';
 import { CATEGORIES, type CategoryItem } from './categoriesData';
@@ -15,50 +14,6 @@ import type { MorphPhase, PreviewSpace } from './categoriesPreviewState';
 import { SlicingLockOverlay } from './SlicingLockOverlay';
 
 type ScrollThumb = ReturnType<typeof useExternalScrollThumb>;
-
-/** Fenêtre des motifs de remplissage, à côté du menu. */
-const PatternPopup: React.FC<{ contentRef: React.RefObject<HTMLDivElement | null>; thumb: ScrollThumb; onClose: () => void }> = ({ contentRef, thumb, onClose }) => {
-  return (
-                <motion.div
-                  className={styles.patternPopup}
-                  // Le verre (.patternGlass) fait son propre fondu : un parent translucide désactiverait son flou.
-                  initial={{ scale: 0.95, x: -10 }}
-                  animate={{ scale: 1, x: 0 }}
-                  exit={{ scale: 0.95, x: -10 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <motion.div
-                    className={styles.patternGlass}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  />
-                  <motion.div
-                    ref={contentRef}
-                    className={styles.patternPopupContent}
-                    onScroll={thumb.handleScroll}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <InfillPatternList onChosen={onClose} />
-                  </motion.div>
-
-                  {thumb.hasScroll && (
-                    <div 
-                      className={clsx(styles.externalScrollThumb, { [styles.dragging]: thumb.isDragging })}
-                      onMouseDown={thumb.handleMouseDown}
-                      style={{
-                        height: `${thumb.thumbHeight}px`,
-                        top: `${thumb.thumbTop}px`
-                      }}
-                    />
-                  )}
-                </motion.div>
-  );
-};
 
 interface CategoryPillProps {
   modelTreeOverflow: number;
@@ -251,16 +206,11 @@ interface CategoryMenuProps {
   modelTreeOverflow: number;
   contentRef: React.RefObject<HTMLDivElement | null>;
   thumb: ScrollThumb;
-  patternContentRef: React.RefObject<HTMLDivElement | null>;
-  patternThumb: ScrollThumb;
-  isPatternPopupOpen: boolean;
-  setIsPatternPopupOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-/** Menu détaillé d'une catégorie (réglages du moteur) et sa fenêtre de motifs. */
+/** Menu détaillé d'une catégorie (réglages du moteur). */
 export const CategoryMenu: React.FC<CategoryMenuProps> = ({
   animateIn, activeCatData, previewActive, menuContainerRef, morphPhase, modelTreeOverflow, contentRef, thumb,
-  patternContentRef, patternThumb, isPatternPopupOpen, setIsPatternPopupOpen,
 }) => (
       <AnimatePresence>
         {activeCatData && !activeCatData.disabled && !previewActive && (
@@ -270,11 +220,12 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
                 estompe son contenu pendant ce temps). */}
             <motion.div
               ref={menuContainerRef}
+              data-apex-side-panel
               className={clsx(styles.fusionMenuContainer, {
                 [styles.morphing]: morphPhase !== null,
               })}
               // Le menu suit la pilule quand l'arborescence des modèles / la carte Filament la repoussent.
-              style={modelTreeOverflow > 0 ? { top: PILL_TOP + modelTreeOverflow + MENU_OFFSET_Y } : undefined}
+              style={modelTreeOverflow > 0 ? { top: PILL_TOP + modelTreeOverflow + MENU_OFFSET_Y } : {}}
               variants={menuEnterVariants}
               initial={animateIn && morphPhase === null ? 'hidden' : false}
               animate="shown"
@@ -286,7 +237,7 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
                 className={styles.fusionMenuContent}
                 onScroll={thumb.handleScroll}
               >
-                <CategorySections sections={activeCatData.sections} onOpenPatterns={() => setIsPatternPopupOpen((open) => !open)} />
+                <CategorySections sections={activeCatData.sections} />
               </div>
 
               {thumb.hasScroll && (
@@ -308,12 +259,6 @@ export const CategoryMenu: React.FC<CategoryMenuProps> = ({
               </motion.div>
             </motion.div>
 
-            {/* Pattern popup window next to the menu */}
-            <AnimatePresence>
-              {isPatternPopupOpen && (
-                <PatternPopup contentRef={patternContentRef} thumb={patternThumb} onClose={() => setIsPatternPopupOpen(false)} />
-              )}
-            </AnimatePresence>
           </>
         )}
       </AnimatePresence>

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp } from '@/lib/icons';
 
 const PREVIEW_HELP = {
   fold: 'Ne garde que la rangée de lecture.',
-  unfold: "Affiche l'ordre d'impression, les inclinaisons et les axes.",
+  unfold: 'Affiche la vitesse, les inclinaisons et les axes.',
 };
 
 interface FoldButtonProps {

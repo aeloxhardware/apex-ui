@@ -1,29 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { convexHull } from './convexHull';
-import { centerOfMass, facingOutward, splitConnected } from './meshSoup';
+import { centerOfMass, facingOutward, flipTriangles as flipped, splitConnected } from './meshSoup';
 import { bestUpDirection } from './orcaOrient';
-
-type P = [number, number, number];
-
-/** Pavé fermé, triangles tournés vers l'extérieur. */
-function box([x0, y0, z0]: P, [x1, y1, z1]: P): number[] {
-  const p = (i: number): P => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0];
-  const quads = [
-    [0, 2, 3, 1],
-    [4, 5, 7, 6],
-    [0, 1, 5, 4],
-    [2, 6, 7, 3],
-    [0, 4, 6, 2],
-    [1, 3, 7, 5],
-  ] as const;
-  return quads.flatMap(([a, b, c, d]) => [a, b, c, a, c, d].flatMap(p));
-}
-
-const flipped = (tris: number[]) => {
-  const out: number[] = [];
-  for (let i = 0; i < tris.length; i += 9) out.push(...tris.slice(i, i + 3), ...tris.slice(i + 6, i + 9), ...tris.slice(i + 3, i + 6));
-  return out;
-};
+import { boxTriangles as box } from './testMeshes';
 
 describe('maillages', () => {
   it('sépare deux pavés sans contact, garde entier un pavé seul', () => {

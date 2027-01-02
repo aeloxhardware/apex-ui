@@ -8,4 +8,4 @@ Les fichiers sont copiés tels quels (noms sans le suffixe `_dark`). À l'affich
 son orange ; la version « en couleur » remplace les deux couleurs (`orcaIcons.ts`), sans modifier les fichiers.
 
 Exception à la règle « jeu d'icônes maison » : demande de l'utilisateur du 2026-12-28, barre d'outils et touches du plateau d'« Apex
-Printbed ». Les icônes `plate_*` perdent aussi le fond gris de leurs boutons.
+Printbed », étendue le 2027-01-01 à toute l'interface (ADR 0024, fichiers de la version 2.5.5). Les icônes `plate_*` perdent aussi le fond gris de leurs boutons.

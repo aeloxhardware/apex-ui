@@ -2,10 +2,13 @@ import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { initUiScale } from "./utils/uiScalePrefs";
 import "./globals.css";
+import { DEV_MODE } from "./utils/devModePrefs";
 import { polyfillCountryFlagEmojis } from "country-flag-emoji-polyfill";
 import flagFontUrl from "country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2?url";
 
 initUiScale();
+// Repère demandé par l'utilisateur (ADR 0024) : en développement, les icônes qui ne viennent pas d'Orca sont en rose bonbon.
+document.documentElement.toggleAttribute("data-apex-mark-icons", DEV_MODE);
 // Windows n'affiche pas les drapeaux en émoji : police locale (pas de CDN, l'application est hors ligne).
 polyfillCountryFlagEmojis("Twemoji Country Flags", flagFontUrl);
 createRoot(document.getElementById("root")!).render(<App />);

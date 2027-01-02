@@ -10,7 +10,7 @@ dépôt `apex` exclut de toute release (moteur livré entièrement en C++).
 1. GitHub, dépôt `aeloxhardware/apex-ui`, onglet **Actions**, workflow **« macOS (testeurs) »**, bouton **Run workflow**.
    Champ `engine_ref` : la branche du dépôt `apex-engine` à embarquer (par défaut `mac-build`). Un push sur la branche
    `mac-build` de l'interface le lance aussi.
-2. Compter environ 20 à 40 minutes. À la fin, l'artefact **`Apex-Slicer-macOS-arm64`** (un `.zip` contenant le `.dmg`) est en bas
+2. Compter environ 20 à 40 minutes. À la fin, l'artefact **`Apex-Studio-macOS-arm64`** (un `.zip` contenant le `.dmg`) est en bas
    de la page de l'exécution. Il reste disponible 30 jours.
 3. L'envoyer au testeur.
 
@@ -21,12 +21,12 @@ l'appel du moteur depuis l'app signée. L'essai de démarrage de l'app (30 s) es
 ## Côté testeur
 
 - **Mac à puce Apple (M1 ou plus récent), macOS 13.3 ou plus récent.** Les Mac Intel ne sont pas pris en charge.
-- Ouvrir le `.dmg` et glisser **Apex Slicer** dans **Applications**.
+- Ouvrir le `.dmg` et glisser **Apex Studio** dans **Applications**.
 - L'app n'est pas signée par un développeur identifié : au premier lancement, macOS refuse de l'ouvrir. Pour lever ce blocage
   une fois, ouvrir le Terminal et taper :
 
   ```sh
-  xattr -cr "/Applications/Apex Slicer.app"
+  xattr -cr "/Applications/Apex Studio.app"
   ```
 
   Ensuite, l'app s'ouvre normalement (double-clic).

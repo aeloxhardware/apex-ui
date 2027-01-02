@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { Pencil, RotateCcw, User, X } from '@/lib/icons';
 import { AmsBackdrop } from './AmsBackdrop';
 import { AmsSpool } from './AmsSpool';
@@ -21,7 +21,7 @@ interface SheetProps {
   /** Couleur de la bobine dans l'AMS. */
   color: string;
   /** Bobine cliquée dans l'AMS (écran) : elle s'agrandit et vole jusqu'à la fiche, qui n'apparaît qu'ensuite. */
-  from?: DOMRect;
+  from?: DOMRect | undefined;
   /** Rectangle actuel de la bobine dans l'AMS, où elle retourne à la fermeture. */
   backRect?: () => DOMRect | null;
   /** Profil d'usine dont celui-ci est une copie (pour y revenir), s'il existe. */
@@ -32,10 +32,10 @@ interface SheetProps {
 }
 
 // Cascade des informations : chaque ligne (libellé + valeur) glisse vers la gauche en s'affichant, vers la droite en partant.
-const ROW_VARIANTS = {
+const ROW_VARIANTS: Variants = {
   hidden: (i: number) => ({ opacity: 0, x: 28, transition: { delay: i * 0.012, duration: 0.2, ease: 'easeIn' } }),
   shown: (i: number) => ({ opacity: 1, x: 0, transition: { delay: 0.05 + i * 0.012, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }),
-} as const;
+};
 
 const Row: React.FC<{ label: string; i: number; children: React.ReactNode }> = ({ label, i, children }) => (
   <>

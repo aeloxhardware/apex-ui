@@ -20,6 +20,9 @@ export interface GCodeMove {
   c: number;
   extruding: boolean;
   type: LineTypeId;
+  /** Mots A et B du fichier (degrés), machine XYZAB seulement : `b` et `c` y décrivent l'orientation de l'outil. */
+  wordA?: number;
+  wordB?: number;
 }
 
 export interface LineTypeStat {

@@ -1,19 +1,17 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ApexSlider } from './ApexSlider';
 import { EngineSettingsEditor } from './EngineSettingsEditor';
 import { HomeBackground } from './HomeBackground';
-import { ApexSelect } from './apex-ui';
+import { ApexSelect, ApexTabs, type ApexTab } from './apex-ui';
+import { OrcaIcon } from '@/lib/icons/orca/OrcaIcon';
 import { BACKGROUNDS, setBackground, useBackground } from '@/utils/backgroundPrefs';
 import { ThemeSetting } from './ThemeSetting';
 import { OrbitDialSettings } from './OrbitDialSettings';
 import { ProjectSettingsPanel } from './ProjectSettingsPanel';
 import { ProjectSaveSettings } from './ProjectSaveSettings';
-import {
-  isColorByDeferred,
-  setColorByDeferred,
-  subscribeColorByDeferred,
-} from '@/utils/gcodeColorByPrefs';
+import { UninstallPanel } from './UninstallPanel';
+import { isColorByDeferred, setColorByDeferred, subscribeColorByDeferred } from '@/utils/gcodeColorByPrefs';
 import { isEditJournalEnabled, setEditJournalEnabled, subscribeEditJournal } from '@/utils/editJournalPrefs';
 import {
   UI_SCALE_MAX,
@@ -48,7 +46,7 @@ const EDIT_JOURNAL_TOOLTIP = {
 
 const COLOR_BY_DEFER_TOOLTIP = {
   title: 'Coloration G-code différée',
-  desc: "Sur un très gros fichier, recalcule la coloration du tracé une image après le changement de mode plutôt que dans le même instant, pour ne jamais bloquer le clic. Sans effet visible sur un fichier de taille courante.",
+  desc: 'Sur un très gros fichier, recalcule la coloration du tracé une image après le changement de mode plutôt que dans le même instant, pour ne jamais bloquer le clic. Sans effet visible sur un fichier de taille courante.',
 };
 
 /** Échelle de l'interface, fond d'écran et Apex Neutral. */
@@ -59,93 +57,62 @@ const DisplaySection: React.FC = () => {
   const uiNeutral = isUiNeutral();
   const background = useBackground();
   return (
-  <section className={styles.section}>
-    <h3 className={styles.sectionTitle}>Affichage</h3>
-    <ThemeSetting />
-    <OrbitDialSettings />
-    <div className={styles.sliderRow}>
-      <ApexSlider
-        label="Échelle de l'interface"
-        value={uiScale}
-        onChange={setUiScale}
-        min={UI_SCALE_MIN}
-        max={UI_SCALE_MAX}
-        step={UI_SCALE_STEP}
-        defaultValue={1}
-        format={(v) => `${Math.round(v * 100)} %`}
-      />
-    </div>
-    <div
-      className={styles.sliderRow}
-      onMouseEnter={() => emitApex('apex-set-tooltip', BACKGROUND_TOOLTIP)}
-      onMouseLeave={() => emitApex('apex-reset-tooltip')}
-    >
-      <span className={styles.subtitle}>Fond d'écran</span>
-      <ApexSelect block value={background} options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.label }))} onChange={setBackground} ariaLabel="Fond d'écran" />
-    </div>
-    <label
-      className={styles.checkboxRow}
-      onMouseEnter={() => emitApex('apex-set-tooltip', UI_NEUTRAL_TOOLTIP)}
-      onMouseLeave={() => emitApex('apex-reset-tooltip')}
-    >
-      <input
-        type="checkbox"
-        className={styles.checkbox}
-        checked={uiNeutral}
-        onChange={(e) => setUiNeutral(e.target.checked)}
-      />
-      <span>Apex Neutral</span>
-    </label>
-  </section>
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>Affichage</h3>
+      <ThemeSetting />
+      <OrbitDialSettings />
+      <div className={styles.sliderRow}>
+        <ApexSlider
+          label="Échelle de l'interface"
+          value={uiScale}
+          onChange={setUiScale}
+          min={UI_SCALE_MIN}
+          max={UI_SCALE_MAX}
+          step={UI_SCALE_STEP}
+          defaultValue={1}
+          format={(v) => `${Math.round(v * 100)} %`}
+        />
+      </div>
+      <div
+        className={styles.sliderRow}
+        onMouseEnter={() => emitApex('apex-set-tooltip', BACKGROUND_TOOLTIP)}
+        onMouseLeave={() => emitApex('apex-reset-tooltip')}
+      >
+        <span className={styles.subtitle}>Fond d'écran</span>
+        <ApexSelect
+          block
+          value={background}
+          options={BACKGROUNDS.map((b) => ({ value: b.id, label: b.label }))}
+          onChange={setBackground}
+          ariaLabel="Fond d'écran"
+        />
+      </div>
+      <label
+        className={styles.checkboxRow}
+        onMouseEnter={() => emitApex('apex-set-tooltip', UI_NEUTRAL_TOOLTIP)}
+        onMouseLeave={() => emitApex('apex-reset-tooltip')}
+      >
+        <input type="checkbox" className={styles.checkbox} checked={uiNeutral} onChange={(e) => setUiNeutral(e.target.checked)} />
+        <span>Apex Neutral</span>
+      </label>
+    </section>
   );
 };
 
-/** Page de démarrage, avec pastille coulissante. */
+const START_TABS = START_PAGES.map(({ id, label }) => ({ id, label, desc: `Ouvrir Apex Studio sur ${label}.` }));
+
+/** Page de démarrage. */
 const StartPageSection: React.FC = () => {
   const startPage = useStartPage();
-  // Pastille coulissante du sélecteur de page de démarrage (même technique que ModelingSidebar).
-  const startBarRef = useRef<HTMLDivElement>(null);
-  const startButtonRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const [startIndicator, setStartIndicator] = useState<React.CSSProperties>({});
-  useLayoutEffect(() => {
-    const bar = startBarRef.current;
-    if (!bar) return;
-    const measure = () => {
-      const button = startButtonRefs.current.get(startPage);
-      if (!button) return;
-      // offsetLeft/offsetTop : relatifs à la barre (position: relative) et insensibles à
-      // l'animation d'entrée du panneau.
-      setStartIndicator({
-        width: button.offsetWidth, height: button.offsetHeight,
-        left: button.offsetLeft, top: button.offsetTop, opacity: 1,
-      });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(bar);
-    return () => observer.disconnect();
-  }, [startPage]);
   return (
-  <section className={styles.section}>
-    <h3 className={styles.sectionTitle}>Page de démarrage</h3>
-    <div ref={startBarRef} className={styles.segmented}>
-      <div className={styles.segmentIndicator} style={startIndicator} />
-      {START_PAGES.map(({ id, label }) => {
-        return (
-          <button
-            key={id}
-            type="button"
-            ref={(el) => { if (el) startButtonRefs.current.set(id, el); }}
-            className={clsx(styles.segmentButton, { [styles.active]: startPage === id })}
-            onClick={() => setStartPage(id)}
-          >
-            {label}
-          </button>
-        );
-      })}
-    </div>
-    <p className={styles.subtitle}>Espace sur lequel l'application s'ouvre ; pris en compte au prochain lancement.</p>
-  </section>
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>
+        <OrcaIcon file="tab_home_active" size={18} />
+        Page de démarrage
+      </h3>
+      <ApexTabs tabs={START_TABS} value={startPage} onChange={setStartPage} ariaLabel="Page de démarrage" />
+      <p className={styles.subtitle}>Espace sur lequel l'application s'ouvre ; pris en compte au prochain lancement.</p>
+    </section>
   );
 };
 
@@ -159,93 +126,110 @@ const PreviewSection: React.FC = () => {
   const [editJournal, setEditJournalState] = useState(isEditJournalEnabled);
   useEffect(() => subscribeEditJournal(setEditJournalState), []);
   return (
-  <section className={styles.section}>
-    <h3 className={styles.sectionTitle}>Prévisualisation G-code</h3>
-    <label
-      className={styles.checkboxRow}
-      onMouseEnter={() => emitApex('apex-set-tooltip', COLOR_BY_DEFER_TOOLTIP)}
-      onMouseLeave={() => emitApex('apex-reset-tooltip')}
-    >
-      <input
-        type="checkbox"
-        className={styles.checkbox}
-        checked={colorByDeferred}
-        onChange={(e) => setColorByDeferred(e.target.checked)}
-      />
-      <span>Différer la coloration du tracé sur les très gros fichiers</span>
-    </label>
-    <label
-      className={styles.checkboxRow}
-      onMouseEnter={() => emitApex('apex-set-tooltip', EDIT_JOURNAL_TOOLTIP)}
-      onMouseLeave={() => emitApex('apex-reset-tooltip')}
-    >
-      <input
-        type="checkbox"
-        className={styles.checkbox}
-        checked={editJournal}
-        onChange={(e) => setEditJournalEnabled(e.target.checked)}
-      />
-      <span>Enregistrer l'historique des modifications dans le G-code</span>
-    </label>
-  </section>
+    <section className={styles.section}>
+      <h3 className={styles.sectionTitle}>
+        <OrcaIcon file="tab_preview_active" size={18} />
+        Prévisualisation G-code
+      </h3>
+      <label
+        className={styles.checkboxRow}
+        onMouseEnter={() => emitApex('apex-set-tooltip', COLOR_BY_DEFER_TOOLTIP)}
+        onMouseLeave={() => emitApex('apex-reset-tooltip')}
+      >
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          checked={colorByDeferred}
+          onChange={(e) => setColorByDeferred(e.target.checked)}
+        />
+        <span>Différer la coloration du tracé sur les très gros fichiers</span>
+      </label>
+      <label
+        className={styles.checkboxRow}
+        onMouseEnter={() => emitApex('apex-set-tooltip', EDIT_JOURNAL_TOOLTIP)}
+        onMouseLeave={() => emitApex('apex-reset-tooltip')}
+      >
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          checked={editJournal}
+          onChange={(e) => setEditJournalEnabled(e.target.checked)}
+        />
+        <span>Enregistrer l'historique des modifications dans le G-code</span>
+      </label>
+    </section>
   );
 };
 
-/** Désinstallation : proposée seulement dans l'application installée (désinstalleur à côté de l'exe). */
-const UninstallSection: React.FC = () => {
-  const [canUninstall, setCanUninstall] = useState(false);
-  useEffect(() => {
-    void window.apexDesktop?.canUninstall?.().then(setCanUninstall).catch(() => setCanUninstall(false));
-  }, []);
-  return (
-    canUninstall ? (
-      <section className={styles.section}>
-        <h3 className={styles.sectionTitle}>Application</h3>
-        <button type="button" className={styles.dangerButton} onClick={() => void window.apexDesktop?.uninstall?.()}>
-          Désinstaller Apex Slicer…
-        </button>
-        <p className={styles.subtitle}>Demande confirmation, puis l'autorisation administrateur, et ferme l'application.</p>
-      </section>
-    ) : null
-  );
+const AlgorithmSection: React.FC = () => (
+  <section className={styles.section}>
+    <h3 className={styles.sectionTitle}>
+      <OrcaIcon file="process" size={18} />
+      Algorithme (avancé)
+    </h3>
+    <p className={clsx(styles.subtitle, styles.sectionNote)}>
+      Réglages du moteur de tranchage, envoyés à chaque tranchage. Survolez un réglage pour savoir à quoi il sert.
+    </p>
+    <EngineSettingsEditor />
+  </section>
+);
+
+type ParamsTab = 'display' | 'general' | 'preview' | 'algorithm';
+
+const PARAMS_TABS: readonly ApexTab<ParamsTab>[] = [
+  { id: 'display', label: 'Affichage', desc: "Thème, échelle de l'interface et fond d'écran." },
+  { id: 'general', label: 'Général', desc: 'Page de démarrage et Assistant.' },
+  { id: 'preview', label: 'Prévisualisation', desc: 'Réglages de la prévisualisation du G-code.' },
+  { id: 'algorithm', label: 'Algorithme', desc: 'Réglages avancés du moteur de tranchage.' },
+];
+
+const TAB_CONTENT: Record<ParamsTab, React.ReactNode> = {
+  display: <DisplaySection />,
+  general: (
+    <>
+      <StartPageSection />
+      <ProjectSaveSettings />
+      <AssistantSettings />
+    </>
+  ),
+  preview: <PreviewSection />,
+  algorithm: <AlgorithmSection />,
 };
 
 /**
  * Espace Paramètres : le Viewport3D est entièrement démonté (cf. Index.tsx), donc ce panneau
  * est tout ce qui s'affiche sous la barre d'onglets et la barre fichier/son.
  */
-export const ParamsPanel: React.FC = () => (
-  <>
-    <HomeBackground />
-    <div className={styles.container}>
-      <motion.div
-        className={styles.panel}
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 16 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <h2 className={styles.title}>Paramètres</h2>
-        <p className={styles.subtitle}>Réglages généraux de l'application.</p>
-
-
-        <DisplaySection />
-        <StartPageSection />
-        <PreviewSection />
-        <ProjectSaveSettings />
-        <AssistantSettings />
-
-        <section className={styles.section}>
-          <h3 className={styles.sectionTitle}>Algorithme (avancé)</h3>
-          <p className={clsx(styles.subtitle, styles.sectionNote)}>
-            Réglages du moteur de tranchage, envoyés à chaque tranchage. Survolez un réglage pour savoir à quoi il sert.
-          </p>
-          <EngineSettingsEditor />
-        </section>
-
-        <UninstallSection />
-      </motion.div>
-      <ProjectSettingsPanel />
-    </div>
-  </>
-);
+export const ParamsPanel: React.FC = () => {
+  const [tab, setTab] = useState<ParamsTab>('display');
+  return (
+    <>
+      <HomeBackground />
+      <div className={styles.container}>
+        <div className={styles.column}>
+          <motion.div
+            className={styles.panel}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className={styles.header}>
+              <div>
+                <h2 className={styles.title}>Paramètres</h2>
+                <p className={styles.subtitle}>Réglages généraux de l'application.</p>
+              </div>
+              <ApexTabs tabs={PARAMS_TABS} value={tab} onChange={setTab} ariaLabel="Rubriques des paramètres" />
+            </div>
+            {/* `key` : chaque onglet repart en haut. */}
+            <div key={tab} className={styles.body}>
+              {TAB_CONTENT[tab]}
+            </div>
+          </motion.div>
+          <UninstallPanel />
+        </div>
+        <ProjectSettingsPanel />
+      </div>
+    </>
+  );
+};

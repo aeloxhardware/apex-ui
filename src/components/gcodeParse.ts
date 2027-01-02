@@ -72,7 +72,12 @@ export function stateAt(moves: GCodeMove[], t: number) {
   const a = moves[i];
   const b = moves[Math.min(moves.length - 1, i + 1)];
   const f = Math.max(0, Math.min(1, t - i));
+  const words =
+    a.wordA === undefined
+      ? {}
+      : { wordA: a.wordA + ((b.wordA ?? a.wordA) - a.wordA) * f, wordB: (a.wordB ?? 0) + ((b.wordB ?? 0) - (a.wordB ?? 0)) * f };
   return {
+    ...words,
     x: a.x + (b.x - a.x) * f,
     y: a.y + (b.y - a.y) * f,
     z: a.z + (b.z - a.z) * f,

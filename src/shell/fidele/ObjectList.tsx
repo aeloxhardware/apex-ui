@@ -3,8 +3,9 @@ import clsx from 'clsx';
 import { ApexButton, ApexCheckbox, ApexTextField } from '@/components/apex-ui';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
 import { emitApex, onApex } from '@/events/apexEvents';
-import { LayoutGrid, SpaceModel } from '@/lib/icons';
-import { fnOf, stateNote } from './catalogue';
+import { Box, LayoutGrid } from '@/lib/icons';
+import { shownTooltip, SOON } from '@/utils/availability';
+import { fnOf } from './catalogue';
 import styles from './SettingsDock.module.scss';
 import { usePlates } from '@/utils/plates';
 import { useUnprintable } from './useModelState';
@@ -41,7 +42,7 @@ const ObjectRow: React.FC<{ name: string; selected: boolean; printable: boolean 
       onClick={(e) => emitApex('apex-select-model', { name, additive: e.ctrlKey })}
       {...bottomTip(name, 'Sélectionne l’objet ; avec Ctrl, l’ajoute à la sélection ou l’en retire.')}
     >
-      <SpaceModel size={16} aria-hidden />
+      <Box size={16} aria-hidden />
       <span>{name}</span>
     </ApexButton>
     <span className={styles.printable} {...bottomTip(printableFn.name, printableFn.help)}>
@@ -54,6 +55,14 @@ const ObjectRow: React.FC<{ name: string; selected: boolean; printable: boolean 
   </div>
 );
 
+const FOLLOW = 'Les objets suivent les réglages globaux.';
+/** Réglages propres à un objet : le moteur ne les prend pas encore. */
+const OWN_SETTINGS = {
+  unavailable: true,
+  finalTooltip: { title: 'Par objet', desc: FOLLOW },
+  unavailableTooltip: { title: 'Par objet', desc: `${FOLLOW} ${SOON}.` },
+};
+
 /** Réglages « Par objet » : liste des objets du plateau ; leurs réglages propres attendent le moteur. */
 export const ObjectList: React.FC<ReturnType<typeof usePlateObjects>> = ({ names, selected }) => {
   const plates = usePlates();
@@ -61,8 +70,7 @@ export const ObjectList: React.FC<ReturnType<typeof usePlateObjects>> = ({ names
   const [query, setQuery] = useState('');
   const wanted = query.trim().toLocaleLowerCase('fr');
   const shown = names.filter((name) => name.toLocaleLowerCase('fr').includes(wanted));
-  const note =
-    names.length === 0 ? 'Aucun objet sur le plateau.' : `Les objets suivent les réglages globaux. ${stateNote({ state: 'I' })}.`;
+  const note = names.length === 0 ? 'Aucun objet sur le plateau.' : shownTooltip(OWN_SETTINGS).desc;
   return (
     <>
       <div className={styles.line}>

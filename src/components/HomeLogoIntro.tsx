@@ -22,7 +22,7 @@ interface HomeLogoIntroProps {
 
 /** Gros logo seul au centre de l'écran, qui joue son animation puis se réduit jusqu'à son emplacement. */
 export const HomeLogoIntro: React.FC<HomeLogoIntroProps> = ({ slotRef, onFlightStart, onDone }) => {
-  // Pendant l'intro, les barres d'outils sont masquées (règle `html[data-home-intro]` dans index.css).
+  // Pendant l'intro, les barres d'outils sont masquées (règle `html[data-home-intro]` dans globals.css).
   useEffect(() => {
     document.documentElement.dataset.homeIntro = '';
     return () => {

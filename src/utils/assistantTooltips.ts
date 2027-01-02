@@ -11,7 +11,7 @@ export interface AssistantTip {
 
 export const ASSISTANT_CIRCLE_TIP: AssistantTip = {
   title: 'Assistant',
-  desc: "Assistant intelligent d'Apex, qui supporte la discussion vocale et tourne sans réseau directement sur votre ordinateur",
+  desc: "Assistant intelligent d'Apex Studio, qui supporte la discussion vocale et tourne sans réseau directement sur votre ordinateur",
 };
 
 // Fournis par l'utilisateur (2026-12-02) : ASSISTANT_NEW_CHAT_TIP.desc, contextTip().desc, ASSISTANT_MIC_PAUSE_TIP.desc.

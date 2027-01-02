@@ -10,7 +10,7 @@ export const METRICS = {
   dockWidth: 336,
   dockWidthNarrow: 310,
   helpRow: 28,
-  bandHeight: 184,
+  bandHeight: 210,
   bandFolded: 44,
   sheetWidth: 268,
   sheetGap: 10,

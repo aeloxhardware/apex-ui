@@ -1,6 +1,6 @@
-# Apex Slicer — Installateur — Contexte projet — FICHIER MODIFIABLE PAR L'IA
+# Apex Studio — Installateur — Contexte projet — FICHIER MODIFIABLE PAR L'IA
 
-Installateur graphique (Electron) du logiciel Apex Slicer. **Mini-application
+Installateur graphique (Electron) du logiciel Apex Studio. **Mini-application
 autonome**, séparée de l'UI du slicer : son propre `package.json`, ses
 propres dépendances, son propre build. Ce fichier centralise le contexte
 nécessaire pour reprendre le développement sans redemander les décisions
@@ -35,7 +35,7 @@ parcours.
 
 ## Objectif
 
-Donner à Apex Slicer un installateur au design entièrement maison, très
+Donner à Apex Studio un installateur au design entièrement maison, très
 travaillé visuellement et sonorement, plutôt qu'un installateur système
 générique (NSIS/Inno) :
 
@@ -128,7 +128,7 @@ savoir si le matériel Aelox restreint les plans disponibles.
 
 | Écran | Rôle | Particularités |
 |---|---|---|
-| `intro` | Logo animé + musique | Tracé SVG du logo en grand, puis bascule sur le petit ; texte "Aelox Hardware / Chargement" puis "Apex Slicer / Assistant d'installation". Dure 6,5 s (`SCREEN_INTRO_DURATION_MS`), indépendamment de la longueur du son. |
+| `intro` | Logo animé + musique | Tracé SVG du logo en grand, puis bascule sur le petit ; texte "Aelox Hardware / Chargement" puis "Apex Studio / Assistant d'installation". Dure 6,5 s (`SCREEN_INTRO_DURATION_MS`), indépendamment de la longueur du son. |
 | `mode` | Standard vs Rapide | **Rapide n'affiche aucun autre écran** : installe tout sauf le modèle de langage local, chemin et raccourcis par défaut. |
 | `path` | Dossier d'installation | `dialog.showOpenDialog` côté main. |
 | `aelox` | « Propriétaire d'une imprimante Aelox Hardware ? » | Répondre **Oui grise Eco et Basic**. Suivant **inactif tant qu'aucune réponse** (`data-requires`, limite #10). |
@@ -412,6 +412,12 @@ souris ne traverse pas). La fenêtre reste à opacité 0 jusqu'au premier verre 
   Packagé : `extraResources` → `resources/native/apex_backdrop.node`.
 - Windows 10 2004+ seulement ; les deux fenêtres (page + verre) sont exclues des captures d'écran.
 - Lancer l'app déclenche l'UAC (#3) : non essayé depuis la session de l'IA.
+
+### 18. Dossier d’installation inscriptible, paquet contrôlé (2027-01-01, ADR 0027 de l’interface)
+
+Défaut : `%LOCALAPPDATA%\Programs\Apex Studio`, calculé avant l’élévation (`electron/install-dir.cjs`) ; Program Files refusé :
+Apex ne pourrait pas s’y mettre à jour. `scripts/make-payload.cjs` exige `--first` ou `--previous` et refuse une application
+incapable de se mettre à jour. Publier `release/update/` en même temps que l’installateur (`docs/UPDATES.md`).
 
 ## Ce qui reste ouvert
 

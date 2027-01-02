@@ -115,7 +115,7 @@ const VIEW_INSETS: React.CSSProperties = {
 function useAnnounceSpace(activeTab: ActiveTab, isPreviewActive: boolean) {
   // Au changement d'onglet (rideau refermé) : bascule automatique de la perspective en translation.
   useEffect(() => { setModelingSpace(activeTab === 'settings'); }, [activeTab]);
-  // Espace courant, lu par le menu contextuel du viewport (cf. Viewport3D, SPACE_MENU_ITEMS).
+  // Espace courant, lu par le menu contextuel du viewport (cf. shell/contextMenu/dictionary.ts).
   useEffect(() => {
     const names: Partial<Record<ActiveTab, string>> = { home: 'home', settings: 'modeling', developer: 'dev' };
     const space = names[activeTab] ?? (isPreviewActive ? 'preview' : 'preparation');
@@ -178,7 +178,8 @@ const Index = () => {
     if (tab === 'params' || tab === 'home') {
       slice.setIsSliceModalOpen(false);
       slice.dismissWarning();
-      slice.setIsSlicingProgressOpen(false);
+      // Tranchage en cours : le panneau reste ouvert (masqué ici), avec son bouton d'interruption.
+      if (sliceController.getState().phase !== 'running') slice.setIsSlicingProgressOpen(false);
     }
   };
   const nav = useWorkspaceNav(activeTab, handleTabChange);

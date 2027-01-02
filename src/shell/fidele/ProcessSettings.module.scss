@@ -36,8 +36,10 @@
   cursor: default;
   outline: none;
 
-  &:hover {
-    color: #fff;
+  // Un titre, pas une touche : rien ne se colore au survol.
+  &.fold:hover:not(:disabled) {
+    background: none;
+    color: inherit;
   }
 
   &:focus-visible {
@@ -45,7 +47,14 @@
   }
 }
 
-// Survol : la ligne s'éclaire et s'avance (effet des réglages de l'interface précédente, gardé à la demande de l'utilisateur).
+.arrow {
+  transition: transform 0.2s;
+
+  [aria-expanded='false'] > & {
+    transform: rotate(-90deg);
+  }
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -54,19 +63,6 @@
   min-height: 27px;
   padding: 1px 0 1px 2px;
   border-radius: 8px;
-  transform: perspective(400px) translateZ(0);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: perspective(400px) translateZ(4px);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &:hover {
-      transform: none;
-    }
-  }
 }
 
 .label {

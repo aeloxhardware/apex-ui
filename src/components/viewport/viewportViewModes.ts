@@ -4,7 +4,8 @@ import * as BABYLON from 'babylonjs';
 import { centerOfMass } from '@/utils/meshSoup';
 import { getViewModes, modelOpacity, type ViewMode } from '@/utils/viewModes';
 import { setOverhangShading } from '../orcaModelMaterial';
-import { isPrintable } from './plateModels';
+import { isPrintable, liveModels, partsOf } from './plateModels';
+import { createMarker, overlayMaterial } from './viewportFacePick';
 import { worldTriangles } from './viewportMeshParts';
 import type { ViewportState } from './viewportState';
 import styles from './ModelLabels.module.scss';
@@ -12,12 +13,6 @@ import styles from './ModelLabels.module.scss';
 const WIRE_COLOR = new BABYLON.Color3(0.08, 0.1, 0.14);
 const MASS_COLOR = new BABYLON.Color3(0.96, 0.62, 0.04);
 const MASS_SIZE_MM = 4;
-
-const partsOf = (model: BABYLON.AbstractMesh) => [model, ...model.getChildMeshes(false)].filter((m) => m.getTotalVertices() > 0);
-
-function liveModels(st: ViewportState): BABYLON.AbstractMesh[] {
-  return Array.from(st.modelsRef.current).filter((m) => !m.isDisposed());
-}
 
 function applyOpacity(st: ViewportState, modes: ReadonlySet<ViewMode>) {
   const selection = st.selectedMeshesRef.current;
@@ -96,15 +91,7 @@ function massCenterOf(models: BABYLON.AbstractMesh[]): BABYLON.Vector3 | null {
 
 /** Centre de masse de la sélection, ou de tous les modèles : une bille vue à travers la matière. */
 function createMassMarker(st: ViewportState) {
-  const ball = BABYLON.MeshBuilder.CreateSphere('apexMassCenter', { diameter: MASS_SIZE_MM, segments: 16 }, st.scene);
-  ball.material = flatMaterial(st.scene, 'apexMassCenterMat', MASS_COLOR);
-  // À peine transparente : seuls les objets transparents sont dessinés après les modèles, dans l'ordre d'`alphaIndex`.
-  ball.material.alpha = 0.99;
-  ball.material.disableDepthWrite = true;
-  ball.material.depthFunction = BABYLON.Constants.ALWAYS;
-  ball.alphaIndex = 1000;
-  ball.isPickable = false;
-  ball.setEnabled(false);
+  const ball = createMarker(st.scene, 'apexMassCenter', MASS_SIZE_MM, overlayMaterial(st.scene, 'apexMassCenterMat', MASS_COLOR));
   let known = '';
   let center: BABYLON.Vector3 | null = null;
   let pending = false;

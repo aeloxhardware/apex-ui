@@ -5,7 +5,6 @@ import { CustomTooltip } from '@/components/CustomTooltip';
 import { useProjectDirty, useProjectPath } from '@/components/useProjectPath';
 import { MoreHorizontal } from '@/lib/icons';
 import { projectTitle } from '@/utils/projectTitle';
-import { useCommands } from '../fidele/actions';
 import { FnButton } from '../fidele/FnButton';
 import { Duo, Separator } from '../fidele/FnGroups';
 import { MENUS, offered, TAB_GROUPS } from '../fidele/TopBars';
@@ -17,15 +16,14 @@ const MENUS_TIP = { title: 'Menus', desc: 'Affiche ou cache les menus Fichier, �
 
 /** Rangée des menus, repliée : ouverte par le bouton « Menus ». */
 const MenuFlyout: React.FC = () => {
-  const { actions } = useCommands();
   const project = projectTitle(useProjectPath(), useProjectDirty());
   return (
-    <div className={styles.menus} data-apex-chrome-panel data-apex-tooltip="Menus d'Apex et nom du projet.">
+    <div className={styles.menus} data-apex-chrome-panel data-apex-tooltip="Menus d'Apex Studio et nom du projet.">
       {MENUS.map((id) => (
         <FnButton key={id} id={id} text icon={false} look="menu" unmarked />
       ))}
       <Separator />
-      <FnButton id="b.sons" icon={actions['b.sons']?.active ? 'r:sound' : 'r:mute'} className={styles.sound} />
+      <FnButton id="b.sons" iconSize={18} className={styles.sound} />
       <div className={styles.projectTitle} data-apex-tooltip={project.tooltip}>
         <bdi>{project.label}</bdi>
       </div>
@@ -41,7 +39,7 @@ const Tabs: React.FC = () => (
         {group
           .filter(([, space]) => offered(space))
           .map(([id]) => (
-            <FnButton key={id} id={id} text icon={false} look="tab" />
+            <FnButton key={id} id={id} text iconSize={20} look="tab" className={styles.tab} />
           ))}
       </React.Fragment>
     ))}
@@ -54,14 +52,14 @@ export const TopBar: React.FC<{ nav: WorkspaceNav }> = ({ nav }) => {
   const inPreview = nav.current === 'layers';
   return (
     <>
-      <div className={styles.topBar} data-apex-chrome-panel data-apex-tooltip="Menus, actions rapides et espaces de travail d'Apex.">
+      <div className={styles.topBar} data-apex-chrome-panel data-apex-tooltip="Menus, actions rapides et espaces de travail d'Apex Studio.">
         <FnButton id="o.accueil" iconSize={22} />
         <CustomTooltip content={MENUS_TIP.title} description={MENUS_TIP.desc} inline>
           <ApexButton className={styles.icon} aria-label={MENUS_TIP.title} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
             <MoreHorizontal size={20} aria-hidden />
           </ApexButton>
         </CustomTooltip>
-        <FnButton id="b.enreg" icon="save" iconSize={20} />
+        <FnButton id="b.enreg" iconSize={20} />
         <FnButton id="b.annuler" iconSize={20} />
         <FnButton id="b.retablir" iconSize={20} />
         {nav.current === 'box' && (

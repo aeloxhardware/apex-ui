@@ -19,15 +19,17 @@ export function useUnprintable(): readonly string[] {
 export function useModelState(): ModelState {
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [layingFace, setLayingFace] = useState(false);
+  const [instanced, setInstanced] = useState<readonly string[]>([]);
   const viewModes = useViewModes();
   useEffect(() => {
     const offs = [
       onApex('apex-mesh-selected', ({ name, names }) => setSelected(names ?? (name ? [name] : []))),
       onApex('apex-lay-face-mode', ({ active }) => setLayingFace(active)),
+      onApex('apex-instanced-models', ({ names }) => setInstanced(names)),
     ];
     return () => offs.forEach((off) => off());
   }, []);
   const autoPerspective = viewModes.has('autoPerspective');
   useEffect(() => (autoPerspective ? followAlignedViews() : undefined), [autoPerspective]);
-  return { selected, unprintable: useUnprintable(), layingFace, viewModes };
+  return { selected, unprintable: useUnprintable(), layingFace, instanced, viewModes };
 }

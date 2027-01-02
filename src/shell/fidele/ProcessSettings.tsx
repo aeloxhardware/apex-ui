@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import clsx from 'clsx';
-import { ApexButton, ApexCheckbox, ApexNumberField, ApexSelect } from '@/components/apex-ui';
+import { ApexButton, ApexCheckbox, ApexNumberField, ApexSelect, ApexSideMenu } from '@/components/apex-ui';
 import { CustomTooltip } from '@/components/CustomTooltip';
+import { INFILL_MENU } from '@/utils/infillSheets';
 import { InfillPatternList } from '@/components/InfillPatternList';
-import { ChevronDown, ChevronUp } from '@/lib/icons';
+import { ChevronDown, ChevronRight } from '@/lib/icons';
+import { unavailableMark } from '@/utils/availability';
 import {
   boundsOf,
   ENUM_DESCRIPTIONS,
@@ -15,9 +17,11 @@ import {
   useEngineSettings,
   type EngineSetting,
 } from '@/utils/engineSettings';
-import { activeCountText, pageAtLevel, settingOf, stateNote, type Level, type Setting, type SettingsPage } from './catalogue';
-import { soonMark } from './FnButton';
+import { activeCountText, helpOf, pageAtLevel, settingOf, type Level, type Setting, type SettingsPage } from './catalogue';
+import { FnIcon } from './FnIcon';
 import { groupKey, useFoldedGroups } from './foldedGroups';
+import { groupHelpOf } from './groupHelp';
+import { settingsIconOf } from './iconNames';
 import styles from './ProcessSettings.module.scss';
 import { useSettingsTarget } from './settingsTarget';
 
@@ -46,11 +50,7 @@ const EngineNumber: React.FC<{ setting: EngineSetting; label: string }> = ({ set
   );
 };
 
-const EngineControl: React.FC<{ setting: EngineSetting; label: string; onOpenPatterns: () => void }> = ({
-  setting,
-  label,
-  onOpenPatterns,
-}) => {
+const EngineControl: React.FC<{ setting: EngineSetting; label: string }> = ({ setting, label }) => {
   const value = getEngineSettingValue(setting);
   if (setting.type === 'boolean') {
     return (
@@ -60,11 +60,16 @@ const EngineControl: React.FC<{ setting: EngineSetting; label: string; onOpenPat
     );
   }
   if (setting.path === PATTERN_PATH) {
-    return (
-      <ApexButton size="sm" variant="field" className={styles.choice} onClick={onOpenPatterns} aria-label={label}>
+    const button = (
+      <ApexButton size="sm" variant="field" className={styles.choice} aria-label={label}>
         <span>{enumLabel(value)}</span>
-        <ChevronDown size={11} aria-hidden />
+        <ChevronRight size={11} aria-hidden />
       </ApexButton>
+    );
+    return (
+      <ApexSideMenu title={label} {...INFILL_MENU} trigger={button} wide>
+        {(close) => <InfillPatternList onChosen={close} />}
+      </ApexSideMenu>
     );
   }
   if (setting.enum) {
@@ -102,30 +107,24 @@ function useFoundRow(id: string) {
   return { row, found };
 }
 
-const SettingRow: React.FC<{ id: string; onOpenPatterns: () => void }> = ({ id, onOpenPatterns }) => {
+const rowClass = (setting: Setting, acting: boolean, found: boolean) =>
+  clsx(styles.row, acting ? styles.acting : styles.waiting, setting.kind === 'block' && styles.block, found && styles.found);
+
+const SettingRow: React.FC<{ id: string }> = ({ id }) => {
   const { row, found } = useFoundRow(id);
   const setting = settingOf(id);
   if (!setting) return null;
   const engine = setting.engine ? getEngineSetting(setting.engine) : undefined;
-  const help = engine ? tooltipOf(engine).desc : [setting.help, stateNote(setting)].filter(Boolean).join(' · ');
+  const help = engine ? tooltipOf(engine).desc : helpOf(setting);
   return (
     <CustomTooltip content={setting.name} description={help}>
       <div
         ref={row}
-        data-apex-soon={soonMark(setting, !engine)}
-        className={clsx(
-          styles.row,
-          engine ? styles.acting : styles.waiting,
-          setting.kind === 'block' && styles.block,
-          found && styles.found,
-        )}
+        data-apex-soon={unavailableMark(!engine && setting.unavailable)}
+        className={rowClass(setting, engine !== undefined, found)}
       >
         <span className={styles.label}>{setting.name}</span>
-        {engine ? (
-          <EngineControl setting={engine} label={setting.name} onOpenPatterns={onOpenPatterns} />
-        ) : (
-          <InertValue setting={setting} />
-        )}
+        {engine ? <EngineControl setting={engine} label={setting.name} /> : <InertValue setting={setting} />}
         {setting.kind === 'number' && <span className={styles.unit}>{setting.unit ?? ''}</span>}
       </div>
     </CustomTooltip>
@@ -134,24 +133,22 @@ const SettingRow: React.FC<{ id: string; onOpenPatterns: () => void }> = ({ id, 
 
 interface GroupProps {
   title: string;
+  /** À quoi sert la catégorie (bas de l'écran). */
+  help: string;
   folded: boolean;
   onToggle: () => void;
   children: React.ReactNode;
 }
 
-/** Catégorie repliable : flèche vers le bas, réglages visibles ; vers le haut, réglages cachés. */
-const Group: React.FC<GroupProps> = ({ title, folded, onToggle, children }) => {
-  const Arrow = folded ? ChevronUp : ChevronDown;
+/** Catégorie repliable : flèche vers le bas, réglages visibles ; vers la droite, réglages cachés. */
+const Group: React.FC<GroupProps> = ({ title, help, folded, onToggle, children }) => {
   return (
     <section>
       <h4 className={styles.group}>
-        <CustomTooltip
-          content={title}
-          description={folded ? 'Afficher les réglages de la catégorie' : 'Cacher les réglages de la catégorie'}
-          inline
-        >
+        <CustomTooltip content={title} description={help} bubble={folded ? 'Développer la catégorie' : 'Réduire la catégorie'} inline>
           <ApexButton size="sm" className={styles.fold} aria-expanded={!folded} onClick={onToggle}>
-            <Arrow size={12} aria-hidden />
+            <ChevronDown className={styles.arrow} size={12} aria-hidden />
+            <FnIcon name={settingsIconOf(title)} size={18} />
             {title}
           </ApexButton>
         </CustomTooltip>
@@ -165,17 +162,14 @@ const Group: React.FC<GroupProps> = ({ title, folded, onToggle, children }) => {
 export const ProcessSettings: React.FC<{ page: SettingsPage; level: Level; children?: React.ReactNode }> = ({ page, level, children }) => {
   useEngineSettings();
   const { isFolded, toggle } = useFoldedGroups();
-  const [patternsOpen, setPatternsOpen] = useState(false);
   const target = useSettingsTarget();
-  // Le réglage trouvé peut être dans une catégorie repliée, ou caché par la liste des motifs.
+  // Le réglage trouvé peut être dans une catégorie repliée.
   useEffect(() => {
     const group = target && page.groups.find((g) => g.settings.includes(target.id));
     if (!group) return;
-    setPatternsOpen(false);
     if (isFolded(groupKey(page.title, group.title))) toggle(groupKey(page.title, group.title));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ne déplie qu'au moment où un réglage est trouvé
   }, [target, page]);
-  if (patternsOpen) return <InfillPatternList onChosen={() => setPatternsOpen(false)} />;
   return (
     <>
       {children}
@@ -183,11 +177,12 @@ export const ProcessSettings: React.FC<{ page: SettingsPage; level: Level; child
         <Group
           key={group.title}
           title={group.title}
+          help={groupHelpOf(page.title, group.title)}
           folded={isFolded(groupKey(page.title, group.title))}
           onToggle={() => toggle(groupKey(page.title, group.title))}
         >
           {group.settings.map((id) => (
-            <SettingRow key={id} id={id} onOpenPatterns={() => setPatternsOpen(true)} />
+            <SettingRow key={id} id={id} />
           ))}
         </Group>
       ))}

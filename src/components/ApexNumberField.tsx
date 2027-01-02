@@ -100,11 +100,11 @@ export const ApexNumberField: React.FC<ApexNumberFieldProps> = ({
       <div className={styles.steppers}>
         <button type="button" tabIndex={-1} className={styles.stepper} aria-label="Augmenter" disabled={atMax}
           onPointerDown={(e) => { e.preventDefault(); startRepeat(1); }} onPointerUp={stopRepeat} onPointerLeave={stopRepeat} onPointerCancel={stopRepeat}>
-          <ChevronUp size={12} strokeWidth={3} />
+          <ChevronUp size={12} />
         </button>
         <button type="button" tabIndex={-1} className={styles.stepper} aria-label="Diminuer" disabled={atMin}
           onPointerDown={(e) => { e.preventDefault(); startRepeat(-1); }} onPointerUp={stopRepeat} onPointerLeave={stopRepeat} onPointerCancel={stopRepeat}>
-          <ChevronDown size={12} strokeWidth={3} />
+          <ChevronDown size={12} />
         </button>
       </div>
     </div>

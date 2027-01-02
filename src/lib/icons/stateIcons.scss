@@ -1,0 +1,134 @@
+// Mouvement des icônes à états : 0,2 s, et rien du tout si le système demande moins d'animations.
+.apex-state {
+  overflow: visible;
+
+  [data-p] {
+    transform-origin: 16px 16px;
+    transition:
+      transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1),
+      opacity 0.16s;
+  }
+}
+
+// `$shown` : les pièces visibles dans chaque état ; les autres s'effacent.
+@mixin states($icon, $shown) {
+  @each $state, $hidden in $shown {
+    .apex-state[data-icon='#{$icon}'][data-e='#{$state}'] {
+      @each $part in $hidden {
+        [data-p='#{$part}'] {
+          opacity: 0;
+          transform: scale(0.85);
+        }
+      }
+    }
+  }
+}
+
+// Par état, les pièces cachées.
+@include states('enregistrer', (0: 'change'));
+@include states('lecture', (0: 'pause', 1: 'lire'));
+@include states('son', (0: 'muet', 1: 'ondes'));
+@include states('imprimable', (0: 'non', 1: 'oui'));
+@include states('oeil', (0: 'ferme', 1: 'ouvert'));
+@include states('temps', (0: 'nuit', 1: 'jour'));
+@include states('micro', (1: 'niveau'));
+// 0 à découper, 1 en cours, 2 découpé, 3 échec.
+@include states('decouper', (0: ('couches', 'ok', 'non'), 1: ('ok', 'non'), 2: ('lame', 'non'), 3: ('lame', 'ok')));
+
+.apex-state[data-icon='decouper'][data-e='1'] {
+  [data-p='lame'] {
+    animation: apex-blade 0.9s ease-in-out infinite alternate;
+  }
+
+  [data-p='couches'] {
+    animation: apex-layers 0.9s ease-in-out infinite alternate;
+  }
+}
+
+.apex-state[data-icon='viser'][data-e='1'] [data-p='mire'] {
+  animation: apex-aim 0.8s ease-in-out infinite alternate;
+}
+
+.apex-state[data-icon='orbite'][data-e='1'] [data-p='tour'] {
+  animation: apex-orbit 4s linear infinite;
+}
+
+.apex-state[data-icon='micro'][data-e='0'] [data-p='niveau'] {
+  animation: apex-voice 0.9s ease-in-out infinite alternate;
+}
+
+// Réponses au clic et au survol du bouton qui porte l'icône.
+button:active:not([aria-disabled='true']) .apex-state {
+  &[data-icon='annuler'] [data-p='fleche'] {
+    transform: translateX(-2px);
+  }
+
+  &[data-icon='retablir'] [data-p='fleche'] {
+    transform: translateX(2px);
+  }
+
+  &[data-icon='ajuster-vue'] [data-p='coins'] {
+    transform: scale(0.82);
+  }
+}
+
+// La coche apparaît au clic et reste une seconde.
+.apex-state[data-icon='copier'] {
+  [data-p='ok'] {
+    opacity: 0;
+    transition: opacity 0.2s 1s;
+  }
+}
+
+button:active:not([aria-disabled='true']) .apex-state[data-icon='copier'] {
+  [data-p='ok'] {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+}
+
+button:hover:not([aria-disabled='true'], :disabled) .apex-state[data-icon='corbeille'] [data-p='couvercle'] {
+  transform: translateY(-1px) rotate(12deg);
+  transform-origin: 28.5px 8.5px;
+}
+
+@keyframes apex-blade {
+  to {
+    transform: translateY(12px);
+  }
+}
+
+@keyframes apex-layers {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes apex-aim {
+  to {
+    transform: scale(0.8);
+  }
+}
+
+@keyframes apex-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes apex-voice {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-state [data-p] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

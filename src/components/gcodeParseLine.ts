@@ -237,6 +237,8 @@ function handleXyzab(s: ParseState, k: XyzabKinematics) {
   k.b = axis(s, k.b, w.B, 1);
   const tip = xyzabTip(k);
   push(s, tip.x, tip.y, tip.z, tip.tilt, extrusionDelta(s), tip.azimuth);
+  const move = s.moves[s.moves.length - 1];
+  if (move) Object.assign(move, { wordA: k.a, wordB: k.b });
 }
 
 /** G2 / G3 : arc, découpé en segments. */

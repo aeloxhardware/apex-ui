@@ -1,14 +1,12 @@
 import React from 'react';
 import { RibbonIcon } from '@/lib/icons/ribbonIcons';
 import { RIBBON_ART, type RibbonIconName } from '@/lib/icons/ribbonArt';
-import { orcaIconSrc } from '@/lib/icons/orca/orcaIcons';
 import { rimOf } from '@/components/viewport/plateGeometry';
 import type { FlatPlateLook, PlateArc, PlateKey } from '@/utils/plateLook';
 import type { Actions } from '../fidele/actions';
 import { fnOf, zoneOf } from '../fidele/catalogue';
 import { METRICS } from '../fidele/metrics';
-import { plateKey } from '../fidele/plateKeys';
-import { OrcaKeyArt } from './OrcaKeyArt';
+import { plateKey, withOrcaArt } from '../fidele/plateKeys';
 import type { WorkspaceTab } from '../shellTypes';
 
 /** Rangs de touches (mm) : larges, pour être touchées au doigt ; le second rang s'écarte du premier. */
@@ -17,15 +15,11 @@ const OUTER = { offset: 30, depth: 22 };
 
 const isRibbon = (name: string): name is RibbonIconName => name in RIBBON_ART;
 
-/** Dessin d'Orca quand la commande en a un (les mêmes repères que la barre d'outils). */
-const withOrcaArt = (key: PlateKey): PlateKey =>
-  orcaIconSrc(key.id, false) ? { ...key, art: React.createElement(OrcaKeyArt, { id: key.id }) } : key;
-
 /** Touche d'un outil : son dessin (Orca, sinon Apex) et son état allumé. */
 function toolKey(id: string, actions: Actions): PlateKey {
   const ribbon = fnOf(id).icon?.replace(/^r:/, '') ?? '';
   const art = fnOf(id).icon?.startsWith('r:') && isRibbon(ribbon) ? React.createElement(RibbonIcon, { name: ribbon, size: 24 }) : null;
-  return withOrcaArt({ ...plateKey(id, actions), art, active: actions[id]?.active });
+  return withOrcaArt({ ...plateKey(id, actions), art, active: actions[id]?.active }, actions[id]?.active);
 }
 
 const arc = (side: PlateArc['side'], band: typeof INNER, zones: readonly string[], actions: Actions): PlateArc => ({
@@ -49,7 +43,6 @@ export function printbedPlate(look: FlatPlateLook, tab: WorkspaceTab, actions: A
   const rim = rimOf(OUTER.offset + OUTER.depth);
   return {
     ...look,
-    front: look.front.map(withOrcaArt),
     side: [],
     arcs: preview ? [plate] : [plate, ...tools],
     margins: {

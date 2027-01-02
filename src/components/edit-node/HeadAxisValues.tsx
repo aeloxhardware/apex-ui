@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { stateAt, type GCodeMove, type ParsedGCode } from '@/components/gcodeParse';
 import { onApex } from '@/events/apexEvents';
+import { axisRows, PRINTER_RANGES } from '@/utils/axisRows';
 import { bottomTip } from './bottomTooltip';
 import styles from './EditionPanel.module.scss';
 
@@ -44,29 +45,16 @@ export const HeadAxisValues: React.FC = () => {
 
   const { source, t } = lastHead;
   const head = source ? stateAt(source.moves, t) : null;
-  const fields: readonly (readonly [string, number | undefined, number, string, string])[] = source?.polar
-    ? [
-      ['R', head?.x, 3, 'mm', 'Rayon de la buse au point de trajectoire où se trouve la tête.'],
-      ['C', head?.y, 2, '°', 'Angle du plateau au point où se trouve la tête.'],
-      ['Z', head?.z, 3, 'mm', 'Hauteur au point où se trouve la tête.'],
-      ['B', head?.b, 2, '°', 'Inclinaison de la tête au point où se trouve la tête.'],
-    ]
-    : [
-      ['X', head?.x, 3, 'mm', 'Position X de la buse au point où se trouve la tête.'],
-      ['Y', head?.y, 3, 'mm', 'Position Y de la buse au point où se trouve la tête.'],
-      ['Z', head?.z, 3, 'mm', 'Hauteur au point où se trouve la tête.'],
-      ['B', head?.b, 2, '°', 'Inclinaison de la tête au point où se trouve la tête.'],
-      ['C', head?.c, 2, '°', 'Azimut de l’outil au point où se trouve la tête.'],
-    ];
+  // Mêmes lignes que la bande de la Prévisualisation ; sans fichier, les noms restent avec un tiret.
+  const empty = { x: 0, y: 0, z: 0, b: 0, c: 0, wordA: 0, wordB: 0 };
+  const rows = axisRows(source?.polar === true, head ?? empty, PRINTER_RANGES);
 
   return (
     <div className={styles.delta}>
-      {fields.map(([name, v, digits, unit, tip]) => (
+      {rows.map(({ name, value, digits, unit, tip }) => (
         <div key={name} className={styles.field} {...bottomTip(`${name} de la tête`, tip)}>
           <span className={styles.fieldName}>{name}</span>
-          <span className={styles.fieldValue}>
-            {v === undefined ? '—' : `${v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`}
-          </span>
+          <span className={styles.fieldValue}>{head ? `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(digits)}` : '—'}</span>
           <span className={styles.unit}>{unit}</span>
         </div>
       ))}

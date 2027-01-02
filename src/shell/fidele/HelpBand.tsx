@@ -6,7 +6,7 @@ import styles from './Floating.module.scss';
 export const HelpBand: React.FC = () => {
   const { title, desc } = useHelp();
   return (
-    <div className={styles.help} data-apex-chrome-panel role="status" title={desc}>
+    <div className={styles.help} data-apex-chrome-panel data-apex-help-band role="status" title={desc}>
       {title && <b>{title}</b>}
       <span>{desc}</span>
     </div>

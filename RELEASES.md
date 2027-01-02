@@ -2,9 +2,627 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.6.1.1.0.662`**
+**Version actuelle : `alpha-0.2.4.7.5.0.1.756`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.7.5.0.1.756 — 2027-01-02
+
+- Huit erreurs de types et un test en échec (gizmo de rotation) corrigés ; commit de tout le travail en attente de l’interface depuis la version 662. Aucun effet visible, contrat 34.
+
+Demande : « Très bien. » (corriger le test et les types, puis commiter et pousser l’interface).
+
+**Niveau monté : Correctif** (alpha-0.2.4.7.5.0.0.755 → alpha-0.2.4.7.5.0.1.756) : erreurs qui faisaient échouer les contrôles (Builds +1). **Pas plus haut** : rien d’ajouté.
+
+## alpha-0.2.4.7.5.0.0.754 — 2027-01-02
+
+- Menu du clic droit de la vue 3D refait avec les commandes d’Orca Slicer, sous quatre formes au choix : Cascade, Deux volets (par défaut à la souris), Roue (par défaut au doigt et dans le thème Plateau), Recherche. Le choix se fait dans le menu, « Apparence du menu ».
+- Au doigt : un appui long ouvre la Roue, le doigt glisse autour et se lève sur la commande voulue.
+- Modèles pratiques : toujours en bibliothèque d’images, chacun avec un titre, masquable dans « Apparence du menu ».
+- Commandes nouvelles : centrer, poser sur la plaque, symétrie X/Y/Z, aligner, distribuer ; annulables.
+- Un seul dictionnaire pour les quatre menus (ADR 0029), avec sa règle dans `CLAUDE.md` et un test qui refuse un oubli.
+- Retiré avec l’ancien menu : le curseur « Niveau de flou sous le plateau », sans effet dans les thèmes proposés.
+
+La version 753 (contrat 34 du moteur) est décrite dans `apex/VERSIONS.md`.
+
+Demande : « Ajouter aux menus […] "Apparence du menu" et laisser choisir entre 1,2,3 et 5 […] un dictionnaire commun qui est chargé par tous ».
+
+**Niveau monté : Mineur** (fonction nouvelle : menu contextuel complet et ses commandes ; Add-ins et Correctif à 0, Builds +1). **Pas plus haut** : une seule partie de l’interface change, aucun format ni contrat du moteur.
+
+## alpha-0.2.4.7.4.9.0.752 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : banc de capture corrigé pour ne plus ouvrir de fenêtre d’erreur ; aucun changement de l’application.
+
+Demande : « peut-on arrêter de spammer ça? ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.9.0.751 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : onzième essai 1080p25 (scène AMS allongée de 2,40 s avec une deuxième bobine, fin immobile de l’animation de texte raccourcie d’autant) ; aucun changement de l’application.
+
+Demande : « Étendre la scène sur l’AMS et manger sur apex slam ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.9.0.750 — 2027-01-02
+
+- Analyse et essais de l’outil d’édition du G-code par nœuds (noyau mesuré sur deux fichiers, geste souris dans l’application) ; correctifs proposés, aucun code changé.
+
+Demande : « analyser l’outil, tester son fonctionnement et déduire des correctifs ».
+
+**Niveau monté : Builds** (analyse seule). **Pas plus haut** : rien corrigé ni ajouté.
+
+## alpha-0.2.4.7.4.9.0.749 — 2027-01-02
+
+- Transitions discrètes (environ un quart de seconde) : le panneau de gauche glisse pour se rétracter et revenir, le panneau de droite s’élargit en douceur, le contenu d’un onglet apparaît en fondu, le repère de vue et ses outils suivent. Coupées si le système demande moins d’animations. Maquette du panneau Édition animée de même.
+
+Demande : « Avec de petites animations discrètes s’il te plaît, pour que ça reste fluide à l’œil ».
+
+**Niveau monté : Add-ins** (petites animations ajoutées ; Correctif à 0, Builds +1). **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.7.4.8.0.748 — 2027-01-02
+
+- Apex Studio lancé en mode développement ; aucun changement de l’application.
+
+Demande : « lancer Apex ».
+
+**Niveau monté : Builds** (application lancée et vérifiée, aucun code changé). **Pas plus haut** : rien corrigé ni ajouté.
+
+## alpha-0.2.4.7.4.8.0.747 — 2027-01-02
+
+- Prévisualisation, onglet Édition : le panneau de réglages de tranchage se rétracte (il revient en quittant l’onglet) et le panneau Édition s’élargit à 620 px, en deux colonnes. Maquette d’une refonte compacte du panneau, hors du dépôt, en attente de l’avis de l’utilisateur.
+
+Demande : « En mode Édition, rétracter le panneau de réglages de tranchage et étendre le panneau Édition […] proposer une refonte […] type Orca, qui prendrait moins de place ».
+
+**Niveau monté : Add-ins** (comportement de mise en page ajouté ; Correctif à 0, Builds +1). **Pas plus haut** : aucune fonction d’édition nouvelle, la refonte n’est que proposée.
+
+## alpha-0.2.4.7.4.7.0.746 — 2027-01-02
+
+- Prévisualisation : le curseur de vitesse de lecture n’est plus aimanté aux préréglages (0,01×, 1×, 4×…) ; il prend toute valeur, les boutons de préréglage restent.
+
+Demande : « Désactiver le magnétisme aux points clés du curseur ».
+
+**Niveau monté : Add-ins** (comportement d’une commande changé à la demande ; Correctif à 0, Builds +1). **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.7.4.6.1.745 — 2027-01-02
+
+- Carte de conversion 3 axes → polaire de nouveau affichée pour les G-codes écrits par Apex (Aeolis, Ardor), en pied du panneau de Prévisualisation, à sa largeur. Les deux convertisseurs ne recopient plus la cinématique « cartesian » de la source : le fichier converti restait vu comme 3 axes et l’Édition restait bloquée. Fichiers Apex à 5 axes : pas de conversion (l’orientation serait perdue), message propre dans l’Édition.
+
+Demande : « réafficher la boîte de conversion du G-code […] corriger ça avec les G-code générés par Aeolis et Ardor […] un peu plus propre que ça ».
+
+**Niveau monté : Correctif** (carte disparue et édition bloquée : des bogues ; Builds +1). **Pas plus haut** : aucune commande ni fonction nouvelle.
+
+## alpha-0.2.4.7.4.6.0.744 — 2027-01-02
+
+- Menus du clic droit repris d’Orca Slicer 2.5.5 : cinq maquettes cliquables (cascade, deux volets, roue, barre, recherche), hors du dépôt, en attente du choix de l’utilisateur ; aucun changement de l’application.
+
+Demande : « Peut-on faire en sorte que les clics droits entraînent les mêmes menus que ceux d’Orca Slicer ? Proposer 5 designs bien différents de menus puis je choisis ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel, le menu sera fait après le choix.
+
+## alpha-0.2.4.7.4.6.0.743 — 2027-01-02
+
+- Prévisualisation, bande du bas : la frise « Ordre d’impression » (second curseur) est supprimée ; le curseur de lecture prend toute la largeur ; dessous, colonnes Lecture (boutons, point, vitesse), Inclinaisons et Axes.
+
+Demande : « Supprimer le deuxième curseur pas entouré en bleu, un suffit, et réorganiser l’interface ».
+
+**Niveau monté : Add-ins** (réorganisation de commandes existantes ; Correctif à 0, Builds +1). **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.7.4.5.0.742 — 2027-01-02
+
+- Prévisualisation, vitesse de lecture : curseur, zone numérique à flèches et boutons de préréglage (à la place de la liste déroulante), sur leur propre rangée ; à leur place dans la rangée quand la bande est repliée.
+- Axes (bande du bas et panneau de droite) : X et Y comptés depuis le bord du plateau (0 à 220), Z de 0 à 140 ; pour un fichier XYZAB, axes A et B du fichier ramenés dans 0–360° avec leur barre et curseur (à la place de B/C, inclinaison et azimut de l’outil). Mots A et B conservés au retour du worker d’analyse.
+
+Demande : « Remettre un curseur et une zone numérique avec flèches en plus des boutons […] mettre des curseurs sur les axes A et B. Mettre la portée des axes de 0 à leur valeur maximale et non de x à -x. »
+
+**Niveau monté : Add-ins** (de nouvelles commandes et deux barres d’axes ; Correctif à 0, Builds +1). **Pas plus haut** : aucune fonction nouvelle, la vitesse et les axes existaient déjà.
+
+## alpha-0.2.4.7.4.4.3.741 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : dixième essai 1080p25 (scène d’impression du Benchy retirée) ; aucun changement de l’application.
+
+Demande : « Supprimer la scène d’impression du Benchy (pas de death) ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.4.3.740 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : dixième essai 1080p25 (vue recentrée sur le G-code pendant l’orbite d’impression) ; aucun changement de l’application.
+
+Demande : « centrer la vue sur le Gcode stp ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.4.3.739 — 2027-01-02
+
+- Plantage au chargement au lancement (`PRINTER_RANGES` déplacé par un travail en cours) ; résolu par ce travail lui-même, la retouche d’imports faite ici a été annulée.
+
+Demande : « lancer Apex ».
+
+**Niveau monté : Correctif** (diagnostic d’un plantage au chargement ; Builds +1). **Pas plus haut** : rien d’ajouté ; le Correctif a été monté avant de voir que la retouche devenait inutile, le numéro n’est pas redescendu.
+
+## alpha-0.2.4.7.4.4.2.738 — 2027-01-02
+
+- Lancement d’Apex Studio en mode développement ; aucun changement de l’application.
+
+Demande : « lancer Apex ».
+
+**Niveau monté : Builds** : simple lancement. **Pas plus haut** : rien corrigé ni ajouté.
+
+## alpha-0.2.4.7.4.4.2.737 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : neuvième essai 1080p25 (fin de l’animation de texte retardée de 0,32 s de plus, scène AMS allongée d’autant) ; aucun changement de l’application.
+
+Demande : « Encore 0.33s plus tard stp, vraiment synchro ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.4.2.736 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : huitième essai 1080p25 (scène de gestion des matériaux dans l’AMS, fin de l’animation de texte retardée de 4,48 s) ; aucun changement de l’application.
+
+Demande : « la fin de apex_slam 4 secondes 48 plus tard », « une démonstration du nouveau système de gestion des couleurs et matériaux en forme d’AMS ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.4.1.734 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : septième essai 1080p25 (animation de texte avant le flash, plateau vide avant la lecture, vue orbitale puis bouton lecture, impression du Benchy en orbite) ; aucun changement de l’application.
+
+Demande : « avant le flash blanc, afficher apex_slam_4K ; vue orbitale, bouton lecture puis impression du Benchy en orbite », « ne pas montrer le G-code avant le début de l’animation ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.4.1.733 — 2027-01-02
+
+- « Désinstaller Apex Studio » devient un panneau à part, sous « Paramètres » (plus un onglet), avec le texte donné par l’utilisateur et un bouton rouge (variante `danger` d’ApexButton, rouge réservé aux actions destructrices).
+
+Demande : « Non, un PANNEAU à part ! Avec un bouton rouge ».
+
+**Niveau monté : Correctif** (alpha-0.2.4.7.4.4.0.732 → alpha-0.2.4.7.4.4.1.733) : la première version ne répondait pas à la demande (Builds +1). **Pas plus haut** : rien de nouveau, le même bouton présenté autrement.
+
+## alpha-0.2.4.7.4.4.0.732 — 2027-01-02
+
+- Paramètres rangés en onglets (Affichage, Général, Prévisualisation, Algorithme, plus Désinstaller de la version 731), avec le nouveau composant `ApexTabs` ; « Paramètres du projet » reste un panneau séparé à côté.
+- L’onglet « Projet » de la barre du haut est retiré : son contenu est déjà dans Paramètres.
+
+Demande : « Instaurer dans les paramètres un système d’onglet, et supprimer l’onglet Projet puisque ses fonctions sont déjà dans les Paramètres », puis « garder quand même le panneau projet en tant que séparé ».
+
+**Niveau monté : Add-ins** (alpha-0.2.4.7.4.3.0.731 → alpha-0.2.4.7.4.4.0.732) : un système d’onglets ajouté, un onglet en double retiré (Builds +1). **Pas plus haut** : les mêmes réglages, seulement rangés autrement ; aucune fonction nouvelle.
+
+## alpha-0.2.4.7.4.3.0.731 — 2027-01-02
+
+- Nouvel onglet Paramètres › Désinstaller : panneau « Désinstaller Apex Studio » avec un seul bouton, et ce qui est retiré ou conservé. Il remplace le bouton enfoui dans Général ; hors installation Windows, le bouton est visible mais inactif, avec l’explication.
+
+Demande : « qu’il soit extrêmement simple de désinstaller Apex Studio, avec carrément un panneau […] dans les réglages ».
+
+**Niveau monté : Add-ins** (alpha-0.2.4.7.4.2.2.730 → alpha-0.2.4.7.4.3.0.731) : un panneau et son bouton (Builds +1). **Pas plus haut** : la désinstallation existait déjà, seule sa place change ; aucune fonction notable nouvelle.
+
+## alpha-0.2.4.7.4.2.2.730 — 2027-01-02
+
+- Import des filaments d’Orca : un filament n’hérite plus des modèles de base d’un autre fabricant (`fdm_filament_abs`… portent le même nom partout), mais des siens puis de la bibliothèque commune d’Orca. Défaut présent depuis l’origine du script : au moins 274 filaments de la liste actuelle portent une valeur d’un autre fabricant. Test ajouté ; `public/filaments.json` n’est pas régénéré.
+
+Demande : « Pourquoi des filaments ont disparu de 2.5.5 ? » (défaut trouvé en cherchant la réponse).
+
+**Niveau monté : Correctif** (valeurs fausses à l’import ; Builds +1). **Pas plus haut** : rien d’ajouté, interface inchangée.
+
+## alpha-0.2.4.7.4.2.1.729 — 2027-01-02
+
+- Lignes des réglages de tranchage : plus de zoom ni de surlignage au survol (les deux habillages).
+
+Demande : « le petit effet de zoom et surlignage de survol de chacune des lignes textuelles de paramètres de tranchage est de trop, l’effacer ».
+
+**Niveau monté : Correctif** (un effet gênant est retiré ; Builds +1). **Pas plus haut** : rien d’ajouté à l’interface.
+
+## alpha-0.2.4.7.4.2.0.726 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : sixième essai 1080p25 (au clic, seul le curseur s’enfonce ; plus aucun effet sur les boutons) ; aucun changement de l’application.
+
+Demande : « effet d’enfoncement sur la souris, ne rien ajouter sur les boutons ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.2.0.725 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : cinquième essai 1080p25 (souris ×1,5, bouton qui s’enfonce au clic, sphère de l’Assistant à vitesse normale, chevrons retirés) ; aucun changement de l’application.
+
+Demande : « taille de la souris ×1,5 et effet d’enfoncement à la place du rond du clic », « sphère de l’Assistant à une vitesse normale », « supprimer ces petits chevrons ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.2.0.724 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : quatrième essai 1080p25 (orbite continue pendant la simulation d’impression, contours lumineux retirés) ; aucun changement de l’application.
+
+Demande : « orbiter pendant la simulation d’impression » puis « supprimer aussi ces animations supplémentaires de contour ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.2.0.723 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : troisième essai 1080p25 (curseur Apex, molette à souris fixe, menu du sélecteur animé, effets) ; aucun changement de l’application.
+
+Demande : « Améliorations supplémentaires… » puis « Alors, le rendu ? », « en basse résolution hein ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.2.0.722 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.2.0.721 — 2027-01-01
+
+L’import des profils d’Orca lit les fichiers `.opc` d’OrcaSlicer 2.5 (`scripts/profiles/read-opc.cjs`) en plus des `.json`, et applique les profils `include`. Vérifié sur les 73 fabricants de la 2.5.5 : 1 248 imprimantes et 89 704 valeurs comparées aux `.json` publics d’Orca, sans autre écart que ses propres conversions. Le catalogue (`profiles/`, `public/filaments.json`) n’est pas modifié. Demande : « Les profils *.opc ne sont pas compatibles Apex? Peut-on rendre Apex compatible avec ces profils? Il les convertirait. »
+
+**Niveau monté : Add-ins** (1 → 2, Correctif à 0, Builds 720 → 721) : un format de plus à l’import. **Pas plus haut** : outil de préparation du catalogue, rien de nouveau dans l’interface.
+
+## alpha-0.2.4.7.4.1.0.720 — 2027-01-01
+
+- Fiche d’un motif de remplissage : apparition et disparition en fondu léger, et flou de l’arrière-plan qui se résorbe progressivement à la fermeture au lieu de disparaître d’un coup.
+
+Demande : « Ajouter au dialogue un défloutage progressif à la fermeture et une animation légère d’apparition/disparition ».
+
+**Niveau monté : Add-ins** (alpha-0.2.4.7.4.0.1.719 → alpha-0.2.4.7.4.1.0.720) : petite chose ajoutée à une fiche existante. **Pas plus haut** : aucune nouvelle fonction (pas Mineur).
+
+## alpha-0.2.4.7.4.0.1.719 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.718 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.716 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.715 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.714 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.713 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.712 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.711 — 2027-01-01
+
+Aucun changement de code. Réponse : la mise à jour automatique ne suit pas Orca Slicer. Les profils et icônes d’Orca sont des copies, mises à jour seulement quand on les réimporte puis qu’on publie une version. Constat : OrcaSlicer 2.5.5 livre ses profils en fichiers `.opc`, que `scripts/profiles/` ne lit pas ; la version d’Orca importée n’est notée nulle part. Demande : « Tient-il compte des updates des produits Orca comme les profils? »
+
+**Niveau monté : Builds** (710 → 711, niveau par défaut d’un message ; 710 est une version du moteur). **Pas plus haut** : rien corrigé ni ajouté.
+
+## alpha-0.2.4.7.4.0.1.709 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « la souris ne pointe pas aux bons endroits… » (scènes refaites) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.4.0.1.708 — 2027-01-01
+
+Mise à jour automatique rendue opérante pour le prochain installateur (ADR 0027). Clé publique ajoutée ; remplacement des fichiers fait par un relais une fois Apex fermé (`electron/update-apply.cjs`), car Windows verrouille `app.asar` pendant qu’il tourne ; l’exe et les paquets Python ne changent plus à chaque construction, donc ne sont plus retéléchargés ; pré-releases suivies pendant l’alpha ; téléchargement figé abandonné. Installateur : dossier de l’utilisateur par défaut, Program Files refusé, paquet refusé si l’application ne sait pas se mettre à jour. `pnpm update:e2e` rejoue une vraie mise à jour. Demande : « Pour l'instant, mettre le système de màj auto dans le slicer et tout verrouiller pour le prochain installateur […] ».
+
+**Niveau monté : Correctif** (0 → 1, Builds 707 → 708) : une fonction déjà présente ne marchait pas, elle est réparée. **Pas plus haut** : aucune commande ni fonction nouvelle pour l’utilisateur.
+
+## alpha-0.2.4.7.4.0.0.707 — 2027-01-01
+
+- « Poser sur une face » surligne les faces sur lesquelles la pièce peut reposer, comme dans OrcaSlicer : survol d’une face, clic pour la mettre contre le plateau. Portage de `LayOnFace.cpp` et `GLGizmoFlatten.cpp` d’OrcaSlicer (AGPL-3.0, citation dans les crédits).
+- Les faces sont celles du modèle sélectionné, ou de tous les modèles du plateau sans sélection ; seul un clic sur une face surlignée agit.
+
+Demande : « Pour l’outil Poser sur une face, détecter les faces principales de l’objet et les surligner, comme dans orca slicer (récupérer l’outil d’Orca et mettre la citation) ».
+
+**Niveau monté : Mineur** (alpha-0.2.4.7.3.1.0.706 → alpha-0.2.4.7.4.0.0.707) : fonction nouvelle et notable d’un outil existant (Builds +1). **Pas plus haut** : Moyen et au-dessus : un seul outil est concerné, sans nouvel espace ni fonction de tranchage.
+
+## alpha-0.2.4.7.3.1.0.706 — 2027-01-01
+
+- Le logiciel PC s’appelle « Apex Studio » dans tous les textes qui le désignent (interface, fenêtres, installateur, désinstalleur, mise à jour, en-tête des G-code convertis, paquet macOS) ; « Apex » reste le nom de l’ensemble (marque, imprimante, moteur, formats, thèmes). L’exécutable Windows reste « Apex Slicer.exe », ainsi que l’identifiant et la clé de registre, pour que la mise à jour des installations existantes fonctionne (ADR 0028).
+
+Demande : « Remplacer les occurences de Apex par Apex Studio […] seulement les occurences appropriées ».
+
+**Niveau monté : Add-ins** (alpha-0.2.4.7.3.0.0.705 → alpha-0.2.4.7.3.1.0.706) : petit changement de libellés, sans nouvelle fonction (Builds +1). **Pas plus haut** : aucune fonction nouvelle ni modifiée ; pas Correctif : ce n’est pas la réparation d’un bogue.
+
+## alpha-0.2.4.7.3.0.0.705 — 2027-01-01
+
+- Motif de remplissage : le menu s’intitule « Motif de remplissage - clic droit sur un motif pour en savoir plus » ; chaque tuile donne au bas de l’écran son motif et son usage, et le fond du menu a son propre texte.
+- Clic droit sur une tuile (motif indisponible compris) : fiche du motif, avec quatre vues (une couche, deux couches superposées, empilement en volume, densité plus forte) et ses emplois, points forts et limites. Les vues sont des schémas de principe, pas les trajectoires du moteur ; les motifs hors moteur sont décrits d’après la documentation d’OrcaSlicer, non mesurée par Apex.
+
+Demande : titre, tooltip de bas d’écran sur chaque remplissage et sur le panneau, fiche au clic droit.
+
+**Niveau monté : Mineur** (alpha-0.2.4.7.2.2.0.704 → alpha-0.2.4.7.3.0.0.705) : nouvelle fonction notable (la fiche des motifs). **Pas plus haut** : ni nouvel espace ni nouveau moteur, le choix du motif fonctionne comme avant.
+
+## alpha-0.2.4.7.2.2.0.704 — 2027-01-01
+
+- Bouton « Interrompre » dans le panneau de progression du tranchage. Une demande faite pendant la préparation n’est plus perdue, le panneau reste ouvert après un passage par Paramètres ou Accueil, et sous macOS les sous-processus du moteur sont arrêtés aussi ; contrat inchangé.
+
+Demande : « Pendant le tranchage, ajouter une option d’interruption de l’opération ».
+
+**Niveau monté : Add-ins** (un bouton de plus, Builds +1). **Pas plus haut** : l’annulation existait déjà dans le moteur et le contrôleur, seule sa commande manquait ; les corrections autour d’elle la rendent fiable.
+
+## alpha-0.2.4.7.2.1.1.703 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « commencer par du 1080p 25fps » (essai livré) […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.702 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « Pourquoi ça prend tant de temps ? » […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.701 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « On rend en combien ? » […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.700 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : point d’avancement de l’essai 1080p25 ; aucun changement de l’application.
+
+Demande : « Alors ? » […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.697 — 2027-01-01
+
+Aucun changement de code. Diagnostic de l’installateur Windows déjà distribué (fichier nommé 627, application 618), inspecté sans l’exécuter : il contient le code de mise à jour mais pas la clé publique, donc ces installations ne peuvent recevoir aucune mise à jour automatique. Second blocage : il propose Program Files par défaut, où l’application, lancée sans droits administrateur, ne peut pas écrire. Demande : « Hors développement, j'ai release un installateur récemment ; puis-je envoyer des mises à jour? »
+
+**Niveau monté : Builds** (696 → 697, niveau par défaut d’un message). **Pas plus haut** : les défauts sont expliqués, pas corrigés (Correctif), et rien n’est ajouté.
+
+## alpha-0.2.4.7.2.1.1.696 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : essai en 1080p à 25 images par seconde lancé, mouvement de la découpe refait dans le scénario ; aucun changement de l’application.
+
+Demande : « ne peut-on pas commencer par du 1080p 25fps pour être sûr […] avant de faire tourner un 3090 pendant 25min ? ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.695 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : caméra de l’aperçu G-code rendue continue dans le scénario ; aucun changement de l’application.
+
+Demande : « L’aperçu Gcode aussi » […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.1.694 — 2027-01-01
+
+- Clip d’annonce d’Apex (hors du dépôt) : diagnostic des saccades de l’animatique, texte de l’Assistant désormais écrit lettre par lettre dans le scénario ; aucun changement de l’application.
+
+Demande : « C’est normal si les zooms sont tout saccadés ? » […] « seulement les déplacements dans l’espace 3d », « l’apparition du texte Assistant aussi ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.0.692 — 2027-01-01
+
+- Clip d’annonce d’Apex : animatique 960×540 (80 s) préparée hors du dépôt pour validation ; aucun changement de l’application.
+
+Demande : « créer un clip préfabriqué pour l’annonce […] environ 1min20 ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
+
+## alpha-0.2.4.7.2.1.0.691 — 2027-01-01
+
+- **Menu à côté du panneau** (`ApexSideMenu`) pour le motif de remplissage et le mode de tranchage : il se déploie depuis le bord du panneau, a sa couleur, et s’arrête au-dessus de l’Assistant et de la barre du bas. L’ancienne liste qui remplaçait le contenu du panneau, celle qui le poussait et les fenêtres de l’ancien thème sont supprimées.
+- **Motifs en tuiles** : dessin de 56 px, nom en petit dessous ; défilement seulement si la fenêtre est trop basse.
+- **Disponibilité** (`utils/availability.ts`, ADR 0026) : `finalTooltip`, `unavailableTooltip`, `unavailable`. Hachures et « Arrive bientôt » dans les versions publiques seulement.
+- **Versions publiques** : la zone de l’interface, entre les deux bandeaux, ne peut plus défiler (rangée « Fichier » masquée et bande blanche en bas).
+
+Demandes : « Faire un menu qui s’ouvre sur le côté du panneau », « Faire ça pour toutes les occurrences de ce cas, et supprimer le truc courant », « Mettre un effet d’apparition animé à ce menu, assortir sa couleur… », « … que les icônes soient plus grandes et les textes au second plan », « ne hachurer et afficher les tooltips "pas encore disponible" que dans les versions publiques ».
+
+**Niveau monté : Mineur** (1 → 2, Add-ins à 1, Correctif à 0, Builds 690 → 691) : un nouveau type de menu et une règle d’affichage pour toute l’interface. **Pas plus haut** : aucune fonction de tranchage nouvelle.
+
+## alpha-0.2.4.7.1.6.1.690 — 2027-01-01
+
+Serveur de développement mis à jour avec les nouvelles icônes. Il affichait encore `.684` : `vite.config.ts` lisait `package.json` par `require`, qui garde la première valeur ; il relit maintenant le fichier. Deux zones de couleur d’icônes qui n’existent plus (`folder-closed`, `menu_copy`) retirées de `accentZones.ts` : les tests des icônes et de l’interface passent. Demande : « Peut-on update le serv avec les nouvelles icônes ? ».
+
+**Niveau monté : Correctif** (0 → 1, Builds 689 → 690) : un numéro périmé et un test en échec corrigés. **Pas plus haut** : rien d’ajouté.
+
+## alpha-0.2.4.7.1.6.0.689 — 2027-01-01
+
+Motifs de remplissage : les 33 motifs de Creality Print 8.0.0, avec leurs icônes d’origine (vert remplacé par l’orange d’Apex). Les quatre du moteur sont actifs ; les autres sont hachurés, « Arrive bientôt ». Fichiers : `src/lib/icons/creality`, `infillPatterns.ts` (remplace `orcaInfillPatterns.ts`), crédits, charte § 10. Demandes : « Pour les motifs de remplissage, prendre les icônes originales de Creality Print dernière version », puis « Toutes, s’il te plaît. Et on hachurera celles qui ne sont pas encore disponibles ».
+
+**En cours, non terminé** : la refonte des autres icônes (trait fin, détails, couleur ajoutée aux icônes d’Orca, icônes à états) est posée dans le code, mais pas entièrement contrôlée ; l’utilisateur l’a interrompue. La planche `docs/icones/refonte.html` montre encore les anciens dessins.
+
+**Niveau monté : Add-ins** (5 → 6, Correctif à 0, Builds 688 → 689) : des motifs et des icônes de plus. **Pas plus haut** : aucun nouveau motif n’est réalisé par le moteur, aucune fonction nouvelle.
+
+## alpha-0.2.4.7.1.5.0.688 — 2027-01-01
+
+La catégorie Multi-axes a son propre sélecteur Simple / Avancé / Expert, sous la rangée des catégories. Son niveau est mémorisé à part ; celui du titre « Traitement » ne vaut plus que pour les autres catégories et disparaît sur Multi-axes. La recherche d’un réglage Multi-axes monte le niveau de cette catégorie. Demande : « Le panneau Multi-axes doit avoir son propre sélecteur Simple-Avancé-Expert, en-dessous de la catégorie ».
+
+**Niveau monté : Add-ins** (4 → 5, Correctif à 0, Builds 687 → 688) : un sélecteur de plus. **Pas plus haut** : les trois niveaux existaient déjà, aucun réglage ni fonction nouvelle.
+
+## alpha-0.2.4.7.1.4.0.687 — 2027-01-01
+
+Proposition de refonte des icônes, sur une page séparée : `docs/icones/refonte.html` (à ouvrir dans un navigateur). 355 emplacements relus : 103 premières icônes, 62 redessinées, 18 qui remplacent une icône d’Orca, 46 qui changent d’état, 126 gardées. La page montre 34 icônes à états à essayer au clic, 18 interrupteurs et 10 icônes qui suivent une valeur. **Aucune icône de l’application n’a changé.** Défaut relevé, non corrigé : le cadenas de la plaque reste dessiné ouvert quand elle est verrouillée. Demande : « Rescanner toutes les icônes et proposer une refonte, pour l'instant sous forme de table d'icônes sur une page séparée. Porter une attention toute particulière aux icônes dynamiques qui réagissent au clic ou peuvent varier ».
+
+**Niveau monté : Builds** (686 → 687). **Pas plus haut** : c’est une proposition dans la documentation, sans correction (Correctif) ni ajout (Add-ins) dans l’application.
+
+## alpha-0.2.4.7.1.4.0.686 — 2027-01-01
+
+Le bouton « Arêtes du modèle en noir » du cube de vue montre son état dans son icône : un cube plein, dont les arêtes passent en orange quand celles des modèles sont affichées. Glyphes `box-solid` et `box-edges`, qui remplacent `model-edges` ; exception écrite dans la charte des icônes (§ 9). Demande : « Mettre simplement une icône de cube et switcher le thème : plein si les arrêtes ne sont oas affichées, contour si elles le sont », puis « plein si les arêtes ne sont pas affichées, plein avec arêtes oranges si elles le sont ».
+
+**Niveau monté : Builds** (685 → 686). **Pas plus haut** : aucun défaut corrigé (Correctif) ni commande ajoutée (Add-ins), l’icône d’un bouton existant change.
+
+## alpha-0.2.4.7.1.4.0.685 — 2027-01-01
+
+« Arêtes du modèle en noir » quitte Paramètres › Affichage et devient un bouton du cube de vue, dans chaque thème (commande `w.aretes`), toujours désactivé par défaut. Il est éteint en Prévisualisation, qui montre le G-code et non les modèles, et son infobulle le dit. Nouvelle icône maison `model-edges`. Fichiers : `ViewBox`, `ViewCube`, `commands`, `catalogue.json`, `glyphs`. Demande : « Déplacer l'option de Paramètres à un bouon du Viewcube ».
+
+**Niveau monté : Add-ins** (3 → 4, Correctif à 0, Builds 684 → 685) : un bouton de plus, avec son icône. **Pas plus haut** : la fonction existait déjà, elle change de place.
+
+## alpha-0.2.4.7.1.3.1.684 — 2027-01-01
+
+Aucun changement de code : application de bureau Electron relancée, ce que la réponse précédente n’avait pas fait. Demande : « ? » (après « encore »).
+
+**Niveau monté : Builds** (683 → 684, niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.7.1.3.1.683 — 2027-01-01
+
+Aucun changement de code : application de bureau Electron relancée. Demande : « encore ».
+
+**Niveau monté : Builds** (682 → 683, niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.7.1.3.1.682 — 2027-01-01
+
+Aucun changement de code. Diagnostic de la mise à jour automatique : le code est branché au lancement de l’application installée, mais elle ne peut pas fonctionner pour l’instant. La clé publique `electron/update-public-key.pem` est absente (exclue par `*.pem` dans `.gitignore`, jamais commitée) et `aeloxhardware/apex` n’a aucune release publiée. Demande : « L'outil de mise à jour auto est-il actif? Comment fonctionne-t-il? »
+
+**Niveau monté : Builds** (681 → 682, niveau par défaut d’un message). **Pas plus haut** : le défaut est expliqué, pas corrigé (Correctif), et rien n’est ajouté.
+
+## alpha-0.2.4.7.1.3.1.681 — 2027-01-01
+
+Actualiser la page dans l’application de bureau ne vide plus l’Accueil : la fin de l’écran de démarrage est redite à chaque chargement (`electron/splash-done.cjs`, test `splashDone.test.ts`), l’intro du logo se rejoue puis l’Accueil s’affiche. Pendant l’intro, les barres du haut sont de nouveau masquées : la règle était dans `index.css`, que l’application ne charge pas ; elle passe dans `globals.css`. Demande : « S’il-te-plaît-merci » (accord pour les deux corrections proposées).
+
+**Niveau monté : Correctif** (0 → 1, Builds 680 → 681) : deux défauts corrigés. **Pas plus haut** : aucune commande ni fonction ajoutée.
+
+## alpha-0.2.4.7.1.3.0.680 — 2027-01-01
+
+Aucun changement dans Apex : seconde application de démonstration séparée, « Égide », créée de zéro dans `egide`, à côté des dépôts (interface à plat, sans 3D, dont les panneaux, boutons, chiffres et graphiques se démontent et se remontent). Demande : « je ne veux pas une interface contrôlant des modèles 3D avec les mêmes effets, je veux une interface logicielle ayant les mêmes effets (sans 3D ni rien […]) », puis « Proposer une nouvelle appli à partir de zéro ».
+
+**Niveau monté : Builds** (679 → 680, niveau par défaut d’un message). **Pas plus haut** : le code d’Apex n’a pas changé, la démonstration vit hors du dépôt.
+
+## alpha-0.2.4.7.1.3.0.679 — 2027-01-01
+
+Catégories de réglages de Traitement : plus de fond coloré au survol du titre, infobulle « Réduire la catégorie » ou « Développer la catégorie », et en bas de l’écran le nom de la catégorie et ce qu’elle règle (49 textes). Textes dans `src/shell/fidele/groupHelp.json`, à valider par l’utilisateur ; un test refuse une catégorie sans texte. `CustomTooltip` accepte un texte de bulle distinct du titre du bas (`bubble`). Demande : « Ne pas les colorer comme ça au survol, et en infobulle "Réduire la catégorie" et "Développer la catégorie". En tooltip de bas d’écran, afficher des infos sur la catégorie elle-même ».
+
+**Niveau monté : Add-ins** (2 → 3, Builds 678 → 679) : des textes d’aide qui n’existaient pas. **Pas plus haut** : aucune fonction nouvelle, le repli des catégories existait déjà.
+
+## alpha-0.2.4.7.1.2.0.678 — 2027-01-01
+
+Paramètres › Affichage a un interrupteur « Arêtes du modèle en noir », désactivé par défaut. Une arête est retenue quand ses deux faces forment un angle de plus de 25° : les triangles d’une surface plane ou arrondie ne sont pas dessinés. Le calcul se fait hors du fil de l’interface, une fois par géométrie (maillages de deux millions de triangles au plus), et le tracé est un objet à part, absent des exports et du tranchage. Le détecteur, déjà utilisé pour choisir une arête en Modélisation, ne rate plus les bords en lame de couteau (faces presque l’une sur l’autre). Fichiers : `viewportModelEdges`, `modelEdges.worker`, `meshFeatureEdges`, `modelEdgePrefs`, `ModelEdgesSetting`. Demande : « J'aimerais qu'on ajoute au logiciel une fonctionnalité facultative désactivée par défaut dans les paramètres pour marquer en noir les arêtes du modèle. Problème : un STL est composé de triangles, et comment détecter les arêtes principales? »
+
+**Niveau monté : Add-ins** (1 → 2, Correctif à 0, Builds 677 → 678) : un réglage d’affichage de plus dans une page existante ; la correction du détecteur l’accompagne. **Pas plus haut** : ni nouvel espace, ni fonction de tranchage ou d’édition.
+
+## alpha-0.2.4.7.1.1.0.677 — 2027-01-01
+
+Aucun changement de code. Diagnostic : après une actualisation de la page dans l’application de bureau, l’Accueil reste vide, car l’intro du logo attend un signal de fin d’écran de démarrage qui n’est envoyé qu’une fois par lancement (`electron/main.cjs`, `useIntroReady`). Demande : « Quand on actualise la page, les éléments d’accueil disparaissent. Pourquoi? »
+
+**Niveau monté : Builds** (676 → 677, niveau par défaut d’un message). **Pas plus haut** : le défaut est expliqué, pas encore corrigé (Correctif), et rien n’est ajouté.
+
+## alpha-0.2.4.7.1.1.0.676 — 2027-01-01
+
+La bibliothèque de sons est supprimée, avec son lien dans « Merci à eux ». Les sons de l’interface et le crédit de Pixabay restent. Demande : « Supprimer cette bibliothèque ».
+
+**Niveau monté : Add-ins** (0 → 1, Correctif remis à 0, Builds 675 → 676) : un petit élément de l’Accueil change, ici par retrait ; ce n’est pas un défaut corrigé. **Pas plus haut** : aucune fonction nouvelle.
+
+## alpha-0.2.4.7.1.0.2.675 — 2027-01-01
+
+Titres Imprimante, Filaments et Traitement plus fins (graisse 600 → 400, comme le trait des icônes) et lignes plus hautes (30 → 38 px) ; texte des sélecteurs et de ces titres centré sur la hauteur réelle des capitales (il était environ 2 px trop haut). « Traitement » reprend la taille des deux autres titres (13 px). Les flèches pour replier les catégories de réglages existaient déjà dans les deux thèmes : vérifiées dans Apex x Orca aux trois niveaux, rien changé. Fichiers : `SettingsDock`, `FnButton.module.scss`. Demandes : « Réduire le poids du texte "Imprimente" "Filament" etc. pour correspondre aux icônes. Élargir aussi ces lignes », « Corriger les erreurs de centrage du texte sur ces sélecteurs », « Les flèches pour développer ou réduire les catégories, les ajouter aussi dans le mode Normal ».
+
+**Niveau monté : Correctif** (1 → 2, Builds 674 → 675) : un défaut de centrage corrigé. **Pas plus haut** : aucune commande ni fonction ajoutée, le reste est un réglage d’apparence.
+
+## alpha-0.2.4.7.1.0.1.674 — 2027-01-01
+
+Aucun changement dans Apex : application de démonstration séparée « Atelier Talos », créée dans `atelier-talos`, à côté des dépôts (huit objets qui se démontent, se remontent et se changent l’un en l’autre, d’après le démontage du réacteur de l’Assistant). Demande : « Très bien, essayer ça, vraiment n’hésite pas à en mettre partout et à varier ».
+
+**Niveau monté : Builds** (673 → 674, niveau par défaut d’un message). **Pas plus haut** : le code d’Apex n’a pas changé, la démonstration vit hors du dépôt.
+
+## alpha-0.2.4.7.1.0.1.673 — 2027-01-01
+
+La bibliothèque de sons n’a plus de bouton « Télécharger » : la licence de Pixabay interdit de distribuer ses sons seuls. L’écoute reste, et un test garde la règle. Demande : « sur Pixabay le bouton Télécharger ce n’est pas permis? Les supprimer, alors ».
+
+**Niveau monté : Correctif** (0 → 1, Builds 672 → 673) : un défaut de conformité corrigé. **Pas plus haut** : aucun élément ni fonction ajoutés, un bouton retiré.
+
+## alpha-0.2.4.7.1.0.0.672 — 2027-01-01
+
+Ligne de titre « Traitement » comme chez Orca : portée (Global / Par objet) à la suite du titre, puis au bout de la ligne niveau de détail, tableau des objets et comparaison des préréglages, à échelle réduite avec l’apparence d’Apex. Le niveau de détail devient trois points : seul le niveau choisi montre son nom quand la ligne dépasse 305 px, sinon son point est mis en évidence (les noms restent dans les infobulles). L’ancienne ligne du dessous est supprimée. Fichiers : `SettingsDock`, `FnGroups` (`compact`, `dots`), `FnButton.module.scss`. Demande : « Déplacer le sélecteur Global/ Ojet au même endroit que celui d'Orca et réduire son échelle » puis « Même chose pour tous les autres éléments à côté de Traiteement, mais garder l'apparence d'Apex (ne modifier que l'échelle) ».
+
+**Niveau monté : Builds** (671 → 672). **Pas plus haut** : aucun défaut corrigé (Correctif) ni commande ajoutée (Add-ins), les mêmes commandes changent de place et d’échelle.
+
+## alpha-0.2.4.7.1.0.0.671 — 2027-01-01
+
+Aucun changement de code. Réponse sur les sons de Sound Lab (React Bits) : fichiers audio exportés utilisables dans Apex sous conditions, version en code exclue. Demande : « oui, mais c’est l’assortiment Sound Lab que je voulais utiliser ».
+
+**Niveau monté : Builds** (670 → 671, niveau par défaut d’un message). **Pas plus haut** : rien corrigé ni ajouté, aucun son intégré.
+
+## alpha-0.2.4.7.1.0.0.670 — 2027-01-01
+
+Aucun changement de code : application de bureau Electron relancée. Demande : « relancer ».
+
+**Niveau monté : Builds** (669 → 670, niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
+
+## alpha-0.2.4.7.1.0.0.669 — 2027-01-01
+
+Aucun changement de code : réponse sur la licence de React Bits (MIT + Commons Clause), incompatible avec la GPL-3.0 d’Apex. Demande : « Est-il permis d’utiliser les composants React Bits dans notre soft? »
+
+**Niveau monté : Builds** (668 → 669, niveau par défaut d’un message). **Pas plus haut** : rien corrigé ni ajouté, une simple question.
+
+## alpha-0.2.4.7.1.0.0.668 — 2027-01-01
+
+Les icônes d’OrcaSlicer 2.5.5 existantes sont posées dans toute l’interface : menus, onglets, panneau de gauche, 42 groupes de réglages, Appareil, Paramètres, accès rapide ; 111 commandes attendent une icône à dessiner (ADR 0024). Les pages de réglages (Qualité, Solidité…) tiennent sur une ligne qui s’estompe et défile, sans icône, avec le trait orange des espaces. En développement, les icônes qui ne viennent pas d’Orca sont en rose bonbon. L’espace Calibration est supprimé, son menu reste. Demandes : « appliquer seulement les existantes », « ne pas mettre sur plusieurs lignes, à la place estomper progressivement », « Afficher en rose bonbon les icônes non orca », « Supprimer l’espace Calibration ».
+
+**Niveau monté : Mineur** (0 → 1, niveaux inférieurs à 0, Builds 667 → 668) : un changement visible dans toute l’interface. **Pas plus haut** : aucune fonction de tranchage ou d’édition nouvelle, aucun nouvel espace.
+
+## alpha-0.2.4.7.0.0.0.667 — 2027-01-01
+
+Aucun changement de code : discussion sur une application de démonstration séparée, reprenant le démontage-remontage du réacteur de l’Assistant. Demande : « J’adore l’effet mécanique de démontage-remontage du réacteur de l’Assistant, peux-tu faire une app prototypale de démonstration à l’interface futuriste […] ? Pour l’instant, on parle juste ».
+
+**Niveau monté : Builds** (666 → 667, niveau par défaut d’un message). **Pas plus haut** : rien corrigé ni ajouté, une simple discussion.
+
+## alpha-0.2.4.7.0.0.0.666 — 2027-01-01
+
+Neuf icônes grisées de la barre d’outils de Préparation agissent, sans le moteur (ADR 0023) : ajouter et retirer une instance (+ et -), opérations booléennes (B), simplifier, mesurer (U), assembler (Y), relief d’après une image (D), texte et dessin SVG en relief ou en creux. Chaque outil a son panneau sous la barre, et un seul Ctrl + Z annule son résultat. Nouvelle dépendance : Manifold 4.0.0 (Apache-2.0). Corrigé au passage : un modèle supprimé, rendu par Ctrl + Z, puis supprimé de nouveau était perdu pour de bon ; il revient. Demande : « J’ai l’impression qu’on peut rendre utilisable une bonne partie des icônes de la toolbar, non ? »
+
+**Niveau monté : Moyen** (6 → 7, niveaux inférieurs remis à 0, Builds 665 → 666) : neuf outils nouveaux, dont plusieurs changent la géométrie des modèles. **Pas plus haut** : ni nouvel espace, ni nouveau moteur de tranchage.
+
+## alpha-0.2.4.6.1.1.0.665 — 2027-01-01
+
+Aucun changement de code : analyse des icônes de l’interface et de celles d’OrcaSlicer 2.5.5, plan soumis à l’utilisateur (664 : moteur). Demande : « Analyser les icônes de l’UI et les icônes de la dernière version 2.5.5 d’Orca Slicer […] me dire ce que tu vas faire et attendre le feu vert ».
+
+**Niveau monté : Builds** (664 → 665, niveau par défaut d’un message). **Pas plus haut** : rien corrigé ni ajouté, les icônes attendent le feu vert.
+
+## alpha-0.2.4.6.1.1.0.663 — 2027-01-01
+
+Aucun changement de code : application de bureau Electron lancée en mode développement. Demande : « lancer Apex ».
+
+**Niveau monté : Builds** (662 → 663, niveau par défaut d’un message). **Pas plus haut** : aucune correction ni fonction.
 
 ## alpha-0.2.4.6.1.1.0.662 — 2027-01-01
 

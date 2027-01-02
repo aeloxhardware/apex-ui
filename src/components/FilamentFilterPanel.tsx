@@ -7,6 +7,13 @@ import { ApexCheckbox } from './ApexCheckbox';
 import { bottomTip } from './edit-node/bottomTooltip';
 import { filamentFamily, OTHER_FAMILY, type FilamentProfile } from '@/utils/filamentCatalog';
 import styles from './FilamentFilterPanel.module.scss';
+import { shownTooltip, unavailableMark } from '@/utils/availability';
+
+/** Filtre à venir : tri selon les habitudes de l'utilisateur. */
+const FOR_YOU = {
+  unavailable: true,
+  finalTooltip: { title: 'Pour vous', desc: "Sélection selon vos habitudes d'impression." },
+};
 
 /** Un filtre de la liste des filaments : une marque ou un type de matériau, inclusif (ne garde que lui) ou exclusif (le retire). */
 export interface FilamentFilter {
@@ -113,8 +120,8 @@ const FilterBody: React.FC<{
           <button type="button" className={styles.row} onClick={() => setStep({ kind: 'families' })} {...bottomTip('Par matériau', 'Ne montrer que certains matériaux (PLA, PETG, PC et leurs variantes chargées…).')}>
             <span>Par matériau</span><ChevronRight size={14} />
           </button>
-          <button type="button" className={`${styles.row} ${styles.disabled}`} aria-disabled data-apex-soon {...bottomTip('Pour vous', "Sélection selon vos habitudes d'impression : arrive bientôt.")}>
-            <span>Pour vous</span><span className={styles.meta}>Bientôt</span>
+          <button type="button" className={`${styles.row} ${styles.disabled}`} aria-disabled data-apex-soon={unavailableMark(FOR_YOU.unavailable)} {...bottomTip('Pour vous', shownTooltip(FOR_YOU).desc)}>
+            <span>Pour vous</span>{unavailableMark(FOR_YOU.unavailable) && <span className={styles.meta}>Bientôt</span>}
           </button>
         </>
       )}

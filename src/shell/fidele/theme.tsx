@@ -1,8 +1,10 @@
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import React, { useEffect, useState } from 'react';
 import { ModelingSidebar } from '@/components/ModelingSidebar';
 import { PrinterConfigSidebar } from '@/components/PrinterConfigSidebar';
 import { useAxisMode } from '@/components/useAxisMode';
 import { projectLabel, useRecentProjects } from '@/components/useRecentProjects';
+import { usePreviewTab } from '@/components/PreviewUpperTabs';
 import { useViewCube } from '@/components/useViewCube';
 import { openRecentProject } from '@/utils/openProjectFile';
 import { HomeSpace } from '../home/HomeSpace';
@@ -30,16 +32,38 @@ import { MenuRow, TabsRow } from './TopBars';
 import { useCommandContext } from './useCommandContext';
 import { ViewBox } from './ViewBox';
 
+/**
+ * Panneau de gauche replié ou non. En Édition, il se rétracte de lui-même pour laisser la place au panneau de droite ;
+ * le rouvrir là (menu) ne vaut que le temps de l'Édition, et le réglage d'avant revient en la quittant.
+ */
+function useDockFold(editing: boolean) {
+  const [folded, setFolded] = useState(false);
+  const [shownInEdit, setShownInEdit] = useState(false);
+  useEffect(() => {
+    if (!editing) setShownInEdit(false);
+  }, [editing]);
+  return {
+    folded: editing ? !shownInEdit : folded,
+    toggle: () => (editing ? setShownInEdit((shown) => !shown) : setFolded((value) => !value)),
+    show: () => (editing ? setShownInEdit(true) : setFolded(false)),
+    reset: () => {
+      setShownInEdit(false);
+      setFolded(false);
+    },
+  };
+}
+
 /** Place des panneaux, avec les tailles réglées à la souris, et les poignées qui les règlent. */
 function useDockedPanels(space: ShellProps['nav']['current']) {
   const [bandFolded, setBandFolded] = useState(false);
-  const [dockFolded, setDockFolded] = useState(false);
+  const tab = usePreviewTab();
+  const dock = useDockFold(space === 'layers' && tab === 'edition');
   const view = useWindowSize();
   const { sizes, setSize } = usePanelSizes();
   // L'Accueil garde sa colonne de gauche : ce n'est pas le panneau des réglages.
   const place = (tab: typeof space) => {
     const insets = fideleInsets(tab, view, bandFolded, sizes);
-    return dockFolded && (tab === 'box' || tab === 'layers') ? { ...insets, left: 0 } : insets;
+    return dock.folded && (tab === 'box' || tab === 'layers') ? { ...insets, left: 0 } : insets;
   };
   const insets = place(space);
   // L'Accueil recouvre la vue 3D : elle garde la place qu'elle a en Préparation, sinon la scène serait recalculée pour rien.
@@ -55,18 +79,20 @@ function useDockedPanels(space: ShellProps['nav']['current']) {
     </>
   );
   const layout: PanelLayout = {
-    leftOpen: !dockFolded,
-    toggleLeft: () => setDockFolded((folded) => !folded),
+    leftOpen: !dock.folded,
+    toggleLeft: dock.toggle,
     reset: () => {
-      setDockFolded(false);
+      dock.reset();
       setBandFolded(false);
       setSize('dock', null);
       setSize('band', null);
     },
-    showSettings: () => setDockFolded(false),
+    showSettings: dock.show,
   };
   const band = { folded: bandFolded, toggle: () => setBandFolded((folded) => !folded) };
-  return { insets, handles, viewWidth: view.width, layout, band };
+  // Largeur du panneau même rétracté : il la garde pendant qu'il glisse hors de l'écran.
+  const dockWidth = fideleInsets(space, view, bandFolded, sizes).left;
+  return { insets, dockWidth, handles, viewWidth: view.width, layout, band };
 }
 
 interface PlatePanelsProps {
@@ -83,7 +109,11 @@ const PlatePanels: React.FC<PlatePanelsProps> = ({ shell, dockOpen, settings, pr
   if (nav.activeTab === 'settings' || nav.activeTab === 'developer') return null;
   return (
     <>
-      {dockOpen && <SettingsDock scope={settings.scope} level={settings.level} />}
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence initial={false}>
+          {dockOpen && <SettingsDock key="dock" scope={settings.scope} level={settings.level} axesLevel={settings.axesLevel} />}
+        </AnimatePresence>
+      </MotionConfig>
       {/* Le menu Imprimante se place lui-même dans la fenêtre : cette boîte le décale au bord du panneau. */}
       <div className={styles.printerMenu}>
         <PrinterConfigSidebar
@@ -129,7 +159,7 @@ const ViewTools: React.FC<{ shell: ShellProps; cube: ReturnType<typeof useViewCu
 const FideleShell: React.FC<ShellProps> = (shell) => {
   const { nav, printer } = shell;
   const space = nav.current;
-  const { insets, handles, viewWidth, layout, band } = useDockedPanels(space);
+  const { insets, dockWidth, handles, viewWidth, layout, band } = useDockedPanels(space);
   const [printersOpen, setPrintersOpen] = useState(false);
   const [page, setPage] = useState<FidelePage | null>(null);
   const cube = useViewCube();
@@ -158,7 +188,7 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
     recent.reload();
   };
   const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecentProject(p) }));
-  const vars = { '--dock-width': `${insets.left}px`, '--view-bottom': `${insets.bottom}px` } as React.CSSProperties;
+  const vars = { '--dock-width': `${insets.left}px`, '--dock-open-width': `${dockWidth}px`, '--view-bottom': `${insets.bottom}px` } as React.CSSProperties;
 
   return (
     <MenuHost actions={actions} dynamic={{ 'm.recents': recentEntries }} onOpen={openMenu}>

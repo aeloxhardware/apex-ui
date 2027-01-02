@@ -27,7 +27,6 @@ import { setupViewportAssistant } from './viewport/viewportAssistant';
 import { createViewportState } from './viewport/viewportState';
 import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import * as BABYLON from 'babylonjs';
-import { ViewportContextMenu, type ContextMenuSpace } from './viewport/ViewportContextMenu';
 import { ViewportOverlays } from './viewport/ViewportOverlays';
 import ScaleUnitPrompt, { type ScaleUnitSuggestion } from './ScaleUnitPrompt';
 import 'babylonjs-loaders';
@@ -36,27 +35,14 @@ import GCodeEditOverlay from './edit-node/GCodeEditOverlay';
 import { PLATE_RADIUS_MM } from '@/utils/machineProfile';
 
 
-import { emitApex } from '@/events/apexEvents';
+import { emitApex, onApex } from '@/events/apexEvents';
 export const Viewport3D = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
-  // Modèle sous le clic droit (null = clic dans le vide) et son unité courante.
-  const [contextModel, setContextModel] = useState<{ name: string; unit: 'mm' | 'in' } | null>(null);
   // Proposition de changer l'unité de lecture d'un modèle trop petit ou trop grand, après son import.
   const [unitSuggestion, setUnitSuggestion] = useState<ScaleUnitSuggestion | null>(null);
-  // Espace courant, pour choisir le menu contextuel (événement `apex-space-changed`, émis par Index).
-  const [contextSpace, setContextSpace] = useState<ContextMenuSpace>('preparation');
-  useEffect(() => {
-    const onSpaceChanged = (e: Event) => setContextSpace((e as CustomEvent<{ space: ContextMenuSpace }>).detail.space);
-    window.addEventListener('apex-space-changed', onSpaceChanged);
-    return () => window.removeEventListener('apex-space-changed', onSpaceChanged);
-  }, []);
-  // Le clic droit qui ouvre le menu déclenche ensuite, sur ce même clic, l'événement DOM natif
-  // `contextmenu` : au moment où celui-ci se déclenche, le rideau de fermeture (qui couvre tout
-  // l'écran) est déjà monté sous le curseur et en reçoit la cible — sans ce garde-fou, son
-  // propre `onContextMenu` referme le menu qui vient tout juste de s'ouvrir. On l'arme juste
-  // avant d'ouvrir et on l'ignore une seule fois, côté rideau.
-  const suppressNextBackdropContextMenuRef = useRef(false);
+  // Espace courant (événement `apex-space-changed`, émis par Index) : le plateau est masqué en Modélisation.
+  const [space, setSpace] = useState('preparation');
+  useEffect(() => onApex('apex-space-changed', (detail) => setSpace(detail.space)), []);
   // Info-bulle qui suit le curseur pendant la sélection du plan d'esquisse.
   const [sketchPlaneHint, setSketchPlaneHint] = useState<{ x: number; y: number } | null>(null);
   // Curseur « + » de l'outil Rectangle (position écran, aimanté ou non à la grille).
@@ -100,8 +86,7 @@ export const Viewport3D = () => {
       gizmoManagerRef, selectedMeshesRef, PLATE_SURFACE_Y, currentToolRef, modelsRef, HOLE_RADIUS,
       setScaleBar, setEditController, setPlateActionHint, plateImportInputRef, clipboardMeshNamesRef,
       setSelectedMeshName, setSketchPlaneHint, sketchDimInputs, setSketchDimsShown, setSketchCursor,
-      sketchDimsApi, setSelectionBox, setContextModel, suppressNextBackdropContextMenuRef, setContextMenu,
-      setUnitSuggestion,
+      sketchDimsApi, setSelectionBox, setUnitSuggestion,
     });
     setupViewportScene(st);
     setupViewportGizmos(st);
@@ -131,13 +116,13 @@ export const Viewport3D = () => {
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <PlateLayer sceneRef={sceneRef} selectedMeshesRef={selectedMeshesRef} plateY={PLATE_SURFACE_Y} hidden={contextSpace === 'modeling'} />
+      <PlateLayer sceneRef={sceneRef} selectedMeshesRef={selectedMeshesRef} plateY={PLATE_SURFACE_Y} hidden={space === 'modeling'} />
       <canvas
         id="babylon-canvas"
         ref={canvasRef}
         style={{ position: 'relative', width: '100%', height: '100%', outline: 'none', touchAction: 'none' }}
-        // L'ouverture du menu est pilotée depuis `scene.onPointerObservable` (cf. plus bas dans
-        // l'effet) plutôt que depuis ce `contextmenu` DOM : Babylon attache ses propres
+        // L'ouverture du menu est pilotée depuis `scene.onPointerObservable` (cf.
+        // viewport/viewportMenuOpening.ts) plutôt que depuis ce `contextmenu` DOM : Babylon attache ses propres
         // écouteurs natifs `pointerdown`/`contextmenu` directement sur ce canvas pour la caméra,
         // et un `stopPropagation()` de sa part empêcherait un handler React (délégué à la
         // racine) de jamais recevoir l'événement. On ne garde ici que le blocage du menu natif
@@ -169,11 +154,6 @@ export const Viewport3D = () => {
         }}
       />
 
-      <ViewportContextMenu
-        contextMenu={contextMenu} setContextMenu={setContextMenu} contextModel={contextModel} setContextModel={setContextModel}
-        contextSpace={contextSpace} modelsRef={modelsRef} suppressNextBackdropContextMenuRef={suppressNextBackdropContextMenuRef}
-      />
-
       {unitSuggestion && (
         <ScaleUnitPrompt
           suggestion={unitSuggestion}
@@ -186,4 +166,4 @@ export const Viewport3D = () => {
       )}
     </div>
   );
-};export type { ContextMenuSpace };
+};

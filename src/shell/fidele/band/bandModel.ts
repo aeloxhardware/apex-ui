@@ -3,7 +3,7 @@
  * d'inclinaison de la tête. Calculés UNE fois par fichier, en passes linéaires sur des tableaux typés (un fichier
  * peut compter plusieurs millions de mouvements : aucun objet alloué par mouvement).
  *
- * L'unité de la frise est la couche ; un fichier polaire n'a pas de rang de couche (`layerIndex` y vaut 0 partout),
+ * L'unité de la bande est la couche ; un fichier polaire n'a pas de rang de couche (`layerIndex` y vaut 0 partout),
  * l'unité est alors le point de trajectoire. Aucune couche n'est devinée.
  */
 
@@ -187,23 +187,4 @@ export function unitAt(model: BandModel, index: number): number {
 export function unitStart(model: BandModel, unit: number): number {
   const clamped = Math.max(0, Math.min(model.count - 1, Math.round(unit)));
   return model.starts ? (model.starts[clamped] ?? 0) : clamped;
-}
-
-/** Position 0–1 sur la frise (axe en unités) de la lecture `t`, avancement dans la couche compris. */
-export function friezeRatio(model: BandModel, t: number, moveCount: number): number {
-  const unit = unitAt(model, t);
-  const start = unitStart(model, unit);
-  const end = unit + 1 < model.count ? unitStart(model, unit + 1) : moveCount;
-  const inside = end > start ? Math.max(0, Math.min(1, (t - start) / (end - start))) : 0;
-  return Math.min(1, (unit + inside) / model.count);
-}
-
-export function unitAtRatio(model: BandModel, ratio: number): number {
-  return Math.max(0, Math.min(model.count - 1, Math.floor(ratio * model.count)));
-}
-
-/** Rangs (à partir de 1) des graduations : début, quarts et fin, sans doublon. */
-export function tickRanks(count: number): number[] {
-  const ranks = [0, 0.25, 0.5, 0.75, 1].map((q) => Math.max(1, Math.round(q * count)));
-  return [...new Set(ranks)];
 }

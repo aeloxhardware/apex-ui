@@ -4,6 +4,7 @@ import * as BABYLON from 'babylonjs';
 import { GCODE_MESH_PREFIX } from '../gcodeLayer';
 import { LINE_TYPE_BY_ID } from '../gcodeLineTypes';
 import { attachGizmoForTool, clearSelection } from './viewportSelectionActions';
+import { setupContextMenuOpening } from './viewportMenuOpening';
 import { SPOOL_MESH_PREFIX } from './spoolMesh';
 import { SCAN_MESH_PREFIX } from './viewportScan';
 import type { ViewportState } from './viewportState';
@@ -72,7 +73,7 @@ function setupPointerPart2(st: ViewportState) {
  * du calque de prévisualisation G-code (tête, buse, trajets), bobine tombée de l'AMS : jamais sélectionnables ni ce qui alimente
  * l'infobulle au survol. Un prédicat passé à `scene.pick` court-circuite `isPickable`, d'où ce filtre par nom.
  */
-const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'flatPlate', 'apexHeat', SPOOL_MESH_PREFIX, SCAN_MESH_PREFIX, GCODE_MESH_PREFIX];
+const NON_PICKABLE_PREFIXES = ['boxDraw', 'pyramidDraw', 'sketchPlane', 'originAxis', 'plateAction', 'flatPlate', 'apexHeat', 'apexLayFace', SPOOL_MESH_PREFIX, SCAN_MESH_PREFIX, GCODE_MESH_PREFIX];
 
 function isSceneMarkerName(name: string): boolean {
   return name.includes('Gizmo') || NON_PICKABLE_PREFIXES.some((prefix) => name.startsWith(prefix));
@@ -353,7 +354,7 @@ function onPointerUp(st: ViewportState, pointerInfo: BABYLON.PointerInfo, isPick
 function setupPointerObserver(st: ViewportState) {
   const { scene } = st;
   const pointerObserver = scene.onPointerObservable.add((pointerInfo) => {
-    if (faceModeHandlesClick(st, pointerInfo)) return;
+    if (st.touchMenuHeld || faceModeHandlesClick(st, pointerInfo)) return;
     if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERMOVE) {
       onPointerMove(st, pointerInfo.event as PointerEvent, uiPickPredicate(st));
     } else if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERDOWN) {
@@ -365,43 +366,9 @@ function setupPointerObserver(st: ViewportState) {
   Object.assign(st, { pointerObserver });
 }
 
-function setupRightPointerDownPos(st: ViewportState) {
-  const { getRootModel, modelsRef, scene, setContextMenu, setContextModel, suppressNextBackdropContextMenuRef } = st;
-  // Menu contextuel : piloté depuis Babylon plutôt que depuis l'événement DOM `contextmenu`
-  // du canvas (cf. le commentaire sur `onContextMenu` dans le JSX) — Babylon attache déjà ses
-  // propres écouteurs natifs pointerdown/pointerup sur ce même canvas pour la caméra, donc
-  // `scene.onPointerObservable` est le seul point d'écoute garanti de recevoir l'événement.
-  // On ne l'ouvre que sur un clic droit franc, pas sur un clic-drag-relâche (orbite/pan).
-  const RIGHT_CLICK_DRAG_THRESHOLD_PX = 5;
-  let rightPointerDownPos: { x: number; y: number } | null = null;
-  const contextMenuPointerObserver = scene.onPointerObservable.add((pointerInfo) => {
-    const evt = pointerInfo.event as PointerEvent;
-    if (evt.button !== 2) return;
-
-    if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERDOWN) {
-      rightPointerDownPos = { x: evt.clientX, y: evt.clientY };
-    } else if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERUP) {
-      const down = rightPointerDownPos;
-      rightPointerDownPos = null;
-      if (down) {
-        const dx = evt.clientX - down.x;
-        const dy = evt.clientY - down.y;
-        if (Math.hypot(dx, dy) > RIGHT_CLICK_DRAG_THRESHOLD_PX) return;
-      }
-      // Clic droit sur un modèle (et non dans le vide) : le menu ajoute le sélecteur d'échelle.
-      const hit = scene.pick(scene.pointerX, scene.pointerY, (m) => modelsRef.current.has(getRootModel(m)));
-      const hitRoot = hit?.hit && hit.pickedMesh ? getRootModel(hit.pickedMesh) : null;
-      setContextModel(hitRoot ? { name: hitRoot.name, unit: hitRoot.metadata?.apexUnit === 'in' ? 'in' : 'mm' } : null);
-      suppressNextBackdropContextMenuRef.current = true;
-      setContextMenu({ x: evt.clientX, y: evt.clientY });
-    }
-  });
-  Object.assign(st, { contextMenuPointerObserver });
-}
-
 export function setupViewportPointer(st: ViewportState) {
   setupCanvasRectForSelection(st);
   setupPointerPart2(st);
   setupPointerObserver(st);
-  setupRightPointerDownPos(st);
+  setupContextMenuOpening(st);
 }

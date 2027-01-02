@@ -4,12 +4,13 @@ import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import styles from './ModelingSidebar.module.scss';
 import { CustomTooltip } from './CustomTooltip';
-import { FinishSketchIcon } from './ModelingIcons';
+import { FinishSketch } from '@/lib/icons';
 import {
   SKETCH_ENTITY_LABELS,
   type FeatureKind,
   type SketchEntityKind,
 } from '@/modeling/types';
+import { unavailableMark } from '@/utils/availability';
 
 
 export interface SketchBarProps {
@@ -44,14 +45,17 @@ export const SketchBar: React.FC<SketchBarProps> = ({ activeTool, sketchEntity, 
               {SKETCH_ENTITIES.map(({ kind, icon: Icon }) => (
                 <CustomTooltip
                   key={kind}
-                  content={SKETCH_ENTITY_LABELS[kind]}
-                  description={kind === 'rectangle' ? 'Tracer un rectangle sur la grille (aimantée).' : 'Arrive bientôt.'}
+                  unavailable={kind !== 'rectangle'}
+                  finalTooltip={{
+                    title: SKETCH_ENTITY_LABELS[kind],
+                    desc: kind === 'rectangle' ? 'Tracer un rectangle sur la grille (aimantée).' : '',
+                  }}
                 >
                   <button
                     className={clsx(styles.barButton, { [styles.active]: sketchEntity === kind })}
                     onClick={() => handleSketchEntity(kind)}
                     disabled={kind !== 'rectangle'}
-                    data-apex-soon={kind !== 'rectangle' || undefined}
+                    data-apex-soon={unavailableMark(kind !== 'rectangle')}
                     aria-label={SKETCH_ENTITY_LABELS[kind]}
                   >
                     <Icon className="w-5 h-5" />
@@ -72,7 +76,7 @@ export const SketchBar: React.FC<SketchBarProps> = ({ activeTool, sketchEntity, 
                 onClick={handleFinishSketch}
                 aria-label="Terminer l'esquisse"
               >
-                <FinishSketchIcon className="h-7 w-14" />
+                <FinishSketch className="h-7 w-14" />
               </button>
             </CustomTooltip>
             </div>

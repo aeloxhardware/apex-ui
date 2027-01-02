@@ -1,0 +1,68 @@
+// Panneau d'outil de Préparation (cf. ToolPanel.tsx), posé sous la barre d'outils comme la boîte Déplacer / Pivoter / Échelle.
+@use '../styles/apex-ui' as ui;
+
+.box {
+  // Positionnée par ToolPanel.tsx (top/left) sous la barre d'outils.
+  position: fixed;
+  z-index: 1001;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 420px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  @include ui.glass-surface;
+  pointer-events: auto;
+  white-space: nowrap;
+  color: ui.$ink-strong;
+  font-size: 14px;
+}
+
+// Sans modèle, seul le contenu s'estompe : une opacité sur la boîte elle-même estomperait aussi son verre et son flou.
+.disabled {
+  pointer-events: none;
+
+  > * {
+    opacity: 0.45;
+  }
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.label {
+  flex: 1 1 auto;
+  color: ui.$ink;
+}
+
+.value {
+  color: ui.$ink-strong;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  max-width: 240px;
+}
+
+.number {
+  flex: 0 0 112px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+  user-select: none;
+}
+
+.note {
+  margin: 0;
+  color: ui.$ink;
+  line-height: 1.35;
+  white-space: normal;
+}

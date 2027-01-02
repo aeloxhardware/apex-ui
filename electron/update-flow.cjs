@@ -6,7 +6,9 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const { spawn } = require('node:child_process');
 const updater = require('./updater.cjs');
+const { FAILED_FLAG } = require('./update-apply.cjs');
 const backdrop = require('./backdrop.cjs');
 const pkg = require('../package.json');
 
@@ -85,6 +87,17 @@ async function runDemo() {
   return false;
 }
 
+/** Confie la bascule au relais (update-apply.cjs), copié hors de l'asar pour qu'Apex puisse se fermer et le libérer. */
+function startApply(plan) {
+  const dir = path.join(plan.root, updater.STATE_DIR, 'apply');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const name of ['updater.cjs', 'update-apply.cjs']) fs.writeFileSync(path.join(dir, name), fs.readFileSync(path.join(__dirname, name)));
+  const planFile = path.join(dir, 'plan.json');
+  fs.writeFileSync(planFile, JSON.stringify({ ...plan, exe: process.execPath, args: process.argv.slice(1) }));
+  const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
+  spawn(process.execPath, [path.join(dir, 'update-apply.cjs'), planFile], { cwd: app.getPath('temp'), detached: true, stdio: 'ignore', windowsHide: true, env }).unref();
+}
+
 /**
  * À appeler avant de créer la fenêtre de l'application. Rend true si l'application relance (ne rien créer), false si
  * elle doit démarrer normalement.
@@ -93,6 +106,7 @@ async function runStartupUpdate() {
   if (DEMO) return runDemo();
   // Seule l'application installée se met à jour (pas le développement), pour l'instant sous Windows uniquement.
   if (!app.isPackaged || process.env.ELECTRON_START_URL !== undefined || process.platform !== 'win32') return false;
+  if (process.argv.includes(FAILED_FLAG)) return false;  // la bascule vient d'échouer : on démarre, nouvel essai au prochain lancement
 
   const root = path.dirname(process.execPath);
   const config = pkg.apexUpdate ?? {};
@@ -141,16 +155,9 @@ async function runStartupUpdate() {
       staged.push({ entry, file });
     }
 
-    push(win, { version, percent: 100, label: 'Installation des fichiers…' });
-    updater.applyUpdate(root, staged, plan.removed, manifest);
-    push(win, { version, percent: 100, label: 'Redémarrage d’Apex…' });
+    push(win, { version, percent: 100, label: 'Redémarrage d’Apex Studio…' });
     await delay(1200);
-    if (plan.changed.length === 0) {  // rien de modifié (numéro seul) : pas besoin de relancer
-      win.setClosable(true);
-      win.destroy();
-      return false;
-    }
-    app.relaunch();
+    startApply({ root, staged, removed: plan.removed, manifest });
     app.exit(0);
     return true;
   } catch (err) {

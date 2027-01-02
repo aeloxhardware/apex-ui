@@ -51,3 +51,11 @@
 .push {
   flex: 1;
 }
+
+// Fenêtre trop étroite pour les icônes des onglets : il reste leurs noms.
+@media (max-width: 1159px) {
+  .tab > img,
+  .tab > svg {
+    display: none;
+  }
+}

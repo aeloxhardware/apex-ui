@@ -47,7 +47,7 @@ export const AmsPlusButton: React.FC<AmsPlusButtonProps> = ({ size, left, right,
         </span>
       </span>
     </span>
-    <Plus size={15} strokeWidth={2.4} />
+    <Plus size={15} />
   </button>
 );
 
@@ -79,7 +79,7 @@ export const AmsAddSlot: React.FC<{
       {...(dragging ? bottomTip('Retirer', REMOVE_MATERIAL_TIP) : bottomTip('Ajouter un matériau', ADD_MATERIAL_TIP))}
       onClick={(e) => onAdd(e.currentTarget)}
     >
-      {dragging ? <Trash2 size={26} strokeWidth={2.2} /> : <Plus size={26} strokeWidth={2.2} />}
+      {dragging ? <Trash2 size={26} /> : <Plus size={26} />}
     </button>
   </motion.div>
 );

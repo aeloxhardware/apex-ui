@@ -1,3 +1,7 @@
+import type { PlacementCommand } from '@/utils/alignBoxes';
+import type { Measure } from '@/utils/measure';
+import type { ReliefSettings } from '@/utils/objectTools';
+import type { BooleanOp } from '@/utils/solids';
 import type { AssistantReply, SliceHudWarning, SliceStep } from '@/utils/assistantSlice';
 import type { ParsedGCode } from '@/components/gcodeTypes';
 import type { CutPlaneParams, PartPlacement } from '@/utils/cutPlane';
@@ -31,6 +35,18 @@ export interface PlateSpool {
   claim: () => void;
   /** Il l'a en main ; faux si elle n'est plus là. */
   take: () => boolean;
+}
+
+/** Un clic droit, ou un appui long du doigt, dans la vue 3D. */
+export interface ContextMenuRequest {
+  /** Point de la fenêtre (px). */
+  x: number;
+  y: number;
+  over: 'object' | 'plate' | 'empty';
+  /** Modèle sous le pointeur, et l'unité dans laquelle son fichier est lu. */
+  model: { name: string; unit: 'mm' | 'in' } | null;
+  /** Doigt encore posé (appui long), qui peut glisser dans le menu ; `null` : clic de souris. */
+  pointerId: number | null;
 }
 
 type Vec3 = { x: number; y: number; z: number };
@@ -177,11 +193,19 @@ export interface ApexEventMap {
   'apex-remove-plate': void;
   /** Géométrie de tous les modèles, en coordonnées de la scène (réponse immédiate, rien si la vue 3D est absente). */
   'apex-read-models': { reply: (models: { name: string; parts: PlatePart[] }[]) => void };
+  /** Ouvre le menu contextuel (`src/shell/contextMenu`). */
+  'apex-context-menu': ContextMenuRequest;
+  /** Le menu ouvert a reçu un clic droit ailleurs : la vue 3D regarde ce qui s'y trouve et le rouvre. */
+  'apex-context-menu-at': { x: number; y: number };
+  /** Noms déjà pris par les modèles de la scène (réponse immédiate). */
+  'apex-model-names': { reply: (names: string[]) => void };
+  /** Centre, pose, aligne, distribue ou retourne la sélection. */
+  'apex-place-models': PlacementCommand;
   /** Sépare en objets distincts les pièces sans contact des modèles sélectionnés. */
   'apex-split-models': void;
   /** Cherche la meilleure pose des modèles sélectionnés, ou de tous ceux du plateau actif. */
   'apex-orient-models': { plate?: boolean };
-  /** « Poser sur une face » : le prochain clic sur un modèle le pose sur la face visée ; Échap y renonce. */
+  /** « Poser sur une face » : les faces d’appui sont surlignées, un clic pose le modèle sur l’une d’elles ; Échap y renonce. */
   'apex-lay-face-mode': { active: boolean };
   /** Ajoute `count` copies de chaque modèle sélectionné. */
   'apex-clone-models': { count: number };
@@ -193,6 +217,26 @@ export interface ApexEventMap {
   'apex-unprintable-models': { names: string[] };
   /** Cadre le plateau actif, ou la sélection (à défaut, tous les modèles), sans changer l'angle de vue. */
   'apex-frame-view': { target: 'plate' | 'selection' };
+  /** Opération booléenne sur la sélection ; `base` : nom du modèle dont les autres sont retirés (soustraction), et qui garde son nom. */
+  'apex-boolean-perform': { op: BooleanOp; base: string };
+  /** Simplifie les modèles sélectionnés ; `keep` : part des triangles gardée, de 0 à 1. */
+  'apex-simplify-perform': { keep: number };
+  'apex-simplify-target-request': void;
+  /** Modèles à simplifier et leur nombre de triangles. */
+  'apex-simplify-target': { count: number; triangles: number };
+  /** Calcul d'un outil d'objet : en cours, fini (`error` nul) ou abandonné. */
+  'apex-tool-status': { busy: boolean; error: string | null };
+  /** Mesurer : nombre de points relevés, et la mesure dès le second. */
+  'apex-measure-result': { points: number; measure: Measure | null };
+  'apex-measure-clear': void;
+  /** Assembler : pièce dont la face est choisie et qui va se déplacer ; `null` : aucune encore. */
+  'apex-assemble-step': { moving: string | null };
+  /** Dessin à poser en relief ou en creux, et ses réglages. */
+  'apex-relief-settings': ReliefSettings;
+  'apex-add-instance': void;
+  'apex-remove-instance': void;
+  /** Modèles qui ont au moins une autre instance. */
+  'apex-instanced-models': { names: string[] };
   'apex-select-model': { name: string; additive?: boolean };
   'apex-mesh-selected': { name: string | null; names?: string[]; subMeshes?: SubMesh[]; dimensions?: Vec3 | undefined };
   'apex-mesh-deleted': { name?: string };

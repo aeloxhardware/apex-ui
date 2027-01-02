@@ -117,7 +117,7 @@ function createButtonIcon(st: ViewportState, k: number, action: (typeof st.plate
   iconMat.backFaceCulling = false;
   iconMat.alpha = 0.8;
   icon.material = iconMat;
-  const svg = renderToStaticMarkup(React.createElement(action.icon, { size: 128, color: '#ffffff', strokeWidth: 2.4 }));
+  const svg = renderToStaticMarkup(React.createElement(action.icon, { size: 128, color: '#ffffff' }));
   const img = new Image();
   img.onload = () => {
     if (scene.isDisposed) return;

@@ -47,19 +47,25 @@ function createModelHistory(): ModelHistory {
   return { undo: [], redo: [], baseline: new Map(), settleTimer: null };
 }
 
-/** Détruit pour de bon les modèles d'une entrée qui sont encore retirés du plateau. */
+/**
+ * Détruit pour de bon les modèles d'une entrée sortie de l'historique, s'ils sont retirés du plateau et qu'aucune entrée restante ne peut les
+ * rendre (supprimer, annuler, supprimer : la première suppression sort, la seconde a encore besoin du modèle).
+ */
 function discardEntry(st: ViewportState, entry: HistoryEntry) {
   if (entry.kind === 'transform') return;
+  const { undo, redo } = st.modelHistory;
+  const needed = new Set([...undo, ...redo].flatMap((e) => (e.kind === 'transform' ? [] : entryMeshes(e))));
   entryMeshes(entry).forEach((mesh) => {
-    if (!st.modelsRef.current.has(mesh) && !mesh.isDisposed()) mesh.dispose();
+    if (!needed.has(mesh) && !st.modelsRef.current.has(mesh) && !mesh.isDisposed()) mesh.dispose();
   });
 }
 
 function pushEntry(st: ViewportState, entry: HistoryEntry) {
   markProjectDirty();
   const { redo, undo } = st.modelHistory;
-  redo.splice(0).forEach((e) => discardEntry(st, e));
+  const abandoned = redo.splice(0);
   undo.push(entry);
+  abandoned.forEach((e) => discardEntry(st, e));
   const evicted = undo.length > HISTORY_LIMIT ? undo.shift() : undefined;
   if (evicted) discardEntry(st, evicted);
 }

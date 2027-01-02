@@ -1,0 +1,131 @@
+@use '../styles/apex-ui' as ui;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, calc(100vw - 48px));
+  max-height: calc(100vh - 96px);
+  padding: 16px;
+  gap: 12px;
+  color: ui.$ink;
+  background: ui.$panel-solid;
+  border-radius: ui.$radius-control;
+  box-shadow: ui.$glass-shadow;
+}
+
+// Apparition de la carte. Sans spécificité (`:where`) : à la fermeture, l'animation de sortie d'ApexDialogBackdrop
+// l'emporte toujours, quel que soit l'ordre des feuilles de style.
+:where(.card) {
+  animation: appear 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h3 {
+    flex: 1;
+    margin: 0;
+    color: ui.$ink-strong;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+.waiting {
+  font-size: 11px;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.views {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 8px;
+}
+
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: ui.$radius-field;
+  font-size: 11px;
+  text-align: center;
+}
+
+.drawing {
+  width: 100%;
+  aspect-ratio: 1.15;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wall {
+  stroke: ui.$ink;
+  stroke-width: 2;
+}
+
+.plate {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: ui.$ink;
+  stroke-width: 0.8;
+  opacity: 0.9;
+}
+
+.under {
+  stroke: ui.$ink;
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.bead {
+  stroke: var(--apex-highlight, #f59e0b);
+  stroke-width: 1.4;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+
+  dt {
+    color: ui.$ink-strong;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.source {
+  font-size: 10px;
+  opacity: 0.75;
+}

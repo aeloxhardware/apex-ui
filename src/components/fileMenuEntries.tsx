@@ -9,8 +9,10 @@ export interface FileMenuActions {
 /** Entrée d'un menu déroulant. */
 export interface MenuEntry {
   label: string;
-  /** Texte du bandeau du bas. */
+  /** Texte du bandeau du bas ; vide : texte définitif à rédiger. */
   desc: string;
+  /** Pas encore disponible. */
+  unavailable?: boolean;
   icon?: React.ReactNode;
   shortcut?: string;
   /** Sous-menu (flèche) : pas encore branché. */
@@ -21,14 +23,12 @@ export interface MenuEntry {
   separated?: boolean;
 }
 
-const SOON = 'Arrive bientôt.';
-
 /** Entrées du menu Fichier : celles sans action restent inertes (grisées) tant qu'elles ne sont pas branchées. */
 export function fileMenuEntries({ onOpenProject, onSaveProject }: FileMenuActions, canSave: boolean): MenuEntry[] {
   return [
-    { label: 'Nouveau projet', desc: SOON, disabled: true },
+    { label: 'Nouveau projet', desc: '', unavailable: true, disabled: true },
     { label: 'Ouvrir un projet…', desc: 'Charge un projet enregistré précédemment.', icon: <FolderOpen size={14} />, run: onOpenProject },
-    { label: 'Fichiers récents', desc: SOON, arrow: true, disabled: true },
+    { label: 'Fichiers récents', desc: '', unavailable: true, arrow: true, disabled: true },
     {
       label: 'Enregistrer le projet',
       desc: 'Enregistre le projet en 3MF dans le répertoire dédié.',
@@ -45,11 +45,11 @@ export function fileMenuEntries({ onOpenProject, onSaveProject }: FileMenuAction
       shortcut: 'Ctrl+Maj+S',
       run: onSaveProject,
     },
-    { label: 'Importer', desc: SOON, arrow: true, disabled: true, separated: true },
-    { label: 'Exporter', desc: SOON, arrow: true, disabled: true },
+    { label: 'Importer', desc: '', unavailable: true, arrow: true, disabled: true, separated: true },
+    { label: 'Exporter', desc: '', unavailable: true, arrow: true, disabled: true },
     {
       label: 'Quitter',
-      desc: 'Ferme Apex (le projet modifié est enregistré avant la fermeture).',
+      desc: 'Ferme Apex Studio (le projet modifié est enregistré avant la fermeture).',
       run: () => window.close(),
       separated: true,
     },

@@ -372,6 +372,8 @@ function setupActiveTransformMesh(st: ViewportState) {
       base = { scaling: m.scaling.clone(), extent: bb.max.subtract(bb.min) };
       transformBases.set(m, base);
     }
+    // Une symétrie change le signe d'une échelle, pas la taille : le pourcentage affiché reste positif.
+    for (const axis of ['x', 'y', 'z'] as const) base.scaling[axis] = Math.abs(base.scaling[axis]) * (Math.sign(m.scaling[axis]) || 1);
     return base;
   };
   const meshEuler = (m: BABYLON.AbstractMesh) => (m.rotationQuaternion ? m.rotationQuaternion.toEulerAngles() : m.rotation);

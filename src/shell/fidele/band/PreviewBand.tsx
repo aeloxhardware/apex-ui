@@ -1,22 +1,16 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import clsx from 'clsx';
 import { stateAt } from '@/components/gcodeParse';
-import { DEFAULT_PRINTER_PROFILE, machineFacts } from '@/utils/machineProfile';
+import { axisRows, PRINTER_RANGES } from '@/utils/axisRows';
 import { AxesColumn } from './AxesColumn';
-import { axisRows, machineRanges } from './bandAxes';
 import { formatNumber } from './bandFormat';
-import { buildBandModel, friezeRatio, unitAt, type BandModel } from './bandModel';
+import { buildBandModel, unitAt, type BandModel } from './bandModel';
 import { useBandFile, type BandFile } from './bandSource';
 import { FoldButton } from './FoldButton';
-import { Frieze } from './Frieze';
-import { PlaybackRow, type Preview } from './PlaybackRow';
+import { PlaybackRow, Progress, TransportRow, type Preview } from './PlaybackRow';
+import { SpeedControl } from './SpeedControl';
 import { TiltColumn } from './TiltColumn';
 import styles from './PreviewBand.module.scss';
-
-const PRINTER_RANGES = machineRanges(
-  machineFacts(DEFAULT_PRINTER_PROFILE).plateSizeMm,
-  (DEFAULT_PRINTER_PROFILE as { printable_height?: unknown }).printable_height,
-);
 
 interface PreviewBandProps {
   preview: Preview;
@@ -48,18 +42,21 @@ const Columns: React.FC<ColumnsProps> = ({ preview, onToggleFold, file, model })
   const seek = useStableSeek(preview.seek);
   const head = stateAt(file.moves, preview.t);
   return (
-    <div className={styles.grid}>
-      <section className={styles.column}>
-        <header className={styles.head}>
-          <span className={styles.title}>Ordre d'impression</span>
-          <span className={styles.counter}>{counterText(model, preview.t, head.z)}</span>
-          <FoldButton folded={false} onToggle={onToggleFold} />
-        </header>
-        <Frieze model={model} t={preview.t} ratio={friezeRatio(model, preview.t, file.moves.length)} seek={seek} />
-        <PlaybackRow preview={preview} />
-      </section>
-      <TiltColumn model={model} seek={seek} />
-      <AxesColumn rows={axisRows(file.kind === 'polar', head, PRINTER_RANGES)} />
+    <div className={styles.layout}>
+      <Progress preview={preview} className={styles.timeline} />
+      <div className={styles.grid}>
+        <section className={styles.column}>
+          <header className={styles.head}>
+            <span className={styles.title}>Lecture</span>
+            <span className={styles.counter}>{counterText(model, preview.t, head.z)}</span>
+            <FoldButton folded={false} onToggle={onToggleFold} />
+          </header>
+          <TransportRow preview={preview} />
+          <SpeedControl speed={preview.speed} setSpeed={preview.setSpeed} />
+        </section>
+        <TiltColumn model={model} seek={seek} />
+        <AxesColumn rows={axisRows(file.kind === 'polar', head, PRINTER_RANGES)} />
+      </div>
     </div>
   );
 };

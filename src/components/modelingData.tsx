@@ -1,15 +1,17 @@
 import React, {  } from 'react';
 import {
+  Chamfer,
   Circle,
+  Extrude,
+  Fillet,
   FlipHorizontal2,
-  Minus,
-  PenLine,
-  RotateCw,
+  Line,
+  Revolve,
+  Sketch,
   Square,
   Triangle,
   Waves,
 } from '@/lib/icons';
-import { ChamferIcon, ExtrudeIcon, FilletIcon } from './ModelingIcons';
 import {
   type Feature,
   type FeatureKind,
@@ -38,11 +40,11 @@ export const TOOLS: {
   icon: React.ElementType;
   description: string;
 }[] = [
-  { kind: 'sketch', icon: PenLine, description: 'Créez des contours géométriques sur un plan ou une surface plane afin de définir la base d\'une conception tridimensionnelle.' },
-  { kind: 'extrude', icon: ExtrudeIcon, description: 'Tire le profil d\'un plan surfacique, parallèlement ou non à sa normale pour générer un volume.' },
-  { kind: 'revolve', icon: RotateCw, description: 'Faire tourner un profil autour d\'un axe.' },
-  { kind: 'fillet', icon: FilletIcon, description: 'Arrondir les arêtes sélectionnées avec un rayon.' },
-  { kind: 'chamfer', icon: ChamferIcon, description: 'Biseauter les arêtes sélectionnées.' },
+  { kind: 'sketch', icon: Sketch, description: 'Créez des contours géométriques sur un plan ou une surface plane afin de définir la base d\'une conception tridimensionnelle.' },
+  { kind: 'extrude', icon: Extrude, description: 'Tire le profil d\'un plan surfacique, parallèlement ou non à sa normale pour générer un volume.' },
+  { kind: 'revolve', icon: Revolve, description: 'Faire tourner un profil autour d\'un axe.' },
+  { kind: 'fillet', icon: Fillet, description: 'Arrondir les arêtes sélectionnées avec un rayon.' },
+  { kind: 'chamfer', icon: Chamfer, description: 'Biseauter les arêtes sélectionnées.' },
   { kind: 'mirror', icon: FlipHorizontal2, description: 'Dupliquer le corps par symétrie autour d\'un point.' },
 ];
 
@@ -82,7 +84,7 @@ export const contentGroupVariants = {
 };
 
 export const SKETCH_ENTITIES: { kind: SketchEntityKind; icon: React.ElementType }[] = [
-  { kind: 'line', icon: Minus },
+  { kind: 'line', icon: Line },
   { kind: 'rectangle', icon: Square },
   { kind: 'circle', icon: Circle },
   { kind: 'triangle', icon: Triangle },
@@ -90,10 +92,10 @@ export const SKETCH_ENTITIES: { kind: SketchEntityKind; icon: React.ElementType 
 ];
 
 export const FEATURE_ICONS: Record<FeatureKind, React.ElementType> = {
-  sketch: PenLine,
-  extrude: ExtrudeIcon,
-  revolve: RotateCw,
-  fillet: FilletIcon,
-  chamfer: ChamferIcon,
+  sketch: Sketch,
+  extrude: Extrude,
+  revolve: Revolve,
+  fillet: Fillet,
+  chamfer: Chamfer,
   mirror: FlipHorizontal2,
 };

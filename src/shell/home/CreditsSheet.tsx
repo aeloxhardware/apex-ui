@@ -1,16 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import clsx from 'clsx';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
 import { CREDITS, CREDITS_NOTE } from '@/utils/credits';
 import { FoldButton } from '../fidele/band/FoldButton';
 import styles from './CreditsSheet.module.scss';
 import { flagInfo } from './flagInfo';
-import { SoundLibrary } from './SoundLibrary';
 import { TextLink } from './TextLink';
 
 type Entry = (typeof CREDITS)[number]['entries'][number];
 
-const FOLD_HELP = { fold: 'Laisse plus de place au projet choisi.', unfold: "Affiche les remerciements et les licences d'Apex." };
+const FOLD_HELP = { fold: 'Laisse plus de place au projet choisi.', unfold: "Affiche les remerciements et les licences d'Apex Studio." };
 
 const Flag: React.FC<{ entry: Entry }> = ({ entry }) => {
   if (!entry.flag) return null;
@@ -32,7 +31,7 @@ const Flag: React.FC<{ entry: Entry }> = ({ entry }) => {
   );
 };
 
-const Credit: React.FC<{ entry: Entry; touch: boolean; onLibrary: () => void }> = ({ entry, touch, onLibrary }) => (
+const Credit: React.FC<{ entry: Entry; touch: boolean }> = ({ entry, touch }) => (
   <div className={styles.entry}>
     <h5 className={styles.name}>{entry.name}</h5>
     <p className={styles.note}>
@@ -54,13 +53,6 @@ const Credit: React.FC<{ entry: Entry; touch: boolean; onLibrary: () => void }> 
         </TextLink>
       </div>
     )}
-    {entry.link?.opens === 'sound-library' && (
-      <div className={styles.link}>
-        <TextLink touch={touch} onClick={onLibrary} tip={['Bibliothèque de sons', "Liste les sons d'Apex, à écouter ou à télécharger."]}>
-          {entry.link.label}
-        </TextLink>
-      </div>
-    )}
   </div>
 );
 
@@ -73,7 +65,6 @@ interface CreditsSheetProps {
 
 /** Feuille « Merci à eux », à droite ; repliée, il n'en reste que le titre et le bouton qui la rouvre. */
 export const CreditsSheet: React.FC<CreditsSheetProps> = ({ className, open, onToggle, touch }) => {
-  const [libraryOpen, setLibraryOpen] = useState(false);
   return (
     <aside className={clsx(styles.sheet, touch && styles.touch, className)} aria-label="Merci à eux" data-apex-chrome-panel>
       <header className={styles.head}>
@@ -88,14 +79,13 @@ export const CreditsSheet: React.FC<CreditsSheetProps> = ({ className, open, onT
               <h4 className={styles.group}>{group.title}</h4>
               {group.subtitle && <p className={styles.note}>{group.subtitle}</p>}
               {group.entries.map((entry) => (
-                <Credit key={entry.name} entry={entry} touch={touch} onLibrary={() => setLibraryOpen(true)} />
+                <Credit key={entry.name} entry={entry} touch={touch} />
               ))}
             </section>
           ))}
           <p className={clsx(styles.note, styles.last)}>{CREDITS_NOTE}</p>
         </>
       )}
-      <SoundLibrary open={libraryOpen} onClose={() => setLibraryOpen(false)} touch={touch} />
     </aside>
   );
 };

@@ -10,28 +10,18 @@ import { copyModelName, uniqueModelName } from './modelNaming';
 import { PLATE_SIZE } from './plateDims';
 import { activeOrigin, activePlateModels } from './plateModels';
 import { commitTransforms, recordCreatedModels, replaceModels } from './viewportHistory';
+import { finishMove, setupLayOnFace, turnModel } from './viewportLayOnFace';
 import { buildPart, worldTriangles } from './viewportMeshParts';
+import { setupPlacement } from './viewportPlacement';
 import type { ViewportState } from './viewportState';
 
-const DOWN = new BABYLON.Vector3(0, -1, 0);
 const UP = new BABYLON.Vector3(0, 1, 0);
 /** Au-delà, un maillage est fait de débris (triangles sans contact) plutôt que d'objets : on n'en sort pas des centaines de modèles. */
 const MAX_SPLIT_PARTS = 200;
 const FRAME_MARGIN = 1.15;
-/** Déplacement (px) sous lequel un appui reste un clic. */
-const CLICK_PX = 5;
 
 const selectedModels = (st: ViewportState) => Array.from(st.selectedMeshesRef.current).filter((m) => st.modelsRef.current.has(m));
 const namesOf = (st: ViewportState) => new Set(Array.from(st.modelsRef.current, (m) => m.name));
-
-/** Fin d'un changement de pose : historique et champs de position suivent. */
-function finishMove(st: ViewportState) {
-  commitTransforms(st);
-  st.updateHighlight();
-  st.updateSelectedPosition();
-  st.updateSelectedRotation();
-  st.emitTransformState();
-}
 
 // --- Diviser en objets -----------------------------------------------------------------------------
 
@@ -63,23 +53,7 @@ function splitSelection(st: ViewportState) {
   replaceModels(st, divided, parts);
 }
 
-// --- Orienter, poser sur une face ------------------------------------------------------------------
-
-/** Tourne le modèle pour amener `from` sur `to` (repère de la scène), autour de son centre, puis le repose sur le plateau. */
-function turnModel(st: ViewportState, model: BABYLON.AbstractMesh, from: BABYLON.Vector3, to: BABYLON.Vector3) {
-  const before = model.getHierarchyBoundingVectors(true);
-  const axis = BABYLON.Vector3.Cross(from, to);
-  const angle = Math.atan2(axis.length(), BABYLON.Vector3.Dot(from, to));
-  // Directions opposées : n'importe quel axe perpendiculaire convient ; X, sauf si la direction est X elle-même.
-  if (axis.length() < 1e-6) axis.copyFrom(Math.abs(from.x) < 0.9 ? BABYLON.Axis.X : BABYLON.Axis.Z);
-  if (angle > 1e-5) model.rotate(axis.normalize(), angle, BABYLON.Space.WORLD);
-  model.computeWorldMatrix(true);
-  const after = model.getHierarchyBoundingVectors(true);
-  model.position.x += (before.min.x + before.max.x - after.min.x - after.max.x) / 2;
-  model.position.z += (before.min.z + before.max.z - after.min.z - after.max.z) / 2;
-  model.position.y += st.PLATE_SURFACE_Y - after.min.y;
-  model.computeWorldMatrix(true);
-}
+// --- Orienter (poser sur une face : viewportLayOnFace.ts) -----------------------------------------
 
 function orientModels(st: ViewportState, plate: boolean) {
   if (plate && isPlateLocked()) return;
@@ -90,61 +64,6 @@ function orientModels(st: ViewportState, plate: boolean) {
     turnModel(st, model, new BABYLON.Vector3(...up), UP);
   }
   finishMove(st);
-}
-
-/** Normale de la face visée, vers l'extérieur ; elle regarde donc la caméra. */
-function pickFace(st: ViewportState): { model: BABYLON.AbstractMesh; normal: BABYLON.Vector3 } | null {
-  const { scene, camera } = st;
-  const pick = scene.pick(scene.pointerX, scene.pointerY, (m) => m.isEnabled() && st.modelsRef.current.has(st.getRootModel(m)));
-  const normal = pick.pickedMesh ? pick.getNormal(true, false) : null;
-  if (!pick.pickedMesh || !pick.pickedPoint || !normal) return null;
-  const toEye = st.orthoActive ? camera.getForwardRay().direction.scale(-1) : camera.globalPosition.subtract(pick.pickedPoint);
-  if (BABYLON.Vector3.Dot(normal, toEye) < 0) normal.scaleInPlace(-1);
-  return { model: st.getRootModel(pick.pickedMesh), normal: normal.normalize() };
-}
-
-function setupLayOnFace(st: ViewportState) {
-  let active = false;
-  let down: { x: number; y: number } | null = null;
-  const lay = () => {
-    const face = pickFace(st);
-    if (!face) return;
-    commitTransforms(st);
-    turnModel(st, face.model, face.normal, DOWN);
-    finishMove(st);
-    emitApex('apex-lay-face-mode', { active: false });
-  };
-  const onUp = ({ clientX, clientY }: BABYLON.IMouseEvent) => {
-    if (down && Math.hypot(clientX - down.x, clientY - down.y) < CLICK_PX) lay();
-    down = null;
-  };
-  // Avant les autres écouteurs : le clic gauche choisit une face au lieu de sélectionner. Orbite et panoramique restent libres.
-  const observer = st.scene.onPrePointerObservable.add(
-    (info) => {
-      if (!active || info.event.button !== 0) return;
-      info.skipOnPointerObservable = true;
-      if (info.type === BABYLON.PointerEventTypes.POINTERDOWN) down = { x: info.event.clientX, y: info.event.clientY };
-      if (info.type === BABYLON.PointerEventTypes.POINTERUP) onUp(info.event);
-    },
-    BABYLON.PointerEventTypes.POINTERDOWN | BABYLON.PointerEventTypes.POINTERUP | BABYLON.PointerEventTypes.POINTERTAP,
-  );
-  const onKey = (e: KeyboardEvent) => {
-    if (active && e.key === 'Escape') emitApex('apex-lay-face-mode', { active: false });
-  };
-  window.addEventListener('keydown', onKey);
-  const offs = [
-    onApex('apex-lay-face-mode', (mode) => {
-      active = mode.active;
-      down = null;
-    }),
-    onApex('apex-tool-changed', () => active && emitApex('apex-lay-face-mode', { active: false })),
-    onApex('apex-space-changed', () => active && emitApex('apex-lay-face-mode', { active: false })),
-  ];
-  return () => {
-    st.scene.onPrePointerObservable.remove(observer);
-    window.removeEventListener('keydown', onKey);
-    offs.forEach((off) => off());
-  };
 }
 
 // --- Copies ----------------------------------------------------------------------------------------
@@ -233,11 +152,13 @@ function frameView(st: ViewportState, target: 'plate' | 'selection') {
 export function setupViewportModelTools(st: ViewportState) {
   const offs = [
     setupLayOnFace(st),
+    setupPlacement(st),
     onApex('apex-split-models', () => splitSelection(st)),
     onApex('apex-orient-models', ({ plate }) => orientModels(st, plate === true)),
     onApex('apex-clone-models', ({ count }) => cloneSelection(st, count)),
     onApex('apex-duplicate-plate', () => duplicatePlate(st)),
     onApex('apex-set-printable', ({ name, printable }) => setPrintable(st, name, printable)),
+    onApex('apex-model-names', ({ reply }) => reply([...namesOf(st)])),
     onApex('apex-read-models', ({ reply }) => reply(readModels(st))),
     onApex('apex-frame-view', ({ target }) => frameView(st, target)),
   ];

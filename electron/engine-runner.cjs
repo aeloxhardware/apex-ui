@@ -84,7 +84,8 @@ function killTree(child) {
   if (process.platform === 'win32') {
     execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
   } else {
-    try { child.kill('SIGKILL'); } catch { /* déjà terminé */ }
+    // Le moteur est chef de son groupe (`detached`) : le signal atteint aussi ses sous-processus.
+    try { process.kill(-child.pid, 'SIGKILL'); } catch { /* déjà terminé */ }
   }
 }
 
@@ -107,6 +108,8 @@ function listSteps(packagedExe, algorithm) {
 }
 
 let current = null;
+
+const cancelledOutcome = () => ({ result: { status: 'cancelled', message: 'Tranchage interrompu.' }, gcodeText: null });
 
 function cancelSlice() {
   if (!current) return false;
@@ -171,11 +174,13 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
   }
   const engine = engineCommand(packagedExe);
   const { command, args, cwd, root = cwd } = engine;
-  await requireNative(engine);
-  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'apex-slice-'));
+  // Inscrit avant la première attente : une interruption demandée pendant la préparation doit être retenue.
   const state = { child: null, cancelled: false };
   current = state;
+  let dir = null;
   try {
+    await requireNative(engine);
+    dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'apex-slice-'));
     const mesh = path.join(dir, 'plateau.stl');
     await fs.promises.writeFile(mesh, stl);
     const requestFile = path.join(dir, 'requete.json');
@@ -190,10 +195,13 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
       params: params ?? {}, ...(aeolis ? {} : { gcode_params: gcodeParams ?? {} }),
     }), 'utf8');
 
+    if (state.cancelled) return cancelledOutcome(); // interrompu avant le lancement du moteur
+
     const { stdout, stderr, code, tail } = await new Promise((resolve, reject) => {
       // stdin fermé : le moteur n'a rien à demander (exécution entièrement automatique).
       const child = spawn(command, [...args, 'slice', '--request', requestFile], {
         cwd, env: childEnv(root), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+        detached: process.platform !== 'win32',
       });
       state.child = child;
       let out = '';
@@ -219,7 +227,7 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
       child.on('close', (exit) => resolve({ stdout: out, stderr: err, code: exit, tail: tailLines }));
     });
 
-    if (state.cancelled) return { result: { status: 'cancelled', message: 'Tranchage annulé.' }, gcodeText: null };
+    if (state.cancelled) return cancelledOutcome();
     let result = null;
     try { result = JSON.parse(stdout.trim().split(/\r?\n/).pop()); } catch { /* plantage sans résultat */ }
     if (!result) {
@@ -235,7 +243,7 @@ async function runSlice(request, { packagedExe, onEvent, logRoot }) {
     return { result, gcodeText, regionsText };
   } finally {
     current = null;
-    fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
+    if (dir) fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {});
   }
 }
 

@@ -31,3 +31,18 @@ describe('moteur empaqueté Windows', () => {
     expect(bundledCommand(null)).toBeNull();
   });
 });
+
+describe('interruption avant le lancement', () => {
+  const { runSlice, cancelSlice } = createRequire(import.meta.url)('./engine-runner.cjs');
+
+  it('retient une demande faite pendant la préparation, sans lancer le moteur', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'apex-engine-'));
+    const packagedExe = path.join(dir, 'apex-engine.exe'); // fichier vide : le lancer échouerait
+    writeFileSync(packagedExe, '');
+    const done = runSlice({ contract: 1, stl: new Uint8Array([1]) }, { packagedExe });
+    expect(cancelSlice()).toBe(true);
+    await expect(done).resolves.toMatchObject({ result: { status: 'cancelled' } });
+    expect(cancelSlice()).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
+});

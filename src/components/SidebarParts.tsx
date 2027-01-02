@@ -73,7 +73,7 @@ export const TopTabs: React.FC<TopTabsProps> = ({ activeTab, isPreviewActive, on
   return (
     <div
       className={styles.tabRow}
-      data-apex-tooltip="Barre d'onglets des espaces de travail d'Apex : cliquez un onglet pour changer d'espace."
+      data-apex-tooltip="Barre d'onglets des espaces de travail d'Apex Studio : cliquez un onglet pour changer d'espace."
     >
       <CustomTooltip content="Apex Studio" description={APP_TAGLINE} inline>
         <ApexButton variant="tab" active={current === 'home'} onClick={() => onTabClick('home')} aria-label="Accueil">

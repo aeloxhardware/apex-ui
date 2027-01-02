@@ -12,7 +12,7 @@ describe('cotes du thème Fidèle', () => {
 
   it('laisse à la vue 3D la place entre les panneaux de chaque espace', () => {
     expect(fideleInsets('box', { width: 1440, height: 900 }, false)).toEqual({ top: 78, right: 0, bottom: 28, left: 336 });
-    expect(fideleInsets('layers', { width: 1440, height: 900 }, false)).toEqual({ top: 78, right: 0, bottom: 212, left: 336 });
+    expect(fideleInsets('layers', { width: 1440, height: 900 }, false)).toEqual({ top: 78, right: 0, bottom: 238, left: 336 });
     expect(fideleInsets('layers', { width: 1280, height: 800 }, true)).toEqual({ top: 78, right: 0, bottom: 72, left: 310 });
     expect(fideleInsets('developer', { width: 1440, height: 900 }, false)).toEqual({ top: 78, right: 0, bottom: 28, left: 0 });
   });

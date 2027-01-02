@@ -12,6 +12,8 @@ interface ConversionSource {
   nonPlanar: boolean;
   /** Traits (suites de dépôts) qui finissent hors du plateau de l'Apex. */
   offPlateTraits: number;
+  /** Écrit par Apex : s'exporte tel quel, la conversion sert à l'Édition. */
+  fromApex: boolean;
 }
 
 interface GCodeConversionCardProps {
@@ -23,6 +25,8 @@ interface GCodeConversionCardProps {
   onHighlightOffPlate: (show: boolean) => void;
   /** Conversion possible ici (application de bureau, ou serveur de développement). */
   available: boolean;
+  /** Posée en pied d'un panneau : à sa largeur, commandes empilées (sinon carte flottante de 440px). */
+  docked?: boolean;
 }
 
 const MODES: { id: ConversionMode; label: string; title: string; desc: string }[] = [
@@ -76,6 +80,7 @@ const CardBody: React.FC<GCodeConversionCardProps & { source: ConversionSource; 
   onConvert,
   onHighlightOffPlate,
   available,
+  docked,
   onDismiss,
 }) => {
   // Remonté à chaque nouveau fichier (`key`) : mode recommandé selon la planéité.
@@ -118,9 +123,11 @@ const CardBody: React.FC<GCodeConversionCardProps & { source: ConversionSource; 
   };
 
   let tone: 'warning' | 'success' | 'error' = 'warning';
-  let message = "G-code 3 axes (cartésien) : l'imprimante sélectionnée imprime en coordonnées polaires. Convertissez-le avant l'export.";
+  let message = source.fromApex
+    ? "G-code 3 axes (cartésien) : convertissez-le en polaire pour le modifier dans l'onglet Édition."
+    : "G-code 3 axes (cartésien) : l'imprimante sélectionnée imprime en coordonnées polaires. Convertissez-le avant l'export.";
   if (!available) {
-    message = "G-code 3 axes (cartésien) : la conversion polaire est disponible dans l'application Apex.";
+    message = "G-code 3 axes (cartésien) : la conversion polaire est disponible dans l'application Apex Studio.";
   } else if (confirmingOffPlate) {
     tone = 'error';
     message = source.offPlateTraits > 1
@@ -139,11 +146,11 @@ const CardBody: React.FC<GCodeConversionCardProps & { source: ConversionSource; 
 
   return (
     <motion.div
-      className={styles.card}
+      className={clsx(styles.card, docked && styles.docked)}
       data-apex-chrome-panel
       style={{ padding: `${PAD_Y}px ${PAD_X}px` }}
       initial={{ opacity: 0, x: -20 }}
-      animate={{ opacity: 1, x: 0, ...(size ?? {}) }}
+      animate={{ opacity: 1, x: 0, ...(size && (docked ? { height: size.height } : size)) }}
       exit={{ opacity: 0, x: -20 }}
       transition={{
         opacity: { duration: 0.26, ease: 'easeInOut' },
@@ -155,7 +162,7 @@ const CardBody: React.FC<GCodeConversionCardProps & { source: ConversionSource; 
       <div
         ref={contentRef}
         className={clsx(styles.content, { [styles.collapsed]: collapsed })}
-        style={{ width: collapsed ? 'max-content' : EXPANDED_CONTENT_W }}
+        style={docked ? undefined : { width: collapsed ? 'max-content' : EXPANDED_CONTENT_W }}
       >
         <div className={styles.message}>
           <Icon size={16} className={clsx(styles.icon, styles[tone])} />

@@ -1,7 +1,7 @@
 import React from 'react';
 import { bottomTip } from '@/components/edit-node/bottomTooltip';
 
-import { positionInRange, type AxisRow } from './bandAxes';
+import { positionInRange, type AxisRow } from '@/utils/axisRows';
 import { formatNumber } from './bandFormat';
 import styles from './PreviewBand.module.scss';
 

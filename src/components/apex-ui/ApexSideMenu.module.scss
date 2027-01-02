@@ -1,0 +1,70 @@
+@use '../../styles/apex-ui' as ui;
+
+// Menu posé à côté d'un panneau, de la même couleur que lui : il se déploie depuis le bord du panneau, comme les menus du haut
+// depuis leur bouton (demande de l'utilisateur, 2027-01-01).
+.menu {
+  z-index: 3000; // comme le menu d'ApexSelect
+  width: 260px;
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  padding: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: ui.$ink-strong;
+  background: ui.$panel-solid;
+  border-radius: ui.$radius-control;
+  outline: 0;
+  box-shadow: ui.$glass-shadow;
+  animation: unfold 0.26s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+  // Côté du panneau : le menu part de là, et y retourne.
+  --from: inset(0 100% 0 0 round 10px);
+  --slide: -16px;
+
+  &[data-side='left'] {
+    --from: inset(0 0 0 100% round 10px);
+    --slide: 16px;
+  }
+
+  &[data-state='closed'] {
+    animation: fold 0.14s ease-in forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-state='closed'] {
+      animation: none;
+    }
+  }
+}
+
+.wide {
+  width: 780px;
+}
+
+.title {
+  margin: 0 0 10px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+// Découpage qui s'ouvre et léger glissement : aucun flash. La marge négative finale laisse passer l'ombre portée.
+@keyframes unfold {
+  from {
+    clip-path: var(--from);
+    translate: var(--slide) 0;
+  }
+
+  to {
+    clip-path: inset(-48px round 10px);
+    translate: 0 0;
+  }
+}
+
+@keyframes fold {
+  to {
+    clip-path: var(--from);
+    translate: var(--slide) 0;
+  }
+}

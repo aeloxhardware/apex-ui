@@ -33,6 +33,40 @@
   gap: 8px;
 }
 
+// Pied de panneau : à la largeur du panneau, sans verre ni ombre à elle, commandes empilées.
+.card.docked {
+  position: relative;
+  top: auto;
+  left: auto;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: none;
+
+  &::before {
+    content: none;
+  }
+
+  .message p {
+    display: block;
+    white-space: normal;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .segment {
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .convertButton,
+  .secondaryButton {
+    flex: 0 0 30px;
+  }
+}
+
 .message {
   display: flex;
   align-items: flex-start;

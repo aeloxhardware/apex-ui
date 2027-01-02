@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const { spawn } = require('node:child_process');
 const prefsStore = require('./prefs-store.cjs');
 const { openChildPipe } = require('./child-pipe.cjs');
+const { announceSplashDone } = require('./splash-done.cjs');
 
 const isDev = process.env.ELECTRON_START_URL !== undefined;
 
@@ -177,7 +178,7 @@ function wireSplash(win, splash, splashShownAt) {
         win.focus();
         win.moveTop();
         win.setAlwaysOnTop(false);
-        win.webContents.executeJavaScript("window.__apexSplashDone = true; window.dispatchEvent(new CustomEvent('apex-splash-done'))").catch(() => undefined);
+        announceSplashDone(win.webContents);
       }
     };
     win.webContents
@@ -545,7 +546,7 @@ function ensureEditProcess() {
     ? path.join(process.resourcesPath, 'native', 'apex_edit.node')
     : path.join(__dirname, '..', 'native', 'build', 'apex_edit.node');
   editProcess = utilityProcess.fork(path.join(__dirname, 'edit-process.cjs'), [addonPath], {
-    serviceName: 'Apex - edition G-code',
+    serviceName: 'Apex Studio - edition G-code',
   });
   editProcess.on('exit', () => {
     editProcess = null;
@@ -562,7 +563,7 @@ ipcMain.on('apex:edit-open', (event) => {
 // Identifiant stable du bouton de barre des taches : requis pour que la liste de raccourcis (clic droit sur le bouton) soit retenue.
 app.setAppUserModelId('com.aeloxhardware.apexslicer');
 
-// Application installee par l'installateur (uninstall.ps1 a cote de l'exe) : « Désinstaller Apex Slicer » dans la liste de
+// Application installee par l'installateur (uninstall.ps1 a cote de l'exe) : « Désinstaller Apex Studio » dans la liste de
 // raccourcis de la barre des taches (clic droit sur le bouton), sans passer par « Ajouter ou supprimer des programmes ».
 function registerUninstallTask() {
   if (process.platform !== 'win32' || !app.isPackaged) return;
@@ -574,8 +575,8 @@ function registerUninstallTask() {
       arguments: `-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${script}"`,
       iconPath: process.execPath,
       iconIndex: 0,
-      title: 'Désinstaller Apex Slicer',
-      description: 'Désinstalle Apex Slicer de cet ordinateur',
+      title: 'Désinstaller Apex Studio',
+      description: 'Désinstalle Apex Studio de cet ordinateur',
     },
   ]);
 }

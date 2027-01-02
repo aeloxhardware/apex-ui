@@ -2,6 +2,7 @@ import type { useAxisMode } from '@/components/useAxisMode';
 import type { useViewCube } from '@/components/useViewCube';
 import type { usePanPerspective } from '@/components/usePanPerspective';
 import type { PreviewTabId } from '@/components/PreviewUpperTabs';
+import { EDGES_OFF } from '@/components/viewCubeTips';
 import { emitApex } from '@/events/apexEvents';
 import { exportEachStl, exportGenericThreeMf, exportSingleStl } from '@/utils/exportModels';
 import { pickAndImportArchive, pickAndImportModels, pickAndImportOtherFormats } from '@/utils/importModels';
@@ -11,10 +12,13 @@ import type { ShellProps, WorkspaceTab } from '../shellTypes';
 import type { Action, Actions } from './actions';
 import type { Level } from './catalogue';
 import { addPlate, getPlates, isPlateLocked, MAX_PLATES, selectPlate, togglePlateLock } from '@/utils/plates';
+import type { PlacementCommand, PlateAxis } from '@/utils/alignBoxes';
+import type { ObjectTool } from '@/utils/objectTools';
+import { toggleModelEdges } from '@/utils/modelEdgePrefs';
 import { toggleViewMode, type ViewMode } from '@/utils/viewModes';
 
 /** Page propre au thème, par-dessus la vue 3D : ses commandes ne sont pas encore branchées. */
-export type FidelePage = 'device' | 'project' | 'calibration';
+export type FidelePage = 'device';
 
 /** Boîte ouverte par une commande. */
 export type CommandDialog = 'clone' | 'commands' | 'settings';
@@ -34,6 +38,8 @@ export interface ModelState {
   selected: readonly string[];
   unprintable: readonly string[];
   layingFace: boolean;
+  /** Modèles qui ont au moins une autre instance. */
+  instanced: readonly string[];
   viewModes: ReadonlySet<ViewMode>;
 }
 
@@ -51,13 +57,22 @@ export interface CommandContext {
   axis: Pick<ReturnType<typeof useAxisMode>, 'axisMode' | 'select'>;
   page: FidelePage | null;
   setPage: (page: FidelePage | null) => void;
-  settings: { scope: 'global' | 'object'; setScope: (s: 'global' | 'object') => void; level: Level; setLevel: (l: Level) => void };
+  settings: {
+    scope: 'global' | 'object';
+    setScope: (s: 'global' | 'object') => void;
+    level: Level;
+    setLevel: (l: Level) => void;
+    axesLevel: Level;
+    setAxesLevel: (l: Level) => void;
+  };
   previewTab: { current: PreviewTabId; set: (tab: PreviewTabId) => void };
   openPrinters: () => void;
   removeLastFilament: (() => void) | null;
   dialogs: { open: CommandDialog | null; show: (dialog: CommandDialog | null) => void };
   layout: PanelLayout;
   models: ModelState;
+  /** Arêtes des modèles tracées en noir. */
+  modelEdges: boolean;
 }
 
 const press = (keys: ShortcutKeys) => () => pressShortcut(keys);
@@ -220,6 +235,7 @@ function viewActions(ctx: CommandContext): Actions {
     'c.zoomm': wheel(120),
     'w.orbite': { run: cube.toggleOrbit, active: cube.orbitOn },
     'w.persp': { run: pan.togglePanPerspective },
+    'w.aretes': { run: toggleModelEdges, active: ctx.modelEdges, off: ctx.shell.nav.current === 'layers' ? EDGES_OFF : null },
   };
 }
 
@@ -254,6 +270,60 @@ function toolActions(ctx: CommandContext): Actions {
   };
 }
 
+const PAIR = 'Sélectionnez au moins deux modèles (Ctrl + clic).';
+
+/** Placer la sélection et tracer une primitive (menu contextuel). */
+function placementActions(ctx: CommandContext): Actions {
+  const off = selectionOnly(ctx);
+  const count = ctx.models.selected.length;
+  const pair = off ?? (count > 1 ? null : PAIR);
+  const three = off ?? (count > 2 ? null : 'Sélectionnez au moins trois modèles (Ctrl + clic).');
+  const place = (command: PlacementCommand, reason: string | null) => ({ run: () => emitApex('apex-place-models', command), off: reason });
+  const onAxis = (axis: PlateAxis): Actions => ({
+    [`mc.mir${axis}`]: place({ kind: 'mirror', axis }, off),
+    [`mc.dist${axis}`]: place({ kind: 'distribute', axis }, three),
+    [`mc.alig${axis}0`]: place({ kind: 'align', axis, edge: 'min' }, pair),
+    [`mc.alig${axis}1`]: place({ kind: 'align', axis, edge: 'center' }, pair),
+    [`mc.alig${axis}2`]: place({ kind: 'align', axis, edge: 'max' }, pair),
+  });
+  return {
+    'mc.centrer': place({ kind: 'centre' }, off),
+    'mc.deposer': place({ kind: 'drop' }, off),
+    ...onAxis('x'),
+    ...onAxis('y'),
+    ...onAxis('z'),
+    'mc.disposel': { run: () => emitApex('apex-arrange-selection'), off },
+    'mc.verrou': { run: () => emitApex('apex-toggle-lock-models'), off },
+    'mc.boite': { run: () => emitApex('apex-primitive-box-start'), off: prepareOnly(ctx) },
+    'mc.pyramide': { run: () => emitApex('apex-primitive-pyramid-start'), off: prepareOnly(ctx) },
+  };
+}
+
+/** Outils d'objet à panneau, et instances. Un outil ouvert peut toujours être refermé. */
+function objectToolActions(ctx: CommandContext): Actions {
+  const { tools } = ctx.shell.nav;
+  const { selected, instanced } = ctx.models;
+  const selection = selectionOnly(ctx);
+  const onPlate = prepareOnly(ctx) ?? (ctx.hasModels ? null : NO_MODEL);
+  const tool = (name: ObjectTool, off: string | null): Action => {
+    const active = !tools.arrangeOpen && tools.activeTool === name;
+    return { run: () => tools.toggle(name), active, off: active ? null : off };
+  };
+  const pair = selected.length > 1 ? null : PAIR;
+  const copied = selected.some((name) => instanced.includes(name)) ? null : 'Ce modèle n’a pas d’autre instance.';
+  return {
+    't.boolean': tool('boolean', prepareOnly(ctx) ?? pair),
+    't.simplifier': tool('simplify', selection),
+    't.mesurer': tool('measure', onPlate),
+    't.assembler': tool('assemble', onPlate),
+    't.texte': tool('text', onPlate),
+    't.svg': tool('svg', onPlate),
+    't.deptex': tool('displace', onPlate),
+    't.plus': { run: () => emitApex('apex-add-instance'), off: selection },
+    't.moins': { run: () => emitApex('apex-remove-instance'), off: selection ?? copied },
+  };
+}
+
 function spaceActions(ctx: CommandContext): Actions {
   const { nav } = ctx.shell;
   const space = (tab: WorkspaceTab) => ({
@@ -273,16 +343,14 @@ function spaceActions(ctx: CommandContext): Actions {
     'o.params': space('params'),
     'o.dev': space('developer'),
     'o.appareil': page('device'),
-    'o.projet': page('project'),
-    'o.calib': page('calibration'),
     'h.dossier': {
       run: () => void window.apexDesktop?.openConfigFolder?.(),
       off: window.apexDesktop?.openConfigFolder ? null : 'Disponible dans l’application installée.',
     },
     'g.acces': { run: () => ctx.dialogs.show('commands') },
     'h.racc': home,
-    'h.apropos': { ...home, label: `À propos d'Apex (${__APEX_VERSION__})` },
-    'h.maj': { off: 'Apex cherche une mise à jour à chaque lancement de l’application installée.' },
+    'h.apropos': { ...home, label: `À propos d'Apex Studio (${__APEX_VERSION__})` },
+    'h.maj': { off: 'Apex Studio cherche une mise à jour à chaque lancement de l’application installée.' },
     'b.sons': { run: ctx.sound.toggle, active: !ctx.sound.muted },
   };
 }
@@ -295,6 +363,7 @@ function sliceActions(ctx: CommandContext): Actions {
 function dockActions(ctx: CommandContext): Actions {
   const { settings, axis, previewTab } = ctx;
   const level = (name: Level) => ({ run: () => settings.setLevel(name), active: settings.level === name });
+  const axesLevel = (name: Level) => ({ run: () => settings.setAxesLevel(name), active: settings.axesLevel === name });
   const scope = (name: 'global' | 'object') => ({ run: () => settings.setScope(name), active: settings.scope === name });
   const axes = (mode: '3-axes' | '5-axes') => ({ run: () => axis.select(mode), active: axis.axisMode === mode });
   const tab = (name: PreviewTabId) => ({ run: () => previewTab.set(name), active: previewTab.current === name });
@@ -310,6 +379,9 @@ function dockActions(ctx: CommandContext): Actions {
     's.nsimple': level('simple'),
     's.navance': level('advanced'),
     's.nexpert': level('expert'),
+    'y.nsimple': axesLevel('simple'),
+    'y.navance': axesLevel('advanced'),
+    'y.nexpert': axesLevel('expert'),
     'y.ax3': axes('3-axes'),
     'y.ax5': axes('5-axes'),
     'zo.color': tab('coloration'),
@@ -326,6 +398,8 @@ export const buildActions = (ctx: CommandContext): Actions => ({
   ...viewActions(ctx),
   ...displayActions(ctx),
   ...toolActions(ctx),
+  ...objectToolActions(ctx),
+  ...placementActions(ctx),
   ...spaceActions(ctx),
   ...sliceActions(ctx),
   ...dockActions(ctx),

@@ -97,7 +97,7 @@ const FilterChips: React.FC<{ filters: FilamentFilter[]; commitFilters: (next: F
             )}
             onClick={() => commitFilters(filters.map((x) => (x === filter ? { ...x, mode: exclude ? 'include' : 'exclude' } : x)))}
           >
-            <Icon size={13} strokeWidth={1.75} />
+            <Icon size={13} />
             <span className={styles.chipLabel}>
               {filter.kind === 'brand' ? 'Marque' : 'Matériau'} : {filter.value}
             </span>
@@ -287,7 +287,7 @@ export const FilamentPickerMenu: React.FC<FilamentPickerMenuProps> = ({
               setFilterOpen((v) => !v);
             }}
           >
-            <FilterPlus size={16} strokeWidth={1.75} />
+            <FilterPlus size={16} />
           </button>
         </motion.div>
         <FilterChips filters={filters} commitFilters={commitFilters} />

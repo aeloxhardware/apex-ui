@@ -1,0 +1,18 @@
+{
+  "0010.stl": "Vagues diagonales",
+  "0020.stl": "Dômes",
+  "0021.stl": "Test d’imprimante complet",
+  "0030.stl": "Ondes concentriques",
+  "0040.stl": "Cratères",
+  "0050.stl": "Vagues droites",
+  "0060.stl": "Picots",
+  "0070.stl": "Ondulation fine",
+  "0080.stl": "Cuvettes",
+  "0090.stl": "Pyramide à gradins",
+  "0100.stl": "Coussin à bords droits",
+  "0110.stl": "Coussin bombé",
+  "0120.stl": "Plaque à reliefs variés",
+  "l-triple-axis-overhanged-shape.stl": "Surplomb trois axes",
+  "l_shape_overhang.stl": "Surplomb en L",
+  "real_overhang.stl": "Surplomb en crochet"
+}

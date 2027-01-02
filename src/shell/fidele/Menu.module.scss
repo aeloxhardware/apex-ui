@@ -91,7 +91,7 @@
   align-items: center;
   gap: 9px;
   width: 100%;
-  height: 26px;
+  min-height: var(--menu-item, 26px); // le menu contextuel l'agrandit pour le doigt
   padding: 0 8px;
   color: inherit;
   text-align: left;
@@ -103,17 +103,48 @@
   cursor: default;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &[data-hot] {
     background: ui.$surface;
   }
 
   &[aria-disabled='true'] {
     color: rgba(255, 255, 255, 0.66);
     cursor: default;
+
+    img[data-apex-orca] {
+      opacity: 0.66;
+    }
+  }
+}
+
+// Choix de formes : grand dessin, petit nom.
+.tile {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 70px;
+  padding: 4px;
+  font-size: 11px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+
+  .icon {
+    width: 28px;
+  }
+
+  .name {
+    flex: none;
+    max-width: 100%;
   }
 }
 
 .icon {
+  // Interrupteur éteint : l'accent orange s'efface.
+  &[data-off] {
+    filter: grayscale(1);
+  }
+
   display: inline-flex;
   flex: none;
   justify-content: center;

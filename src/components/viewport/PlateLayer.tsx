@@ -9,6 +9,7 @@ import { plateFrame, svgPath, type ProjectionFrame } from './plateProjection';
 import { PlateMarks } from './PlateMarks';
 import { PLATE_SIZE } from './plateDims';
 import styles from './PlateLayer.module.scss';
+import { showsUnavailable, shownTooltip } from '@/utils/availability';
 
 interface PlateLayerProps {
   sceneRef: React.RefObject<BABYLON.Scene | null>;
@@ -26,12 +27,16 @@ interface Target {
   run?: (() => void) | undefined;
 }
 
-const SOON = 'Arrive bientôt.';
 const CLICK_PX = 5;
 const SHORT_BELOW_PX_PER_MM = 2.6;
 const TAG_GAP = 6;
 
-const keyTarget = ({ id, label, help, run }: PlateKey): Target => ({ id, label, help: run ? help : `${help} ${SOON}`, run });
+const keyTarget = ({ id, label, help, run }: PlateKey): Target => ({
+  id,
+  label,
+  help: shownTooltip({ finalTooltip: { title: label, desc: help }, unavailable: !run }).desc,
+  run,
+});
 
 /** Cibles à l'écran, relues à chaque mouvement de caméra : contour de chaque touche et de chaque étiquette. */
 type Areas = Map<string, Point[]>;
@@ -186,7 +191,12 @@ const KeyShape: React.FC<{ item: PlateKey; text: string | null; hovered: boolean
       aria-disabled={!item.run}
       data-plate-key={item.id}
       aria-pressed={item.active}
-      className={clsx(styles.key, hovered && styles.hovered, item.active && styles.active)}
+      className={clsx(
+        styles.key,
+        hovered && styles.hovered,
+        showsUnavailable(!item.run) && styles.unavailable,
+        item.active && styles.active,
+      )}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();

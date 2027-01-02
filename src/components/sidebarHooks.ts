@@ -5,7 +5,9 @@ import { GCODE_FILE_EXT } from '@/hooks/use-gcode-preview';
 import { getStartPage } from '@/utils/startPagePrefs';
 
 import { emitApex, onApex } from '@/events/apexEvents';
-export type SidebarTool = 'select' | 'move' | 'rotate' | 'scale' | 'texture' | 'cut' | 'layers';
+import type { ObjectTool } from '@/utils/objectTools';
+
+export type SidebarTool = 'select' | 'move' | 'rotate' | 'scale' | 'texture' | 'cut' | 'layers' | ObjectTool;
 export type TabName = 'box' | 'settings' | 'developer' | 'params' | 'home';
 
 const SHORTCUT_TOOLS = { m: 'move', r: 'rotate', s: 'scale', t: 'texture', c: 'cut' } as const;

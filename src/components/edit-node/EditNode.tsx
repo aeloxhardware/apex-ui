@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { createElement, useCallback, useEffect, useRef, useState } from "react";
 import {
   animate,
   motion,
@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { GLASS_LENS_ATTR, GLASS_PULL_ATTR } from "./liquidGlass";
 import styles from "./EditNode.module.scss";
+import { NodeCurves, Trash2, Trim } from '@/lib/icons';
 import { NODE_TIPS, hideBottomTip, showBottomTip } from "./bottomTooltip";
 
 /**
@@ -74,7 +75,7 @@ export interface EditNodeHandle {
 export type { HandleDragMode, HandleDragEvent } from './editNodeTypes';
 import type { HandleDragEvent } from './editNodeTypes';
 import {
-  CORE_PX, BUBBLE_PX, OPEN_SPRING, DIVIDE_SPRING, MERGE_BACK_SPRING, DIVIDE_DELAY_S, closeDelayFor, TINT_FADE_S, solidity, tintRgb, SPIN_TURN_S, SPIN_STOP_SPRING, StackedCurvesIcon, TrimmingIcon, DeleteIcon, INITIAL_ANGLES, MAX_HANDLES, DRAG_THRESHOLD_PX, MOVE_STRETCH_PER_PXS, MOVE_STRETCH_MAX, MOVE_LEAD_FLATTEN, ADD_ANGLE, LOCK_ANGLE, TAU, freeAngle, JELLY_SPRING, clamp01, HandleRegistry, Handle, Droplet, LockIcon, HANDLES_HALF_PX, DOUBLE_CLICK_MS,
+  CORE_PX, BUBBLE_PX, OPEN_SPRING, DIVIDE_SPRING, MERGE_BACK_SPRING, DIVIDE_DELAY_S, closeDelayFor, TINT_FADE_S, solidity, tintRgb, SPIN_TURN_S, SPIN_STOP_SPRING, INITIAL_ANGLES, MAX_HANDLES, DRAG_THRESHOLD_PX, MOVE_STRETCH_PER_PXS, MOVE_STRETCH_MAX, MOVE_LEAD_FLATTEN, ADD_ANGLE, LOCK_ANGLE, TAU, freeAngle, JELLY_SPRING, clamp01, HandleRegistry, Handle, Droplet, LockIcon, HANDLES_HALF_PX, DOUBLE_CLICK_MS,
 } from './editNodeParts';
 
 /**
@@ -303,6 +304,9 @@ function makeBodyHandlers(b: BodyCtx) {
   };
 }
 
+/** Dessin du nœud réduit : trajectoires, rognage, ou corbeille quand une poignée y est lâchée. */
+const nodeIconOf = (doomed: boolean, trimming: boolean) => (doomed ? Trash2 : trimming ? Trim : NodeCurves);
+
 const EditNode: React.FC<EditNodeProps> = ({
   x,
   y,
@@ -384,7 +388,7 @@ const EditNode: React.FC<EditNodeProps> = ({
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.15 }}
           >
-            {doomed !== null ? <DeleteIcon /> : trimming ? <TrimmingIcon /> : <StackedCurvesIcon />}
+            {createElement(nodeIconOf(doomed !== null, trimming), { className: styles.icon })}
           </motion.div>
         </motion.div>
         {/* Position verrouillée : contour rouge, nœud développé ou réduit. */}

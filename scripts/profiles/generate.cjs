@@ -9,7 +9,7 @@ const FORCE = process.argv.includes('--force');
 const root = path.resolve(__dirname, '../../profiles');
 const find = buildMatcher();
 
-const DROP = new Set(['__file', 'type', 'instantiation', 'setting_id']);
+const DROP = new Set(['__file', 'type', 'instantiation', 'setting_id', 'include', 'renamed_from']);
 
 /** Données propres à Apex que seul le catalogue (ou le constructeur) peut fournir : null = inconnu. */
 function apexBlock({ manufacturer, model, trail, orca }) {

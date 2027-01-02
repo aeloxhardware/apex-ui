@@ -203,7 +203,7 @@ async function fullAnalysis() {
 }
 
 const scenarios = {
-  // Accueil : page sans 3D, panneau « Merci à » à curseur externe, bibliothèque de sons.
+  // Accueil : page sans 3D, panneau « Merci à » à curseur externe.
   async home() {
     await sleep(2500);
     await ev(`[...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Accueil')?.click()`);
@@ -215,9 +215,6 @@ const scenarios = {
       await sleep(500);
       await shot(name);
     }
-    await ev(`[...document.querySelectorAll('button')].find((b) => /bibliothèque de sons gratuits/.test(b.textContent))?.click()`);
-    await sleep(1200);
-    await shot('home_library');
   },
   async tabs2() {
     await sleep(2500);

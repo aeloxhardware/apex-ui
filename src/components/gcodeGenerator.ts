@@ -24,7 +24,7 @@ export interface GCodeGenerator {
   apex?: { version: string | null; prerelease: string | null; unreadable?: boolean | undefined; meta?: Record<string, unknown> | undefined } | undefined;
 }
 
-const APEX_SLICER_NAME = 'Apex Slicer';
+const APEX_SLICER_NAME = 'Apex Studio';
 
 /** « alpha-0.2.3.0.3.0.0.221 » → { prerelease: 'alpha', version: '0.2.3.0.3.0.0.221' } ; null si inexploitable (« unknown »…). */
 export function parseApexVersion(raw: unknown): { version: string; prerelease: string | null } | null {
@@ -50,7 +50,7 @@ export function apexGenerator(header: { meta?: Record<string, unknown> | undefin
 /**
  * Générateur final d'un fichier. Priorité : signature Apex > signature d'un autre slicer > déduction
  * par le format (les deux derniers viennent de l'analyse du G-code, `parsed`). Sans signature Apex,
- * `parsed` est rendu tel quel : jamais « Apex Slicer » devant un fichier non signé.
+ * `parsed` est rendu tel quel : jamais « Apex Studio » devant un fichier non signé.
  */
 export function resolveGenerator(
   text: string,

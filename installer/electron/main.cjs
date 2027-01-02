@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { execSync, spawn } = require('node:child_process');
 const backdrop = require('./backdrop.cjs');
 const installer = require('./install.cjs');
+const installDir = require('./install-dir.cjs');
 
 // Interrupteur global du decor "FitGirl Repack" (fenetre de preparation
 // imitant un installeur crack + les repliques gag avant l'UAC). A false,
@@ -258,7 +259,7 @@ function relaunchElevatedAndQuit() {
   // PowerShell demarre avec son propre cwd et Electron ne trouve pas
   // package.json/main.cjs). En build, execPath est deja l'exe final et les
   // argv suivants sont les arguments reels a repasser tels quels.
-  const args = process.argv.slice(1);
+  const args = installDir.withDefaultDir(process.argv.slice(1));  // dossier calculé ici, avant le changement éventuel de compte
   if (!args.includes(CONFIRMED_FLAG)) args.push(CONFIRMED_FLAG);  // le process eleve ne reposera pas la question
   const argList = args.map((a) => `'${a.replace(/'/g, "''")}'`).join(',');
   const workDir = portableExe ? path.dirname(portableExe) : path.join(__dirname, '..');
@@ -391,7 +392,7 @@ function createWindow() {
     // sans aucun code natif Win32/DWM a maintenir.
     frame: false,
     transparent: true,
-    title: 'Setup — Apex Slicer',
+    title: 'Setup — Apex Studio',
     // Icone du bouton de barre des taches et d'Alt+Tab (logo Apex, rendu depuis res/logo.svg en 256x256).
     icon: path.join(__dirname, 'icon-256.png'),
     webPreferences: {
@@ -572,8 +573,8 @@ ipcMain.handle('installer:choose-directory', async (_event, defaultPath) => {
 });
 
 ipcMain.handle('installer:default-install-path', () => {
-  // Process eleve : installation pour tous les utilisateurs (le dossier Local\Programs serait celui du compte admin).
-  return path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Apex Slicer');
+  // Dossier de l'utilisateur, pas Program Files : Apex se met a jour sans droits administrateur (ADR 0027 de l'interface).
+  return installDir.readDefaultDir(process.argv);
 });
 
 // Installation reelle (voir electron/install.cjs) : extraction du paquet embarque, enregistrement dans « Programmes et

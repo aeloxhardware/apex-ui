@@ -32,6 +32,10 @@ sauf sur les imprimantes Stratasys (décision de l'utilisateur). Règle à appli
 
 `node scripts/profiles/generate.cjs` remplit les `.json` **vides** depuis les profils Orca installés
 (`ORCA_PROFILES`, défaut `G:/Programmes/OrcaSlicer/resources/profiles`) ; `--force` écrase tout.
+Deux formes d'Orca sont lues (`orca-index.cjs`) : les dossiers de `.json` (jusqu'à 2.4, et le dépôt public d'Orca) et les
+`<fabricant>.opc` de l'application installée depuis 2.5 (`read-opc.cjs`). Un `.opc` est le cache binaire qu'Orca fabrique à partir de
+ses `.json` ; il ne garde pas les clés qu'Orca lui-même ignore. Un autre numéro de format est refusé, jamais deviné.
+Un profil `include` est posé entre le parent et les valeurs propres, comme chez Orca.
 `node scripts/profiles/match.cjs` liste les imprimantes sans profil Orca (résine, poudre, métal, certains
 modèles absents d'Orca). Les équivalences de noms vérifiées sont dans `ALIASES` de `match.cjs`.
 

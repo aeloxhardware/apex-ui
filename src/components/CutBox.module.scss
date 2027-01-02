@@ -1,32 +1,5 @@
-// Panneau de l'outil Couper (cf. CutBox.tsx), posé sous la barre d'outils comme la boîte Déplacer / Pivoter / Échelle.
+// Panneau de l'outil Couper (cf. CutBox.tsx), dans ToolPanel.
 @use '../styles/apex-ui' as ui;
-
-.box {
-  // Positionnée par CutBox.tsx (top/left) sous la barre d'outils.
-  position: fixed;
-  z-index: 1001;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 420px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  @include ui.glass-surface;
-  pointer-events: auto;
-  white-space: nowrap;
-  color: ui.$ink-strong;
-  font-size: 14px;
-}
-
-// Sans modèle, seul le contenu s'estompe : une opacité sur la boîte elle-même estomperait aussi son verre et son flou.
-.disabled {
-  pointer-events: none;
-
-  > * {
-    opacity: 0.45;
-  }
-}
 
 .line {
   display: flex;

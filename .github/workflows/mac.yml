@@ -1,6 +1,6 @@
 name: macOS (testeurs)
 # App macOS pour Mac à puce Apple, moteur compris, construite sur une machine macOS de GitHub (aucun Mac
-# nécessaire). Résultat : « Apex-Slicer-macOS-arm64 » dans les artefacts de l'exécution (.dmg, signature ad
+# nécessaire). Résultat : « Apex-Studio-macOS-arm64 » dans les artefacts de l'exécution (.dmg, signature ad
 # hoc, non notarisé). Détail, limites et mode d'emploi du testeur : docs/MAC_BUILD.md.
 on:
   workflow_dispatch:
@@ -79,18 +79,18 @@ jobs:
       - name: Assemblage, signature ad hoc, image disque
         run: |
           version=$(node -p "require('./package.json').apexVersion")
-          echo "DMG=Apex-Slicer-$version-macOS-arm64.dmg" >> "$GITHUB_ENV"
-          bash scripts/assemble-mac-app.sh "release/mac-arm64/Apex Slicer.app" build/engine-mac "Apex-Slicer-$version-macOS-arm64.dmg"
+          echo "DMG=Apex-Studio-$version-macOS-arm64.dmg" >> "$GITHUB_ENV"
+          bash scripts/assemble-mac-app.sh "release/mac-arm64/Apex Studio.app" build/engine-mac "Apex-Studio-$version-macOS-arm64.dmg"
 
       - name: App installée, essai du moteur depuis l'app signée
         run: |
-          engine="release/mac-arm64/Apex Slicer.app/Contents/Resources/engine"
+          engine="release/mac-arm64/Apex Studio.app/Contents/Resources/engine"
           "$engine/apex-engine" steps | head -c 300; echo
 
       - name: App, essai de démarrage (30 s, informatif)
         continue-on-error: true
         run: |
-          "release/mac-arm64/Apex Slicer.app/Contents/MacOS/Apex Slicer" > app.log 2>&1 &
+          "release/mac-arm64/Apex Studio.app/Contents/MacOS/Apex Studio" > app.log 2>&1 &
           pid=$!
           sleep 30
           if kill -0 "$pid" 2>/dev/null; then echo "l'app tourne toujours après 30 s"; kill "$pid"; status=0; else wait "$pid"; status=$?; echo "l'app s'est arrêtée (code $status)"; fi
@@ -99,7 +99,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Apex-Slicer-macOS-arm64
+          name: Apex-Studio-macOS-arm64
           path: ${{ env.DMG }}
           if-no-files-found: error
           retention-days: 30

@@ -26,6 +26,6 @@ export const TitleBar: React.FC = () => (
     } as React.CSSProperties}
   >
     <img src="mini-logo.png" alt="" width={16} height={14} draggable={false} style={{ marginLeft: 12, marginRight: 8 }} />
-    <span style={{ fontSize: 13, letterSpacing: 0.4, fontWeight: 600 }}>Apex Slicer</span>
+    <span style={{ fontSize: 13, letterSpacing: 0.4, fontWeight: 600 }}>Apex Studio</span>
   </div>
 );

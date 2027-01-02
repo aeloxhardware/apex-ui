@@ -1,5 +1,6 @@
-import { useLayoutEffect, useMemo } from 'react';
+import { createElement, useLayoutEffect, useMemo } from 'react';
 import { Dot } from '@/lib/icons';
+import { orcaIconSrc } from '@/lib/icons/orca/orcaIcons';
 import { usePlates, type PlatesState } from '@/utils/plates';
 import { setPlateLook, type FlatPlateLook, type PlateKey } from '@/utils/plateLook';
 import type { WorkspaceTab } from '../shellTypes';
@@ -7,6 +8,7 @@ import type { Actions } from './actions';
 import { fnOf, zoneOf } from './catalogue';
 import { iconOf } from './FnIcon';
 import { plateMargins } from './metrics';
+import { OrcaKeyArt } from './OrcaKeyArt';
 
 /** Noms courts des touches de l'avant, quand le plateau est petit à l'écran. */
 const SHORT_NAMES: Record<string, string> = {
@@ -24,6 +26,10 @@ function tagLabels({ slots, active }: PlatesState): Record<string, string> {
   const rank = slots.indexOf(active) + 1;
   return { 'pn.nom': `Plaque ${rank}`, 'pn.liste': `${rank} / ${slots.length}` };
 }
+
+/** Dessin d'Orca quand la commande en a un (les mêmes repères que la barre d'outils). */
+export const withOrcaArt = (key: PlateKey, on = false): PlateKey =>
+  orcaIconSrc(key.id, false) ? { ...key, art: createElement(OrcaKeyArt, { id: key.id, on }) } : key;
 
 export function plateKey(id: string, actions: Actions): PlateKey {
   const fn = fnOf(id);
@@ -44,8 +50,8 @@ function flatPlateLook(tab: WorkspaceTab, actions: Actions, plates: PlatesState)
   return {
     kind: 'flat',
     margins: plateMargins(tab),
-    front: zoneOf('p.arc').map((id) => plateKey(id, actions)),
-    side: zoneOf('p.plaque').map((id) => plateKey(id, actions)),
+    front: zoneOf('p.arc').map((id) => withOrcaArt(plateKey(id, actions))),
+    side: zoneOf('p.plaque').map((id) => withOrcaArt(plateKey(id, actions), actions[id]?.active)),
     tags: zoneOf('p.nom').map((id) => ({
       id,
       label: labels[id] ?? fnOf(id).name,

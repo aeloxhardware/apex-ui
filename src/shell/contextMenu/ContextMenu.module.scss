@@ -1,0 +1,271 @@
+@use '../../styles/apex-ui' as ui;
+
+// Boîte sans taille : les menus et le rideau y sont en position fixe (comme `Menu.module.scss`, dont l'apparence est reprise).
+.host {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: 100002;
+
+  // Barres de défilement claires et fines, sans fond.
+  * {
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  }
+
+  &[data-touch] {
+    --menu-item: 40px;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+}
+
+// --- Groupes de commandes -----------------------------------------------------------------------------------------------
+.group + .group {
+  margin-top: 10px;
+}
+
+.groupTitle {
+  padding: 2px 8px 4px;
+  color: ui.$ink;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+// --- 1. Cascade ---------------------------------------------------------------------------------------------------------
+.submenu {
+  width: 300px;
+}
+
+.open {
+  background: ui.$surface;
+}
+
+.foot {
+  flex: none;
+  padding: 0 6px 6px;
+}
+
+.appearanceButton {
+  width: 100%;
+  min-height: 34px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+}
+
+// --- 2. Deux volets -----------------------------------------------------------------------------------------------------
+.panes {
+  flex-direction: row;
+  width: 560px;
+  max-width: none;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 190px;
+  min-height: 372px;
+  padding: 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.title {
+  flex: none;
+  padding: 6px 8px 8px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab {
+  flex: none;
+  min-height: max(34px, var(--menu-item, 0px));
+}
+
+// Classe doublée : elle doit l'emporter sur le survol des entrées de menu.
+.current.current {
+  color: ui.$amber;
+  background: ui.$amber-fill;
+}
+
+// La hauteur vient de la colonne de gauche : changer de famille ne fait pas bouger le menu.
+.pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.paneScroll {
+  position: absolute;
+  inset: 0;
+  padding: 12px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+// --- 3. Roue ------------------------------------------------------------------------------------------------------------
+.wheel {
+  position: fixed;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  animation: wheel-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes wheel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+
+  path {
+    fill: rgb(24, 28, 37);
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 1;
+    pointer-events: auto;
+    transition: fill 0.12s ease;
+
+    &:hover {
+      fill: rgb(46, 52, 66);
+    }
+
+    &.sectorOn {
+      fill: rgb(66, 50, 26);
+      stroke: ui.$amber;
+    }
+  }
+}
+
+.sectorName {
+  @include ui.reset;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 84px;
+  height: 58px;
+  padding: 0;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  background: none;
+  border-radius: ui.$radius-control;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+
+  &:focus-visible {
+    box-shadow: ui.$focus-ring;
+  }
+}
+
+.sectorNameOn {
+  color: ui.$amber;
+}
+
+// Classe doublée : la taille l'emporte sur celle des boutons à icône.
+.hub.hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  background: rgb(24, 28, 37);
+  border-radius: 50%;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.wheelList {
+  width: 320px;
+}
+
+// --- 5. Recherche -------------------------------------------------------------------------------------------------------
+.search {
+  width: 400px;
+  max-width: none;
+}
+
+.field {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 2px 12px;
+
+  > :last-child {
+    flex: 1;
+  }
+}
+
+.results {
+  height: 420px;
+}
+
+.section {
+  padding: 8px 8px 4px;
+  color: ui.$ink-strong;
+  font-weight: 600;
+}
+
+// --- Apparence du menu --------------------------------------------------------------------------------------------------
+.appearance {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.choice.choice {
+  flex-direction: column;
+  gap: 6px;
+  height: 92px;
+  font-size: 12px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+  padding: 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel {
+    animation: none;
+  }
+}

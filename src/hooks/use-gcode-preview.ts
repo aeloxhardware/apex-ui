@@ -31,8 +31,8 @@ import { gcodeForProject, reshowGCode, restoreGCode, suspendGCode, unloadGCode, 
 
 import { emitApex, onApex } from '@/events/apexEvents';
 import { setProjectGCodeProvider } from '@/utils/projectSave';
-/** Fichier écrit par Aeolis (signature Apex) : son mode 3 axes est un choix du tranchage, pas un
- * fichier étranger à convertir — pas de carte de conversion, export direct. */
+/** Fichier écrit par Apex (signature) : son mode 3 axes est un choix du tranchage, il s'exporte sans conversion ;
+ * la carte reste proposée, la conversion polaire ouvrant l'onglet Édition. */
 const isApexGenerated = (text: string) => hasApexSignature(text);
 
 /**
@@ -355,12 +355,16 @@ const openGCodePicker = (onFile: (file: File) => void) => {
   input.click();
 };
 
-/** Source de conversion proposée (G-code 3 axes étranger) et droit d'export. */
+/** Source de conversion proposée (G-code 3 axes) et droit d'export. */
 function conversionView(fileInfo: GCodeFileInfo | null, source: GCodeSession['sourceRef']['current'], conversion: ConversionState) {
   return {
     /** G-code 3 axes chargé, convertible en polaire (qu'il l'ait déjà été ou non), sinon null. */
-    conversionSource: fileInfo && source && !isApexGenerated(source.text)
-      ? { name: source.name, nonPlanar: source.parsed.nonPlanar, offPlateTraits: source.parsed.offPlate.traits }
+    // Un fichier Apex à 5 axes n'est pas proposé : le convertisseur ne lit que X, Y, Z et perdrait l'orientation.
+    conversionSource: fileInfo && source && !(isApexGenerated(source.text) && source.parsed.toolOriented)
+      ? {
+        name: source.name, nonPlanar: source.parsed.nonPlanar, offPlateTraits: source.parsed.offPlate.traits,
+        fromApex: isApexGenerated(source.text),
+      }
       : null,
     /** Seul un G-code polaire (natif Apex ou converti) s'exporte pour l'Apex. */
     canExport: (fileInfo?.kind === 'polar' || (fileInfo?.kind === 'cartesian' && !!source && isApexGenerated(source.text)))

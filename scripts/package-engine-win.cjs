@@ -55,7 +55,7 @@ function copyPackages() {
     });
   }
   const venvPython = path.join(engine, '.venv', 'Scripts', 'python.exe');
-  execFileSync(venvPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '--only-binary=:all:', '--target', sitePackages, CRYPTOGRAPHY], { stdio: 'inherit' });
+  execFileSync(venvPython, ['-m', 'pip', 'install', '--disable-pip-version-check', '--only-binary=:all:', '--no-compile', '--target', sitePackages, CRYPTOGRAPHY], { stdio: 'inherit' });
 }
 
 function copyEngine() {

@@ -28,6 +28,8 @@ export interface SliceState {
   fraction: number;
   /** Le moteur a annoncé au moins une étape : un échec est alors celui de l'étape `stepIndex`. */
   stepStarted: boolean;
+  /** Interruption demandée par l'utilisateur, moteur pas encore arrêté. */
+  cancelling: boolean;
   /** Avancement réel des sous-étapes déjà annoncées par le moteur : étape → sous-étape → fraction (0..1). */
   substeps: Record<string, Record<string, number>>;
   message: string | null;
@@ -41,13 +43,18 @@ const IDLE: SliceState = {
   stepIndex: 0,
   fraction: 0,
   stepStarted: false,
+  cancelling: false,
   substeps: {},
   message: null,
   warnings: [],
   gcodeFile: null,
 };
 
+const CANCELLED: Partial<SliceState> = { phase: 'cancelled', cancelling: false, message: 'Tranchage interrompu.' };
+
 let state: SliceState = IDLE;
+// Vaut aussi quand le moteur n'est pas encore lancé (étapes, export du plateau) ou a déjà rendu son résultat.
+let cancelRequested = false;
 const listeners = new Set<() => void>();
 
 function set(next: Partial<SliceState>) {
@@ -131,7 +138,8 @@ function warningText(w: NonNullable<ApexSliceResult['warnings']>[number]): strin
   // Element Aeolis : la tête touche la matière déjà déposée (signalé, pas évité).
   if (w.code === 'head_collisions') return `${w.count} point${plural} de dépôt où la tête touche la matière déjà déposée`;
   // Element Ardor, contrat 30 : tracé impossible, la zone garde les marches de ses couches.
-  if (w.code === 'skin_zones_untraced') return `${w.count} zone${plural} non lissée${plural} : tracé impossible, laissée${plural} aux couches`;
+  if (w.code === 'skin_zones_untraced')
+    return `${w.count} zone${plural} non lissée${plural} : tracé impossible, laissée${plural} aux couches`;
   return w.code;
 }
 
@@ -144,7 +152,7 @@ function failureMessage({ status, message, diagnostic }: ApexSliceResult): strin
 /** Issue du moteur → état final. */
 function applyResult(result: ApexSliceResult, gcodeText: string | null) {
   if (result.status === 'cancelled') {
-    set({ phase: 'cancelled', message: 'Tranchage annulé.' });
+    set(CANCELLED);
   } else if (result.status === 'ok' && gcodeText !== null) {
     const name = (result.gcode ?? 'plateau.gcode').split(/[/\\]/).pop() ?? 'plateau.gcode';
     set({
@@ -177,6 +185,38 @@ function runnableAlgorithm(): string | null | undefined {
   return algorithm;
 }
 
+type DesktopBridge = NonNullable<Window['apexDesktop']>;
+type SliceBridge = DesktopBridge & Required<Pick<DesktopBridge, 'slice' | 'sliceSteps'>>;
+
+function sliceBridge(): SliceBridge | null {
+  const bridge = window.apexDesktop;
+  return bridge?.slice && bridge.sliceSteps ? (bridge as SliceBridge) : null;
+}
+
+/** Étapes → export du plateau → moteur. S'arrête entre deux temps dès qu'une interruption est demandée. */
+async function runOnEngine(bridge: SliceBridge, algorithm: string | null) {
+  const { steps } = await bridge.sliceSteps(algorithm && algorithm !== 'element-ardor' ? algorithm : undefined);
+  if (cancelRequested) return;
+  set({ steps: steps.map((s) => ({ ...s, label: stepLabel(s.slug, s.label) })) });
+
+  regionStore.load(null);
+  const stl = await exportPlateStl();
+  if (cancelRequested) return;
+  if (!stl) {
+    set({ phase: 'failed', message: 'Aucun modèle sur le plateau, ou son export a échoué.' });
+    return;
+  }
+  const unsubscribe = bridge.onSliceProgress?.(applyProgress);
+  try {
+    const { result, gcodeText, regionsText } = await bridge.slice(buildRequest(algorithm, stl));
+    if (cancelRequested) return; // résultat arrivé pendant l'arrêt : écarté
+    applyResult(result, gcodeText);
+    regionStore.load(regionsText ?? null);
+  } finally {
+    unsubscribe?.();
+  }
+}
+
 export const sliceController = {
   subscribe(listener: () => void) {
     listeners.add(listener);
@@ -189,41 +229,32 @@ export const sliceController = {
   reset() {
     if (state.phase !== 'running') set({ ...IDLE });
   },
+  /** Interrompt le tranchage en cours, quel que soit son temps ; l'état passe à `cancelled` une fois le moteur rendu. */
   async cancel() {
-    if (state.phase !== 'running') return;
+    if (state.phase !== 'running' || cancelRequested) return;
+    cancelRequested = true;
+    set({ cancelling: true });
     await window.apexDesktop?.cancelSlice?.();
   },
 
   /** Plateau → STL → moteur. Ne lève pas : l'issue est dans l'état (`done` / `failed` / `cancelled`). */
   async start() {
     if (state.phase === 'running') return;
-    const bridge = window.apexDesktop;
+    cancelRequested = false;
     set({ ...IDLE, phase: 'running' });
-    if (!bridge?.slice || !bridge.sliceSteps) {
+    const bridge = sliceBridge();
+    if (!bridge) {
       set({ phase: 'failed', message: "Le tranchage demande l'application de bureau (moteur lancé en sous-processus)." });
       return;
     }
-    let unsubscribe: (() => void) | undefined;
     try {
       const algorithm = runnableAlgorithm();
       if (algorithm === undefined) return;
-      const { steps } = await bridge.sliceSteps(algorithm && algorithm !== 'element-ardor' ? algorithm : undefined);
-      set({ steps: steps.map((s) => ({ ...s, label: stepLabel(s.slug, s.label) })) });
-
-      regionStore.load(null);
-      const stl = await exportPlateStl();
-      if (!stl) {
-        set({ phase: 'failed', message: 'Aucun modèle sur le plateau, ou son export a échoué.' });
-        return;
-      }
-      unsubscribe = bridge.onSliceProgress?.(applyProgress);
-      const { result, gcodeText, regionsText } = await bridge.slice(buildRequest(algorithm, stl));
-      applyResult(result, gcodeText);
-      regionStore.load(regionsText ?? null);
+      await runOnEngine(bridge, algorithm);
     } catch (err) {
       set({ phase: 'failed', message: err instanceof Error ? err.message : String(err) });
     } finally {
-      unsubscribe?.();
+      if (cancelRequested) set(CANCELLED);
       emitApex('apex-slice-tet-preview', null); // fin de l'animation du maillage, modèles réaffichés
     }
   },

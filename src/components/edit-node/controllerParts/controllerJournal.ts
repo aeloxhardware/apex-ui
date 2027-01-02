@@ -19,7 +19,7 @@ function setupRestoreJournal(st: EditControllerState) {
     if (last) {
       const now = await fingerprintOf(last.indices, currentValues(parsed, last.indices));
       if (now !== last.fingerprint) {
-        st.message = "Historique du fichier ignoré : le fichier a été modifié hors d'Apex depuis.";
+        st.message = "Historique du fichier ignoré : le fichier a été modifié hors d'Apex Studio depuis.";
         return;
       }
     }

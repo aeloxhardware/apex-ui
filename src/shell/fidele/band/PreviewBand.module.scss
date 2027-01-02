@@ -18,7 +18,14 @@
 
   .playback {
     flex: 1;
+    flex-wrap: nowrap;
     margin-top: 0;
+  }
+
+  // Bande repliée : une seule rangée, la vitesse reste à sa place entre l'avancement et la buse.
+  .speed {
+    order: 0;
+    flex: 0 0 440px;
   }
 }
 
@@ -39,7 +46,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1.1fr);
   grid-template-rows: minmax(0, 1fr);
+  flex: 1;
   gap: 0 22px;
+  min-height: 0;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   height: 100%;
 }
 
@@ -74,10 +89,37 @@
 
 .playback {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  margin-top: auto;
+}
+
+.speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.speedSlider {
+  flex: 1;
+  min-width: 90px;
+
+  // La zone numérique à côté porte déjà la valeur.
+  span[data-apex-slider='text']:last-child {
+    display: none;
+  }
+}
+
+.speedField {
+  flex: 0 0 84px;
+  min-width: 0;
+}
+
+.speedPresets {
+  display: flex;
+  gap: 2px;
 }
 
 .progress {
@@ -92,65 +134,14 @@
   }
 }
 
-.frieze {
-  position: relative;
-  height: 34px;
-  cursor: default;
-  touch-action: none;
-  outline: none;
-  border-radius: ui.$radius-small;
+// Curseur de lecture sur toute la largeur de la bande ; « point N / total » est écrit dans la colonne Lecture.
+.timeline {
+  flex: 0 0 auto;
+  width: 100%;
 
-  &:focus-visible {
-    box-shadow: ui.$focus-ring;
+  span[data-apex-slider='text']:last-child {
+    display: none;
   }
-}
-
-.spans {
-  position: relative;
-  display: flex;
-  height: 100%;
-  overflow: hidden;
-  border-radius: ui.$radius-small;
-}
-
-.span {
-  display: flex;
-  flex-basis: 0;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-indent: 8px;
-  color: #15181f;
-  font-weight: 600;
-}
-
-// Voile sur la partie pas encore imprimée.
-.rest {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(34, 38, 46, 0.62);
-}
-
-.handle {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 12px;
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-  transform: translateX(-50%);
-}
-
-.ticks {
-  display: flex;
-  justify-content: space-between;
-  padding-top: 3px;
-  color: ui.$ink-faint;
-  font-size: 10px;
 }
 
 .sections {
@@ -213,6 +204,7 @@
 .axisName {
   font-weight: 700;
 
+  &[data-axis='A'],
   &[data-axis='X'],
   &[data-axis='R'] {
     color: #ff6b6b;

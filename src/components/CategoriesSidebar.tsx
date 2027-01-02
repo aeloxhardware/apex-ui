@@ -1,5 +1,4 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useEngineSettings } from '@/utils/engineSettings';
 import { usePreviewPanelVars } from '@/hooks/use-preview-panel-vars';
 import { useExternalScrollThumb } from '@/hooks/use-external-scroll-thumb';
 import { CATEGORIES, type CategoryItem } from './categoriesData';
@@ -61,12 +60,8 @@ export const CategoriesSidebar: React.FC<CategoriesSidebarProps> = ({
   const iconRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
   const categoriesToolbarRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const patternContentRef = useRef<HTMLDivElement>(null);
   const thumb = useExternalScrollThumb(contentRef);
-  const patternThumb = useExternalScrollThumb(patternContentRef);
 
-  useEngineSettings(); // le motif choisi (liste de droite) vient du réglage du moteur
-  const [isPatternPopupOpen, setIsPatternPopupOpen] = useState(false);
   // Figés au montage, jamais réévalués : `initialPreviewActive` (la PROP) suit isPreviewActive en direct côté
   // Index.tsx ; si le JSX réagissait à la prop plutôt qu'à cette valeur figée, le panneau du bas basculerait
   // EN PLEINE mitose (changement de `key`, démontage/remontage) : le clignotement observé.
@@ -92,7 +87,6 @@ export const CategoriesSidebar: React.FC<CategoriesSidebarProps> = ({
     if (cat.disabled) return;
     // Pendant un morphing, ou en Prévisualisation où la pilule est en train de devenir un panneau.
     if (morphPhase || previewActive) return;
-    setIsPatternPopupOpen(false);
 
     // Un menu de la pilule reste toujours ouvert : recliquer sur le menu actif ne le ferme pas (on ne passe
     // d'un menu à l'autre qu'en choisissant un autre bouton).
@@ -122,19 +116,9 @@ export const CategoriesSidebar: React.FC<CategoriesSidebarProps> = ({
   useEffect(() => {
     if (activeCategory) {
       setTimeout(thumb.handleScroll, 50);
-    } else {
-      setIsPatternPopupOpen(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : effet à déclenchement ciblé
   }, [activeCategory]);
-
-  useEffect(() => {
-    if (isPatternPopupOpen) {
-      setTimeout(patternThumb.handleScroll, 50);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dépendances volontairement limitées : effet à déclenchement ciblé
-  }, [isPatternPopupOpen]);
-
 
   return (
     <>
@@ -159,8 +143,7 @@ export const CategoriesSidebar: React.FC<CategoriesSidebarProps> = ({
       <CategoryMenu
         animateIn={!wasArrivingFromModeling} activeCatData={CATEGORIES.find((c) => c.id === activeCategory)} previewActive={previewActive}
         menuContainerRef={menuContainerRef} morphPhase={morphPhase} modelTreeOverflow={modelTreeOverflow}
-        contentRef={contentRef} thumb={thumb} patternContentRef={patternContentRef} patternThumb={patternThumb}
-        isPatternPopupOpen={isPatternPopupOpen} setIsPatternPopupOpen={setIsPatternPopupOpen}
+        contentRef={contentRef} thumb={thumb}
       />
     </>
   );

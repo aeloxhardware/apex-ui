@@ -1,5 +1,6 @@
 @use '../../styles/apex-ui' as ui;
 @use './metrics' as m;
+@use './surfaces' as s;
 
 // Boutons du thème Fidèle : ceux de l'aperçu A validé (hauteur 30, rayon 8, texte 12), posés sur ApexButton.
 .fn.fn {
@@ -43,6 +44,21 @@
 
 .fn.soon {
   color: rgba(255, 255, 255, 0.6);
+}
+
+// Icônes d'Orca : des images, qui ne suivent pas la couleur du texte ; inactives, elles pâlissent comme lui.
+.fn.soon img[data-apex-orca],
+.fn[aria-disabled='true'] img[data-apex-orca],
+.fn[aria-disabled='true'] :global(.apex-state) {
+  opacity: 0.6;
+}
+
+.chevron {
+  transition: transform 0.2s;
+
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
+  }
 }
 
 .text {
@@ -139,7 +155,7 @@
     font-size: 12px;
   }
 
-  // Fenêtre la plus étroite (1024 px) : les huit onglets, l'Accueil et les deux actions tiennent sur la rangée.
+  // Fenêtre la plus étroite (1024 px) : les sept onglets, l'Accueil et les deux actions tiennent sur la rangée.
   @media (max-width: 1100px) {
     padding: 0 4px;
   }
@@ -155,44 +171,8 @@
   }
 }
 
-// Onglet d'espace, comme dans l'interface précédente : ni fond ni halo, un trait orange dessous marque l'onglet choisi ;
-// au survol (ou au clavier) des autres, il se déploie depuis le milieu.
 .fn.fn.tab {
-  border-radius: 0;
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 0;
-    height: 2px;
-    border-radius: 1px;
-    background: ui.$amber;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  &:hover:not([aria-disabled='true']),
-  &[aria-pressed='true'] {
-    background: transparent;
-  }
-
-  &:focus-visible {
-    box-shadow: none;
-  }
-
-  &:hover:not([aria-disabled='true'])::after,
-  &:focus-visible::after {
-    transform: scaleX(1);
-  }
-
-  // Onglet choisi : trait présent d'emblée, sans animation.
-  &[aria-pressed='true']::after {
-    transform: scaleX(1);
-    transition: none;
-  }
+  @include s.underline-tab("[aria-pressed='true']");
 }
 
 .fn.menu {
@@ -204,8 +184,10 @@
   padding: 0 8px;
   border-radius: 6px;
 
+  // Oxanium réserve plus de place sous les lettres qu'au-dessus : on centre les capitales, pas la ligne.
   > .text {
     overflow: visible;
+    text-box: trim-both cap alphabetic;
   }
 
   @media (max-width: m.$narrow) {
@@ -271,6 +253,45 @@
   padding: 2px;
   background: rgba(10, 15, 26, 0.42);
   border-radius: ui.$radius-field;
+}
+
+// À côté d'un titre, comme le choix Global / Objets d'Orca. Hauteurs impaires, comme les capitales (7 px) et les
+// points (5 px) : autant de pixels au-dessus qu'en dessous ; la marge garde la pastille sur un pixel entier.
+.compact {
+  flex: none;
+  gap: 1px;
+  margin-top: 1px;
+  padding: 1px;
+
+  .fn.segment {
+    height: 19px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+}
+
+.dot {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+// Niveau de détail : des points, et le nom du niveau choisi quand le panneau est assez large.
+.dots [aria-pressed='false'] .text,
+.dots [aria-pressed='true'] .dot {
+  display: none;
+}
+
+@container title-line (max-width: 305px) {
+  .dots [aria-pressed='true'] .text {
+    display: none;
+  }
+
+  .dots [aria-pressed='true'] .dot {
+    display: block;
+  }
 }
 
 .separator {

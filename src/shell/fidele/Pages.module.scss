@@ -79,15 +79,3 @@
   flex: 2;
   color: ui.$ink;
 }
-
-// Le panneau « Paramètres du projet » de l'application, à plat dans la page.
-.project > * {
-  max-width: 980px;
-  padding: 0;
-  overflow: visible;
-  box-shadow: none;
-
-  &::before {
-    display: none;
-  }
-}

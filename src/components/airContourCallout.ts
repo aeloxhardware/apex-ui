@@ -21,7 +21,7 @@ const PULSE_STYLE_ID = 'apex-air-pulse-style';
 export const AIR_CONTOURS_REMOVE_EVENT = 'apex-air-contours-remove';
 
 const AIR_CONTOUR_TOOLTIP =
-  "Le fork de PrusaSlicer ayant généré ce G-Code est connu pour buggé et génère des trajectoires dans l'air pouvant engendrer des collisions. Apex peut tenter de les supprimer.";
+  "Le fork de PrusaSlicer ayant généré ce G-Code est connu pour buggé et génère des trajectoires dans l'air pouvant engendrer des collisions. Apex Studio peut tenter de les supprimer.";
 
 interface Options {
   scene: BABYLON.Scene;

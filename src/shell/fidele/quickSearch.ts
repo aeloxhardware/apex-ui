@@ -11,7 +11,7 @@ export type QuickScope = 'all' | 'settings';
 const MAX_RESULTS = 40;
 
 /** Sans accents, casse ni apostrophe typographique : « epaisseur » trouve « Épaisseur ». */
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase();
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'").toLowerCase();
 
 const SETTINGS: QuickEntry[] = SETTINGS_PAGES.flatMap((page, index) =>
   page.groups.flatMap((group) =>

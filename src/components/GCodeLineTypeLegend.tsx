@@ -11,6 +11,7 @@ import styles from './GCodeLineTypeLegend.module.scss';
 import { ExternalScrollArea } from './ExternalScrollArea';
 
 import { emitApex } from '@/events/apexEvents';
+import { ChevronDown } from '@/lib/icons';
 interface GCodeLineTypeLegendProps {
   /** G-code chargé (statistiques par type de ligne), ou null : toutes les valeurs en « — ». */
   fileInfo: GCodeFileInfo | null;
@@ -111,9 +112,7 @@ const GCodeColorBySelector: React.FC<{ colorBy: ColorByMode; setColorBy: (mode: 
           onMouseLeave={() => emitApex('apex-reset-tooltip')}
         >
           <span>{activeLabel}</span>
-          <svg className={styles.colorByChevron} width="8" height="5" viewBox="0 0 8 5" fill="none" aria-hidden>
-            <path d="M1 1L4 4L7 1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <ChevronDown className={styles.colorByChevron} size={12} />
         </button>
       </PopoverTrigger>
       <PopoverContent

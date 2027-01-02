@@ -1,3 +1,5 @@
+@use '../styles/apex-ui' as ui;
+
 // Échelle des panneaux de Préparation et de Prévisualisation : `zoom` CSS (ne crée pas de bloc conteneur, donc le contenu en
 // `position: fixed` reste valide). Les positions qui doivent rester en pixels écran sont divisées par $panel-zoom, car le zoom
 // les multiplie. À garder égal à PANEL_ZOOM (utils/spaceMorphGeometry.ts).
@@ -62,29 +64,8 @@ $panel-zoom: 0.8;
     min-width: 0;
     display: flex;
     gap: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    --fade-px: 28px;
-    mask-image: linear-gradient(
-      to right,
-      rgba(0, 0, 0, var(--fade-left, 1)) 0,
-      #000 var(--fade-px),
-      #000 calc(100% - var(--fade-px)),
-      rgba(0, 0, 0, var(--fade-right, 1)) 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      rgba(0, 0, 0, var(--fade-left, 1)) 0,
-      #000 var(--fade-px),
-      #000 calc(100% - var(--fade-px)),
-      rgba(0, 0, 0, var(--fade-right, 1)) 100%
-    );
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    @include ui.fade-scroll-x;
   }
 
   // Tranchage en cours : les pilules sont floutées comme le menu (cf. SlicingLockOverlay).
@@ -547,23 +528,6 @@ $panel-zoom: 0.8;
   border-radius: 8px;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.9);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: perspective(400px) translateZ(0px);
-
-  &.clickableRow {
-    cursor: default;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.12);
-      transform: perspective(400px) translateZ(6px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    }
-  }
-
-  &:not(.clickableRow):hover {
-    background: rgba(255, 255, 255, 0.08);
-    transform: perspective(400px) translateZ(4px);
-  }
 }
 
 .itemName {
@@ -611,101 +575,4 @@ $panel-zoom: 0.8;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.patternPopup {
-  position: fixed;
-  left: calc(24px + 320px + 12px); // bord droit du menu (left 24, largeur 320) + 12px
-  top: calc(50% - 180px);
-  width: 320px;
-  max-height: 400px;
-  border: none;
-  border-radius: 16px;
-  z-index: 1003;
-  display: flex;
-  flex-direction: column;
-  overflow: visible;
-  isolation: isolate;
-}
-
-// Verre du panneau : élément à part, qui porte lui-même son opacité (fondu) ET son backdrop-filter. Un parent translucide
-// désactive le flou de ses enfants : le verre ne doit donc pas être dans l'élément qui s'estompe.
-.patternGlass {
-  position: absolute;
-  inset: 0;
-  background: rgba(10, 15, 26, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4), 0 2px 8px 0 rgba(0, 0, 0, 0.3);
-  border-radius: inherit;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.patternPopupContent {
-  padding: 16px;
-  overflow-y: scroll;
-  max-height: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-radius: 16px;
-
-  &::-webkit-scrollbar {
-    width: 0px;
-    background: transparent;
-  }
-}
-
-.patternItem {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.03);
-  border: none;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.9);
-  cursor: default;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: perspective(400px) translateZ(0px);
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff;
-    transform: perspective(400px) translateZ(6px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  }
-
-  &.activePattern {
-    background: rgba(245,158,11, 0.2);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px rgba(245,158,11, 0.3);
-    color: #f59e0b;
-    font-weight: 600;
-  }
-}
-
-.patternName {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-// Motif d'OrcaSlicer pas encore réalisé par le moteur : grisé, sans effet de survol ni de clic.
-.patternItemDisabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: none;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.03);
-    color: rgba(255, 255, 255, 0.9);
-    transform: perspective(400px) translateZ(0px);
-    box-shadow: none;
-  }
 }

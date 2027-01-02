@@ -1,10 +1,10 @@
-# ![pex-logo](./public/mini-logo.png) Apex Slicer UI
+# ![pex-logo](./public/mini-logo.png) Apex Studio UI
 
 ![frontPhoto](./.github/assets/title.png)
 
 [English](README.md) | [Français](README-fr.md) | [Čeština](README-cz.md)
 
-The future UI for Apex Slicer, including modern UX effects. Still in developement.
+The future UI for Apex Studio, including modern UX effects. Still in developement.
 
 ## Online Demo
 *There is no demo of this interface for now.*

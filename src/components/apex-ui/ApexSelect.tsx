@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import * as Popover from '@radix-ui/react-popover';
 import { hideBottomTip, showBottomTip } from '../edit-node/bottomTooltip';
 import styles from './ApexSelect.module.scss';
+import { ChevronDown } from '@/lib/icons';
 
 export interface ApexSelectOption<T extends string> {
   value: T;
@@ -29,9 +30,7 @@ interface SelectProps<T extends string> {
 }
 
 const Chevron = ({ className }: { className?: string }) => (
-  <svg className={clsx(styles.chevron, className)} width="8" height="5" viewBox="0 0 8 5" fill="none" aria-hidden>
-    <path d="M1 1L4 4L7 1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
+  <ChevronDown className={clsx(styles.chevron, className)} size={12} />
 );
 
 /** Les choix, communs au menu flottant et à la liste en ligne. */
@@ -128,7 +127,7 @@ function PopoverSelect<T extends string>({ value, options, onChange, disabled, c
       <Popover.Trigger asChild>
         <button type="button" className={clsx(styles.trigger, className)} disabled={disabled} aria-label={ariaLabel} {...hover}>
           <span className={styles.value}>{active?.label ?? ''}</span>
-          <Chevron />
+          <Chevron className={clsx(styles.chevronTurn, open && styles.chevronOpen)} />
         </button>
       </Popover.Trigger>
       <Popover.Portal>

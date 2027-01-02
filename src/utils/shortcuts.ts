@@ -64,8 +64,14 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     desc: 'Cherche une commande ou un réglage par son nom (Préparation, Prévisualisation) ; coche ou décoche le projet montré au centre (Accueil).',
   },
   { mods: none, key: 'Q', label: 'Orienter automatiquement', desc: 'Cherche la meilleure pose des modèles sélectionnés (Préparation).' },
-  { mods: none, key: 'F', label: 'Poser sur une face', desc: 'Le prochain clic pose le modèle sur la face visée (Préparation).' },
+  { mods: none, key: 'F', label: 'Poser sur une face', desc: 'Surligne les faces d’appui ; un clic pose le modèle sur l’une d’elles (Préparation).' },
   { mods: none, key: 'V', label: 'Imprimable', desc: 'Exclut les modèles sélectionnés du tranchage, ou les y remet (Préparation).' },
+  { mods: none, key: 'B', label: 'Opérations booléennes', desc: 'Réunit, soustrait ou croise les modèles sélectionnés (Préparation).' },
+  { mods: none, key: 'Y', label: 'Assembler', desc: 'Pose une face d’un modèle contre la face d’un autre (Préparation).' },
+  { mods: none, key: 'U', label: 'Mesurer', desc: 'Mesure une distance et un angle entre deux points des modèles (Préparation).' },
+  { mods: none, key: 'D', label: 'Relief d’après une image', desc: 'Pose une image en relief ou en creux sur une face (Préparation).' },
+  { mods: none, key: '+', label: 'Ajouter une instance', desc: 'Ajoute une copie des modèles sélectionnés (Préparation).' },
+  { mods: none, key: '-', label: 'Retirer une instance', desc: 'Retire la dernière copie ajoutée des modèles sélectionnés (Préparation).' },
   { mods: shift, key: 'Q', label: 'Orienter la plaque', desc: 'Cherche la meilleure pose de tous les modèles de la plaque active.' },
   { mods: ctrl, key: 'F', label: 'Chercher un réglage', desc: 'Trouve un réglage de tranchage par son nom et le montre.' },
   { mods: ctrl, key: 'K', label: 'Cloner la sélection…', desc: 'Demande combien de copies faire des modèles sélectionnés (Préparation).' },
@@ -99,7 +105,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   {
     mods: alt,
     key: 'F4',
-    label: 'Fermer Apex',
+    label: 'Fermer Apex Studio',
     desc: 'Demande la fermeture : le rideau de fermeture se joue (une 2e fois, fermeture forcée).',
   },
   {
@@ -127,7 +133,7 @@ export const KEY_GROUPS: readonly KeyGroup[] = [
   { title: 'Touches de fonction', keys: range(1, 12, (i) => `F${i}`) },
   { title: 'Édition', keys: ['Échap', 'Tab', 'Espace', 'Entrée', 'Retour arrière', 'Suppr', 'Inser'] },
   { title: 'Navigation', keys: ['Début', 'Fin', 'Page ↑', 'Page ↓', '←', '↑', '↓', '→'] },
-  { title: 'Ponctuation et symboles', keys: ['²', ')', '=', '^', '$', 'ù', '*', '<', ',', ';', ':', '!'] },
+  { title: 'Ponctuation et symboles', keys: ['²', '+', '-', ')', '=', '^', '$', 'ù', '*', '<', ',', ';', ':', '!'] },
 ];
 
 export const ALL_KEYS: readonly string[] = KEY_GROUPS.flatMap((g) => g.keys);

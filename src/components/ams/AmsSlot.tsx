@@ -193,7 +193,7 @@ export const AmsSlot: React.FC<AmsSlotProps> = ({
         <AmsSpoolFace {...self} />
         {profile?.user === true && (
           <span className={styles.person}>
-            <User size={12} strokeWidth={2.2} />
+            <User size={12} />
           </span>
         )}
       </div>

@@ -17,9 +17,9 @@ $element-blur: blur(4px);
 }
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  // Deux colonnes quand le panneau est assez large, une seule sinon ; le haut (outils, valeurs) prend toute la largeur.
+  columns: 2 270px;
+  column-gap: 14px;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -458,4 +458,16 @@ $element-blur: blur(4px);
   font-size: 11px;
   line-height: 1.2;
   color: rgba(255, 255, 255, 0.85);
+}
+
+.root > * {
+  margin-bottom: 8px;
+  break-inside: avoid;
+}
+
+.root > .toolbar,
+.root > .status,
+.root > .delta,
+.root > .deltaEdit {
+  column-span: all;
 }

@@ -31,8 +31,18 @@ interface TabDef {
 const TABS: readonly TabDef[] = [
   { id: 'basic', label: 'Informations de base', desc: 'Auteur, nom du modèle, licence et description du projet.' },
   { id: 'photos', label: 'Photos', desc: 'Images du projet, par exemple le modèle imprimé.', accept: 'image/*' },
-  { id: 'bom', label: 'Nomenclature', desc: "Liste des pièces et du matériel nécessaires à l'assemblage.", accept: '.csv,.xls,.xlsx,.txt,.pdf,.md' },
-  { id: 'assembly', label: "Guide d'assemblage", desc: 'Instructions pour assembler les pièces imprimées.', accept: '.pdf,.txt,.md,image/*' },
+  {
+    id: 'bom',
+    label: 'Nomenclature',
+    desc: "Liste des pièces et du matériel nécessaires à l'assemblage.",
+    accept: '.csv,.xls,.xlsx,.txt,.pdf,.md',
+  },
+  {
+    id: 'assembly',
+    label: "Guide d'assemblage",
+    desc: 'Instructions pour assembler les pièces imprimées.',
+    accept: '.pdf,.txt,.md,image/*',
+  },
   { id: 'other', label: 'Autres fichiers', desc: 'Tout autre fichier à joindre au projet.' },
 ];
 

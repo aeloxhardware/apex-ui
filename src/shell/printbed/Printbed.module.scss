@@ -186,3 +186,11 @@
   top: var(--pb-top);
   width: var(--pb-drawer);
 }
+
+// Fenêtre trop étroite pour les icônes des onglets : il reste leurs noms.
+@media (max-width: 1439px) {
+  .tab > img,
+  .tab > svg {
+    display: none;
+  }
+}

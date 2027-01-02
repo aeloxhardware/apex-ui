@@ -1,0 +1,21 @@
+@use '../../styles/apex-ui' as ui;
+@use './surfaces' as s;
+
+.row {
+  position: relative; // repère de `offsetLeft`, pour centrer l'onglet choisi
+  display: flex;
+
+  @include ui.fade-scroll-x;
+}
+
+.row .tab {
+  position: relative;
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  color: ui.$ink-strong;
+  font-size: 12px;
+  font-weight: 500;
+
+  @include s.underline-tab("[aria-selected='true']");
+}
