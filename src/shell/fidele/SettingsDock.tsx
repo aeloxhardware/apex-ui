@@ -16,6 +16,7 @@ import { FnButton } from './FnButton';
 import { Segments } from './FnGroups';
 import { FnIcon } from './FnIcon';
 import { ObjectList, usePlateObjects } from './ObjectList';
+import { ProcessPresetBar } from './ProcessPresetBar';
 import { ProcessSettings } from './ProcessSettings';
 import rows from './ProcessSettings.module.scss';
 import styles from './SettingsDock.module.scss';
@@ -189,12 +190,9 @@ export const ProcessSection: React.FC<SettingsDockProps> = ({ scope, level, axes
           <FnButton id="s.tableau" iconSize={14} className={styles.small} />
           <FnButton id="s.comparer" iconSize={14} className={styles.small} />
         </div>
-        <div className={styles.line}>
-          <FnButton id="s.prereg" text="0,20 mm standard" look="field" chevron unmarked grow />
-          <FnButton id="s.preregsv" />
-          <FnButton id="s.preregeff" />
+        <ProcessPresetBar>
           <FnButton id="s.cherche" />
-        </div>
+        </ProcessPresetBar>
         {scope === 'global' && <CategoryTabs current={pageIndex} onChange={setPageIndex} />}
         {multiAxis && <Segments ids={['y.nsimple', 'y.navance', 'y.nexpert']} label="Niveau de détail de Multi-axes" />}
       </section>

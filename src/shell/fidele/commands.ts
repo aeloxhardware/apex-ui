@@ -360,6 +360,8 @@ function sliceActions(ctx: CommandContext): Actions {
   return { 'a.trancher': slice, 'a.plaque': slice };
 }
 
+const PRESET_ROW = 'Depuis la ligne des préréglages, dans Traitement.';
+
 function dockActions(ctx: CommandContext): Actions {
   const { settings, axis, previewTab } = ctx;
   const level = (name: Level) => ({ run: () => settings.setLevel(name), active: settings.level === name });
@@ -373,6 +375,10 @@ function dockActions(ctx: CommandContext): Actions {
     's.filchoix': { run: () => emitApex('apex-ams-library') },
     'xf.mod': { off: 'Cliquez une bobine pour ouvrir sa fiche.' },
     'xf.sup': { off: 'Glissez la bobine sur la corbeille pour la retirer.' },
+    // Les préréglages agissent depuis leur ligne de Traitement (ProcessPresetBar), qui remplace ces trois entrées.
+    's.preregsv': { off: PRESET_ROW },
+    's.preregeff': { off: PRESET_ROW },
+    's.prsup': { off: PRESET_ROW },
     's.cherche': { run: () => ctx.dialogs.show('settings') },
     's.global': scope('global'),
     's.objets': scope('object'),
