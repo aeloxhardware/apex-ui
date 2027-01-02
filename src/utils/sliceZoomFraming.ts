@@ -22,11 +22,12 @@ export interface Box3 {
  * hauteur `aspect` (le plus étroit des deux champs décide), bornés par les limites de la caméra.
  */
 export function sliceZoomFraming(
-  box: Box3, fov: number, aspect: number, limits: { lower: number; upper: number },
+  box: Box3,
+  fov: number,
+  aspect: number,
+  limits: { lower: number; upper: number },
 ): { center: [number, number, number]; radius: number } {
-  const center: [number, number, number] = [
-    (box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2,
-  ];
+  const center: [number, number, number] = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, (box.min[2] + box.max[2]) / 2];
   const sphere = Math.hypot(box.max[0] - box.min[0], box.max[1] - box.min[1], box.max[2] - box.min[2]) / 2;
   const horizontalFov = 2 * Math.atan(Math.tan(fov / 2) * Math.max(aspect, 0.1));
   const halfAngle = Math.min(fov, horizontalFov) / 2;

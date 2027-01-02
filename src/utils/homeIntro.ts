@@ -16,8 +16,7 @@ export interface ForegroundState {
 }
 
 /** L'intro ne démarre que lorsque le splash est fini et que la fenêtre est au premier plan. */
-export const canPlayIntro = ({ splashDone, windowFocused, pageVisible }: ForegroundState) =>
-  splashDone && windowFocused && pageVisible;
+export const canPlayIntro = ({ splashDone, windowFocused, pageVisible }: ForegroundState) => splashDone && windowFocused && pageVisible;
 
 /** État courant, lu dans la page. */
 export function readForegroundState(): ForegroundState {

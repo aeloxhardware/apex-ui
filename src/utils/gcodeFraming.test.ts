@@ -9,10 +9,28 @@ const TIPS: [number, number, number][] = [
 
 describe('tipsBox', () => {
   it('ne garde que les mouvements qui déposent', () => {
-    expect(tipsBox(3, (k) => k > 0, (k) => TIPS[k] ?? [0, 0, 0])).toEqual({ min: [10, 1, 20], max: [30, 41, 60] });
+    expect(
+      tipsBox(
+        3,
+        (k) => k > 0,
+        (k) => TIPS[k] ?? [0, 0, 0],
+      ),
+    ).toEqual({ min: [10, 1, 20], max: [30, 41, 60] });
   });
   it('rend null quand rien ne dépose', () => {
-    expect(tipsBox(3, () => false, () => [0, 0, 0])).toBeNull();
-    expect(tipsBox(0, () => true, () => [0, 0, 0])).toBeNull();
+    expect(
+      tipsBox(
+        3,
+        () => false,
+        () => [0, 0, 0],
+      ),
+    ).toBeNull();
+    expect(
+      tipsBox(
+        0,
+        () => true,
+        () => [0, 0, 0],
+      ),
+    ).toBeNull();
   });
 });

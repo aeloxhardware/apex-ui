@@ -52,48 +52,71 @@ function useGooAnimating(checked: boolean): boolean {
 }
 
 /** L'interrupteur d'Apex (marche / arrêt). Pour une case à cocher dans une liste, voir `ApexCheckbox`. */
-export const ApexToggle = forwardRef<HTMLButtonElement, ApexToggleProps>(({ checked, onChange, glass, vertical, className, ...rest }, ref) => {
-  const animating = useGooAnimating(checked);
-  const defs = useRef<SVGSVGElement>(null);
-  // Flou, contraste et masque retombent à neutre en fin de course : retirer le filtre d'un coup faisait « sauter » la pastille.
-  useEffect(() => {
-    if (!animating) return;
-    defs.current?.querySelectorAll('animate').forEach((a) => (a as SVGAnimateElement).beginElement());
-  }, [animating]);
-  const gooId = `apex-goo-${useId().replace(/:/g, '')}`;
-  return (
-  <button
-    ref={ref}
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    className={clsx(styles.toggle, glass && styles.glass, vertical && styles.vertical, checked && styles.on, className)}
-    onClick={() => onChange(!checked)}
-    {...rest}
-  >
-    <svg ref={defs} className={styles.gooDefs} aria-hidden="true" focusable="false">
-      <filter id={gooId} colorInterpolationFilters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur">
-          <animate attributeName="stdDeviation" values="1.5;1.5;0" keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
-        </feGaussianBlur>
-        <feColorMatrix in="blur" mode="matrix" values={GOO_MATRIX} result="goo">
-          <animate attributeName="values" values={`${GOO_MATRIX};${GOO_MATRIX};${IDENTITY_MATRIX}`} keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
-        </feColorMatrix>
-        <feComposite in="SourceGraphic" in2="goo" operator="atop" result="shape" />
-        {/* Le contraste rend la pastille d'arrêt (blanc à 65 %) opaque : on lui rend sa transparence. Le masque a pour alpha
+export const ApexToggle = forwardRef<HTMLButtonElement, ApexToggleProps>(
+  ({ checked, onChange, glass, vertical, className, ...rest }, ref) => {
+    const animating = useGooAnimating(checked);
+    const defs = useRef<SVGSVGElement>(null);
+    // Flou, contraste et masque retombent à neutre en fin de course : retirer le filtre d'un coup faisait « sauter » la pastille.
+    useEffect(() => {
+      if (!animating) return;
+      defs.current?.querySelectorAll('animate').forEach((a) => (a as SVGAnimateElement).beginElement());
+    }, [animating]);
+    const gooId = `apex-goo-${useId().replace(/:/g, '')}`;
+    return (
+      <button
+        ref={ref}
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        className={clsx(styles.toggle, glass && styles.glass, vertical && styles.vertical, checked && styles.on, className)}
+        onClick={() => onChange(!checked)}
+        {...rest}
+      >
+        <svg ref={defs} className={styles.gooDefs} aria-hidden="true" focusable="false">
+          <filter id={gooId} colorInterpolationFilters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur">
+              <animate
+                attributeName="stdDeviation"
+                values="1.5;1.5;0"
+                keyTimes="0;0.7;1"
+                dur={`${GOO_MS}ms`}
+                begin="indefinite"
+                fill="freeze"
+              />
+            </feGaussianBlur>
+            <feColorMatrix in="blur" mode="matrix" values={GOO_MATRIX} result="goo">
+              <animate
+                attributeName="values"
+                values={`${GOO_MATRIX};${GOO_MATRIX};${IDENTITY_MATRIX}`}
+                keyTimes="0;0.7;1"
+                dur={`${GOO_MS}ms`}
+                begin="indefinite"
+                fill="freeze"
+              />
+            </feColorMatrix>
+            <feComposite in="SourceGraphic" in2="goo" operator="atop" result="shape" />
+            {/* Le contraste rend la pastille d'arrêt (blanc à 65 %) opaque : on lui rend sa transparence. Le masque a pour alpha
             1 − 0,35·bleu (0,65 pour le blanc, ≈ 1 pour l'ambre) et se multiplie à la forme, pour ne rien teinter hors d'elle. */}
-        <feColorMatrix in="shape" mode="matrix" values={MASK_MATRIX} result="mask">
-          <animate attributeName="values" values={`${MASK_MATRIX};${MASK_MATRIX};${MASK_NEUTRAL}`} keyTimes="0;0.7;1" dur={`${GOO_MS}ms`} begin="indefinite" fill="freeze" />
-        </feColorMatrix>
-        <feComposite in="shape" in2="mask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" />
-      </filter>
-    </svg>
-    <span className={styles.goo} style={animating ? { filter: `url(#${gooId})` } : undefined}>
-      <span className={clsx(styles.knob, styles.knobOff)} />
-      <span className={clsx(styles.knob, styles.knobOn)} />
-      {animating && checked && <span className={styles.drop} />}
-    </span>
-  </button>
-  );
-});
+            <feColorMatrix in="shape" mode="matrix" values={MASK_MATRIX} result="mask">
+              <animate
+                attributeName="values"
+                values={`${MASK_MATRIX};${MASK_MATRIX};${MASK_NEUTRAL}`}
+                keyTimes="0;0.7;1"
+                dur={`${GOO_MS}ms`}
+                begin="indefinite"
+                fill="freeze"
+              />
+            </feColorMatrix>
+            <feComposite in="shape" in2="mask" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" />
+          </filter>
+        </svg>
+        <span className={styles.goo} style={animating ? { filter: `url(#${gooId})` } : undefined}>
+          <span className={clsx(styles.knob, styles.knobOff)} />
+          <span className={clsx(styles.knob, styles.knobOn)} />
+          {animating && checked && <span className={styles.drop} />}
+        </span>
+      </button>
+    );
+  },
+);
 ApexToggle.displayName = 'ApexToggle';

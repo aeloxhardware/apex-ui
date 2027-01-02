@@ -8,7 +8,7 @@ describe('tetPreviewBottomText', () => {
     );
   });
 
-  it("ne nomme pas TetraNet quand le moteur a employé TetGen", () => {
+  it('ne nomme pas TetraNet quand le moteur a employé TetGen', () => {
     expect(tetPreviewBottomText({ total: 10, seconds: 3, mesher: 'tetgen' })).toBe(
       'Toile de tétraèdre générée en 3 s par le mailleur-tétraédraliseur TetGen.',
     );

@@ -63,11 +63,16 @@ const GpuWarningBanner: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   </div>
 );
 
+/** Ce que l'application de bureau demande d'afficher (rien dans le navigateur). */
+const desktopNeeds = () => ({
+  customTitleBar: Boolean(window.apexDesktop?.customTitleBar),
+  lowGpu: Boolean(window.apexDesktop?.lowGpuPower),
+});
+
 export const GpuWarningFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [zone, setZone] = useState<HTMLElement | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const customTitleBar = Boolean(window.apexDesktop?.customTitleBar);
-  const lowGpu = Boolean(window.apexDesktop?.lowGpuPower);
+  const { customTitleBar, lowGpu } = desktopNeeds();
   const beta = !DEV_MODE;
   if (!lowGpu && !customTitleBar && !beta) return <>{children}</>;
   return (

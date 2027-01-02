@@ -2,9 +2,25 @@
 
 Historique de toutes les versions du logiciel Apex (numéro de version), et non des Releases GitHub. Seul lien avec la publication : le compteur Builds (voir `CLAUDE.md`). Format et règles de numérotation : section « Versioning » de `CLAUDE.md`.
 
-**Version actuelle : `alpha-0.2.4.7.5.0.1.756`**
+**Version actuelle : `alpha-0.2.4.7.5.0.2.758`**
 
 `<préversion>-<public>.<global>.<majeur>.<moyen>.<mineur>.<add-ins>.<correctif>.<builds>`
+
+## alpha-0.2.4.7.5.0.2.758 — 2027-01-02
+
+- Contrôle de qualité du code repassé au vert : 30 fichiers mis en forme, quatre fonctions trop complexes découpées, exports inutilisés retirés. Aucun effet visible, contrat 34.
+
+Demande : « s'il te plaît » (nettoyer les points de qualité de l’interface).
+
+**Niveau monté : Correctif** (alpha-0.2.4.7.5.0.1.757 → alpha-0.2.4.7.5.0.2.758) : contrôle en échec corrigé (Builds +1). **Pas plus haut** : rien d’ajouté.
+
+## alpha-0.2.4.7.5.0.1.757 — 2027-01-02
+
+- Clip d’annonce d’Apex (hors du dépôt) : analyse du rythme des scènes, sans nouveau rendu ; aucun changement de l’application.
+
+Demande : « Quelles sont les scènes où on est le plus pressé ? ».
+
+**Niveau monté : Builds** : aucun code ni réglage d’Apex touché. **Pas plus haut** : rien corrigé ni ajouté dans le logiciel.
 
 ## alpha-0.2.4.7.5.0.1.756 — 2027-01-02
 

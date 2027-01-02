@@ -11,10 +11,13 @@
 import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'apex-ardor-skin-enabled';
-export const SKIN_PATH_PREFIX = 'skin.';
 
 function readEnabled(): boolean {
-  try { return localStorage.getItem(STORAGE_KEY) !== 'false'; } catch { return true; }
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
 }
 
 let enabled = readEnabled();
@@ -24,7 +27,11 @@ export const isArdorSkinEnabled = (): boolean => enabled;
 
 export function setArdorSkinEnabled(next: boolean) {
   enabled = next;
-  try { localStorage.setItem(STORAGE_KEY, String(next)); } catch { /* localStorage indisponible */ }
+  try {
+    localStorage.setItem(STORAGE_KEY, String(next));
+  } catch {
+    /* localStorage indisponible */
+  }
   listeners.forEach((l) => l());
 }
 
@@ -33,7 +40,9 @@ export function useArdorSkinEnabled(): boolean {
   useEffect(() => {
     const l = () => setTick((n) => n + 1);
     listeners.add(l);
-    return () => { listeners.delete(l); };
+    return () => {
+      listeners.delete(l);
+    };
   }, []);
   return enabled;
 }
@@ -43,7 +52,11 @@ export function useArdorSkinEnabled(): boolean {
  * ni l'un ni l'autre ne part, même si un réglage avancé a été modifié (il resservira à la prochaine activation).
  */
 export function applyArdorSkin(params: Record<string, unknown>, on: boolean = enabled): void {
-  if (!on) { delete params.skin; delete params.relief; return; }
+  if (!on) {
+    delete params.skin;
+    delete params.relief;
+    return;
+  }
   if (typeof params.skin !== 'object' || params.skin === null) params.skin = {};
   if (typeof params.relief !== 'object' || params.relief === null) params.relief = {};
 }

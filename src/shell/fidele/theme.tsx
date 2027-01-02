@@ -188,7 +188,11 @@ const FideleShell: React.FC<ShellProps> = (shell) => {
     recent.reload();
   };
   const recentEntries = recent.projects.map((p) => ({ key: p.path, name: projectLabel(p.name), run: () => openRecentProject(p) }));
-  const vars = { '--dock-width': `${insets.left}px`, '--dock-open-width': `${dockWidth}px`, '--view-bottom': `${insets.bottom}px` } as React.CSSProperties;
+  const vars = {
+    '--dock-width': `${insets.left}px`,
+    '--dock-open-width': `${dockWidth}px`,
+    '--view-bottom': `${insets.bottom}px`,
+  } as React.CSSProperties;
 
   return (
     <MenuHost actions={actions} dynamic={{ 'm.recents': recentEntries }} onOpen={openMenu}>

@@ -4,7 +4,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export const DIAL_UNITS = ['off', 'deg', 'rad', 'gon'] as const;
+const DIAL_UNITS = ['off', 'deg', 'rad', 'gon'] as const;
 export type DialUnit = (typeof DIAL_UNITS)[number];
 export type Dial = 'turn' | 'tilt';
 export type Dials = Record<Dial, DialUnit>;

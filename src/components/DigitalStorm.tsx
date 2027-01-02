@@ -47,7 +47,10 @@ const DigitalStorm: React.FC<DigitalStormProps> = ({ onReady, fragment, animated
       readyRef.current?.();
     };
     const onContextRestored = () => setGeneration((value) => value + 1);
-    const engine = container && canvas && gl ? startDigitalStorm({ gl, canvas, container, announce, onContextRestored, ...(fragment ? { fragment } : {}), animated }) : null;
+    const engine =
+      container && canvas && gl
+        ? startDigitalStorm({ gl, canvas, container, announce, onContextRestored, ...(fragment ? { fragment } : {}), animated })
+        : null;
     if (!engine) {
       announce();
       return undefined;

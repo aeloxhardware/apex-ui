@@ -54,7 +54,11 @@ export const FileMenu: React.FC<FileMenuActions> = (props) => {
   useSaveShortcuts(props.onSaveProject);
 
   const tip = (entry: MenuEntry) => ({
-    onMouseEnter: () => emitApex('apex-set-tooltip', shownTooltip({ finalTooltip: { title: entry.label, desc: entry.desc }, unavailable: entry.unavailable })),
+    onMouseEnter: () =>
+      emitApex(
+        'apex-set-tooltip',
+        shownTooltip({ finalTooltip: { title: entry.label, desc: entry.desc }, unavailable: entry.unavailable }),
+      ),
     onMouseLeave: () => emitApex('apex-reset-tooltip'),
   });
 

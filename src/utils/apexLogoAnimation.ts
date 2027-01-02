@@ -6,8 +6,7 @@ type Pt = readonly [number, number];
 export const LOGO_VIEWBOX = '-20 -20 1252 1062';
 export const LOGO_ASPECT = 1252 / 1062;
 
-const CADRE_D =
-  'M0 1022L580 17.41L781.84 367L647.6 444.5L588.66 342.41L294.45 852L882.87 852L817.92 739.5L952.15 662L1160 1022Z';
+const CADRE_D = 'M0 1022L580 17.41L781.84 367L647.6 444.5L588.66 342.41L294.45 852L882.87 852L817.92 739.5L952.15 662L1160 1022Z';
 const TRIANGLE: readonly [Pt, Pt, Pt] = [
   [0, 1022],
   [580, 17.41],
@@ -37,8 +36,7 @@ export interface LogoFrame {
   flecheOpacity: number;
 }
 
-const segment = (t: number, [start, duration]: readonly [number, number]) =>
-  Math.min(1, Math.max(0, (t - start) / duration));
+const segment = (t: number, [start, duration]: readonly [number, number]) => Math.min(1, Math.max(0, (t - start) / duration));
 const mix = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const easeBack = (k: number) => 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);

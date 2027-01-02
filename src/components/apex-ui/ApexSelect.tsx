@@ -29,9 +29,7 @@ interface SelectProps<T extends string> {
   onPointerLeave?: () => void;
 }
 
-const Chevron = ({ className }: { className?: string }) => (
-  <ChevronDown className={clsx(styles.chevron, className)} size={12} />
-);
+const Chevron = ({ className }: { className?: string }) => <ChevronDown className={clsx(styles.chevron, className)} size={12} />;
 
 /** Les choix, communs au menu flottant et à la liste en ligne. */
 function OptionList<T extends string>({

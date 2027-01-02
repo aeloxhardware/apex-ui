@@ -10,7 +10,8 @@ const APEX = import.meta.glob<string>(['./apex/*.svg', './etats/*.svg'], { query
 
 /** L'accent des fichiers (vert d'Orca). */
 export const FILE_ACCENT = /#009688/gi;
-const ANY_GREY = /#(?:b6b6b6|b3b3b3|c4c4c4|cecece|949494|6b6b6b|acacac|262e30|2b3436|ebebeb|fefefe|ffffff|fff)\b|\b(?:gray|black|white)\b/gi;
+const ANY_GREY =
+  /#(?:b6b6b6|b3b3b3|c4c4c4|cecece|949494|6b6b6b|acacac|262e30|2b3436|ebebeb|fefefe|ffffff|fff)\b|\b(?:gray|black|white)\b/gi;
 
 /** Traits et remplissages posés sur la balise `<svg>` elle-même. */
 const inheritedOf = (root: string) => (root.match(/\b(?:fill|stroke[a-z-]*)="[^"]*"/g) ?? []).join(' ');

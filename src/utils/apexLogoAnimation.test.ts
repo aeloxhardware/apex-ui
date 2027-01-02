@@ -16,7 +16,7 @@ describe('logoFrame', () => {
     expect(f.sides).toHaveLength(3);
   });
 
-  it("à la fin, le logo est celui du fichier logo.svg (flèche déployée, sans décalage)", () => {
+  it('à la fin, le logo est celui du fichier logo.svg (flèche déployée, sans décalage)', () => {
     const f = logoFrame(LOGO_ANIMATION_MS);
     expect(f.cadreVisible).toBe(true);
     expect(f.flecheOpacity).toBe(1);

@@ -23,7 +23,10 @@ describe('jeu d’icônes Apex', () => {
       expect(svg, file).toContain('viewBox="0 0 32 32"');
       expect(svg, file).toContain('stroke-width="1.2"');
       const colours = new Set((svg.replace(/<mask.*?<\/mask>/s, '').match(/#[0-9a-f]{3,8}\b(?=")/gi) ?? []).map((c) => c.toLowerCase()));
-      expect([...colours].filter((c) => c !== '#b6b6b6' && c !== '#009688'), file).toEqual([]);
+      expect(
+        [...colours].filter((c) => c !== '#b6b6b6' && c !== '#009688'),
+        file,
+      ).toEqual([]);
     }
   });
 

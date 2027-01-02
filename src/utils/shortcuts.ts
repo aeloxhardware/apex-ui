@@ -7,7 +7,7 @@ import { DEV_MODE } from './devModePrefs';
 export type Modifier = 'Ctrl' | 'Maj' | 'Alt';
 
 /** Ordre fixe des modificateurs : Ctrl, puis Maj, puis Alt (la combinaison s'écrit toujours dans cet ordre). */
-export const MODIFIER_ORDER: readonly Modifier[] = ['Ctrl', 'Maj', 'Alt'];
+const MODIFIER_ORDER: readonly Modifier[] = ['Ctrl', 'Maj', 'Alt'];
 
 export interface ShortcutDef {
   mods: readonly Modifier[];
@@ -64,7 +64,12 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
     desc: 'Cherche une commande ou un réglage par son nom (Préparation, Prévisualisation) ; coche ou décoche le projet montré au centre (Accueil).',
   },
   { mods: none, key: 'Q', label: 'Orienter automatiquement', desc: 'Cherche la meilleure pose des modèles sélectionnés (Préparation).' },
-  { mods: none, key: 'F', label: 'Poser sur une face', desc: 'Surligne les faces d’appui ; un clic pose le modèle sur l’une d’elles (Préparation).' },
+  {
+    mods: none,
+    key: 'F',
+    label: 'Poser sur une face',
+    desc: 'Surligne les faces d’appui ; un clic pose le modèle sur l’une d’elles (Préparation).',
+  },
   { mods: none, key: 'V', label: 'Imprimable', desc: 'Exclut les modèles sélectionnés du tranchage, ou les y remet (Préparation).' },
   { mods: none, key: 'B', label: 'Opérations booléennes', desc: 'Réunit, soustrait ou croise les modèles sélectionnés (Préparation).' },
   { mods: none, key: 'Y', label: 'Assembler', desc: 'Pose une face d’un modèle contre la face d’un autre (Préparation).' },
@@ -146,7 +151,7 @@ export interface ShortcutNode {
 }
 
 /** Titre d'un nœud : « Ctrl + Maj », ou « Touche seule » pour la racine sans modificateur. */
-export function comboTitle(mods: readonly Modifier[]): string {
+function comboTitle(mods: readonly Modifier[]): string {
   return mods.length === 0 ? 'Touche seule' : mods.join(' + ');
 }
 

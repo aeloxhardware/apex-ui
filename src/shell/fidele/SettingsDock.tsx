@@ -218,7 +218,10 @@ export const SettingsDock: React.FC<SettingsDockProps> = (props) => (
     animate={{ x: 0 }}
     exit={{ x: '-100%' }}
     transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
-   className={styles.dock} data-apex-chrome-panel data-apex-tooltip="Imprimante, filaments et réglages de découpe.">
+    className={styles.dock}
+    data-apex-chrome-panel
+    data-apex-tooltip="Imprimante, filaments et réglages de découpe."
+  >
     <PrinterSection />
     <FilamentSection />
     <ProcessSection {...props} />

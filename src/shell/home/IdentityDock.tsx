@@ -49,7 +49,12 @@ export const IdentityDock: React.FC<IdentityDockProps> = ({ className, logoRef, 
           <h2 className={styles.title}>Apex Studio</h2>
           <p className={styles.by}>Aelox Hardware</p>
         </div>
-        <HomeButton name="Raccourcis" help="Ouvre la liste de tous les raccourcis clavier d'Apex Studio." touch={touch} onClick={onShortcuts} />
+        <HomeButton
+          name="Raccourcis"
+          help="Ouvre la liste de tous les raccourcis clavier d'Apex Studio."
+          touch={touch}
+          onClick={onShortcuts}
+        />
       </div>
       <p className={styles.text}>{APP_TAGLINE}</p>
     </div>

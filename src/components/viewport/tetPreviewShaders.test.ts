@@ -5,7 +5,22 @@ import { HEAT_FIELD_ATTRIBUTES, HEAT_FIELD_FRAGMENT, HEAT_FIELD_VERTEX } from '.
 // Mots réservés de GLSL ES 3.00 (qualificatifs et réserves) qu'un nom d'attribut ou de variable pourrait reprendre.
 // Bogue corrigé : l'attribut s'appelait « centroid », le shader ne compilait pas sous WebGL2 et le maillage
 // tétraédrique n'apparaissait pas (les modèles, eux, étaient masqués).
-const RESERVED = ['centroid', 'sample', 'patch', 'smooth', 'flat', 'layout', 'invariant', 'filter', 'input', 'output', 'common', 'partition', 'active', 'superp'];
+const RESERVED = [
+  'centroid',
+  'sample',
+  'patch',
+  'smooth',
+  'flat',
+  'layout',
+  'invariant',
+  'filter',
+  'input',
+  'output',
+  'common',
+  'partition',
+  'active',
+  'superp',
+];
 
 const identifiers = (src: string) => src.match(/\b[A-Za-z_]\w*\b/g) ?? [];
 
@@ -15,7 +30,7 @@ describe('shaders du maillage tétraédrique', () => {
     expect(RESERVED.filter((word) => used.has(word))).toEqual([]);
   });
 
-  it("font disparaître les tétraèdres dans un ordre aléatoire, sans dépendre de leur position en X", () => {
+  it('font disparaître les tétraèdres dans un ordre aléatoire, sans dépendre de leur position en X', () => {
     expect(TET_PREVIEW_VERTEX).not.toMatch(/rel\.x/);
     expect(TET_PREVIEW_VERTEX).toMatch(/float gone = step\(8\.6 \+ orderGone \* 10\.8, t\);/);
   });

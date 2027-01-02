@@ -26,8 +26,13 @@ export const AxisChangeConfirmDialog: React.FC<AxisChangeConfirmDialogProps> = (
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-      else if (e.key === 'Enter') { e.preventDefault(); onConfirm(); }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        onConfirm();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -44,9 +49,9 @@ export const AxisChangeConfirmDialog: React.FC<AxisChangeConfirmDialogProps> = (
         </div>
         <div className={styles.body}>
           <p>
-            Vous êtes sur le point de modifier le FORMAT D&apos;EXPORT du fichier de coordonnées {LABEL[shown.current.from]} à
-            coordonnées {LABEL[shown.current.to ?? from]}. Si vous souhaitez modifier le mode de génération de G-Code, cherchez le sélecteur
-            « Mode de tranchage » dans le panneau « Réglages Apex » de l&apos;espace « Prévisualisation ».
+            Vous êtes sur le point de modifier le FORMAT D&apos;EXPORT du fichier de coordonnées {LABEL[shown.current.from]} à coordonnées{' '}
+            {LABEL[shown.current.to ?? from]}. Si vous souhaitez modifier le mode de génération de G-Code, cherchez le sélecteur « Mode de
+            tranchage » dans le panneau « Réglages Apex » de l&apos;espace « Prévisualisation ».
           </p>
           <p>Ceci peut avoir des effets inattendus sur le comportement de votre imprimante.</p>
           <p>Êtes-vous sûr.e de vouloir continuer ?</p>

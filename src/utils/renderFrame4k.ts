@@ -27,7 +27,7 @@ export interface FrameRect {
 
 export type FrameHandle = 'nw' | 'ne' | 'sw' | 'se';
 
-export const DEFAULT_FRAME: FrameFraction = { cx: 0.5, cy: 0.5, w: 0.6 };
+const DEFAULT_FRAME: FrameFraction = { cx: 0.5, cy: 0.5, w: 0.6 };
 
 /** Largeur maximale (px) d'un cadre 16:9 qui tient dans le conteneur. */
 function maxWidthPx(container: { width: number; height: number }): number {

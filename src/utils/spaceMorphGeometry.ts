@@ -8,7 +8,7 @@
 import { rectPath, stretchPath, type GlassRect } from './liquidGlass';
 
 /** Échelle des panneaux latéraux de Préparation et de Prévisualisation (zoom CSS `$panel-zoom` de CategoriesSidebar.module.scss). */
-export const PANEL_ZOOM = 0.8;
+const PANEL_ZOOM = 0.8;
 export const PANEL_LEFT = 12;
 export const PILL_TOP = 104;
 // Pilule à taille pleine, de la largeur du panneau de réglages (MENU_W, categoriesMotion.ts).

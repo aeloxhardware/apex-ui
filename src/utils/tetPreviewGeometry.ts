@@ -8,9 +8,18 @@
 type Vec3 = [number, number, number];
 
 /** Faces d'un tétraèdre : indices de ses 3 sommets, puis celui du sommet opposé (sert à orienter la normale). */
-const BARY: readonly Vec3[] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+const BARY: readonly Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
 
-const FACES: readonly (readonly [number, number, number, number])[] = [[0, 1, 2, 3], [0, 1, 3, 2], [0, 2, 3, 1], [1, 2, 3, 0]];
+const FACES: readonly (readonly [number, number, number, number])[] = [
+  [0, 1, 2, 3],
+  [0, 1, 3, 2],
+  [0, 2, 3, 1],
+  [1, 2, 3, 0],
+];
 
 export interface TetPreviewBuffers {
   /** 12 sommets par tétraèdre (4 faces x 3), en repère scène. */
@@ -100,8 +109,10 @@ export function buildTetPreviewBuffers(coords: Float32Array, dy: number): TetPre
   for (let t = 0; t < count; t++) {
     const base = t * 12;
     const v: [Vec3, Vec3, Vec3, Vec3] = [
-      sceneVertex(coords, base, dy), sceneVertex(coords, base + 3, dy),
-      sceneVertex(coords, base + 6, dy), sceneVertex(coords, base + 9, dy),
+      sceneVertex(coords, base, dy),
+      sceneVertex(coords, base + 3, dy),
+      sceneVertex(coords, base + 6, dy),
+      sceneVertex(coords, base + 9, dy),
     ];
     writeTet(out, t, v);
     out.seeds.fill(jitter(t), t * 12, t * 12 + 12);

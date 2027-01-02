@@ -7,10 +7,11 @@ export const TOP_RIGHT_SLOT_ID = 'apex-top-right-slot';
 export function useTopRightSlot(): HTMLElement | null {
   const [slot, setSlot] = useState<HTMLElement | null>(() => document.getElementById(TOP_RIGHT_SLOT_ID));
   useEffect(() => {
-    const sync = () => setSlot((current) => {
-      const next = document.getElementById(TOP_RIGHT_SLOT_ID);
-      return next === current ? current : next;
-    });
+    const sync = () =>
+      setSlot((current) => {
+        const next = document.getElementById(TOP_RIGHT_SLOT_ID);
+        return next === current ? current : next;
+      });
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { childList: true, subtree: true });

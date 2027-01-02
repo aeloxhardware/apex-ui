@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ALL_KEYS,
-  SHORTCUTS,
-  buildShortcutTree,
-  countAssigned,
-  shortcutFor,
-  type ShortcutNode,
-} from './shortcuts';
+import { ALL_KEYS, SHORTCUTS, buildShortcutTree, countAssigned, shortcutFor, type ShortcutNode } from './shortcuts';
 
 const ids = (nodes: ShortcutNode[]): string[] => nodes.flatMap((n) => [n.id, ...ids(n.children)]);
 

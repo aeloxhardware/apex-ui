@@ -37,7 +37,11 @@ export const FadeScroller = forwardRef<HTMLDivElement, { className?: string; chi
       };
     }, []);
 
-    return <div ref={inner} className={className}>{children}</div>;
+    return (
+      <div ref={inner} className={className}>
+        {children}
+      </div>
+    );
   },
 );
 FadeScroller.displayName = 'FadeScroller';

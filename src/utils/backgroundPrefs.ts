@@ -14,8 +14,7 @@ export const BACKGROUNDS: { id: BackgroundKind; label: string }[] = [
 const STORAGE_KEY = 'apex-background';
 const DEFAULT_BACKGROUND: BackgroundKind = 'storm';
 
-export const parseBackground = (value: string | null): BackgroundKind =>
-  BACKGROUNDS.find((b) => b.id === value)?.id ?? DEFAULT_BACKGROUND;
+export const parseBackground = (value: string | null): BackgroundKind => BACKGROUNDS.find((b) => b.id === value)?.id ?? DEFAULT_BACKGROUND;
 
 function readStored(): BackgroundKind {
   try {

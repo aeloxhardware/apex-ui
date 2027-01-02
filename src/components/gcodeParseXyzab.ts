@@ -64,7 +64,7 @@ function rotate(v: Vec3, k: Vec3, t: number): Vec3 {
 }
 
 /** Direction pointe → pivot pour (A, B) en degrés : R_A R_B (0, 0, 1), l'axe interne d'abord (comme le moteur). */
-export function xyzabToolAxis(k: XyzabKinematics, aDeg: number, bDeg: number): Vec3 {
+function xyzabToolAxis(k: XyzabKinematics, aDeg: number, bDeg: number): Vec3 {
   return rotate(rotate([0, 0, 1], k.axisB, bDeg * DEG), k.axisA, aDeg * DEG);
 }
 

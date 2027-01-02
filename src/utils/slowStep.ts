@@ -3,9 +3,9 @@
 export type SlowStepLevel = 'slow' | 'stalled';
 
 /** Au-delà de cette durée sur une seule étape, on explique que cela prend du temps. */
-export const SLOW_STEP_MS = 10_000;
+const SLOW_STEP_MS = 10_000;
 /** Sans aucun signe d'avancement du moteur pendant cette durée, il est jugé planté. */
-export const STALLED_SILENCE_MS = 60_000;
+const STALLED_SILENCE_MS = 60_000;
 
 export const SLOW_STEP_MESSAGE =
   'Cela prend un peu plus de temps que prévu. Nous résolvons les opérations mathématiques nécessaires au traitement de votre objet, mais nous avons détecté un avancement.';

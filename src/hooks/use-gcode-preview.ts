@@ -88,6 +88,24 @@ export interface ConversionState {
 const dispatchTime = (t: number) =>
   emitApex('apex-gcode-time', { t });
 
+/** Réglages en vigueur pour le critère `colorBy` : ceux mémorisés, sinon ceux du fichier ; sans objet hors mode continu. */
+function activeColorSettings(
+  fileInfo: GCodeFileInfo | null,
+  colorBy: ColorByMode,
+  scopes: Partial<Record<ContinuousColorByMode, ColorByScope>>,
+  precisionsMm: Partial<Record<ContinuousColorByMode, number>>,
+): { scope: ColorByScope | null; bounds: { max: number; min: number } | null; precisionMm: number | null } {
+  if (!fileInfo || colorBy === 'lineType') return { scope: null, bounds: null, precisionMm: null };
+  // Bornes du curseur « Précision du rendu » : maximum = longueur moyenne des segments extrudés du
+  // fichier (le moins précis) ; minimum = 20× plus petit.
+  const max = fileInfo.colorByRanges.segmentLength.avg || 1;
+  return {
+    scope: scopes[colorBy] ?? defaultColorByScope(fileInfo.colorByRanges[colorBy]),
+    bounds: { max, min: max / 20 },
+    precisionMm: precisionsMm[colorBy] ?? null,
+  };
+}
+
 /**
  * Critère de coloration du tracé et sa portée (curseurs min/max, « hors-portée en gris »), précision de
  * rendu : mémorisés par mode pendant la session, réinitialisés à chaque nouveau fichier chargé. La portée
@@ -100,17 +118,11 @@ function useColorByState(fileInfo: GCodeFileInfo | null) {
   // le moins précis (un anneau par mouvement, valeur par défaut avant tout réglage).
   const [renderPrecisionMm, setRenderPrecisionMmState] = useState<Partial<Record<ContinuousColorByMode, number>>>({});
 
-  const activeColorByScope: ColorByScope | null = fileInfo && colorBy !== 'lineType'
-    ? colorByScopes[colorBy] ?? defaultColorByScope(fileInfo.colorByRanges[colorBy])
-    : null;
-  // Bornes du curseur « Précision du rendu » : maximum = longueur moyenne des segments extrudés du
-  // fichier (le moins précis) ; minimum = 20× plus petit. Sans fichier ou hors mode continu, sans objet.
-  const renderPrecisionBounds = fileInfo && colorBy !== 'lineType'
-    ? { max: fileInfo.colorByRanges.segmentLength.avg || 1, min: (fileInfo.colorByRanges.segmentLength.avg || 1) / 20 }
-    : null;
-  const activeRenderPrecisionMm: number | null = fileInfo && colorBy !== 'lineType'
-    ? renderPrecisionMm[colorBy] ?? null
-    : null;
+  const {
+    scope: activeColorByScope,
+    bounds: renderPrecisionBounds,
+    precisionMm: activeRenderPrecisionMm,
+  } = activeColorSettings(fileInfo, colorBy, colorByScopes, renderPrecisionMm);
 
   // apex-gcode-color-by porte AUSSI la précision courante du mode qui devient actif (mémorisée par
   // mode comme le scope) : reconstruit la géométrie au bon niveau de détail dès qu'on bascule vers

@@ -6,7 +6,17 @@
  */
 import { markProjectDirty } from '@/utils/projectSave';
 
-export type ProjectLicense = 'none' | 'cc-by' | 'cc-by-sa' | 'cc-by-nc' | 'cc-by-nd' | 'cc-by-nc-sa' | 'cc-by-nc-nd' | 'cc0' | 'gpl' | 'reserved';
+export type ProjectLicense =
+  | 'none'
+  | 'cc-by'
+  | 'cc-by-sa'
+  | 'cc-by-nc'
+  | 'cc-by-nd'
+  | 'cc-by-nc-sa'
+  | 'cc-by-nc-nd'
+  | 'cc0'
+  | 'gpl'
+  | 'reserved';
 
 export interface ProjectLicenseOption {
   value: ProjectLicense;

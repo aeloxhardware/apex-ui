@@ -23,7 +23,7 @@ interface SheetProps {
   /** Bobine cliquée dans l'AMS (écran) : elle s'agrandit et vole jusqu'à la fiche, qui n'apparaît qu'ensuite. */
   from?: DOMRect | undefined;
   /** Rectangle actuel de la bobine dans l'AMS, où elle retourne à la fermeture. */
-  backRect?: () => DOMRect | null;
+  backRect?: (() => DOMRect | null) | undefined;
   /** Profil d'usine dont celui-ci est une copie (pour y revenir), s'il existe. */
   factory: FilamentProfile | undefined;
   onSave: (edits: FilamentEdits) => void;
@@ -218,14 +218,13 @@ const SheetFoot: React.FC<{
   </div>
 );
 
-/**
- * Fiche technique complète d'un filament. Le crayon passe en édition ; l'enregistrement ne touche JAMAIS le profil
- * d'origine (usine ou utilisateur) : il crée « [profil] - Copie (n) » et la bobine passe dessus. Pour un profil modifié,
- * « revenir au profil d'usine » reprend le profil d'origine et conserve la copie.
- */
-export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, backRect, factory, onSave, onRevert, onClose }) => {
-  const [draft, setDraft] = useState<FilamentEdits | null>(null);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+interface Flight {
+  from: DOMRect;
+  to: DOMRect;
+}
+
+/** Trajet de la bobine entre l'AMS et la fiche : mesure de l'arrivée, puis retour à la fermeture. */
+function useSpoolTrip({ from, backRect, onClose }: Pick<SheetProps, 'from' | 'backRect' | 'onClose'>) {
   const spoolRef = useRef<HTMLDivElement>(null);
   const [to, setTo] = useState<DOMRect | null>(null);
   const [landed, setLanded] = useState(from === undefined);
@@ -233,7 +232,7 @@ export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, back
   useLayoutEffect(() => {
     if (from && spoolRef.current) setTo(spoolRef.current.getBoundingClientRect());
   }, [from]);
-  const [back, setBack] = useState<{ from: DOMRect; to: DOMRect } | null>(null);
+  const [back, setBack] = useState<Flight | null>(null);
   // Fermer : la fiche s'estompe et la bobine revient à sa place dans l'AMS ; la fiche n'est retirée qu'à son arrivée.
   const requestClose = () => {
     if (back) return;
@@ -242,31 +241,61 @@ export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, back
     if (target && start) setBack({ from: start, to: target });
     else onClose();
   };
+  const arrival: Flight | null = from && to && !landed ? { from, to } : null;
+  return { spoolRef, landed, arrival, back, land: () => setLanded(true), requestClose };
+}
+
+/** Cadre de la fiche : glisse et apparaît avec le vol de la bobine, s'efface à la fermeture. */
+const SheetFrame: React.FC<{ open: boolean; slideIn: boolean; profile: FilamentProfile; children: React.ReactNode }> = ({
+  open,
+  slideIn,
+  profile,
+  children,
+}) => (
+  <motion.div
+    className={styles.sheet}
+    initial={{ opacity: slideIn ? 0 : 1, x: slideIn ? 48 : 0 }}
+    animate={{ opacity: open ? 1 : 0, x: open ? 0 : 48 }}
+    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+    style={{ pointerEvents: open ? 'auto' : 'none' }}
+    {...bottomTip(materialNameOf(profile), spoolTip(profile))}
+  >
+    {children}
+  </motion.div>
+);
+
+/** Ce que la fiche affiche du profil et de son brouillon. */
+const sheetState = (profile: FilamentProfile, draft: FilamentEdits | null) => ({
+  finish: draft?.finish ?? profile.finish,
+  label: profile.type ?? '',
+  dirty: draft !== null && isDirty(draft, profile),
+});
+
+/**
+ * Fiche technique complète d'un filament. Le crayon passe en édition ; l'enregistrement ne touche JAMAIS le profil
+ * d'origine (usine ou utilisateur) : il crée « [profil] - Copie (n) » et la bobine passe dessus. Pour un profil modifié,
+ * « revenir au profil d'usine » reprend le profil d'origine et conserve la copie.
+ */
+export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, backRect, factory, onSave, onRevert, onClose }) => {
+  const [draft, setDraft] = useState<FilamentEdits | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const { spoolRef, landed, arrival, back, land, requestClose } = useSpoolTrip({ from, backRect, onClose });
   // La fenêtre et le vol de la bobine partent ensemble et s'achèvent ensemble (0,5 s) ; seule la vraie bobine attend l'arrivée.
   const open = back === null;
-  const finish = draft?.finish ?? profile.finish;
-  const edited = profile.user === true;
-  const dirty = draft !== null && isDirty(draft, profile);
+  const { finish, label, dirty } = sheetState(profile, draft);
   // Annuler : sans modification, on quitte l'édition ; avec, on demande d'abord confirmation.
   const cancelEdit = () => (dirty ? setConfirmDiscard(true) : setDraft(null));
   return (
     <>
       <AmsBackdrop onClose={requestClose} level={2} fading={back !== null}>
         <div className={styles.sheetWrap}>
-          <motion.div
-            className={styles.sheet}
-            initial={{ opacity: from ? 0 : 1, x: from ? 48 : 0 }}
-            animate={{ opacity: open ? 1 : 0, x: open ? 0 : 48 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            style={{ pointerEvents: open ? 'auto' : 'none' }}
-            {...bottomTip(materialNameOf(profile), spoolTip(profile))}
-          >
+          <SheetFrame open={open} slideIn={from !== undefined} profile={profile}>
             <div className={styles.sheetBody}>
               <SheetHead profile={profile} editing={draft !== null} onEdit={() => setDraft(draftOf(profile))} onClose={requestClose} />
               {draft === null ? <SheetView profile={profile} shown={open} /> : <SheetEdit draft={draft} setDraft={setDraft} shown={open} />}
               <SheetFoot
                 editing={draft !== null}
-                canRevert={edited && factory !== undefined}
+                canRevert={profile.user === true && factory !== undefined}
                 dirty={dirty}
                 onRevert={onRevert}
                 onCancel={cancelEdit}
@@ -276,7 +305,7 @@ export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, back
                 }}
               />
             </div>
-          </motion.div>
+          </SheetFrame>
           <div
             ref={spoolRef}
             className={styles.sheetSpool}
@@ -287,8 +316,16 @@ export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, back
         </div>
       </AmsBackdrop>
       {/* Hors du fond : celui-ci démonte son contenu au bout de 0,4 s, avant la fin du vol de retour (0,5 s), dont l'arrivée ferme la fiche. */}
-      {from && to && !landed && (
-        <SpoolFlight from={from} to={() => spoolRef.current?.getBoundingClientRect() ?? to} color={color} finish={finish} toAms={false} label={profile.type ?? ''} onDone={() => setLanded(true)} />
+      {arrival && (
+        <SpoolFlight
+          from={arrival.from}
+          to={() => spoolRef.current?.getBoundingClientRect() ?? arrival.to}
+          color={color}
+          finish={finish}
+          toAms={false}
+          label={label}
+          onDone={land}
+        />
       )}
       <DiscardChangesDialog
         open={confirmDiscard}
@@ -298,7 +335,17 @@ export const FilamentSheet: React.FC<SheetProps> = ({ profile, color, from, back
         }}
         onCancel={() => setConfirmDiscard(false)}
       />
-      {back && <SpoolFlight from={back.from} to={() => backRect?.() ?? back.to} color={color} finish={finish} toAms label={profile.type ?? ''} onDone={onClose} />}
+      {back && (
+        <SpoolFlight
+          from={back.from}
+          to={() => backRect?.() ?? back.to}
+          color={color}
+          finish={finish}
+          toAms
+          label={label}
+          onDone={onClose}
+        />
+      )}
     </>
   );
 };

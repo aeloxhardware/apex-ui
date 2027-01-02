@@ -1,5 +1,5 @@
 /** Onglets entre lesquels la touche Tab alterne : Préparation et Prévisualisation, rien d'autre. */
-export const SPACE_TAB_ORDER = ['box', 'layers'] as const;
+const SPACE_TAB_ORDER = ['box', 'layers'] as const;
 export type SpaceTab = (typeof SPACE_TAB_ORDER)[number];
 
 /** Onglet affiché d'après l'onglet de page et l'état de Prévisualisation ; null hors Préparation/Prévisualisation. */

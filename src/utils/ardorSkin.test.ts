@@ -3,12 +3,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
   getItem: (k: string) => store.get(k) ?? null,
-  setItem: (k: string, v: string) => { store.set(k, v); },
+  setItem: (k: string, v: string) => {
+    store.set(k, v);
+  },
 });
 const { applyArdorSkin, setArdorSkinEnabled } = await import('./ardorSkin');
 
 describe('lissage non planaire d’Element Ardor (R-034)', () => {
-  beforeEach(() => { store.clear(); setArdorSkinEnabled(false); });
+  beforeEach(() => {
+    store.clear();
+    setArdorSkinEnabled(false);
+  });
 
   it('est actif par défaut (aucun choix mémorisé) et envoie relief: {} et skin: {}', async () => {
     store.clear();
